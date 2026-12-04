@@ -613,7 +613,7 @@
         }
         /* 第34版（主任：320の一覧でカードの角と「花のカウント」の見出しにかかっていた。最後のおじさんの足元にもかかっていた）：
            文字に加え、一覧のカード・見出しの箱・見えている立ち姿の上にも置かない。置けなければ丸いアイコンだけ → 隠す */
-        var boxes = document.querySelectorAll(".dl-card:not(.is-oji), .dl-head, h1, h2, h3, .oj-stand:not(.is-away) img");
+        var boxes = document.querySelectorAll(".dl-card:not(.is-oji), .dl-head, h1, h2, h3, .oj-stand:not(.is-away) img, .hero-toc, .hero-toc a, .toc-ep, .toc-more");
         for (var b2 = 0; b2 < boxes.length; b2++) {
           var q2 = boxes[b2].getBoundingClientRect();
           if (q2.width < 2 || q2.height < 2 || q2.bottom < 0 || q2.top > vh) continue;
@@ -751,6 +751,51 @@
         })();
       });
     })();
+
+
+  window.addEventListener("oji:popopen", function () {
+    function liftHotel() {
+      var nav = document.querySelector(".pop-nav");
+      var link = document.querySelector(".chapter.pop-on .gv-link, #pop-info:not([hidden]) .gv-link");
+      if (!nav || !link || nav.hidden) return;
+      var nr = nav.getBoundingClientRect(), lr = link.getBoundingClientRect();
+      if (lr.bottom <= nr.top - 8) return;
+      var need = lr.bottom - nr.top + 16;
+      var el = link.parentElement;
+      while (el && el !== document.body) {
+        if (el.scrollHeight > el.clientHeight + 2) { el.scrollTop += need; break; }
+        el = el.parentElement;
+      }
+      if (link.scrollIntoView) link.scrollIntoView({ block: "end", inline: "nearest" });
+      nr = nav.getBoundingClientRect(); lr = link.getBoundingClientRect();
+      if (lr.bottom > nr.top - 8) {
+        var body = document.querySelector(".chapter-goal.pop-on .ch-open") || link.closest(".ch-open");
+        if (body) {
+          var prev = parseFloat((body.style.transform || "").replace(/[^0-9.\-]/g, "")) || 0;
+          body.style.transform = "translateY(" + Math.round(prev + (nr.top - 8 - lr.bottom)) + "px)";
+        }
+      }
+    }
+    liftHotel();
+    setTimeout(liftHotel, 80);
+    setTimeout(liftHotel, 320);
+  });
+
+  /* 第38版：ポップアップを開いたら、中の動画をすぐ読みこんで再生できる状態にする（IntersectionObserver だけでは、開いた直後に止まっていた） */
+  window.addEventListener("oji:popopen", function () {
+    var pane = document.querySelector("#story.pop-on, .chapter.pop-on, #pop-info:not([hidden])") || document.getElementById("story");
+    if (!pane) return;
+    [].slice.call(pane.querySelectorAll("video")).forEach(function (v) {
+      try {
+        if (typeof ensureSrc === "function") ensureSrc(v);
+        else if (!v.getAttribute("src") && v.getAttribute("data-src")) v.setAttribute("src", v.getAttribute("data-src"));
+        v.muted = true;
+        if (typeof v.load === "function" && v.readyState === 0) v.load();
+        var pr = v.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    });
+  });
 
   /* featured preview: muted, play in view */
   var previews = Array.prototype.slice.call(document.querySelectorAll(".js-preview"));

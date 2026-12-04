@@ -364,6 +364,6 @@
       else if (!v.paused) v.pause();
     });
   }
-  window.addEventListener("oji:popopen", function () { setTimeout(vids, 400); });
+  window.addEventListener("oji:popopen", function () { vids(); setTimeout(vids, 80); setTimeout(vids, 400); });
   setInterval(vids, 1500);
 })();

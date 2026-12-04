@@ -51,7 +51,7 @@
     if (/年末年始/.test(t)) mo = [12, 1];
     else if (/年末|年の瀬|クリスマス/.test(t)) mo = [12];
     else if (/お正月/.test(t)) mo = [1];
-    else if (/新年度|新しい年度/.test(t)) mo = [3, 4];
+    else if (/新年度|新しい年度/.test(t)) mo = [4, 5]; /* 第38版：3月は出さない（4月の新年度から） */
     else if (/梅雨/.test(t)) mo = [5, 6];
     else if (/ヒカンザクラ/.test(t)) mo = [1, 2];
     else if (/11月/.test(t) && /もうすぐ|近い|近づ|あっという/.test(t)) mo = [5, 6, 7, 8, 9, 10];
@@ -128,6 +128,14 @@
     r = b.getBoundingClientRect();
     /* 縦のずらしはポップアップを開いている間だけ（縦にならべる表示では、画面の外の吹き出しを動かさない） */
     if (document.body.classList.contains("pop-open") && r.bottom > lim && r.top > 70) b.style.setProperty("--by", Math.round(Math.max(lim - r.bottom, 70 - r.top)) + "px");
+    /* 第38版：お届け一覧の見出しの吹き出し（#oj-dl）が、下のカードに隠れない */
+    var stand = b.closest && b.closest("#oj-dl");
+    var grid = document.getElementById("dl-grid");
+    if (stand && grid) {
+      r = b.getBoundingClientRect();
+      var gt = grid.getBoundingClientRect().top - 6;
+      if (r.bottom > gt && r.top > 40) b.style.setProperty("--by", (parseFloat(getComputedStyle(b).getPropertyValue("--by")) || 0) + (gt - r.bottom) + "px");
+    }
   }
   var SHAPES = ["bs-jag", "bs-cloud", "bs-heart", "bs-flower", "bs-round"];
   function leadOf(line) {
@@ -255,7 +263,11 @@
   /* 何もしなくても、見えている吹き出しは数秒ごとに次へ */
   setInterval(function () {
     if (document.hidden) return;
-    talkers.forEach(function (t) { if (Date.now() - t.last > (t.dur || 4500) && visible(t.watch)) t.next(); });
+    talkers.forEach(function (t) {
+      var key = phase() + conditionKeys().days + conditionKeys().tod + Math.floor((Date.now() + 9 * 3600000) / DAY);
+      if (key !== t.key) { t.next(); return; } /* 第38版：開催前／中／後が切り替わったら、前の台詞を残さずすぐ替える */
+      if (Date.now() - t.last > (t.dur || 4500) && visible(t.watch)) t.next();
+    });
   }, 400);
   window.addEventListener("resize", function () { talkers.forEach(clamp); });
   /* 第37版：ポップアップが開いたら（開く動きで大きさが変わるので）、動きのあとにも吹き出しの位置を画面の中に直す */

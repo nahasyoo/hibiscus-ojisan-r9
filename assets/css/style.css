@@ -3071,6 +3071,40 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
 @media (max-width: 899px) { .oj-bub { font-size: 16px; } }
 #story .bubble .bub-meta, #story .oj-bub .bub-meta { font-size: 16px; }
 
+/* 第38版：係長の第37版検算への直し */
+/* 1) 一覧のおじさん（#oj-dl2）の吹き出しを、カードの下に隠さない。タップも届くようにする */
+.dl-card.is-oji { overflow: visible !important; z-index: 8; position: relative; }
+#oj-dl2, #oj-dl { z-index: 8; overflow: visible; }
+#oj-dl2 .oj-bub, #oj-dl .oj-bub, .oj-stand .oj-bub { z-index: 9; pointer-events: auto; }
+#oj-dl2 .oj-bub *, #oj-dl .oj-bub *, .oj-stand .oj-bub * { pointer-events: auto; }
+.dl-grid { overflow: visible; }
+/* 3) 320で見出しの吹き出しが5行でも、一覧のカードに隠れないよう、見出しの下に空きを取る */
+@media (max-width: 399px) {
+  .dl-head { align-items: flex-start; margin-bottom: 0.4rem; padding-bottom: 4px; min-height: 148px; }
+  #oj-dl .oj-bub { max-width: min(11rem, 58vw); }
+}
+/* 4) 320でゴールを開いた直後、ホテルのリンクが下のナビの下に隠れない */
+@media (max-width: 399px) {
+  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on {
+    padding-top: 2.4rem;
+    padding-bottom: calc(var(--pop-nav-h) + 28px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .ch-open {
+    padding-bottom: calc(var(--pop-nav-h) + 12px);
+  }
+  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .ch-title { margin: 0.1rem 0 0.35rem; }
+  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .gs-venue,
+  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .gv-link {
+    scroll-margin-bottom: calc(var(--pop-nav-h) + 20px);
+    margin-bottom: 0.2rem;
+  }
+}
+/* 6) 320で「ハイビスカスおじさんのテーマ」が「テー／マ」と1文字だけ落ちないようにする */
+.er-title { white-space: nowrap; }
+@media (max-width: 359px) { .er-title { font-size: 18px; letter-spacing: 0; } }
+@media (min-width: 360px) and (max-width: 399px) { .er-title { font-size: 20px; letter-spacing: 0.01em; } }
+
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
 html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
