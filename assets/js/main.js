@@ -1069,6 +1069,53 @@
   }
   var dockBtn = document.getElementById("sound-dock");
   if (dockBtn) dockBtn.addEventListener("click", onSoundButton);
+
+  /* 第40版 12)：エンドロールの「テーマ曲」を押したら、流れているBGMを止めて、テーマ曲を頭から1回だけ流す。
+     終わったら／止めたら、音ボタンが「音を出す」状態だった人にはBGMに戻す（音を止めていた人は、静かなまま）。二重には鳴らさない */
+  var themeBtn = document.getElementById("er-sound"), themeTitle = document.querySelector(".er-title"), themeOn = false, themeBack = false, themeLoop = false;
+  function themeLabel() {
+    if (!themeBtn) return;
+    var s = themeOn ? "■ テーマ曲を止める" : "♪ テーマ曲を頭から聴く";
+    if (themeBtn.textContent !== s) themeBtn.textContent = s;
+    themeBtn.setAttribute("aria-pressed", themeOn ? "true" : "false");
+  }
+  function themeEnd(resume) {
+    if (!themeOn) return;
+    themeOn = false; document.body.classList.remove("theme-on");
+    if (bgm) bgm.loop = themeLoop;
+    if (resume && themeBack) { soundWanted = true; try { bgm.currentTime = 0; } catch (e) {} startBgm(); }
+    else { soundWanted = themeBack; if (bgm) bgm.pause(); setBgmState("off"); }
+    themeLabel(); renderToggle();
+  }
+  function themeStart() {
+    if (!bgm) return;
+    themeBack = soundWanted && isSoundOn();
+    themeLoop = bgm.loop;
+    try { bgm.pause(); } catch (e) {}
+    document.querySelectorAll("video, audio").forEach(function (m) { if (m !== bgm && !m.muted && !m.paused) { try { m.pause(); } catch (e) {} } });
+    themeOn = true; document.body.classList.add("theme-on");
+    soundWanted = true; gestured = true; fullHoldingBgm = false;
+    ensureSrc(bgm);
+    bgm.loop = false;
+    try { bgm.currentTime = 0; } catch (e) {}
+    bgm.volume = 1; bgmStarted = true;
+    var p = bgm.play(); if (p && p.catch) p.catch(function () { themeEnd(false); });
+    setBgmState("playing"); themeLabel(); renderToggle();
+  }
+  function onTheme(e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); if (themeOn) themeEnd(true); else themeStart(); }
+  if (themeBtn) themeBtn.addEventListener("click", onTheme, true);
+  if (themeTitle) { themeTitle.setAttribute("role", "button"); themeTitle.setAttribute("tabindex", "0"); themeTitle.style.cursor = "pointer"; themeTitle.addEventListener("click", onTheme, true);
+    themeTitle.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") onTheme(e); }); }
+  if (bgm) bgm.addEventListener("ended", function () { if (themeOn) themeEnd(true); });
+  /* 音ボタンで止めたら、テーマ曲も止める（BGMには戻さない） */
+  [toggle, dockBtn].forEach(function (b) { if (b) b.addEventListener("click", function (e) {
+    if (!themeOn) return;
+    e.stopImmediatePropagation(); e.stopPropagation();
+    themeOn = false; document.body.classList.remove("theme-on"); if (bgm) bgm.loop = themeLoop;
+    setSoundWanted(false); themeLabel();
+  }, true); });
+  window.__hpTheme = { on: function () { return themeOn; }, start: themeStart, stop: function () { themeEnd(true); } };
+  themeLabel();
   function gateOn() { return document.documentElement.classList.contains("gate-on"); }
   /* 第32版：入口の「参加」「やっぱり参加する」から呼ぶ（押した操作の中で曲を始める） */
   window.__hpStartBgm = function () { setSoundWanted(true); };

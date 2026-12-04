@@ -43,6 +43,7 @@
     add("cd-badge", "NEW").setAttribute("aria-hidden", "true");
     var em = add("cd-emo", "", "img"); em.src = "assets/img/emoji/emo_party.webp"; em.alt = ""; em.setAttribute("aria-hidden", "true");
     add("cd-big", "今月のお届け");
+    add("cd-big-place", "海の入り口");  /* 第40版 17)：景色の名前は小さな添え字 */
     add("cd-ep", (ep.label || "") + (ep.title ? "「" + ep.title + "」" : ""));
     add("cd-play", "\u25B6").setAttribute("aria-hidden", "true");
     c.setAttribute("aria-label", "今月のお届け：" + (ep.label || "") + (ep.title || "") + "（押すと大きく開きます）");
@@ -301,6 +302,14 @@
     } else burst(W / 2, H * 0.3, SP ? 16 : 24, { far: 220 });
     /* おじさんが画面の端から飛んできて、あいさつ（B8）。開けるたびにお祝い（B9） */
     /* 第39版：絵だけ回し、台詞の文字は正立のまま。着地は画面の上の端で、本文に重ねない */
+    /* 第40版（係長の第39版検算②・意見19）：あいさつは、飛んでくる全身ではなく、画面の端から顔だけチラッと（約2秒・下の文字は読める・押せる） */
+    if (window.__fx40 && window.__fx40.peekFace) {
+      var pl = pick(GREET[id] || ["ようこそ！"]);
+      setTimeout(function () { window.__fx40.peekFace({ text: (first ? "" : "また来たね！ ") + pl, dur: 2000, y: Math.round(H * (SP ? 0.62 : 0.55)) }); }, d.first ? 500 : 150);
+      var allP = ["info", "sea", "fukugi", "garden", "goal"].every(function (k) { return seen[k]; });
+      if (allP && first) setTimeout(celebrateAll, 1400);
+      return;
+    }
     var w = SP ? 92 : 140, fromLeft = Math.random() < 0.5, from = fromLeft ? -w - 20 : W + 20;
     var x = fromLeft ? (SP ? 8 : 24) : (W - w - (SP ? 8 : 24));
     var y = SP ? 140 : 160;
@@ -349,36 +358,23 @@
       var cap = el("figcaption", "", fig); cap.textContent = it.cap;
     });
   }
-  album("ch-sea", [
-    { t: "photo", src: "episodes/001/media/district_hokubu_nl.jpg", alt: "沖縄の北部の風景", cap: "北部の町" },
-    { t: "photo", src: "episodes/001/media/district_chubu_nl.jpg", alt: "沖縄の中部の風景", cap: "中部の町" },
-    { t: "oji", src: IMG.wave, alt: "手をふるおじさん", cap: "おーい！" },
-    { t: "photo", src: "episodes/001/media/district_nanbu_nl.jpg", alt: "沖縄の南部の風景", cap: "南部の町" },
-    { t: "emo", k: "jinbei", cap: "ジンベエザメくん" }
-  ]);
-  album("ch-fukugi", [
-    { t: "video", src: "assets/slots/window.mp4", cap: "並木の窓から" },
-    { t: "oji", src: IMG.jump, alt: "ジャンプするおじさん", cap: "ぴょーん！" },
-    { t: "emo", k: "sanshin", cap: "三線で一曲" },
-    { t: "photo", src: "episodes/001/media/district_miyako_nl.jpg", alt: "宮古の風景", cap: "宮古の海" }
-  ]);
-  album("garden", [
-    { t: "oji", src: IMG.scatter, alt: "花をまくおじさん", cap: "花をどうぞ" },
-    { t: "emo", k: "hibiscus", cap: "にこにこハイビスカス" },
-    { t: "photo", src: "episodes/001/media/district_yaeyama_nl.jpg", alt: "八重山の風景", cap: "八重山の島" },
-    { t: "emo", k: "andagi", cap: "おやつにアンダギー" }
-  ]);
-  album("ch-goal", [
-    { t: "video", src: "assets/slots/insert.mp4", cap: "沖縄の空" },
-    { t: "emo", k: "shisa", cap: "シーサーがウインク" },
-    { t: "emo", k: "beniimo", cap: "紅いもで乾杯！" },
-    { t: "oji", src: IMG.wave, alt: "手をふるおじさん", cap: "待ってるよー！" }
-  ]);
-  album("pop-info", [
-    { t: "emo", k: "good", cap: "準備はばっちり！" },
-    { t: "oji", src: IMG.jump, alt: "ジャンプするおじさん", cap: "楽しみー！" },
-    { t: "emo", k: "party", cap: "研修会でお祝い" }
-  ]);
+  /* 第40版 13)：アルバムは月替わり（日本時間の月。カウントダウン・台詞と同じ）。同じ月の中は同じ中身 */
+  var ALB = window.__ALBUM40 || {}, ALB_IDS = { info: "pop-info", sea: "ch-sea", fukugi: "ch-fukugi", garden: "garden", goal: "ch-goal" };
+  function albMonth() { return new Date(Date.now() + 9 * 3600000).getUTCMonth() + 1; }
+  function albRender(m) {
+    var d = ALB[String(m)]; if (!d) return;
+    Object.keys(ALB_IDS).forEach(function (k) {
+      var ch = document.getElementById(ALB_IDS[k]); if (!ch || !d[k]) return;
+      var old = ch.querySelector(".fx-album"); if (old) old.remove();
+      album(ALB_IDS[k], d[k].items.map(function (it) { var o = {}; for (var q in it) o[q] = it[q]; if (it.img) o.src = IMG[it.img]; return o; }));
+      var box = ch.querySelector(".fx-album"); if (!box) return;
+      box.setAttribute("data-month", String(m));
+      var h = box.querySelector(".fx-album-h"); if (h) h.insertAdjacentHTML("beforeend", '<span class="fx-album-m">' + m + "月</span>");
+      var w = document.createElement("p"); w.className = "fx-album-word"; w.textContent = "「" + d[k].word + "」"; h.insertAdjacentElement("afterend", w);
+    });
+  }
+  albRender(albMonth());
+  window.__album40 = { month: albMonth, render: albRender, data: ALB };
   /* アルバムの動画は、ポップアップが開いている間だけ読みこんで流す（軽くするため） */
   function vids() {
     var open = body.classList.contains("pop-open");

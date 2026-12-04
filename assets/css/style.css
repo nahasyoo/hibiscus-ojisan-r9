@@ -3232,6 +3232,328 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
   }
 }
 
+/* ===== 第40版：スマホの第1画面を作り直し（やすさんの意見1〜11） =====
+   上から：題・日時・会場 → 開催までの数字 → 旅の入口カード → おじさんと吹き出し → おじさんが走る通り道。
+   どれも重ねない。太陽はおじさんの絵の枠の中だけ。 */
+@media (max-width: 899px) {
+  html body .hero { min-height: 100svh; }
+  html body .hero .hero-grid {
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    min-height: 100svh; box-sizing: border-box;
+    padding: 94px 16px 74px !important; gap: 0 !important;
+    grid-template-areas: none !important;
+  }
+  html body .hero .event { display: contents !important; }
+  html body .hero .event-name { order: 1; margin: 0 !important; font-size: clamp(17px, 5vw, 22px) !important; line-height: 1.35 !important; }
+  html body .hero .meta-date { order: 2; margin: 6px 0 0 !important; font-size: clamp(16px, 4.6vw, 20px) !important; line-height: 1.35 !important; }
+  html body .hero .meta-date .md-small { font-size: 13px !important; display: block; }
+  html body .hero .meta-date .md-big { font-size: inherit !important; }
+  html body .hero .meta-date .nw { display: inline-block; white-space: nowrap; }
+  html body .hero .meta-venue { order: 3; margin: 4px 0 0 !important; font-size: clamp(16px, 4.6vw, 20px) !important; line-height: 1.3 !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+  html body .hero .meta-venue .mv-small { font-size: 13px !important; }
+  html body .hero .oji-ticker { display: none !important; }
+  /* 9) 開いた瞬間に残り日数が見える：会場のすぐ下へ */
+  html body .hero .sea-zone { order: 4; position: relative !important; grid-area: auto !important; margin: 10px 0 0 !important; padding: 0 !important; z-index: 6; }
+  html body .hero .sea-zone .oj-window { display: none !important; }
+  html body .hero .countdown { margin: 0 !important; position: relative !important; inset: auto !important; transform: none !important; }
+  html body .hero .count-head { margin: 0 0 2px !important; }
+  html body .hero .count-label { font-size: 14px !important; }
+  html body .hero .count-num { font-size: clamp(25px, 8.4vw, 38px) !important; line-height: 1.05 !important; letter-spacing: 0 !important; }
+  html body .hero .count-grid { display: grid !important; grid-template-columns: 1.35fr 1fr 1fr 1fr !important; gap: 0 4px !important; padding: 2px 10px 6px !important; }
+  html body .hero .count-cell { min-width: 0 !important; text-align: center !important; }
+  html body .hero .sea-zone .deco, html body .hero .stage .deco { display: none !important; }
+  html body .hero .count-unit { font-size: 14px !important; }
+  /* 2) 入口カード：全部が画面の中に収まる */
+  html body .hero .cards-strip { order: 5; display: block !important; margin: 12px 0 0 !important; position: relative !important; z-index: 6; width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
+  html body .hero .cs-lead { display: flex !important; margin: 0 0 6px !important; font-size: 14px !important; }
+  html body .hero .cs-list { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; max-width: 100% !important; overflow: visible !important; }
+  html body .hero .cs-list > li { min-width: 0 !important; display: block; }
+  html body .hero .cs-list > li:has(.card-sea) { grid-column: 1 / -1 !important; order: -1; }
+  html body .hero .cs-list .card { width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
+  html body .hero .cs-list .card:not(.card-sea) { height: 52px !important; min-height: 48px !important; padding: 3px !important; display: flex !important; align-items: center !important; justify-content: center !important; overflow: hidden !important; }
+  /* 10) 写真の上の文字に、控えめな半透明の下じき */
+  html body .hero .cs-list .card:not(.card-sea) .cd-t {
+    display: inline-block; max-width: 100%; box-sizing: border-box; padding: 1px 5px !important; border-radius: 6px;
+    background: rgba(30, 6, 44, 0.48); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6);
+    font-size: clamp(10.5px, 3.1vw, 13px) !important; letter-spacing: -0.03em !important; white-space: nowrap; overflow: hidden; text-overflow: clip;
+  }
+  html body .hero .card.card-sea { height: auto !important; min-height: 96px !important; }
+  html body .hero .card-sea .cd-ep { background: rgba(30, 6, 44, 0.42); border-radius: 6px; padding: 0 5px; }
+  /* おじさんと吹き出し：横にならべ、重ねない。太陽はおじさんの絵の枠の中だけ */
+  html body .hero .stage {
+    order: 6; position: relative !important; display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important; grid-template-rows: auto !important; align-items: center !important;
+    column-gap: 18px !important; width: 100% !important; max-width: 100% !important; margin: 12px 0 0 !important; padding: 0 !important;
+    justify-self: stretch !important; align-self: stretch !important; overflow: visible !important; z-index: 5;
+  }
+  html body .hero .stage::before, html body .hero .stage::after { display: none !important; }
+  html body .hero .stage .bubble {
+    grid-column: 1 !important; grid-row: 1 !important; position: relative !important; inset: auto !important;
+    width: auto !important; min-width: 0 !important; max-width: 100% !important; justify-self: stretch !important; align-self: center !important;
+    margin: 0 !important; transform-origin: 100% 50% !important; font-size: 15px !important; line-height: 1.45 !important;
+  }
+  html body .hero .stage .oji-pic {
+    grid-column: 2 !important; grid-row: 1 !important; position: relative !important; display: block !important;
+    width: min(44vw, 190px); aspect-ratio: 292 / 302; border-radius: 50%;
+    background: radial-gradient(circle at 50% 55%, rgba(255, 233, 120, 0.95) 0 38%, rgba(255, 196, 60, 0.75) 52%, rgba(255, 160, 40, 0) 70%);
+  }
+  html body .hero .stage #ojisan { position: relative !important; inset: auto !important; width: 100% !important; height: 100% !important; max-width: none !important; object-fit: contain; margin: 0 !important; transform: none !important; }
+  html body .hero .tap-tip, html body .hero .tap-finger { display: none !important; }
+  /* 3) おじさんが走る通り道（メイン項目の外） */
+  html body .hero .run-lane { order: 7; position: relative; height: 84px; margin: 8px -16px 0; overflow: hidden; pointer-events: none; }
+  html body .hero .run-lane .fx-bud { pointer-events: auto; }
+  /* 7) 下の固定ボタンは、カウントダウンにかからない（hero の下の余白に置く） */
+  html body .hero .hero-toc { bottom: 10px !important; }
+  /* 8) 音ボタンは右上。題との間をあける（padding-top で確保） */
+  html body #sound-toggle { top: 10px !important; right: 10px !important; }
+  html body .sound-hint { top: 52px !important; }
+  /* 4) メイン画面の動画は、文字が読める薄さで */
+  html body .hero .hero-bg { opacity: 0.24 !important; }
+  /* 11) 上に浮く丸い粒は、少なく・花びらの形に */
+  html body .fx37-sky .fx-spark { width: 9px !important; height: 13px !important; border-radius: 80% 0 80% 0 !important; background: rgba(255, 150, 190, 0.75) !important; box-shadow: none !important; }
+  html body .fx37-sky .fx-spark:nth-child(n+6) { display: none !important; }
+}
+@media (max-width: 899px) {
+  html body .hero .hero-grid > *, html body .hero .event > * { flex-shrink: 0 !important; }
+  html body .hero .stage #ojisan { position: absolute !important; inset: 0 !important; }
+  html body .hero .sea-zone { margin-top: 16px !important; }
+  html body .hero .deco { display: none !important; }
+  /* 7) 下のボタン（第1回を見る／お届け一覧）は、上に重ねず、いちばん下に並べる */
+  html body .hero { height: auto !important; min-height: 0 !important; }
+  html body .hero .hero-grid { padding-bottom: 4px !important; }
+  html body .hero .hero-toc { position: relative !important; inset: auto !important; bottom: auto !important; left: auto !important; right: auto !important; transform: none !important; margin: 4px auto 14px !important; display: flex !important; justify-content: center; }
+}
+@media (max-width: 899px) and (max-height: 699px) {
+  html body .hero .hero-grid { padding-bottom: 16px !important; }
+  html body .hero .card.card-sea { min-height: 64px !important; }
+  html body .hero .stage .oji-pic { width: min(38vw, 150px); }
+  html body .hero .run-lane { height: 76px; }
+}
+
+/* 第40版 6)：吹き出しのしっぽは、話しているおじさんを向く（fx40.js が data-tail と --tp を決める） */
+html body [data-tail]::after {
+  content: "" !important; position: absolute !important; display: block !important;
+  width: 18px !important; height: 18px !important; margin: 0 !important;
+  transform: rotate(45deg) !important; border-radius: 3px !important; box-shadow: none !important; z-index: 0 !important;
+}
+html body [data-tail="r"]::after { right: calc(var(--to, 9px) * -1) !important; left: auto !important; top: calc(var(--tp, 50%) - 9px) !important; bottom: auto !important; }
+html body [data-tail="l"]::after { left: calc(var(--to, 9px) * -1) !important; right: auto !important; top: calc(var(--tp, 50%) - 9px) !important; bottom: auto !important; }
+html body [data-tail="b"]::after { bottom: calc(var(--to, 9px) * -1) !important; top: auto !important; left: calc(var(--tp, 50%) - 9px) !important; right: auto !important; }
+html body [data-tail="t"]::after { top: calc(var(--to, 9px) * -1) !important; bottom: auto !important; left: calc(var(--tp, 50%) - 9px) !important; right: auto !important; }
+html body .bubble.bs-cloud[data-tail]::after { border-radius: 50% !important; width: 14px !important; height: 14px !important; }
+.oj-bub { translate: calc(var(--bx, 0px) + var(--sx, 0px)) var(--by, 0px) !important; }
+/* fx-say（飛ぶおじさんの小さな吹き出し）にも、しっぽの土台 */
+.fx-say::after, .lane-say::after { content: ""; position: absolute; background: inherit; }
+/* 3) 通り道を走るおじさん */
+.run-lane .lane-runner { position: absolute; left: 0; bottom: 3px; display: flex; align-items: center; gap: 14px; will-change: transform; }
+.run-lane .lane-runner img { display: block; width: auto; filter: drop-shadow(0 4px 6px rgba(43,8,64,.35)); }
+.run-lane .lane-say { position: relative; white-space: nowrap; padding: 6px 12px; border-radius: 16px; background: #fffbe6; color: #7a1c46; border: 2px solid #ffd36b; font: 700 15px/1.3 var(--readable, sans-serif); }
+.run-lane .fx-bud { position: absolute; }
+.run-lane .fx-emo { position: absolute; }
+.run-lane .fx-budpop { bottom: auto !important; top: -4px !important; width: 60px !important; }
+.run-lane .fx-budpop > img { width: 52px !important; }
+.run-lane .fx-budpop .fx-say { display: none !important; }
+@media (min-width: 900px) { .run-lane { display: none !important; } }
+/* 12) テーマ曲ボタン */
+.er-title[role="button"] { cursor: pointer; }
+body.theme-on .er-sound { background: #fff3b0; color: #2b0840; }
+/* 13) アルバムの月と一言 */
+.fx-album-m { margin-left: .5em; font-size: .8em; color: #c2185b; font-weight: 700; }
+.fx-album-word { margin: 2px 0 8px; font-weight: 700; color: #5a1a3c; font-size: 1rem; line-height: 1.5; }
+
+/* ===== 第40版 14)15)：スマホのメイン画面は1画面に収める。「お届け一覧」もメイン項目（ポップアップで開く） ===== */
+.card.card-list { background: linear-gradient(rgba(30,6,44,.25), rgba(30,6,44,.55)), url("../../episodes/001/media/poster_nc.webp") center / cover no-repeat; }
+@media (max-width: 899px) {
+  html body .hero { display: flex !important; flex-direction: column !important; height: 100svh !important; min-height: 0 !important; max-height: none !important; overflow: hidden !important; padding: 0 !important; }
+  html body .hero .hero-grid { flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; padding: 58px 14px 0 !important; gap: 0 !important; overflow: visible !important; }
+  html body .hero .hero-toc { flex: 0 0 auto !important; margin: 6px auto 10px !important; }
+  html body .hero .event-name { font-size: clamp(17px, 5.4vw, 23px) !important; line-height: 1.25 !important; margin: 0 !important; }
+  html body .hero .meta-date { margin: 4px 0 0 !important; font-size: clamp(14px, 4.2vw, 18px) !important; line-height: 1.3 !important; }
+  html body .hero .meta-venue { margin: 2px 0 0 !important; }
+  html body .hero .sea-zone { margin-top: 8px !important; }
+  html body .hero .cards-strip { order: 5; margin: 8px 0 0 !important; }
+  html body .hero .cards-strip .cs-lead { margin: 0 0 4px !important; font-size: 13px !important; }
+  html body .hero .cs-list { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
+  html body .hero .cs-list li:has(.card-sea) { grid-column: 1 / span 3 !important; grid-row: 1 !important; }
+  html body .hero .cs-list li:has(.card-list) { grid-column: 4 !important; grid-row: 1 !important; display: block !important; }
+  html body .hero .cs-list li:has(.card-list) .card { height: 100% !important; min-height: 0 !important; display: flex !important; flex-direction: column; justify-content: flex-end; align-items: center; padding: 4px !important; }
+  html body .hero .card-list .cd-no, html body .hero .card-list .cd-s { display: none !important; }
+  html body .hero .card-list .cd-t { font-size: 12px !important; line-height: 1.25 !important; text-align: center; white-space: normal !important; }
+  html body .hero .card-list::before { content: "☰"; display: block; color: #fff; font-size: 20px; line-height: 1; margin-bottom: auto; margin-top: 6px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  html body .hero .stage { flex: 1 1 0 !important; min-height: 0 !important; margin: 6px 0 0 !important; align-items: stretch !important; }
+  html body .hero .stage .oji-pic { width: auto !important; height: 100% !important; max-width: 44vw !important; max-height: 210px !important; aspect-ratio: 292 / 302; align-self: center !important; }
+  html body .hero .stage .bubble { align-self: center !important; max-height: 100% !important; }
+  html body .hero .run-lane { flex: 0 1 60px !important; height: auto !important; min-height: 0 !important; margin: 2px -14px 0 !important; }
+}
+@media (max-width: 899px) and (max-height: 699px) {
+  html body .hero .hero-grid { padding-top: 54px !important; }
+  html body .hero .cards-strip .cs-lead { display: none !important; }
+  html body .hero .count-label { font-size: 12px !important; }
+  html body .hero .run-lane { flex-basis: 40px !important; }
+}
+@media (max-width: 899px) and (min-height: 800px) { html body .hero .hero-grid { padding-top: 76px !important; } }
+@media (max-width: 899px) {
+  /* 8)14) 音ボタンは右上に小さく。題名と重ならない高さ */
+  html body #sound-toggle { top: 8px !important; right: 8px !important; height: 40px !important; min-height: 0 !important; width: auto !important; padding: 0 12px 0 6px !important; font-size: 14px !important; }
+  html body #sound-toggle svg, html body #sound-toggle .st-icon { width: 26px !important; height: 26px !important; }
+  html body .hero .sea-zone { margin-top: 14px !important; }
+  html body .hero .card-list::after { display: none !important; }
+  html body .hero .card-list .cd-t { font-size: 11px !important; letter-spacing: -0.02em; white-space: nowrap !important; padding: 1px 4px !important; }
+}
+@media (max-width: 359px) {
+  html body #sound-toggle .st-cap { display: none !important; }
+  html body #sound-toggle { padding: 0 7px !important; }
+  html body .hero .cs-list .card .cd-t { font-size: 10.5px !important; letter-spacing: -0.04em; }
+}
+/* 16) 会場名の横の「ホテルを見る」ボタン（見た目は小さく、押せる範囲は44px以上） */
+.event .meta-venue a.mv-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 2px; margin-left: 8px; text-decoration: none; color: #2b0840; vertical-align: middle; }
+.event .meta-venue .mv-btn-in { display: inline-block; padding: 5px 11px; border-radius: 999px; background: #fff3c4; border: 1.5px solid #ffd36b; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 6px rgba(43,8,64,.25); }
+.event .meta-venue a.mv-btn:hover .mv-btn-in, .event .meta-venue a.mv-btn:focus-visible .mv-btn-in { background: #fff; }
+.event .meta-venue a.mv-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; border-radius: 999px; }
+@media (max-width: 899px) {
+  html body .hero .meta-venue { flex-wrap: nowrap !important; gap: 0 6px !important; min-height: 44px; }
+  html body .hero .meta-venue a.mv-link { min-height: 0 !important; font-size: clamp(13px, 4.3vw, 19px) !important; }
+  html body .hero .meta-venue a.mv-link::after { display: none !important; }
+  html body .hero .meta-venue a.mv-btn { margin-left: auto !important; flex: 0 0 auto; }
+  html body .hero .meta-venue .mv-btn-in { font-size: 12px; padding: 5px 9px; }
+}
+@media (max-width: 899px) {
+  /* 15) 下のボタンは、どの幅でも「第1回を見る」「お届け一覧」の2つ（お届け一覧はポップアップで開く） */
+  html body .hero-toc .toc-trip { display: none !important; }
+  html body .hero-toc a.toc-more { display: inline-flex !important; }
+}
+/* 17) カードの名前は中身の名前、景色の名前は小さな添え字 */
+.card .cd-place { display: block; font-size: 0.72em; font-weight: 600; line-height: 1.2; opacity: 0.95; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.75); margin-top: 2px; }
+.card-sea .cd-place { display: none !important; }
+.card-sea .cd-big-place { display: inline-block; margin-left: .5em; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.75); vertical-align: middle; }
+.ch-step .ch-place { font-size: 0.78em; font-weight: 600; opacity: .85; margin-left: .2em; }
+@media (max-width: 899px) {
+  html body .hero .cs-list .card:not(.card-sea):not(.card-list) { display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important; padding: 3px 3px 4px !important; }
+  html body .hero .cs-list .card:not(.card-sea):not(.card-list) .cd-place { display: block !important; font-size: 9.5px !important; margin-top: 1px !important; white-space: nowrap; }
+  html body .hero .card-list .cd-place { display: none !important; }
+  html body .hero .card-sea .cd-big-place { font-size: 11px; }
+}
+@media (min-width: 900px) {
+  /* 15) PCも「お届け一覧」は今月のお届けの横（1行ふえない） */
+  html body .hero .cs-list li:has(.card-sea) { grid-column: 1 / span 3 !important; grid-row: 1 !important; }
+  html body .hero .cs-list li:has(.card-list) { grid-column: 4 !important; grid-row: 1 !important; }
+  html body .hero .cs-list li:has(.card-list) .card { height: 100% !important; display: flex !important; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; }
+  html body .hero .card-list .cd-no, html body .hero .card-list .cd-place { display: none !important; }
+  html body .hero .card-list::before { content: "☰"; display: block; color: #fff; font-size: 28px; line-height: 1; margin: 10px 0 auto; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  html body .hero .card-list::after { display: none !important; }
+}
+@media (min-width: 900px) {
+  /* 7) PC：下の「第1回を見る／お届け一覧」をカウントダウンに重ねない（カウントダウンの下に並べる）。カードは重ならない */
+  html body .hero { height: auto !important; min-height: 100vh !important; }
+  html body .hero .hero-grid { height: auto !important; min-height: 0 !important; }
+  html body .hero .sea-zone { margin-top: 10px !important; padding-bottom: 0 !important; }
+  html body .hero .hero-toc { position: relative !important; inset: auto !important; top: auto !important; bottom: auto !important; margin: 6px auto 18px !important; justify-content: center; }
+}
+@media (min-width: 900px) and (max-height: 820px) {
+  html body .hero .card.card-sea { min-height: 112px !important; height: 112px !important; }
+  html body .hero .cards-strip { margin-top: 8px !important; }
+}
+
+/* ===== 第40版 18)：吹き出しを全部かわいらしく統一（形の種類は残す。白一色・黄色い縁だけの淡白な形をなくす） ===== */
+html body .bubble:not(.bs-jag):not(.bs-cloud):not(.bs-flower):not(.bs-heart),
+html body .fx-say, html body .run-lane .lane-say {
+  background: linear-gradient(180deg, #fffdf7 0%, #ffeef5 100%) !important;
+  border: 3px solid #ff9ec4 !important;
+  outline: 2px dashed rgba(255, 120, 170, 0.45); outline-offset: -8px;
+  color: #7a1c46;
+}
+html body .bubble:not(.bs-jag):not(.bs-cloud):not(.bs-flower):not(.bs-heart)::after,
+html body .fx-say::after, html body .run-lane .lane-say::after { background: #ff9ec4 !important; }
+html body .bubble:not(.bs-jag):not(.bs-cloud):not(.bs-flower):not(.bs-heart) > p::before,
+html body .fx-say::before, html body .run-lane .lane-say::before {
+  content: "\273F"; position: absolute; left: -0.55rem; top: -0.95rem; color: #ff5f95; font-size: 17px; line-height: 1;
+  text-shadow: 0 1px 0 #fff, 0 0 3px #fff; pointer-events: none;
+}
+html body .fx-say, html body .run-lane .lane-say { position: absolute; }
+html body .run-lane .lane-say { position: relative; }
+html body .fx-say { border-radius: 1.3rem !important; }
+html body .run-lane .lane-say { border-radius: 18px !important; padding: 6px 12px !important; }
+/* 雲・花・ギザギザの縁にも、桃色の細い縁取りを足してそろえる */
+html body .bubble.bs-flower::before { background: linear-gradient(180deg, #fff8fb, #ffe1ee) !important; }
+html body .bubble.bs-flower::after { background: #ffe1ee !important; }
+html body .bubble.bs-cloud::before { background: linear-gradient(180deg, #f7fcff, #dff1ff) !important; }
+html body .bubble.bs-cloud::after { background: #dff1ff !important; }
+/* 形ごとの小さな飾り（ギザギザ＝星、雲＝音符、花＝花）。ハートは元からハート付き */
+html body .bubble.bs-jag > p::before, html body .bubble.bs-cloud > p::before, html body .bubble.bs-flower > p::before {
+  position: absolute; left: -0.6rem; top: -1rem; font-size: 17px; line-height: 1; pointer-events: none; text-shadow: 0 1px 0 #fff, 0 0 3px #fff;
+}
+html body .bubble.bs-jag > p::before { content: "\2605"; color: #ff9f1a; }
+html body .bubble.bs-cloud > p::before { content: "\266A"; color: #3d8bfd; }
+html body .bubble.bs-flower > p::before { content: "\273F"; color: #ff5f95; }
+/* 14) スマホ：吹き出しの書き出しの一言は、途中で折り返さない大きさに */
+@media (max-width: 899px) {
+  html body .stage .bubble .bl-lead { font-size: clamp(15px, 4.6vw, 19px) !important; word-break: keep-all; overflow-wrap: anywhere; }
+  html body .sound-hint { display: none !important; }
+  html body #sound-toggle.is-off { animation: st-nudge 2.4s ease-in-out 3; }
+}
+@keyframes st-nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { html body .fx-say::before { animation: none; } }
+@media (max-width: 899px) {
+  /* 5) 吹き出しの形（ギザギザ・雲）のはみ出しと、おじさんの弾み（7px）を見こして、すき間を広く */
+  html body .hero .stage { column-gap: 30px !important; margin-top: 16px !important; }
+  html body .hero .stage .oji-pic { max-height: calc(100% - 8px) !important; }
+}
+@media (max-width: 899px) {
+  /* 14) 長い台詞でも、おじさんの場所（.stage）は広がらない。吹き出しの文字が小さくなって収まる */
+  html body .hero .stage { grid-template-rows: 100% !important; }
+  html body .hero .stage .bubble { max-height: 100% !important; overflow: hidden !important; }
+  html body .hero .stage .oji-pic { max-height: 100% !important; }
+}
+.oj-bub { translate: calc(var(--bx, 0px) + var(--sx, 0px)) calc(var(--by, 0px) + var(--sy, 0px)) !important; }
+@media (max-width: 899px) { html body .hero .count-num { line-height: 1 !important; } html body .hero .count-unit { display: block; margin-top: 3px !important; line-height: 1.1 !important; } }
+/* 3) 第1画面のおじさんの登場は、自分の枠の中で（ふわっと大きくなる）。カウントダウン・カードに飛びこまない */
+@keyframes oji-in40 { 0% { opacity: 0; transform: scale(.82); } 60% { opacity: 1; transform: scale(1.0); } 80% { transform: scale(.98); } 100% { opacity: 1; transform: scale(1); } }
+html body .stage.v35-enter #ojisan.ojisan.oji-illust { animation: oji-in40 0.9s cubic-bezier(.2, 1.2, .4, 1) both !important; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) { html body .stage.v35-enter #ojisan.ojisan.oji-illust { animation: none !important; } }
+@media (min-width: 900px) {
+  /* 5) PC：吹き出しは題名から少し離し、おじさんの体には重ねない */
+  html body .hero .stage .bubble { translate: 22px 0; }
+}
+@media (max-width: 899px) { html body .hero .stage { margin-top: 24px !important; } }
+@media (max-width: 899px) and (max-height: 699px) {
+  /* 14) 低い画面（320×640など）：通り道は出さず、おじさんと吹き出しの場所を広く。「タップで次へ」は省く（タップで次へは同じく動く） */
+  html body .hero .run-lane { display: none !important; }
+  html body .hero .stage .bubble .bub-meta { display: none !important; }
+  html body .hero .stage { margin-top: 18px !important; }
+}
+/* 19) 顔だけチラッと（約2秒）。押しても下の項目に届く */
+.face-peek { position: fixed; left: 0; z-index: 9000; pointer-events: none !important; will-change: transform; }
+.face-peek img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(43,8,64,.4)); }
+.face-peek .peek-say { position: absolute; top: -34px; white-space: nowrap; padding: 5px 11px; border-radius: 16px; font: 700 14px/1.3 var(--readable, sans-serif); color: #7a1c46;
+  background: linear-gradient(180deg, #fffdf7, #ffeef5); border: 3px solid #ff9ec4; outline: 2px dashed rgba(255,120,170,.45); outline-offset: -8px; pointer-events: none; }
+.face-peek .peek-say::after { content: ""; position: absolute; background: #ff9ec4; }
+.face-peek .peek-say::before { content: "\273F"; position: absolute; left: -.55rem; top: -.95rem; color: #ff5f95; font-size: 16px; text-shadow: 0 1px 0 #fff, 0 0 3px #fff; }
+.face-peek.fp-l .peek-say { left: 70%; }
+.face-peek.fp-r .peek-say { right: 70%; }
+@media (prefers-reduced-motion: reduce) { .face-peek { display: none !important; } }
+/* 第40版（意見20）：作り手の表示は「沖縄県農業委員会女性協議会」。リンクにしない（文字だけ）。長い名前でも、せまい画面で折り返して、音ボタンにかからない */
+html body .brand { cursor: default; }
+html body .brand .brand-name { overflow-wrap: anywhere; }
+@media (max-width: 899px) {
+  html body .brand { max-width: calc(100vw - 150px) !important; line-height: 1.2 !important; align-items: center !important; }
+}
+@media (max-width: 359px) {
+  html body .brand { max-width: calc(100vw - 80px) !important; font-size: 12px !important; }
+}
+@media (min-width: 900px) {
+  /* 5) PC：長い台詞でも、吹き出しは題名の側へ広がらない（幅を決めて、行を増やす） */
+  html body .hero .stage .bubble { max-width: 170px !important; translate: 22px 0 !important; }
+}
+@media (min-width: 900px) {
+  /* 係長① PC：第1画面のつぼみは吹き出しにかかるので出さない */
+  html body .hero .fx-bud { display: none !important; }
+}
+/* 第40版 21)：日時2行の「日」を縦にそろえる（かたまりは中央のまま、中は左揃え） */
+html body .dpair { display: inline-flex !important; flex-direction: column !important; align-items: flex-start !important; text-align: left !important; vertical-align: top; }
+html body .dpair > .dl1, html body .dpair > .dl2 { display: block !important; margin-left: 0 !important; padding-left: 0 !important; text-indent: 0 !important; }
+html body .dpad { visibility: hidden; }
+html body .dpad { display: inline-block; white-space: nowrap; overflow: hidden; vertical-align: top; }
+
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
 html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -3264,6 +3586,6 @@ html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html.sp .card:active { transform: scale(.95); }
   html.sp .fx-bud:active { transform: scale(.9); }
 }
-/* 第37版 スマホ版：左上の「沖縄県農業会議」も押せる高さ44px以上（見た目の位置は変えない） */
+/* 第37版 スマホ版：左上の作り手表示も押せる高さ44px以上（見た目の位置は変えない） */
 html.sp .brand { padding-top: 9px !important; padding-bottom: 9px !important; margin-top: -9px !important; margin-bottom: -9px !important; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
 @media (max-width: 599px) and (max-height: 699px) { html.sp .countdown { margin-top: 12px !important; } }

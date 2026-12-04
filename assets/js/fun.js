@@ -199,6 +199,13 @@
         if (!vs.textContent) vs.textContent = "会場";
         v.appendChild(vs);
         v.appendChild(vb);
+        /* 第40版 16)：リンクだと分かりにくいので、会場名の横に「ホテルを見る」の小さなボタン（押せる大きさ44px以上・行き先は同じ） */
+        if (c.venueUrl) {
+          var vbtn = document.createElement("a"); vbtn.className = "mv-btn"; vbtn.href = c.venueUrl; vbtn.target = "_blank"; vbtn.rel = "noopener";
+          vbtn.setAttribute("aria-label", "ホテルを見る：" + vn + "の公式サイト（新しいタブで開きます）");
+          vbtn.innerHTML = '<span class="mv-btn-in">ホテルを見る<span aria-hidden="true"> ↗</span></span>';
+          v.appendChild(vbtn);
+        }
       }
     }
     /* 第4章のゴールの標識（日程・会場は第1画面と同じ値・同じスイッチ） */
@@ -411,7 +418,7 @@
   /* ---------- 動画スロット（hp-config.js の HP_SLOTS） ---------- */
   var SL = window.HP_SLOTS || {};
   var liteNow = (function () {
-    try { if (window.matchMedia("(max-width: 768px)").matches) return true; } catch (e) {}
+    /* 第40版：スマホでもメイン画面におじさん動画を薄く流す（スマホ版は軽い版に置きかえ済み）。通信を減らす設定・遅い回線のときだけ止める */
     var c = navigator.connection;
     return !!(c && (c.saveData || /^(slow-2g|2g|3g)$/.test(String(c.effectiveType || ""))));
   })();
@@ -462,6 +469,8 @@
     var ctx = cv.getContext("2d");
     var W = 0, H = 0, dpr = 1, ps = [], running = false, raf = 0;
     var COLORS = ["#ff2d55", "#ff5a3c", "#ff8fb1", "#ffb627", "#e5173f"];
+    /* 第40版 11)：スマホではオレンジの丸い粒がゴミに見えたので、ピンクの花びらだけ・数を減らす */
+    var PINK = ["#ff8fb1", "#ff6f9a", "#ffb3c9"];
     function size() {
       var r = cv.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -474,12 +483,12 @@
         x: Math.random() * W, y: initial ? Math.random() * H : -30,
         s: 9 + Math.random() * 16, vy: 0.5 + Math.random() * 1.1, vx: -0.3 + Math.random() * 0.9,
         r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.05, sw: Math.random() * 6.28,
-        c: COLORS[Math.floor(Math.random() * COLORS.length)]
+        c: (W < 900 ? PINK : COLORS)[Math.floor(Math.random() * (W < 900 ? PINK : COLORS).length)]
       };
     }
     function init() {
       size();
-      var n = W < 600 ? 16 : 30;
+      var n = W < 600 ? 7 : (W < 900 ? 10 : 30);
       ps = [];
       for (var i = 0; i < n; i++) ps.push(mk(true));
     }
@@ -511,7 +520,9 @@
         ctx.fillStyle = p.c;
         var near = false;
         for (var q = 0; q < rects.length; q++) { var R = rects[q]; if (p.x > R[0] && p.x < R[2] && p.y > R[1] && p.y < R[3]) { near = true; break; } }
-        p.a = (p.a == null ? 1 : p.a) + ((near ? 0.12 : 1) - (p.a == null ? 1 : p.a)) * 0.12;
+        var amax = W < 900 ? 0.8 : 1;
+        p.a = (p.a == null ? amax : p.a) + ((near ? 0.12 : amax) - (p.a == null ? amax : p.a)) * 0.12;
+        if (W < 900) ctx.scale(0.62, 1.15);
         ctx.globalAlpha = p.a;
         ctx.beginPath();
         ctx.moveTo(0, -p.s);

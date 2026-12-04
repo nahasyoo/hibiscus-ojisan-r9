@@ -304,12 +304,16 @@
   /* 何もしなくても、見えている吹き出しは数秒ごとに次へ */
   setInterval(function () {
     if (document.hidden) return;
-    talkers.forEach(function (t) {
-      var key = phase() + conditionKeys().days + conditionKeys().tod + Math.floor((Date.now() + 9 * 3600000) / DAY);
-      if (key !== t.key) { t.next(); return; } /* 第38版：開催前／中／後が切り替わったら、前の台詞を残さずすぐ替える */
-      if (Date.now() - t.last > (t.dur || 4500) && visible(t.watch)) t.next();
+    /* 第40版（係長の第39版検算③）：1つの吹き出しでつまずいても、ほかの吹き出し（第1画面）はすぐ替える。切り替わりは 200ms ごとに見る */
+    var key = phase() + conditionKeys().days + conditionKeys().tod + Math.floor((Date.now() + 9 * 3600000) / DAY);
+    var hero = talkers.filter(function (t) { return t.ch === "hero"; }), rest = talkers.filter(function (t) { return t.ch !== "hero"; });
+    hero.concat(rest).forEach(function (t) {
+      try {
+        if (key !== t.key) { t.next(); return; } /* 第38版：開催前／中／後が切り替わったら、前の台詞を残さずすぐ替える */
+        if (Date.now() - t.last > (t.dur || 4500) && visible(t.watch)) t.next();
+      } catch (e) {}
     });
-  }, 400);
+  }, 200);
   window.addEventListener("resize", function () { talkers.forEach(clamp); });
   /* 第37版：ポップアップが開いたら（開く動きで大きさが変わるので）、動きのあとにも吹き出しの位置を画面の中に直す */
   window.addEventListener("oji:popopen", function () {

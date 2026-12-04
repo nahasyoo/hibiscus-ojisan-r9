@@ -1,0 +1,227 @@
+/* 第40版：スマホの第1画面で、おじさんの動き・吹き出しをメイン項目に重ねない（やすさんの意見3・5・6）
+   ・スマホ（幅899px以下）では、飛ぶ動きを「通り道（.run-lane）」を横に走り抜ける動きにかえる
+   ・つぼみ・絵文字も通り道の中だけ
+   ・吹き出しのしっぽは、いつも話しているおじさん（口元）を向く。吹き出しがおじさんに重なっていたら横へずらす */
+(function () {
+  "use strict";
+  var html = document.documentElement, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function mob() { return window.innerWidth <= 899; }
+  var hero = document.getElementById("hero"), grid = hero && hero.querySelector(".hero-grid");
+  var lane = null;
+  if (grid) { lane = document.createElement("div"); lane.className = "run-lane"; lane.setAttribute("aria-hidden", "true"); grid.appendChild(lane); }
+  var RUN = "assets/img/oji_illust_run.webp";
+  var jump = document.querySelector('link[rel=preload][href*="oji_jump"]');
+  var LINES = ["いってきまーす！", "走るよー！", "沖縄まで、ひとっ走り！", "待っててねー！", "はいさーい！"];
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  var running = false;
+  function run(done) {
+    done = done || function () {};
+    if (!lane || running || reduce) { done(); return; }
+    var lr = lane.getBoundingClientRect();
+    if (lr.bottom < 0 || lr.top > innerHeight || lr.height < 20) { done(); return; }
+    running = true;
+    var h = lr.height - 6, W = lr.width;
+    var r = document.createElement("span"); r.className = "lane-runner";
+    var im = document.createElement("img"); im.src = (window.__fx37 && window.__fx37.runSrc) || RUN; im.alt = ""; im.style.height = h + "px"; r.appendChild(im);
+    var s = document.createElement("span"); s.className = "lane-say"; s.textContent = pick(LINES); r.appendChild(s);
+    var fs = Math.max(10, Math.min(15, Math.floor(h * 0.36))); s.style.fontSize = fs + "px"; if (h < 50) { s.style.padding = "3px 9px"; }
+    lane.appendChild(r);
+    var w = h * 313 / 440 + 150;
+    var a = r.animate([
+      { transform: "translateX(" + (-w) + "px)" },
+      { transform: "translateX(" + (W + 10) + "px)" }
+    ], { duration: 5200, easing: "linear" });
+    im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
+    a.id = "fx-lane-run";
+    a.onfinish = function () { r.remove(); running = false; done(); };
+  }
+  window.__fx40 = { run: run };
+  /* fx37 の大きな動き（のぞく・横切る・くるくる）を、スマホでは通り道を走る動きにかえる */
+  function hookMoves() {
+    var M = window.__fx37 && window.__fx37.moves;
+    if (!M || M._fx40) return !!M;
+    M._fx40 = true;
+    Object.keys(M).forEach(function (k) {
+      if (typeof M[k] !== "function") return;
+      var orig = M[k];
+      M[k] = function (done) {
+        if (mob()) return run(done);
+        /* PC（第40版・係長②）：本文の上を全身で横切らない。画面の端から顔だけチラッと（約2秒・下は押せる） */
+        var f = window.__fx40 && window.__fx40.peekFace && window.__fx40.peekFace({});
+        setTimeout(function () { if (typeof done === "function") done(); }, f ? 2200 : 50);
+      };
+    });
+    return true;
+  }
+  if (!hookMoves()) document.addEventListener("DOMContentLoaded", hookMoves);
+  setTimeout(hookMoves, 0);
+  /* つぼみ・絵文字は、スマホでは通り道の中へ */
+  function tuck() {
+    if (!mob() || !lane || !hero) return;
+    var buds = [].slice.call(hero.querySelectorAll(".fx-bud")), emos = [].slice.call(hero.querySelectorAll(".fx-emo"));
+    var W = lane.clientWidth, H = lane.clientHeight;
+    buds.forEach(function (b, i) {
+      if (b.parentNode !== lane) lane.appendChild(b);
+      var bw = b.offsetWidth || 44;
+      b.style.left = (i % 2 === 0 ? 10 : W - bw - 10) + "px"; b.style.top = ((H - bw) / 2) + "px";
+    });
+    emos.forEach(function (m, i) {
+      if (i >= 2) { m.remove(); return; }
+      if (m.parentNode !== lane) lane.appendChild(m);
+      var mw = 34; m.style.width = mw + "px"; m.style.height = mw + "px";
+      m.style.left = (W * (i === 0 ? 0.33 : 0.6)) + "px"; m.style.top = ((H - mw) / 2) + "px";
+    });
+  }
+  if (hero && window.MutationObserver) new MutationObserver(function (ms) {
+    if (ms.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.classList && (n.classList.contains("fx-bud") || n.classList.contains("fx-emo")); }); })) tuck();
+  }).observe(hero, { childList: true });
+  window.addEventListener("resize", function () { setTimeout(tuck, 50); });
+
+
+  /* ---------- 第40版 19)：画面の端から、おじさんが顔だけチラッとのぞく（約2秒で引っこむ）。下の項目はそのまま押せる ---------- */
+  var FACE = "assets/img/oji_face_illust.webp";
+  var PEEK = ["見つかってしまったさー", "あいっ、ばれたさー", "ちょっと見てただけさー", "はっさ、目が合ったさ〜", "なんくるないさ、また来るよ〜", "ちゅーがなびら〜（こんにちは）"];
+  var TICKLE = ["くすぐったいさー！", "あはは、見つかったさー！", "またねー、ゆたしくー！"];
+  var peeking = null;
+  function peekFace(opt) {
+    opt = opt || {};
+    if (peeking || reduce || document.documentElement.classList.contains("gate-on")) return null;
+    var M = mob(), W = innerWidth, H = innerHeight, s = M ? 78 : 112;
+    var side = opt.side || (Math.random() < 0.5 ? "l" : "r");
+    var y = opt.y != null ? opt.y : Math.round(H * (0.25 + Math.random() * 0.45));
+    var box = document.createElement("div"); box.className = "face-peek fp-" + side; box.setAttribute("aria-hidden", "true");
+    box.style.top = y + "px"; box.style.width = s + "px"; box.style.height = Math.round(s * 185 / 220) + "px";
+    var im = document.createElement("img"); im.src = FACE; im.alt = ""; box.appendChild(im);
+    var say = document.createElement("span"); say.className = "peek-say"; say.textContent = opt.text || pick(PEEK); box.appendChild(say);
+    document.body.appendChild(box);
+    var out = side === "l" ? -s - 10 : W + 10, inn = side === "l" ? -s * 0.38 : W - s * 0.62;
+    var tilt = side === "l" ? 16 : -16;
+    var a = box.animate([
+      { transform: "translateX(" + out + "px) rotate(" + tilt + "deg)" },
+      { transform: "translateX(" + inn + "px) rotate(" + (tilt * 0.6) + "deg)", offset: 0.14 },
+      { transform: "translateX(" + inn + "px) rotate(" + (tilt * 0.3) + "deg)", offset: 0.5 },
+      { transform: "translateX(" + inn + "px) rotate(" + (tilt * 0.6) + "deg)", offset: 0.86 },
+      { transform: "translateX(" + out + "px) rotate(" + tilt + "deg)" }
+    ], { duration: opt.dur || 2000, easing: "ease-in-out" });
+    a.id = "fx-face-peek";
+    peeking = { box: box, anim: a };
+    a.onfinish = function () { box.remove(); peeking = null; };
+    setTimeout(aimAll, 320);
+    return a;
+  }
+  /* タップでも反応（顔の上を押したら、くすぐったがって早めに引っこむ。下の項目への押下はそのまま届く） */
+  document.addEventListener("pointerdown", function (e) {
+    if (!peeking) return; var r = peeking.box.querySelector("img").getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      var sy = peeking.box.querySelector(".peek-say"); if (sy) sy.textContent = pick(TICKLE);
+      try { var a = peeking.anim, d = a.effect.getTiming().duration; if (a.currentTime < d * 0.86) a.currentTime = d * 0.86; } catch (x) {}
+    }
+  }, true);
+  window.__fx40.peekFace = peekFace;
+  setTimeout(function () { peekFace(); }, 6500);
+  setInterval(function () { if (!document.hidden && !document.body.classList.contains("pop-open")) peekFace(); }, 17000);
+
+  /* ---------- しっぽをおじさんへ（意見6）・吹き出しをおじさんから離す（意見5） ---------- */
+  function speakerOf(b) {
+    if (b.id === "bubble") return document.getElementById("ojisan");
+    if (b.classList.contains("lane-say") || b.classList.contains("peek-say")) return b.parentNode && b.parentNode.querySelector("img");
+    if (b.classList.contains("fx-say")) { var h = b.parentNode; return h && h.querySelector(":scope > img"); }
+    var st = b.closest && b.closest(".oj-stand"); if (st) return st.querySelector("img");
+    return null;
+  }
+  function shapePad(b) {
+    var c = getComputedStyle(b, "::before"), x = 0, y = 0;
+    if (c && c.content && c.content !== "none" && c.position === "absolute") { x = Math.max(0, -parseFloat(c.left) || 0); y = Math.max(0, -parseFloat(c.top) || 0); }
+    return [x, y];
+  }
+  function vis(e) { if (!e || !e.isConnected) return false; var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > -50 && r.top < innerHeight + 50; }
+  function inter(a, b) { return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }
+  function aim(b) {
+    var sp = speakerOf(b); if (!vis(b) || !vis(sp)) return;
+    var pad = shapePad(b);
+    var br = b.getBoundingClientRect(), sr = sp.getBoundingClientRect();
+    /* 5) おじさんに重なっていたら、横へずらす（.oj-bub だけ。第1画面の #bubble は並べ方で離してある） */
+    if (b.classList.contains("oj-bub")) {
+      var vr = { left: br.left - pad[0], right: br.right + pad[0], top: br.top - pad[1], bottom: br.bottom + pad[1] };
+      var core = { left: sr.left + sr.width * 0.12, right: sr.right - sr.width * 0.12, top: sr.top, bottom: sr.bottom };
+      var sx = parseFloat(b.style.getPropertyValue("--sx")) || 0;
+      if (inter(vr, core)) {
+        var toL = (vr.right - core.left) + 14, toR = (core.right - vr.left) + 14;
+        var canL = vr.left - toL >= 6, canR = vr.right + toR <= innerWidth - 6;
+        var dx = canL && (!canR || toL <= toR) ? -toL : (canR ? toR : 0);
+        if (dx) { sx += dx; b.style.setProperty("--sx", Math.round(sx) + "px"); br = b.getBoundingClientRect(); }
+        else {
+          /* 横に逃げられないときは、上へ（おじさんの頭の上に）逃がす */
+          var sy = parseFloat(b.style.getPropertyValue("--sy")) || 0, up = (vr.bottom - core.top) + 14;
+          if (vr.top - up >= 4) { sy -= up; b.style.setProperty("--sy", Math.round(sy) + "px"); br = b.getBoundingClientRect(); }
+        }
+      }
+    }
+    var mx = sr.left + sr.width / 2, my = sr.top + sr.height * 0.3;
+    var side, hov = Math.min(sr.right, br.right) - Math.max(sr.left, br.left);
+    if (sr.left >= br.right - 2 || (hov < 30 && mx > br.right)) side = "r";
+    else if (sr.right <= br.left + 2 || (hov < 30 && mx < br.left)) side = "l";
+    else if (sr.top >= br.bottom - 2 || my > br.bottom) side = "b";
+    else side = "t";
+    var len = (side === "r" || side === "l") ? br.height : br.width;
+    var want = (side === "r" || side === "l") ? (Math.max(sr.top + 8, Math.min(sr.bottom - 8, my)) - br.top) : (Math.max(sr.left + 8, Math.min(sr.right - 8, mx)) - br.left);
+    var tp = Math.max(14, Math.min(len - 14, want));
+    if (b.getAttribute("data-tail") !== side) b.setAttribute("data-tail", side);
+    b.style.setProperty("--tp", Math.round(tp) + "px");
+    b.style.setProperty("--to", Math.round((side === "r" || side === "l" ? pad[0] : pad[1]) + 9) + "px");
+  }
+  /* 14) スマホ：吹き出しが場所（.stage）に入りきらないときだけ、文字を少し小さくする */
+  function fitBubble() {
+    if (!mob()) return;
+    var st = document.getElementById("stage"), b = document.getElementById("bubble"), tx = document.getElementById("bubble-text");
+    if (!st || !b || !tx) return;
+    var key = tx.textContent + "|" + innerWidth + "x" + innerHeight;
+    if (b._fitKey === key) return; b._fitKey = key;
+    tx.style.fontSize = ""; var fs = parseFloat(getComputedStyle(tx).fontSize) || 15, n = 0;
+    while (b.scrollHeight > st.clientHeight + 1 && fs > 10.5 && n < 12) { fs -= 0.75; tx.style.fontSize = fs + "px"; n++; }
+  }
+  function aimAll() {
+    fitBubble();
+    [].forEach.call(document.querySelectorAll("#bubble, .oj-bub, .fx-say, .lane-say, .peek-say"), aim);
+  }
+  window.__fx40.aimAll = aimAll;
+  document.addEventListener("oji:say", function () { [30, 120, 260, 420, 650].forEach(function (ms) { setTimeout(aimAll, ms); }); });
+  setInterval(aimAll, 200);
+  window.addEventListener("scroll", function () { requestAnimationFrame(aimAll); }, { passive: true });
+  window.addEventListener("load", function () { setTimeout(aimAll, 300); setTimeout(tuck, 1800); setTimeout(tuck, 2600); });
+
+  /* 第40版 21)：日時2行の「日」を縦にそろえる。2行のかたまりは今の位置のまま、中は左揃え、2行目の先頭に「11月」と同じ幅の見えない空き */
+  function alignDates() {
+    [].slice.call(document.querySelectorAll(".dl2")).forEach(function (d2) {
+      var d1 = d2.previousElementSibling; if (!d1 || !d1.classList.contains("dl1")) return;
+      var mo = (d1.textContent.match(/^\s*(\d+月)/) || [])[1]; if (!mo || /^\s*\d+月/.test(d2.textContent)) return;
+      if (!d2.querySelector(".dpad")) { var pd = document.createElement("span"); pd.className = "dpad"; pd.setAttribute("aria-hidden", "true"); pd.textContent = mo; d2.insertBefore(pd, d2.firstChild); }
+      if (!d1.parentNode.classList.contains("dpair")) { var w = document.createElement("span"); w.className = "dpair"; d1.parentNode.insertBefore(w, d1); w.appendChild(d1); w.appendChild(d2); }
+    });
+  }
+  /* 見えない空きの幅を実測で合わせる（数字の幅の違い・字間のちがいがあっても「日」が1px以内にそろう） */
+  function dayX(el) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { if (n.parentNode.classList && n.parentNode.classList.contains("dpad")) continue; var i = n.data.indexOf("日"); if (i >= 0) { var r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect().left; } }
+    return null;
+  }
+  function fitPads() {
+    alignDates();
+    [].slice.call(document.querySelectorAll(".dpair")).forEach(function (pr) {
+      var d1 = pr.querySelector(".dl1"), d2 = pr.querySelector(".dl2"), pd = pr.querySelector(".dpad");
+      if (!d1 || !d2 || !pd || pr.getBoundingClientRect().width < 2) return;
+      for (var k = 0; k < 3; k++) {
+        var a = dayX(d1), b = dayX(d2); if (a == null || b == null) return;
+        var diff = a - b; if (Math.abs(diff) <= 0.5) break;
+        var cw = pd.getBoundingClientRect().width; pd.style.width = Math.max(0, cw + diff) + "px";
+      }
+    });
+  }
+  window.__fx40.alignDates = fitPads;
+  [400, 1500, 3500].forEach(function (ms) { setTimeout(fitPads, ms); });
+  window.addEventListener("resize", function () { setTimeout(fitPads, 60); });
+  window.addEventListener("oji:popopen", function () { [300, 1200].forEach(function (ms) { setTimeout(fitPads, ms); }); });
+  setInterval(fitPads, 2000);
+  [0, 300, 1200, 3000].forEach(function (ms) { setTimeout(alignDates, ms); });
+  document.addEventListener("DOMContentLoaded", alignDates);
+})();

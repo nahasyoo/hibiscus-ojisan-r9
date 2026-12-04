@@ -11,12 +11,29 @@
   var story = $("story"), info = $("pop-info"), bd = $("pop-bd"), closeBtn = $("pop-close"), nav = $("pop-nav");
   if (!story || !info || !bd) return;
   var PANES = [
-    { id: "info", name: "ごあんない", host: info },
-    { id: "sea", name: "海の入り口", host: story, ch: $("ch-sea") },
-    { id: "fukugi", name: "フクギ並木", host: story, ch: $("ch-fukugi") },
-    { id: "garden", name: "古宇利の花畑", host: story, ch: $("garden") },
-    { id: "goal", name: "沖縄に着く", host: story, ch: $("ch-goal") }
+    { id: "info", name: "日時と会場", host: info },
+    { id: "sea", name: "今月のお届け", host: story, ch: $("ch-sea") },
+    { id: "fukugi", name: "次のお届け", host: story, ch: $("ch-fukugi") },
+    { id: "garden", name: "毎月咲く花", host: story, ch: $("garden") },
+    { id: "goal", name: "旅のゴール", host: story, ch: $("ch-goal") }
   ];
+  /* 第40版 15)：「お届け一覧」も、ほかのカードと同じポップアップで開く（下へスクロールしない）。
+     一覧（#deliveries）は開いている間だけポップアップの中へ移し、閉じたら元の場所へ戻す */
+  var dlSec = $("deliveries"), plist = null, dlHome = null;
+  if (dlSec) {
+    plist = document.createElement("section"); plist.className = "pop-pane pop-list"; plist.id = "pop-list";
+    plist.setAttribute("role", "dialog"); plist.setAttribute("aria-modal", "true"); plist.setAttribute("aria-label", "お届け一覧"); plist.hidden = true;
+    info.parentNode.insertBefore(plist, info.nextSibling);
+    dlHome = document.createComment("deliveries-home"); dlSec.parentNode.insertBefore(dlHome, dlSec);
+    PANES.push({ id: "list", name: "お届け一覧", host: plist });
+  }
+  function listIn(on) {
+    if (!dlSec || !plist) return;
+    if (on && dlSec.parentNode !== plist) { plist.appendChild(dlSec); }
+    if (!on && dlSec.parentNode === plist && dlHome && dlHome.parentNode) { dlHome.parentNode.insertBefore(dlSec, dlHome.nextSibling); }
+    plist.hidden = !on;
+    window.dispatchEvent(new Event("resize"));
+  }
   var cur = -1, opener = null, busy = false, closing = false, anims = [];
   var dots = $("pn-dots");
   if (dots) PANES.forEach(function (p, i) { var d = document.createElement("i"); d.className = "pn-dot"; dots.appendChild(d); });
@@ -49,12 +66,13 @@
     PANES.forEach(function (p, k) {
       if (p.ch) { p.ch.classList.toggle("pop-on", k === i); if (k === i) p.ch.classList.add("is-in"); }
     });
-    info.hidden = (i !== 0);
-    var storyOn = i > 0;
+    info.hidden = (PANES[i].id !== "info");
+    listIn(PANES[i].id === "list");
+    var storyOn = !!PANES[i].ch;
     story.classList.toggle("is-pop", storyOn);
     story.setAttribute("role", storyOn ? "dialog" : "");
     if (storyOn) { story.setAttribute("aria-modal", "true"); story.setAttribute("aria-label", PANES[i].name); } else { story.removeAttribute("aria-modal"); story.removeAttribute("aria-label"); }
-    story.scrollTop = 0; info.scrollTop = 0;
+    story.scrollTop = 0; info.scrollTop = 0; if (plist) plist.scrollTop = 0;
     var dd = dots ? dots.children : []; for (var k = 0; k < dd.length; k++) dd[k].classList.toggle("is-here", k === i);
     var pv = PANES[i - 1], nx = PANES[i + 1];
     $("pn-prev").disabled = !pv; $("pn-next").disabled = !nx;
@@ -104,7 +122,7 @@
   }
   function finishClose() {
     cancelAll(); cur = -1; busy = false; closing = false;
-    story.classList.remove("is-pop"); info.hidden = true;
+    story.classList.remove("is-pop"); info.hidden = true; listIn(false);
     PANES.forEach(function (p) { if (p.ch) p.ch.classList.remove("pop-on"); });
     bd.hidden = true; closeBtn.hidden = true; nav.hidden = true;
     root.classList.remove("pop-open"); body.classList.remove("pop-open"); body.removeAttribute("data-pop");
@@ -139,6 +157,8 @@
   window.__ojiPop = { open: function (id, from) { var i = PANES.map(function (p) { return p.id; }).indexOf(id); if (i >= 0) open(i, from); }, close: close, current: function () { return cur < 0 ? null : PANES[cur].id; }, panes: PANES.map(function (p) { return p.id; }), isBusy: function () { return busy; } };
 
   document.addEventListener("click", function (e) {
+    var dl = e.target.closest && e.target.closest('a[href="#deliveries"]');
+    if (dl && plist && !root.classList.contains("flat-mode")) { e.preventDefault(); e.stopPropagation(); if (cur < 0 || PANES[cur].id !== "list") open(PANES.length - 1, dl); return; }
     var c = e.target.closest && e.target.closest("[data-pane]");
     if (c && !root.classList.contains("flat-mode")) { e.preventDefault(); open(PANES.map(function (p) { return p.id; }).indexOf(c.getAttribute("data-pane")), c); }
   });
@@ -161,7 +181,7 @@
     }
   }, true);
   /* ポップアップの中のスクロールも、立ち姿の出し分け（story.js）に伝える */
-  [story, info].forEach(function (h) { var q = false; h.addEventListener("scroll", function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; window.dispatchEvent(new Event("scroll")); }); }, { passive: true }); });
+  [story, info, plist].filter(Boolean).forEach(function (h) { var q = false; h.addEventListener("scroll", function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; window.dispatchEvent(new Event("scroll")); }); }, { passive: true }); });
   /* 縦に長いページに切り替え／戻す */
   var ft = $("flat-toggle");
   function flatLabel() { if (ft) ft.textContent = root.classList.contains("flat-mode") ? "カードで見る（ポップアップ）" : "ぜんぶ縦にならべて見る"; }

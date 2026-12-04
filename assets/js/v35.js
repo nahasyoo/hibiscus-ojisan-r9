@@ -65,10 +65,5 @@
   }
   /* ⑥ エンドロールの音ボタン：押すと右上の音ボタンと同じ働き。文字も同じにそろえる */
   var er = document.getElementById("er-sound"), cap = document.getElementById("st-cap"), tg = document.getElementById("sound-toggle");
-  if (er && tg) {
-    er.addEventListener("click", function (e) { e.stopPropagation(); tg.click(); });
-    var sync = function () { var c = cap ? cap.textContent : "♪ 音を出す"; if (er.textContent !== c) er.textContent = c; };
-    sync();
-    if (cap) new MutationObserver(sync).observe(cap, { childList: true, characterData: true, subtree: true });
-  }
+  /* 第40版：エンドロールの音ボタンは「テーマ曲を頭から聴く」ボタンにした（main.js） */
 })();

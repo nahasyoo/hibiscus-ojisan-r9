@@ -61,7 +61,20 @@
     var k = K[name]; if (!k) return null;
     if (!el.style.transformOrigin) el.style.transformOrigin = "50% 100%";
     try { el.getAnimations().forEach(function (a) { if (a.id && a.id.indexOf("oji-m-") === 0) a.cancel(); }); } catch (e) {}
-    var a = el.animate(k.f, { duration: k.d, easing: "cubic-bezier(.35,0,.3,1)", composite: "replace" });
+    var frames = k.f;
+    /* 第40版 3)：第1画面のおじさん（#ojisan）は、自分の枠の中で動く（横へ飛び出さない・カード／吹き出し／下のボタンに入らない）。
+       横の移動はなし、上下は少しだけ、大きさは 1.04 倍まで。回転はそのまま */
+    if (el.id === "ojisan") {
+      var mobi = window.innerWidth < 900, upMax = mobi ? -4 : -40, scMax = mobi ? 1.02 : 1.04;
+      frames = k.f.map(function (f) {
+        var g = {}; for (var q in f) g[q] = f[q];
+        if (g.translate) { var v = String(g.translate).split(/\s+/), y = parseFloat(v[1] || 0) || 0; g.translate = "0px " + Math.min(0, Math.max(upMax, y)) + "px"; }
+        if (g.scale) { var s = String(g.scale).split(/\s+/).map(function (n) { return Math.min(scMax, parseFloat(n) || 1); }); g.scale = s.join(" "); }
+        if (g.rotate) { var r = parseFloat(g.rotate) || 0, lim = mobi ? 4 : 6; if (Math.abs(r) > lim) g.rotate = (Math.abs(r) >= 300 ? 0 : (r > 0 ? lim : -lim)) + "deg"; }
+        return g;
+      });
+    }
+    var a = el.animate(frames, { duration: k.d, easing: "cubic-bezier(.35,0,.3,1)", composite: "replace" });
     a.id = "oji-m-" + name;
     el.setAttribute("data-move", name);
     return a;

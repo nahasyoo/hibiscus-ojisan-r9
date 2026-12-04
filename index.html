@@ -102,10 +102,10 @@
     </defs>
   </svg>
 
-  <a class="brand" href="index.html">
+  <div class="brand">
     <img src="assets/img/flower-mark.webp" alt="" width="22" height="22">
-    沖縄県農業会議
-  </a>
+    <span class="brand-name">沖縄県農業委員会女性協議会</span>
+  </div>
   <button type="button" class="sound-toggle is-off" id="sound-toggle" aria-label="音を出す" title="音を出す">
     <span class="st-ico" aria-hidden="true">
       <svg class="icon-sound-on" viewBox="0 0 24 24">
@@ -148,11 +148,12 @@
           <nav class="cards-strip" id="cards-strip" aria-label="おじさんの旅の入口（押すと大きく開きます）">
             <p class="cs-lead"><span class="cs-finger" aria-hidden="true">👆</span>おじさんの旅へ。押してみて！</p>
             <ul class="cs-list">
-              <li><button type="button" class="card card-info" data-pane="info"><span class="cd-no">ごあんない</span><span class="cd-t">いつ？どこ？</span><span class="cd-s" id="cd-days" aria-hidden="true"></span></button></li>
-              <li><button type="button" class="card card-sea" data-pane="sea"><span class="cd-no">第1章</span><span class="cd-t">海の入り口</span><span class="cd-s">今月のお届け</span></button></li>
-              <li><button type="button" class="card card-fukugi" data-pane="fukugi"><span class="cd-no">第2章</span><span class="cd-t">フクギ並木</span><span class="cd-s">次のお届けは？</span></button></li>
-              <li><button type="button" class="card card-garden" data-pane="garden"><span class="cd-no">第3章</span><span class="cd-t">古宇利の花畑</span><span class="cd-s">花が毎月ひとつ</span></button></li>
-              <li><button type="button" class="card card-goal" data-pane="goal"><span class="cd-no">第4章</span><span class="cd-t">沖縄に着く</span><span class="cd-s">ゴールは首里</span></button></li>
+              <li><button type="button" class="card card-info" data-pane="info"><span class="cd-no">ごあんない</span><span class="cd-t">日時と会場</span><span class="cd-place">ごあんない</span><span class="cd-s" id="cd-days" aria-hidden="true"></span></button></li>
+              <li><button type="button" class="card card-sea" data-pane="sea"><span class="cd-no">第1章</span><span class="cd-t">今月のお届け</span><span class="cd-place">海の入り口</span><span class="cd-s">第1回を見る</span></button></li>
+              <li><button type="button" class="card card-fukugi" data-pane="fukugi"><span class="cd-no">第2章</span><span class="cd-t">次のお届け</span><span class="cd-place">フクギ並木</span><span class="cd-s">次は何が届く？</span></button></li>
+              <li><button type="button" class="card card-garden" data-pane="garden"><span class="cd-no">第3章</span><span class="cd-t">毎月咲く花</span><span class="cd-place">古宇利の花畑</span><span class="cd-s">毎月1輪ずつ</span></button></li>
+              <li><button type="button" class="card card-goal" data-pane="goal"><span class="cd-no">第4章</span><span class="cd-t">旅のゴール</span><span class="cd-place">沖縄に着く</span><span class="cd-s">研修会の会場へ</span></button></li>
+              <li><button type="button" class="card card-list" data-pane="list"><span class="cd-no">これまでの回</span><span class="cd-t">お届け一覧</span><span class="cd-place">これまでの回</span><span class="cd-s">ぜんぶ見る</span></button></li>
             </ul>
           </nav>
 
@@ -205,7 +206,7 @@
         <div class="ch-sky" aria-hidden="true"></div>
         <span class="oj-stand oj-abs oj-s1" id="oj-sea" aria-hidden="true"><img src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" decoding="async"></span>
         <div class="ch-body ch-open">
-          <p class="ch-step">第1章　海の入り口</p>
+          <p class="ch-step">第1章　今月のお届け<small class="ch-place">（海の入り口）</small></p>
           <h2 class="ch-title reveal" id="ch1-title">今月の<br>おじさんからの<br>お届け</h2>
           <p class="ch-lead">ほら、<wbr>こっちさー。<wbr>ここから<span class="phrase-keep">11月の沖縄まで</span>、<wbr>おじさんと一緒に歩いていこう。<br>今月のお届けだよー。<wbr>受け取ってね。</p>
           <div class="deliver" id="deliver">
@@ -219,7 +220,7 @@
         <div class="ch-sky" aria-hidden="true"></div>
         <div class="ch-body ch-body-split">
           <div class="ch-text">
-            <p class="ch-step">第2章　フクギ並木</p>
+            <p class="ch-step">第2章　次のお届け<small class="ch-place">（フクギ並木）</small></p>
             <p class="ch-say">「この並木を、いっしょに歩こうね」</p>
             <h2 class="ch-title" id="ch2-title">次のお届けへ、<br>歩いていこう</h2>
             <ol class="wait-list" id="wait-list"></ol>
@@ -236,7 +237,7 @@
         <div class="ch-sky" aria-hidden="true"></div>
         <span class="oj-stand oj-abs oj-s3 oj-garden"><img class="g-oji" src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" loading="lazy" decoding="async"></span>
         <div class="ch-body ch-open">
-          <p class="ch-step">第3章　古宇利の花畑</p>
+          <p class="ch-step">第3章　毎月咲く花<small class="ch-place">（古宇利の花畑）</small></p>
           <p class="ch-say">「毎月ひとつずつ、咲かせていくさー」</p>
           <h2 class="ch-title garden-title" id="ch3-title">毎月1輪、咲いていく。</h2>
           <p class="g-days" id="garden-days" aria-live="off"></p>
@@ -253,7 +254,7 @@
         <div class="ch-sky" aria-hidden="true"></div>
         <span class="oj-stand oj-abs oj-s4 oj-goal"><img class="goal-oji" src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" loading="lazy" decoding="async"></span>
         <div class="ch-body ch-open">
-          <p class="ch-step">第4章　沖縄に着く</p>
+          <p class="ch-step">第4章　旅のゴール<small class="ch-place">（沖縄に着く）</small></p>
           <p class="ch-say">「ここが、ゴールだよー」</p>
           <h2 class="ch-title" id="ch4-title">ゴールは、沖縄。</h2>
           <div class="goal-sign" id="goal-sign">
@@ -278,7 +279,7 @@
   </section>
 
   <footer class="site-footer">
-    <div class="footer-brand">沖縄県農業会議</div>
+    <div class="footer-brand">沖縄県農業委員会女性協議会</div>
     <p class="footer-flat"><button type="button" id="flat-toggle" class="flat-toggle">ぜんぶ縦にならべて見る</button></p>
     <div class="footer-copy" id="site-credits">
     </div>
@@ -290,11 +291,11 @@
   <section class="pop-pane pop-info" id="pop-info" role="dialog" aria-modal="true" aria-label="ごあんない：研修会の日時と会場" hidden>
     <div class="pi-scene" aria-hidden="true"></div>
     <div class="pi-body">
-      <p class="ch-step">ごあんない　いつ・どこで？</p>
+      <p class="ch-step">ごあんない　日時と会場</p>
       <h2 class="ch-title pi-title">令和9年度 九州・沖縄ブロック<br>農業委員会女性委員研修会</h2>
       <div class="goal-sign pi-sign">
         <p class="gs-year">令和9年（2027年）</p>
-        <p class="gs-date">11月17日（水）14:00〜<br>18日（木）〜11:00</p>
+        <p class="gs-date"><span class="nw dl1">11月17日（水）14:00〜</span><span class="nw dl2">18日（木）〜11:00</span></p>
         <p class="gs-venue"><a class="gv-link" href="https://oka-hvh.com/" target="_blank" rel="noopener">沖縄ハーバービューホテル</a></p>
       </div>
       <p class="pi-count" id="pi-count" aria-live="off"></p>
@@ -338,6 +339,8 @@
   <script src="assets/js/v35.js"></script>
   <script src="assets/js/motion.js"></script>
   <script src="assets/js/cards.js"></script>
+  <script src="assets/js/album40.js"></script>
   <script src="assets/js/fx37.js"></script>
+  <script src="assets/js/fx40.js"></script>
 </body>
 </html>
