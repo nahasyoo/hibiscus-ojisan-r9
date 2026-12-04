@@ -1,0 +1,369 @@
+/* 第37版：画面ぜんたいの演出（やすさんの意見 B1〜B3・B7〜B9・B11・B12）。
+   ・金のきらめき・舞う花びら・光（B1）／いつもどこかが動いている（B3）
+   ・おじさんが画面の端から飛びこむ・横切って飛ぶ・くるくる回って花をまく（B7）… 新しく描いたコマの動く絵（oji_*_anim.webp）
+   ・ポップアップが開くとき：花びらが舞い、おじさんが飛んできてあいさつ（B8）、開けるたびに小さなお祝い（B9）。5つ全部開けたら大きなお祝い
+   ・つぼみ：カーソルを当てる（スマホはタップ）と、おじさんが飛び出す（B2）
+   ・オリジナル絵文字（ハイビスカス・三線・シーサー・紅いもで乾杯 など。画像生成で一から作った）を画面に浮かべる（B12）
+   ・ポップアップの中に、写真・動画・おじさんの場面を足す（B11）
+   動きを減らす設定（prefers-reduced-motion）・hp-calm=1 では、飛ぶ・舞う演出は出さない（文字と写真は出す）。
+   演出の層（#fx37）は pointer-events:none なので、吹き出し・ボタンのタップをじゃましない。 */
+(function () {
+  "use strict";
+  var html = document.documentElement, body = document.body;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try { if (sessionStorage.getItem("hp-calm") === "1") reduce = true; } catch (e) {}
+  var SP = html.classList.contains("sp") || window.innerWidth < 600;
+  var IMG = {
+    wave: "assets/img/oji_wave_anim.webp", jump: "assets/img/oji_jump_anim.webp", scatter: "assets/img/oji_scatter_anim.webp",
+    face: "assets/img/oji_face_illust.webp"
+  };
+  var EMO = {
+    hibiscus: ["assets/img/emoji/emo_hibiscus.webp", "にこにこハイビスカス"],
+    sanshin: ["assets/img/emoji/emo_sanshin.webp", "三線をひくおじさん"],
+    shisa: ["assets/img/emoji/emo_shisa.webp", "ウインクするシーサー"],
+    beniimo: ["assets/img/emoji/emo_beniimo.webp", "紅いもで乾杯"],
+    jinbei: ["assets/img/emoji/emo_jinbei.webp", "ごきげんジンベエザメ"],
+    good: ["assets/img/emoji/emo_good.webp", "おじさんのグッド"],
+    andagi: ["assets/img/emoji/emo_andagi.webp", "にっこりサーターアンダギー"],
+    party: ["assets/img/emoji/emo_party.webp", "クラッカーでお祝い"]
+  };
+  var EMO_KEYS = Object.keys(EMO);
+  window.__fx37 = { emo: EMO, img: IMG, reduce: reduce, log: [] };
+  function log(k) { window.__fx37.log.push([k, Date.now()]); }
+  function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+  /* ---------- B4：第1画面の「今月のお届け」を大きな1枚に ---------- */
+  (function () {
+    var c = document.querySelector(".card-sea"); if (!c || c.querySelector(".cd-big")) return;
+    var eps = (window.HP_EPISODES && window.HP_EPISODES.episodes || []).filter(function (e) { return e.published !== false; });
+    var ep = eps[eps.length - 1] || {};
+    var add = function (cls, txt, tag) { var x = el(tag || "span", cls, c); if (txt) x.textContent = txt; return x; };
+    add("cd-badge", "NEW").setAttribute("aria-hidden", "true");
+    var em = add("cd-emo", "", "img"); em.src = "assets/img/emoji/emo_party.webp"; em.alt = ""; em.setAttribute("aria-hidden", "true");
+    add("cd-big", "今月のお届け");
+    add("cd-ep", (ep.label || "") + (ep.title ? "「" + ep.title + "」" : ""));
+    add("cd-play", "\u25B6").setAttribute("aria-hidden", "true");
+    c.setAttribute("aria-label", "今月のお届け：" + (ep.label || "") + (ep.title || "") + "（押すと大きく開きます）");
+  })();
+
+  /* ---------- 演出の層（いちばん上・押せない） ---------- */
+  var layer = el("div", "fx37-layer", body); layer.id = "fx37"; layer.setAttribute("aria-hidden", "true");
+
+  /* ---------- B1・B3：金のきらめき（画面のあちこちで、ずっと瞬く） ---------- */
+  var sky = el("div", "fx37-sky", body); sky.setAttribute("aria-hidden", "true");
+  var NS = SP ? 14 : 24;
+  for (var i = 0; i < NS; i++) {
+    var s = el("i", "fx-spark" + (i % 3 === 0 ? " fx-spark-big" : ""), sky);
+    s.style.left = rnd(2, 98).toFixed(1) + "%"; s.style.top = rnd(2, 96).toFixed(1) + "%";
+    s.style.animationDelay = (-rnd(0, 4)).toFixed(2) + "s"; s.style.animationDuration = rnd(2.2, 4.2).toFixed(2) + "s";
+  }
+
+  /* ---------- 花びら・紙ふぶき・金の粉 ---------- */
+  var COLORS = ["#ffd54a", "#ff4f8b", "#ff8a3d", "#3ad1c4", "#fff3b0", "#c86bff"];
+  function burst(x, y, n, opt) {
+    if (reduce) return; opt = opt || {};
+    for (var k = 0; k < n; k++) {
+      var kind = k % 3 === 0 ? "fx-conf" : (k % 3 === 1 ? "fx-pet" : "fx-gold");
+      var p = el("i", kind, layer), sz = kind === "fx-pet" ? rnd(14, 26) : rnd(6, 12);
+      p.style.left = x + "px"; p.style.top = y + "px"; p.style.width = sz + "px"; p.style.height = (kind === "fx-conf" ? sz * 0.5 : sz) + "px";
+      if (kind === "fx-conf") p.style.background = pick(COLORS);
+      var ang = (opt.up ? rnd(-160, -20) : rnd(0, 360)) * Math.PI / 180, dist = rnd(80, opt.far || 320);
+      var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+      var a = p.animate([
+        { transform: "translate(-50%,-50%) rotate(0deg) scale(.4)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + dx.toFixed(0) + "px), calc(-50% + " + dy.toFixed(0) + "px)) rotate(" + rnd(180, 720).toFixed(0) + "deg) scale(1)", opacity: 1, offset: 0.55 },
+        { transform: "translate(calc(-50% + " + (dx * 1.15).toFixed(0) + "px), calc(-50% + " + (dy + rnd(120, 260)).toFixed(0) + "px)) rotate(" + rnd(720, 1080).toFixed(0) + "deg) scale(.8)", opacity: 0 }
+      ], { duration: rnd(1300, 2300), easing: "cubic-bezier(.15,.7,.4,1)", delay: rnd(0, opt.spread || 160) });
+      a.onfinish = (function (q) { return function () { q.remove(); }; })(p);
+    }
+  }
+  window.__fx37.burst = burst;
+
+  /* ---------- しゃべる小さな吹き出し（演出用） ---------- */
+  function say(host, text, side) {
+    var b = el("span", "fx-say" + (side ? " fx-say-" + side : ""), host);
+    var m = String(text).match(/^[^、。！？\s]{1,9}[！？]+/);
+    if (m) { var l = el("b", "fx-say-lead", b); l.textContent = m[0]; el("span", "", b).textContent = text.slice(m[0].length).replace(/^\s+/, ""); }
+    else b.textContent = text;
+    return b;
+  }
+
+  /* ---------- B7：おじさんの大きな動き（第1画面） ---------- */
+  function heroVisible() {
+    var h = document.getElementById("hero"); if (!h) return false;
+    var r = h.getBoundingClientRect(); return r.bottom > innerHeight * 0.45 && r.top < innerHeight * 0.5;
+  }
+  function busyNow() { return body.classList.contains("pop-open") || html.classList.contains("gate-on") || document.hidden; }
+  var flying = false;
+  function flyer(src, w) {
+    var f = el("span", "fx-flyer", layer), im = el("img", "", f);
+    im.src = src; im.alt = ""; im.width = w; im.style.width = w + "px"; im.decoding = "async";
+    return f;
+  }
+  var HELLO = ["やっほー！", "はいさーい！", "見てる？", "めんそーれ！", "いぇーい！", "楽しいねえ！", "えっ！ おじさん飛べるの？", "くるくる〜！"];
+  var MOVES = {
+    /* 画面の左はしから飛びこんで、弧をえがいて右上へ飛んでいく */
+    across: function (done) {
+      var W = innerWidth, H = innerHeight, w = SP ? 110 : 170, f = flyer(IMG.jump, w), b = say(f, pick(HELLO), "r");
+      var y0 = H * (SP ? 0.42 : 0.5), y1 = H * 0.12;
+      var a = f.animate([
+        { transform: "translate(" + (-w - 20) + "px," + y0 + "px) rotate(-20deg)" },
+        { transform: "translate(" + (W * 0.3) + "px," + (H * 0.18) + "px) rotate(8deg)", offset: 0.4 },
+        { transform: "translate(" + (W * 0.62) + "px," + (H * 0.22) + "px) rotate(-6deg)", offset: 0.7 },
+        { transform: "translate(" + (W + 40) + "px," + y1 + "px) rotate(25deg)" }
+      ], { duration: SP ? 3600 : 4200, easing: "ease-in-out" });
+      a.id = "fx-across";
+      var tr = setInterval(function () { var r = f.getBoundingClientRect(); burst(r.left + r.width / 2, r.bottom - 10, 3, { far: 90, spread: 0 }); }, 180);
+      a.onfinish = function () { clearInterval(tr); f.remove(); done(); };
+      log("across");
+    },
+    /* 画面の右はしから半分だけのぞいて、手をふって、引っこむ */
+    peek: function (done) {
+      var W = innerWidth, H = innerHeight, w = SP ? (H < 700 ? 92 : 120) : 180, f = flyer(IMG.wave, w), b = say(f, pick(SP ? ["ばあ！", "のぞき見！", "こっちこっち！", "ここだよー！"] : ["のぞいちゃった！", "ばあ！", "こっちこっち！", "おじさん、ここだよー！"]), "l");
+      var st = document.getElementById("stage"), sr = st ? st.getBoundingClientRect() : null;
+      var y = SP && sr && sr.top > 0 ? Math.min(H - w * 1.8, sr.top + 10) : H * 0.28;
+      /* スマホ：おじさんの吹き出し（#bubble）にかぶらない高さを選ぶ */
+      var bb = document.getElementById("bubble"), br = bb ? bb.getBoundingClientRect() : null, fh = w * 2.2;
+      if (SP && br && br.height > 4 && y < br.bottom + 6 && y + fh > br.top - 6) {
+        if (br.bottom + 6 + fh < H) y = br.bottom + 6; else if (br.top - 6 - fh > 0) y = br.top - 6 - fh; else y = 4;
+      }
+      var a = f.animate([
+        { transform: "translate(" + (W + 10) + "px," + y + "px) rotate(-18deg)" },
+        { transform: "translate(" + (W - w * 0.78) + "px," + y + "px) rotate(-14deg)", offset: 0.18 },
+        { transform: "translate(" + (W - w * 0.82) + "px," + (y - 10) + "px) rotate(-10deg)", offset: 0.5 },
+        { transform: "translate(" + (W - w * 0.78) + "px," + y + "px) rotate(-14deg)", offset: 0.82 },
+        { transform: "translate(" + (W + 10) + "px," + y + "px) rotate(-18deg)" }
+      ], { duration: 3600, easing: "cubic-bezier(.3,1.4,.5,1)" });
+      if (SP) { b.style.bottom = "auto"; b.style.top = "44%"; b.style.whiteSpace = "nowrap"; }
+      a.id = "fx-peek"; a.onfinish = function () { f.remove(); done(); }; log("peek");
+    },
+    /* くるくる回りながら花をまく（画面の上のほう、文字の少ない所） */
+    spin: function (done) {
+      var W = innerWidth, H = innerHeight, w = SP ? 130 : 190, f = flyer(IMG.scatter, w), b = say(f, pick(["花をどうぞー！", "くるくる〜！", "お祝いさー！", "ハイビスカス、まくよー！"]), "r");
+      var x = SP ? W * 0.5 - w / 2 : W * 0.58, y = SP ? H * 0.16 : H * 0.08;
+      var a = f.animate([
+        { transform: "translate(" + x + "px," + (-w * 2) + "px) rotate(0deg) scale(.5)" },
+        { transform: "translate(" + x + "px," + y + "px) rotate(360deg) scale(1)", offset: 0.3 },
+        { transform: "translate(" + x + "px," + y + "px) rotate(720deg) scale(1.08)", offset: 0.6 },
+        { transform: "translate(" + x + "px," + y + "px) rotate(720deg) scale(1)", offset: 0.8 },
+        { transform: "translate(" + x + "px," + (-w * 2) + "px) rotate(1080deg) scale(.5)" }
+      ], { duration: 4200, easing: "ease-in-out" });
+      a.id = "fx-spin";
+      setTimeout(function () { var r = f.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.3, SP ? 26 : 40, { up: true, far: 260 }); }, 1300);
+      setTimeout(function () { var r = f.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.3, SP ? 18 : 30, { far: 300 }); }, 2400);
+      a.onfinish = function () { f.remove(); done(); }; log("spin");
+    }
+  };
+  window.__fx37.moves = MOVES;
+  var order = ["peek", "across", "spin"], mi = 0;
+  function bigMove(name) {
+    if (flying || reduce) return false; flying = true;
+    MOVES[name || order[mi++ % order.length]](function () { flying = false; });
+    return true;
+  }
+  window.__fx37.bigMove = bigMove;
+  if (!reduce) {
+    setTimeout(function () { if (!busyNow() && heroVisible()) bigMove("peek"); }, 2600);
+    setInterval(function () { if (!busyNow() && heroVisible()) bigMove(); }, SP ? 11000 : 9000);
+  }
+
+  /* ---------- 空いている所を探す（文字・ボタン・吹き出し・おじさん・カウントダウンにかからない） ---------- */
+  var AVOID = ".site-header, .brand, .catchphrase, .event-name, .meta-date, .meta-venue, .oji-ticker, .cards-strip, .countdown, .count-head, #ojisan, #bubble, .tap-tip, .tap-finger, .hero-toc, .sound-toggle, #st-cap, #sound-hint, .sea-zone .oj-window, .fx-emo, .fx-bud, .back-top, .sound-dock, header";
+  function freeBox(x, y, s) {
+    var pad = SP ? 3 : 10, L = x - s / 2 - pad, R = x + s / 2 + pad, T = y - s / 2 - pad, B = y + s / 2 + pad, ok = true;
+    [].slice.call(document.querySelectorAll(AVOID)).forEach(function (e) {
+      if (!ok) return; var r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
+      var cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return;
+      /* 文字の行（見出し・日付・会場）は、文字そのものの四角だけをよける（行の右の空きは使える） */
+      var rs = [r];
+      if (/^(H1|H2|P)$/.test(e.tagName)) { var rg = document.createRange(); rg.selectNodeContents(e); rs = [].slice.call(rg.getClientRects()); }
+      rs.forEach(function (q) { if (q.width > 1 && L < q.right && R > q.left && T < q.bottom && B > q.top) ok = false; });
+    });
+    if (!ok) return false;
+    var e = document.elementFromPoint(x, y); return !!e && !(e.closest && e.closest("a, button, .bubble"));
+  }
+  function findSpots(host, n, s, taken) {
+    var r = host.getBoundingClientRect(), out = [], tries = 0;
+    var top = Math.max(r.top, 0), bot = Math.min(r.bottom, innerHeight);
+    while (out.length < n && tries < 900) {
+      tries++;
+      var x = rnd(r.left + s, r.right - s), y = rnd(top + s, bot - s);
+      if (x < s || x > innerWidth - s) continue;
+      if (!freeBox(x, y, SP ? s : s + 12)) continue;
+      var far = true; out.concat(taken || []).forEach(function (q) { if (Math.hypot(q[0] - x, q[1] - y) < s * 2.2) far = false; });
+      if (far) out.push([x, y]);
+    }
+    return out.map(function (q) { return [q[0] - r.left, q[1] - r.top]; });
+  }
+
+  /* ---------- B12：絵文字が第1画面に浮かぶ ／ B2：つぼみからおじさんが飛び出す ---------- */
+  var hero = document.getElementById("hero"), placed = [];
+  var buds = [], found = 0;
+  function popBud(b) {
+    if (b._open) return; b._open = true; b.classList.add("is-open"); found++;
+    var r = b.getBoundingClientRect();
+    var pop = el("span", "fx-budpop", b), im = el("img", "", pop); im.src = IMG.jump; im.alt = "";
+    var t = say(pop, pick(["ばあ！ 見つかった！", "えっ！ ここにいたの？", "みっけ！", "わあ！ びっくりした？", "はいさい！ つぼみの中から"]), "r");
+    burst(r.left + r.width / 2, r.top + r.height / 2, reduce ? 0 : 22, { up: true, far: 180 });
+    log("bud");
+    setTimeout(function () { b.classList.remove("is-open"); pop.remove(); b._open = false; }, 2600);
+  }
+  window.__fx37.popBud = function (i) { if (buds[i]) popBud(buds[i]); return !!buds[i]; };
+  function place() {
+    if (!hero || html.classList.contains("flat-mode")) return;
+    [].slice.call(hero.querySelectorAll(".fx-emo, .fx-bud")).forEach(function (e) { e.remove(); });
+    buds = []; placed = [];
+    if (scrollY > 40) return;
+    var es = SP ? 40 : 70, bs = SP ? 44 : 48;
+    var hr = hero.getBoundingClientRect();
+    var bspots = findSpots(hero, SP ? 2 : 4, bs, []);
+    /* 狭い画面で見つからないときは、上から順に細かく探して1つは置く */
+    if (!bspots.length) {
+      var top = Math.max(hr.top, 0) + bs / 2, bot = Math.min(hr.bottom, innerHeight) - bs / 2;
+      for (var yy = top; yy < bot && !bspots.length; yy += 6) for (var xx = innerWidth - bs / 2 - 2; xx > bs / 2; xx -= 6) if (freeBox(xx, yy, bs - 4)) { bspots.push([xx - hr.left, yy - hr.top]); break; }
+    }
+    bspots.forEach(function (p) {
+      var b = el("button", "fx-bud", hero); b.type = "button"; b.setAttribute("aria-label", "つぼみ（押すと、おじさんが飛び出す）");
+      b.style.left = (p[0] - bs / 2) + "px"; b.style.top = (p[1] - bs / 2) + "px";
+      b.innerHTML = '<svg class="fb-bud" viewBox="0 0 100 100" aria-hidden="true"><use href="#hp-bud"/></svg><svg class="fb-open" viewBox="0 0 100 100" aria-hidden="true"><use href="#hib3d"/></svg>';
+      b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") popBud(b); });
+      b.addEventListener("click", function (e) { e.stopPropagation(); popBud(b); });
+      buds.push(b);
+    });
+    var taken = bspots.map(function (q) { return [q[0] + hr.left, q[1] + hr.top]; });
+    var spots = findSpots(hero, SP ? 4 : 6, es, taken);
+    var keys = EMO_KEYS.slice().sort(function () { return Math.random() - 0.5; });
+    spots.forEach(function (p, k) {
+      var m = el("img", "fx-emo", hero); m.src = EMO[keys[k % keys.length]][0]; m.alt = ""; m.setAttribute("aria-hidden", "true");
+      m.style.left = (p[0] - es / 2) + "px"; m.style.top = (p[1] - es / 2) + "px"; m.style.width = es + "px"; m.style.height = es + "px";
+      m.style.animationDelay = (-rnd(0, 3)).toFixed(2) + "s"; m.setAttribute("data-emo", keys[k % keys.length]);
+      placed.push([p[0], p[1]]);
+    });
+  }
+  window.__fx37.place = place;
+  /* スマホ版（ホバーがない）：ときどき、つぼみが勝手に開いておじさんが飛び出す */
+  if (html.classList.contains("sp") && !reduce) setInterval(function () { if (!busyNow() && heroVisible() && buds.length && !flying) popBud(pick(buds)); }, 8000);
+  var pt = 0;
+  function schedulePlace() { clearTimeout(pt); pt = setTimeout(place, 900); }
+  if (document.readyState === "complete") setTimeout(place, 1600); else window.addEventListener("load", function () { setTimeout(place, 1600); });
+  window.addEventListener("resize", schedulePlace);
+
+  /* ---------- B8・B9：ポップアップが開くとき ---------- */
+  var GREET = {
+    info: ["いつ・どこ？ ここで分かるよ！", "来てくれてありがとう！ ごあんないするね"],
+    sea: ["今月のお届け、届いたよー！", "えっ！ 開けてくれたの？ うれしい！"],
+    fukugi: ["並木道、いっしょに歩こう！", "次のお届け、楽しみにしててね！"],
+    garden: ["花、咲いてるかな？ 見て見て！", "知ってた？ 毎月1輪ずつ咲くんだよ"],
+    goal: ["ゴールは沖縄！ 待ってるね！", "やったー！ 首里まで来たね！"]
+  };
+  var seen = {};
+  try { seen = JSON.parse(sessionStorage.getItem("hp-seen37") || "{}"); } catch (e) {}
+  function celebrateAll() {
+    var W = innerWidth, H = innerHeight;
+    var ban = el("div", "fx-banner", layer);
+    ban.innerHTML = '<img src="assets/img/emoji/emo_party.webp" alt=""><span><b>ぜんぶ見てくれた！</b>にふぇーでーびる！</span>';
+    var f = flyer(IMG.scatter, SP ? 150 : 220); f.classList.add("fx-big");
+    f.animate([{ transform: "translate(" + (W / 2 - 110) + "px," + H + "px) scale(.4)" }, { transform: "translate(" + (W / 2 - 110) + "px," + (H * 0.35) + "px) rotate(720deg) scale(1)", offset: 0.4 }, { transform: "translate(" + (W / 2 - 110) + "px," + (H * 0.35) + "px) rotate(720deg) scale(1)", offset: 0.8 }, { transform: "translate(" + (W / 2 - 110) + "px," + (-H) + "px) scale(.4)" }], { duration: 4200, easing: "ease-in-out" }).onfinish = function () { f.remove(); };
+    for (var k = 0; k < 4; k++) setTimeout(function () { burst(rnd(W * 0.2, W * 0.8), rnd(H * 0.2, H * 0.5), SP ? 30 : 46, { far: 380 }); }, 400 + k * 450);
+    setTimeout(function () { ban.classList.add("is-out"); setTimeout(function () { ban.remove(); }, 600); }, 3600);
+    log("all");
+  }
+  window.addEventListener("oji:popopen", function (e) {
+    var d = e.detail || {}, id = d.id, W = innerWidth, H = innerHeight;
+    var first = !seen[id]; seen[id] = 1; try { sessionStorage.setItem("hp-seen37", JSON.stringify(seen)); } catch (x) {}
+    log("open:" + id);
+    /* 第1画面の大きな動き（のぞく・横切る・回る）は、ポップアップが開いたら片づける */
+    [].slice.call(layer.querySelectorAll(".fx-flyer:not(.fx-greet):not(.fx-big)")).forEach(function (f) { f.getAnimations().forEach(function (a) { try { a.finish(); } catch (x) {} }); f.remove(); });
+    [].slice.call(layer.querySelectorAll(".fx-greet")).forEach(function (f) { f.remove(); });
+    flying = false;
+    if (reduce) return;
+    var r = d.rect && d.rect.width > 2 ? d.rect : { left: W / 2 - 40, top: H / 2 - 40, width: 80, height: 80 };
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (d.first) {
+      /* 花が開く：カードの所から花びらが四方へ舞い、金の粉が散る */
+      burst(cx, cy, SP ? 36 : 56, { far: Math.max(W, H) * 0.55, spread: 300 });
+      var ring = el("i", "fx-bloom", layer); ring.style.left = cx + "px"; ring.style.top = cy + "px";
+      ring.animate([{ transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 0.95 }, { transform: "translate(-50%,-50%) scale(" + (Math.max(W, H) / 60).toFixed(1) + ") rotate(90deg)", opacity: 0 }], { duration: 1100, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = function () { ring.remove(); };
+    } else burst(W / 2, H * 0.3, SP ? 16 : 24, { far: 220 });
+    /* おじさんが画面の端から飛んできて、あいさつ（B8）。開けるたびにお祝い（B9） */
+    var w = SP ? 92 : 140, from = Math.random() < 0.5 ? -w - 20 : W + 20, x = SP ? 8 : W * 0.06, y = SP ? H - w * 1.75 - 96 : H * 0.62;
+    if (!SP && from > 0) x = W * 0.94 - w;
+    var f = flyer(pick([IMG.jump, IMG.wave]), w); f.classList.add("fx-greet");
+    var line = pick(GREET[id] || ["ようこそ！"]);
+    var b = say(f, (first ? "" : "また来たね！ ") + line, x < W / 2 ? "r" : "l");
+    var a = f.animate([
+      { transform: "translate(" + from + "px," + (y - 140) + "px) rotate(" + (from < 0 ? -30 : 30) + "deg) scale(.6)" },
+      { transform: "translate(" + x + "px," + (y - 40) + "px) rotate(" + (from < 0 ? 370 : -370) + "deg) scale(1.05)", offset: 0.25 },
+      { transform: "translate(" + x + "px," + y + "px) rotate(" + (from < 0 ? 360 : -360) + "deg) scale(1)", offset: 0.3 },
+      { transform: "translate(" + x + "px," + y + "px) rotate(" + (from < 0 ? 360 : -360) + "deg) scale(1)", offset: 0.86 },
+      { transform: "translate(" + (from) + "px," + (y - 220) + "px) rotate(" + (from < 0 ? 300 : -300) + "deg) scale(.6)" }
+    ], { duration: 3400, easing: "ease-in-out", delay: d.first ? 260 : 60 });
+    a.id = "fx-greet";
+    setTimeout(function () { var q = f.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + 20, SP ? 14 : 22, { up: true, far: 160 }); }, (d.first ? 260 : 60) + 1100);
+    a.onfinish = function () { f.remove(); };
+    var all = ["info", "sea", "fukugi", "garden", "goal"].every(function (k) { return seen[k]; });
+    if (all && first) setTimeout(celebrateAll, 1400);
+  });
+  /* ポップアップを閉じたら、演出の残りを片づける */
+  window.addEventListener("keydown", function () {}, true);
+
+  /* ---------- B11：ポップアップの中に、写真・動画・おじさんの場面を足す ---------- */
+  function album(chId, items) {
+    var ch = document.getElementById(chId); if (!ch) return;
+    var bodyEl = ch.querySelector(".ch-body") || ch.querySelector(".pi-body"); if (!bodyEl || bodyEl.querySelector(".fx-album")) return;
+    var box = el("div", "fx-album", bodyEl); box.setAttribute("aria-label", "おじさんのアルバム");
+    var h = el("p", "fx-album-h", box); h.innerHTML = '<img src="assets/img/emoji/emo_hibiscus.webp" alt="" width="34" height="34">おじさんのアルバム';
+    var ul = el("ul", "fx-album-list", box);
+    items.forEach(function (it) {
+      var li = el("li", "fx-al fx-al-" + it.t, ul), fig = el("figure", "", li);
+      if (it.t === "photo") { var im = el("img", "", fig); im.src = it.src; im.alt = it.alt || ""; im.loading = "lazy"; im.decoding = "async"; }
+      else if (it.t === "video") { var v = el("video", "", fig); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.preload = "none"; v.setAttribute("data-src", it.src); v.setAttribute("aria-hidden", "true"); }
+      else if (it.t === "oji") { var o = el("img", "fx-al-oji", fig); o.src = it.src; o.alt = it.alt || ""; o.decoding = "async"; }
+      else if (it.t === "emo") { var e2 = el("img", "fx-al-emo", fig); e2.src = EMO[it.k][0]; e2.alt = EMO[it.k][1]; }
+      var cap = el("figcaption", "", fig); cap.textContent = it.cap;
+    });
+  }
+  album("ch-sea", [
+    { t: "photo", src: "episodes/001/media/district_hokubu_nl.jpg", alt: "沖縄の北部の風景", cap: "北部の町" },
+    { t: "photo", src: "episodes/001/media/district_chubu_nl.jpg", alt: "沖縄の中部の風景", cap: "中部の町" },
+    { t: "oji", src: IMG.wave, alt: "手をふるおじさん", cap: "おーい！" },
+    { t: "photo", src: "episodes/001/media/district_nanbu_nl.jpg", alt: "沖縄の南部の風景", cap: "南部の町" },
+    { t: "emo", k: "jinbei", cap: "ジンベエザメくん" }
+  ]);
+  album("ch-fukugi", [
+    { t: "video", src: "assets/slots/window.mp4", cap: "並木の窓から" },
+    { t: "oji", src: IMG.jump, alt: "ジャンプするおじさん", cap: "ぴょーん！" },
+    { t: "emo", k: "sanshin", cap: "三線で一曲" },
+    { t: "photo", src: "episodes/001/media/district_miyako_nl.jpg", alt: "宮古の風景", cap: "宮古の海" }
+  ]);
+  album("garden", [
+    { t: "oji", src: IMG.scatter, alt: "花をまくおじさん", cap: "花をどうぞ" },
+    { t: "emo", k: "hibiscus", cap: "にこにこハイビスカス" },
+    { t: "photo", src: "episodes/001/media/district_yaeyama_nl.jpg", alt: "八重山の風景", cap: "八重山の島" },
+    { t: "emo", k: "andagi", cap: "おやつにアンダギー" }
+  ]);
+  album("ch-goal", [
+    { t: "video", src: "assets/slots/insert.mp4", cap: "沖縄の空" },
+    { t: "emo", k: "shisa", cap: "シーサーがウインク" },
+    { t: "emo", k: "beniimo", cap: "紅いもで乾杯！" },
+    { t: "oji", src: IMG.wave, alt: "手をふるおじさん", cap: "待ってるよー！" }
+  ]);
+  album("pop-info", [
+    { t: "emo", k: "good", cap: "準備はばっちり！" },
+    { t: "oji", src: IMG.jump, alt: "ジャンプするおじさん", cap: "楽しみー！" },
+    { t: "emo", k: "party", cap: "研修会でお祝い" }
+  ]);
+  /* アルバムの動画は、ポップアップが開いている間だけ読みこんで流す（軽くするため） */
+  function vids() {
+    var open = body.classList.contains("pop-open");
+    [].slice.call(document.querySelectorAll(".fx-album video")).forEach(function (v) {
+      var on = open && v.closest(".pop-on, #pop-info:not([hidden])");
+      if (on) { if (!v.src) v.src = v.getAttribute("data-src"); if (!reduce) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+      else if (!v.paused) v.pause();
+    });
+  }
+  window.addEventListener("oji:popopen", function () { setTimeout(vids, 400); });
+  setInterval(vids, 1500);
+})();

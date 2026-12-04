@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ja" class="sp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ハイビスカスおじさん カウントダウン">
+  <meta property="og:title" content="ハイビスカスおじさんのカウントダウン｜令和9年度 九州・沖縄ブロック 農業委員会女性委員研修会">
+  <meta property="og:description" content="2027年11月17日（水）〜18日（木）沖縄ハーバービューホテル。開催までの日数と、ハイビスカスおじさんの沖縄の旅を毎月お届けします。">
+  <meta property="og:image" content="https://nahasyoo.github.io/hibiscus-ojisan-r9/assets/img/ogp.jpg">
+  <meta property="og:url" content="https://nahasyoo.github.io/hibiscus-ojisan-r9/">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2b0840">
+  <meta id="hp-description" name="description" content="2027年11月17日（水）〜18日（木）沖縄ハーバービューホテル。開催までの日数と、ハイビスカスおじさんの沖縄の旅を毎月お届けします。">
+  <script>
+  /* 第1画面・title・説明文の文言は、このオブジェクトだけを書き換える。 */
+  window.HP_COPY = {
+    catchphrase: "かき回せ、悩みなんて。",
+    eventName: "令和9年度 九州・沖縄ブロック農業委員会女性委員研修会（沖縄県開催）",
+    eventYear: "令和9年（2027年）",
+    eventDays: "11月17日（水）14:00〜18日（木）〜11:00",
+    eventDate: "令和9年（2027年）11月17日（水）14:00〜18日（木）〜11:00",
+    venue: "沖縄ハーバービューホテル",
+    venueUrl: "https://oka-hvh.com/",
+    venueHall: "沖縄ハーバービューホテル",
+    intro: "九州・沖縄ブロックの農業委員会女性委員を対象とした研修会です。詳細は追ってお知らせします。"
+  };
+  (function () {
+    var c = window.HP_COPY;
+    document.title = c.catchphrase + "｜" + c.eventName;
+    var m = document.getElementById("hp-description");
+    if (m) m.setAttribute("content", c.catchphrase + " " + c.eventDate + "、" + c.venue + "にて。");
+  })();
+  </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <!-- 第35版：最初の3秒に出すおじさんの絵を先に読み込む -->
+  <link rel="preload" as="image" href="assets/img/oji_illust_upper_anim.webp" media="(max-width: 899px)">
+  <link rel="preload" as="image" href="assets/img/oji_illust_anim.webp" media="(min-width: 900px)">
+  <noscript><style>
+    .reveal { opacity: 1 !important; transform: none !important; }
+  </style></noscript>
+  <script>
+  /* 第32版：入口（前段ページ）を先に出す。同じタブで「参加」を押したあと（第1回ページから戻ったとき等）や ?entry=skip のときは出さない */
+  (function () {
+    var skip = /[?&]entry=skip\b/.test(location.search);
+    try { if (sessionStorage.getItem("hp-joined") === "1") skip = true; } catch (e) {}
+    if (!skip) document.documentElement.classList.add("gate-on");
+  })();
+  </script>
+</head>
+<script>try{if(sessionStorage.getItem("hp-flat")==="1")document.documentElement.classList.add("flat-mode");if(localStorage.getItem("hp-cards-seen")==="1")document.documentElement.classList.add("seen-cards");else setTimeout(function(){try{localStorage.setItem("hp-cards-seen","1")}catch(e){}},1500)}catch(e){}</script>
+<body class="page-top">
+  <!-- ===== 第32版：入口（前段ページ）。動画のエンディング（NEXT STAGE／OKINAWA 2027／IS COMING）と同じ書体・色。
+       「参加」で、このページのまま入口が消えてHPが出て、テーマ曲が始まる（押した操作で鳴らすので、ブラウザに止められない）。
+       「不参加」で、別の画面（またお会いできる日を…）。 ===== -->
+  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-q">
+    <div class="gate-view" id="gate-entry">
+      <p class="gate-line gl1"><span class="gl-en">NEXT STAGE</span><span class="gl-jp">次の舞台は</span></p>
+      <p class="gate-line gl2"><span class="gl-en" data-t="OKINAWA 2027">OKINAWA 2027<img class="gl-flower" src="assets/img/hibiscus_gate.svg" width="100" height="100" alt=""></span><span class="gl-jp">沖縄 2027</span></p>
+      <div class="gate-ask">
+        <p class="gate-q" id="gate-q"><span class="gq-name"><span class="nw">令和9年度 九州・沖縄ブロック</span><br><span class="nw">農業委員会女性委員研修会へ</span></span><span class="gq-date" id="gate-date"><span class="nw">令和9年（2027年）</span><span class="nw dl1">11月17日（水）14:00〜</span><span class="nw dl2">18日（木）〜11:00</span></span><span class="gq-venue">沖縄ハーバービューホテル</span></p>
+        <div class="gate-btns">
+          <button type="button" class="gate-btn gb-yes" id="gate-yes">参加</button>
+          <button type="button" class="gate-btn gb-no" id="gate-no">不参加</button>
+        </div>
+      </div>
+    </div>
+    <div class="gate-view gate-sorry" id="gate-sorry" hidden>
+      <img class="gate-oji" src="assets/img/oji_illust_still.webp" width="292" height="560" alt="ハイビスカスおじさん（イラスト）">
+      <p class="gate-msg" id="gate-msg" tabindex="-1">またお会いできる日を<br>楽しみにしています</p>
+      <button type="button" class="gate-btn gb-yes" id="gate-again">やっぱり参加する</button>
+    </div>
+  </div>
+
+  <p class="local-notice" id="local-notice">このファイルは第1画面の簡易プレビューです。第1回のページ（全編PVや圏域の抜粋）へは進めません。共有・公開は、「ハイビスカスおじさん_カウントダウンHP_第20版_公開用.zip」を展開し、フォルダ内の index.html を開く方法が確実です。配布の正はZIPです。</p>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="hib" viewBox="0 0 100 100">
+        <g fill="#e5173f">
+          <path id="hib-petal" d="M50 52C27 44 22 12 50 3C78 12 73 44 50 52Z"/>
+          <use href="#hib-petal" transform="rotate(72 50 50)"/>
+          <use href="#hib-petal" transform="rotate(144 50 50)"/>
+          <use href="#hib-petal" transform="rotate(216 50 50)"/>
+          <use href="#hib-petal" transform="rotate(288 50 50)"/>
+        </g>
+        <circle cx="50" cy="50" r="12" fill="#8c0a2c"/>
+        <path d="M50 50L66 22" stroke="#ffd23c" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="66" cy="22" r="5" fill="#ffd23c"/><circle cx="60" cy="16" r="3.4" fill="#fff2a8"/><circle cx="72" cy="28" r="3.4" fill="#fff2a8"/>
+      </symbol>
+      <symbol id="bud" viewBox="0 0 100 100">
+        <path d="M50 88C22 80 16 46 50 10C84 46 78 80 50 88Z" fill="#c2306f"/>
+        <path d="M50 88C36 78 34 46 50 10C66 46 64 78 50 88Z" fill="#ff6fa5"/>
+        <path d="M50 92L26 70Q50 82 74 70Z" fill="#2fb36b"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <a class="brand" href="index.html">
+    <img src="assets/img/flower-mark.webp" alt="" width="22" height="22">
+    沖縄県農業会議
+  </a>
+  <button type="button" class="sound-toggle is-off" id="sound-toggle" aria-label="音を出す" title="音を出す">
+    <span class="st-ico" aria-hidden="true">
+      <svg class="icon-sound-on" viewBox="0 0 24 24">
+        <path d="M3.2 9.2v5.6h3.4L12 20.2V3.8L6.6 9.2H3.2z"/>
+        <path d="M15.6 7.6a5.2 5.2 0 0 1 0 8.8"/>
+        <path d="M18.2 5.2a8.4 8.4 0 0 1 0 13.6"/>
+      </svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24">
+        <path d="M3.2 9.2v5.6h3.4L12 20.2V3.8L6.6 9.2H3.2z"/>
+        <path d="M15.6 7.6a5.2 5.2 0 0 1 0 8.8"/>
+        <path d="M18.2 5.2a8.4 8.4 0 0 1 0 13.6"/>
+        <path d="M4.2 4.2l15.6 15.6"/>
+      </svg>
+    </span>
+    <span class="st-cap" id="st-cap" aria-hidden="true">♪ 音を出す</span>
+  </button>
+
+  <p class="sound-hint" id="sound-hint" hidden>♪ <span class="nw">タップで</span><span class="nw">音楽スタート</span></p>
+  <div class="progress" id="progress" aria-hidden="true"><span></span></div>
+  <button type="button" class="back-top" id="back-top" hidden aria-label="はじめに戻る（第1画面：日程・会場・カウントダウン・音）"><span class="bt-arrow" aria-hidden="true">↑</span><span class="bt-text">はじめに戻る</span><span class="bt-days" id="bt-days"></span></button>
+  <button type="button" class="sound-dock" id="sound-dock" hidden aria-label="音を出す" title="音を出す"><span class="sd-note" aria-hidden="true">♪</span><span class="sd-cap">音を出す</span></button>
+
+  <main>
+    <section class="hero" id="hero" aria-label="開催案内">
+      <video class="hero-bg" id="slot-hero" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <canvas class="petals" id="petals" aria-hidden="true"></canvas>
+
+      <div class="hero-grid">
+        <!-- 第35版（やすさん）：テーマ曲名の表示は消した -->
+        <h1 class="catchphrase" id="catchphrase">かき回せ、悩みなんて。</h1>
+
+        <div class="event">
+          <h2 class="event-name" id="event-name"><span class="sr-only">令和9年度 九州・沖縄ブロック 農業委員会女性委員研修会</span><span class="event-name-vis" aria-hidden="true"><span class="en-l1">令和9年度 九州・沖縄ブロック</span><span class="en-l2">農業委員会女性委員研修会</span></span></h2>
+          <p class="meta-date" id="event-date"><span class="md-small">令和9年（2027年）</span><span class="md-big"><span class="nw dl1">11月17日（水）14:00〜</span><span class="nw dl2">18日（木）〜11:00</span></span></p>
+          <p class="meta-venue" id="event-venue"><span class="mv-small">会場</span><a class="mv-big mv-link" href="https://oka-hvh.com/" target="_blank" rel="noopener">沖縄ハーバービューホテル</a></p>
+  <!-- 第36版：台詞の流れる行は、会場のすぐ下（第1画面の真ん中あたり）に置く。「かき回せ、悩みなんて。」を消したあとの空きを埋める -->
+          <div class="oji-ticker" id="oji-ticker" aria-hidden="true"><div class="ot-track" id="ot-track"></div></div>
+
+          <!-- 第36版：入口カード。押すと、カードの位置から大きく開くポップアップ（章の中身・おじさん・台詞）。縦スクロールは最低限 -->
+          <nav class="cards-strip" id="cards-strip" aria-label="おじさんの旅の入口（押すと大きく開きます）">
+            <p class="cs-lead"><span class="cs-finger" aria-hidden="true">👆</span>おじさんの旅へ。押してみて！</p>
+            <ul class="cs-list">
+              <li><button type="button" class="card card-info" data-pane="info"><span class="cd-no">ごあんない</span><span class="cd-t">いつ？どこ？</span><span class="cd-s" id="cd-days" aria-hidden="true"></span></button></li>
+              <li><button type="button" class="card card-sea" data-pane="sea"><span class="cd-no">第1章</span><span class="cd-t">海の入り口</span><span class="cd-s">今月のお届け</span></button></li>
+              <li><button type="button" class="card card-fukugi" data-pane="fukugi"><span class="cd-no">第2章</span><span class="cd-t">フクギ並木</span><span class="cd-s">次のお届けは？</span></button></li>
+              <li><button type="button" class="card card-garden" data-pane="garden"><span class="cd-no">第3章</span><span class="cd-t">古宇利の花畑</span><span class="cd-s">花が毎月ひとつ</span></button></li>
+              <li><button type="button" class="card card-goal" data-pane="goal"><span class="cd-no">第4章</span><span class="cd-t">沖縄に着く</span><span class="cd-s">ゴールは首里</span></button></li>
+            </ul>
+          </nav>
+
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="bubble" id="bubble" aria-live="off"><p id="bubble-text"></p></div>
+          <picture class="oji-pic"><source media="(min-width: 900px) and (prefers-reduced-motion: reduce)" srcset="assets/img/oji_illust_still.webp" width="292" height="560"><source media="(min-width: 900px)" srcset="assets/img/oji_illust_anim.webp" width="292" height="560"><source media="(prefers-reduced-motion: reduce)" srcset="assets/img/oji_illust_upper_still.webp" width="292" height="302"><img class="ojisan oji-illust" id="ojisan" src="assets/img/oji_illust_upper_anim.webp" width="292" height="302" alt="花びらのシャツで笑うハイビスカスおじさん（イラスト）"></picture>
+        </div>
+
+        <div class="sea-zone">
+          <div class="oj-window" id="slot-window" hidden><video muted loop playsinline preload="none" aria-hidden="true"></video></div>
+          <div class="countdown" id="countdown" role="timer" aria-live="off">
+            <div class="count-head">
+              <p class="count-label">開催まで</p>
+            </div>
+            <div class="count-grid">
+              <div class="count-cell"><span class="count-num" data-unit="days">&nbsp;</span><span class="count-unit">日</span></div>
+              <div class="count-cell"><span class="count-num" data-unit="hours">&nbsp;</span><span class="count-unit">時間</span></div>
+              <div class="count-cell"><span class="count-num" data-unit="minutes">&nbsp;</span><span class="count-unit">分</span></div>
+              <div class="count-cell"><span class="count-num" data-unit="seconds">&nbsp;</span><span class="count-unit">秒</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="hero-toc" id="hero-toc" aria-label="お届け"></nav>
+    </section>
+
+    <!-- ===== 第32版：お届け一覧（スクロールしなくても、どんな回・情報があるか見える。押すとポップアップで開く） ===== -->
+    <section class="deliveries" id="deliveries" aria-labelledby="dl-title">
+      <div class="dl-head">
+        <div class="dl-headtext">
+          <h2 class="dl-title" id="dl-title">お届け一覧</h2>
+          <p class="dl-note"><span class="phrase-keep">カードを押すと、</span><wbr><span class="phrase-keep">動画が</span><wbr><span class="phrase-keep">この画面に</span><wbr><span class="phrase-keep">開きます。</span></p>
+        </div>
+        <span class="oj-stand oj-dl" id="oj-dl" aria-hidden="true"><img src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" decoding="async"></span>
+      </div>
+      <ul class="dl-grid" id="dl-grid"></ul>
+    </section>
+
+    <!-- ===== 第20版：スクロールで進む「おじさんの島」の旅（章は .chapter をコピーして足せます。README参照） ===== -->
+    <div class="story" id="story" data-tod="day">
+      <div class="runner" id="runner" aria-hidden="true">
+        <img src="assets/img/oji_illust_run.webp" width="313" height="440" alt="" decoding="async">
+        <span class="runner-dust"></span>
+      </div>
+
+      <section class="chapter" id="ch-sea" data-chapter="1" aria-labelledby="ch1-title">
+        <div class="ch-scene"><img class="ch-bg" src="assets/img/v10/s1_sea.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" style="--pos:38% 50%"></div>
+        <div class="ch-sky" aria-hidden="true"></div>
+        <span class="oj-stand oj-abs oj-s1" id="oj-sea" aria-hidden="true"><img src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" decoding="async"></span>
+        <div class="ch-body ch-open">
+          <p class="ch-step">第1章　海の入り口</p>
+          <h2 class="ch-title reveal" id="ch1-title">今月の<br>おじさんからの<br>お届け</h2>
+          <p class="ch-lead">ほら、<wbr>こっちさー。<wbr>ここから<span class="phrase-keep">11月の沖縄まで</span>、<wbr>おじさんと一緒に歩いていこう。<br>今月のお届けだよー。<wbr>受け取ってね。</p>
+          <div class="deliver" id="deliver">
+            <article class="feature" id="episode-feature" hidden></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="ch-fukugi" data-chapter="2" aria-labelledby="ch2-title">
+        <div class="ch-scene"><img class="ch-bg" src="assets/img/v10/s2_fukugi.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" style="--pos:50% 60%"></div>
+        <div class="ch-sky" aria-hidden="true"></div>
+        <div class="ch-body ch-body-split">
+          <div class="ch-text">
+            <p class="ch-step">第2章　フクギ並木</p>
+            <p class="ch-say">「この並木を、いっしょに歩こうね」</p>
+            <h2 class="ch-title" id="ch2-title">次のお届けへ、<br>歩いていこう</h2>
+            <ol class="wait-list" id="wait-list"></ol>
+          </div>
+          <figure class="guide" id="guide">
+            <div class="bubble guide-bubble" id="guide-bubble"><p id="guide-text"></p></div>
+            <span class="oj-stand oj-in oj-s2"><img class="guide-oji" src="assets/img/oji_illust_point.webp" width="247" height="520" alt="指をさして笑うハイビスカスおじさん（イラスト）" loading="lazy" decoding="async"></span>
+          </figure>
+        </div>
+      </section>
+
+      <section class="chapter" id="garden" data-chapter="3" aria-labelledby="ch3-title">
+        <div class="ch-scene"><picture><source media="(max-width: 899px)" srcset="assets/img/v10/s3_bridge_m.webp" width="780" height="1688"><img class="ch-bg" src="assets/img/v10/s3_bridge.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" style="--pos:40% 50%"></picture></div>
+        <div class="ch-sky" aria-hidden="true"></div>
+        <span class="oj-stand oj-abs oj-s3 oj-garden"><img class="g-oji" src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" loading="lazy" decoding="async"></span>
+        <div class="ch-body ch-open">
+          <p class="ch-step">第3章　古宇利の花畑</p>
+          <p class="ch-say">「毎月ひとつずつ、咲かせていくさー」</p>
+          <h2 class="ch-title garden-title" id="ch3-title">毎月1輪、咲いていく。</h2>
+          <p class="g-days" id="garden-days" aria-live="off"></p>
+          <div class="insert" id="slot-insert" hidden><video muted loop playsinline preload="none" aria-hidden="true"></video></div>
+          <ol class="months" id="months"></ol>
+          <div class="g-foot">
+          <p class="g-what">花は1か月に1輪。<wbr>12月から11月まで、<wbr><span class="phrase-keep">12輪</span>。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter chapter-goal" id="ch-goal" data-chapter="4" aria-labelledby="ch4-title">
+        <div class="ch-scene"><img class="ch-bg" src="assets/img/v10/s4_shuri.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" style="--pos:62% 50%"></div>
+        <div class="ch-sky" aria-hidden="true"></div>
+        <span class="oj-stand oj-abs oj-s4 oj-goal"><img class="goal-oji" src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" loading="lazy" decoding="async"></span>
+        <div class="ch-body ch-open">
+          <p class="ch-step">第4章　沖縄に着く</p>
+          <p class="ch-say">「ここが、ゴールだよー」</p>
+          <h2 class="ch-title" id="ch4-title">ゴールは、沖縄。</h2>
+          <div class="goal-sign" id="goal-sign">
+            <p class="gs-year" id="goal-year">令和9年（2027年）</p>
+            <p class="gs-date" id="goal-date">11月17日（水）14:00〜<br>18日（木）〜11:00</p>
+            <p class="gs-venue" id="goal-venue"><a class="gv-link" href="https://oka-hvh.com/" target="_blank" rel="noopener">沖縄ハーバービューホテル</a></p>
+          </div>
+          <ol class="wait-list closing-list" id="closing-list"></ol>
+          <p class="goal-days" id="goal-days" aria-live="off"></p>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- 第35版：エンドロール（テーマ曲名はここだけに出す） -->
+  <section class="endroll" id="endroll" aria-label="テーマ曲">
+    <p class="er-label">テーマ曲</p>
+    <p class="er-title">ハイビスカスおじさんのテーマ</p>
+    <p class="er-sub">かき回せ、悩みなんて。</p>
+    <button type="button" class="er-sound" id="er-sound">♪ 曲を流す／止める</button>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-brand">沖縄県農業会議</div>
+    <p class="footer-flat"><button type="button" id="flat-toggle" class="flat-toggle">ぜんぶ縦にならべて見る</button></p>
+    <div class="footer-copy" id="site-credits">
+    </div>
+  </footer>
+
+  
+  <!-- 第36版：ポップアップの部品。章（#story の中の .chapter）は、開いたときだけ画面いっぱい（PCは大きな窓）に出る -->
+  <div class="pop-bd" id="pop-bd" hidden></div>
+  <section class="pop-pane pop-info" id="pop-info" role="dialog" aria-modal="true" aria-label="ごあんない：研修会の日時と会場" hidden>
+    <div class="pi-scene" aria-hidden="true"></div>
+    <div class="pi-body">
+      <p class="ch-step">ごあんない　いつ・どこで？</p>
+      <h2 class="ch-title pi-title">令和9年度 九州・沖縄ブロック<br>農業委員会女性委員研修会</h2>
+      <div class="goal-sign pi-sign">
+        <p class="gs-year">令和9年（2027年）</p>
+        <p class="gs-date">11月17日（水）14:00〜<br>18日（木）〜11:00</p>
+        <p class="gs-venue"><a class="gv-link" href="https://oka-hvh.com/" target="_blank" rel="noopener">沖縄ハーバービューホテル</a></p>
+      </div>
+      <p class="pi-count" id="pi-count" aria-live="off"></p>
+      <span class="oj-stand oj-in pi-stand" id="pi-stand" aria-hidden="true"><img src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" decoding="async"></span>
+    </div>
+  </section>
+  <button type="button" class="pop-close" id="pop-close" aria-label="とじる" hidden><span aria-hidden="true">×</span></button>
+  <nav class="pop-nav" id="pop-nav" aria-label="章をうつる" hidden>
+    <button type="button" class="pn-prev" id="pn-prev"><span aria-hidden="true">◀</span> <span class="pn-lab">前へ</span><span class="pn-name" id="pn-prev-name"></span></button>
+    <span class="pn-dots" id="pn-dots" aria-hidden="true"></span>
+    <button type="button" class="pn-next" id="pn-next"><span class="pn-name" id="pn-next-name"></span><span class="pn-lab">次へ</span> <span aria-hidden="true">▶</span></button>
+  </nav>
+
+  <!-- 第32版：お届けのポップアップ（中身は episodes-data.js から modal.js が入れる） -->
+  <dialog class="ep-modal" id="ep-modal" aria-labelledby="ep-modal-title">
+    <div class="em-inner">
+      <div class="em-head">
+        <p class="em-label" id="ep-modal-label"></p>
+        <h2 class="em-title" id="ep-modal-title"></h2>
+        <button type="button" class="em-close" id="ep-modal-close">閉じる</button>
+      </div>
+      <div class="em-body" id="ep-modal-body"></div>
+    </div>
+  </dialog>
+
+  <audio id="bgm" preload="none"
+         data-src="assets/audio/theme.mp3"
+         data-file="ハイビスカスおじさん_テーマ_軽量版.mp3"></audio>
+
+  <script src="episodes-data.js"></script>
+  <script src="hp-config.js"></script>
+  <script src="assets/js/clock.js"></script>
+  <script src="assets/js/deco.js"></script>
+  <script src="assets/js/oji-lines.js"></script>
+  <script src="assets/js/fun.js"></script>
+  <script src="assets/js/modal.js"></script>
+  <script src="assets/js/gate.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/story.js"></script>
+  <script src="assets/js/talk.js"></script>
+  <script src="assets/js/v35.js"></script>
+  <script src="assets/js/motion.js"></script>
+  <script src="assets/js/cards.js"></script>
+  <script src="assets/js/fx37.js"></script>
+</body>
+</html>
