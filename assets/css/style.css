@@ -3105,6 +3105,133 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
 @media (max-width: 359px) { .er-title { font-size: 18px; letter-spacing: 0; } }
 @media (min-width: 360px) and (max-width: 399px) { .er-title { font-size: 20px; letter-spacing: 0.01em; } }
 
+
+/* ===== 第39版（係長の第38版検算への直し） ===== */
+/* A) スマホ：一覧のおじさん（#oj-dl2）はカードの上に重ねず、グリッドの最後の行に置く。吹き出しは同じ行の左に収め、カード本文にも押せる所にもかからない */
+@media (max-width: 899px) {
+  #dl-grid > .dl-card.is-oji {
+    position: relative !important;
+    grid-column: 1 / -1;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: auto !important;
+    min-height: 18rem;
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    pointer-events: none;
+    z-index: 4;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  #oj-dl2 { pointer-events: none; }
+  #oj-dl2 .oj-bub {
+    pointer-events: auto;
+    top: 0.5rem;
+    bottom: auto;
+    right: calc(100% + 8px);
+    left: auto;
+    max-width: min(16rem, calc(100vw - 8.8rem));
+  }
+}
+
+/* 5) 見出しのおじさん（#oj-dl）：見出し・案内は全文幅、おじさんはその下の行。吹き出しは見出し・案内・カウントの単位にかからない */
+@media (max-width: 899px) {
+  #deliveries .dl-head,
+  .dl-head {
+    display: flex;
+    flex-wrap: wrap !important;
+    align-items: flex-end !important;
+    min-height: 0 !important;
+    padding-bottom: 0;
+  }
+  #deliveries .dl-headtext,
+  .dl-headtext { flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; }
+  #oj-dl.oj-stand.oj-dl,
+  .dl-head .oj-stand.oj-dl {
+    flex: 0 0 auto;
+    margin-top: 1.1rem;
+    margin-left: auto;
+    min-height: 18rem;
+    --oh: min(200px, 28vh);
+  }
+  #deliveries .dl-head { margin-bottom: 0.6rem; }
+  #oj-dl .oj-bub {
+    top: 0.4rem !important;
+    bottom: auto !important;
+    right: calc(100% + 8px);
+    left: auto;
+    max-width: min(16rem, calc(100vw - 8.8rem));
+  }
+}
+
+/* A) PC：右の専用の幅の中に吹き出しを収め、左のカードにかからない */
+@media (min-width: 900px) {
+  #oj-dl2 .oj-bub {
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-width: none;
+    top: 8px;
+    bottom: auto;
+  }
+}
+
+/* 6) ゴールを開いたあとナビが下がっても、ホテルのリンクとのすき間を8px以上残す */
+@media (max-width: 899px) {
+  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on {
+    padding-bottom: calc(var(--pop-nav-h) + 40px + env(safe-area-inset-bottom, 0px));
+  }
+  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .ch-open {
+    padding-bottom: calc(var(--pop-nav-h) + 28px);
+  }
+}
+
+/* 7) 固定の音ボタンと題の重なりは、少しスクロールしたら音ボタンを隠して避ける（題を細くしてカードを押し上げない） */
+
+/* 11) 飛んでくるおじさんの台詞は、絵が回転しても文字は回さない */
+.fx-greet .fx-say,
+.fx-greet .fx-say * {
+  transform: none !important;
+  rotate: 0deg !important;
+}
+
+/* 第39版：PCではおじさんを一覧の右の専用幅に絶対配置する（第38版の position:relative が上書きしていた） */
+@media (min-width: 900px) {
+  #dl-grid { position: relative; }
+  #dl-grid > .dl-card.is-oji {
+    position: absolute !important;
+    grid-column: auto;
+    top: 0 !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    width: clamp(220px, 18vw, 270px) !important;
+    min-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 4;
+    overflow: visible;
+  }
+  #oj-dl2 .oj-bub {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    top: 8px;
+    bottom: auto;
+  }
+}
+
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
 html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

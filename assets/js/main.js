@@ -544,7 +544,7 @@
     (function () {
       var lastY = window.scrollY || 0;
       var ticking = false;
-      var TOP = 24;
+      var TOP = 8; /* 第39版：20〜40px のスクロールで題にかからないよう、もう少し早く隠す */
       function apply() {
         ticking = false;
         var y = window.scrollY || 0;
@@ -613,7 +613,7 @@
         }
         /* 第34版（主任：320の一覧でカードの角と「花のカウント」の見出しにかかっていた。最後のおじさんの足元にもかかっていた）：
            文字に加え、一覧のカード・見出しの箱・見えている立ち姿の上にも置かない。置けなければ丸いアイコンだけ → 隠す */
-        var boxes = document.querySelectorAll(".dl-card:not(.is-oji), .dl-head, h1, h2, h3, .oj-stand:not(.is-away) img, .hero-toc, .hero-toc a, .toc-ep, .toc-more");
+        var boxes = document.querySelectorAll(".dl-card, .dl-head, h1, h2, h3, .oj-stand:not(.is-away) img, .hero-toc, .hero-toc a, .toc-ep, .toc-more, .er-sound");
         for (var b2 = 0; b2 < boxes.length; b2++) {
           var q2 = boxes[b2].getBoundingClientRect();
           if (q2.width < 2 || q2.height < 2 || q2.bottom < 0 || q2.top > vh) continue;
@@ -755,30 +755,32 @@
 
   window.addEventListener("oji:popopen", function () {
     function liftHotel() {
+      /* 第39版：開く動きのあとナビが下がっても、ホテルのリンクとのすき間を8px以上に保つ */
       var nav = document.querySelector(".pop-nav");
       var link = document.querySelector(".chapter.pop-on .gv-link, #pop-info:not([hidden]) .gv-link");
       if (!nav || !link || nav.hidden) return;
-      var nr = nav.getBoundingClientRect(), lr = link.getBoundingClientRect();
-      if (lr.bottom <= nr.top - 8) return;
-      var need = lr.bottom - nr.top + 16;
+      var navH = nav.offsetHeight || 54;
+      var safeTop = Math.min(nav.getBoundingClientRect().top, window.innerHeight - navH) - 16;
+      var lr = link.getBoundingClientRect();
+      if (lr.bottom <= safeTop) return;
+      var need = lr.bottom - safeTop + 8;
       var el = link.parentElement;
       while (el && el !== document.body) {
         if (el.scrollHeight > el.clientHeight + 2) { el.scrollTop += need; break; }
         el = el.parentElement;
       }
       if (link.scrollIntoView) link.scrollIntoView({ block: "end", inline: "nearest" });
-      nr = nav.getBoundingClientRect(); lr = link.getBoundingClientRect();
-      if (lr.bottom > nr.top - 8) {
+      lr = link.getBoundingClientRect();
+      if (lr.bottom > safeTop) {
         var body = document.querySelector(".chapter-goal.pop-on .ch-open") || link.closest(".ch-open");
         if (body) {
           var prev = parseFloat((body.style.transform || "").replace(/[^0-9.\-]/g, "")) || 0;
-          body.style.transform = "translateY(" + Math.round(prev + (nr.top - 8 - lr.bottom)) + "px)";
+          body.style.transform = "translateY(" + Math.round(prev + (safeTop - lr.bottom)) + "px)";
         }
       }
     }
     liftHotel();
-    setTimeout(liftHotel, 80);
-    setTimeout(liftHotel, 320);
+    [80, 320, 600, 1000, 1400].forEach(function (ms) { setTimeout(liftHotel, ms); });
   });
 
   /* 第38版：ポップアップを開いたら、中の動画をすぐ読みこんで再生できる状態にする（IntersectionObserver だけでは、開いた直後に止まっていた） */

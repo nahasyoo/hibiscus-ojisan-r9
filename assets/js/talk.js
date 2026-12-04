@@ -128,13 +128,51 @@
     r = b.getBoundingClientRect();
     /* 縦のずらしはポップアップを開いている間だけ（縦にならべる表示では、画面の外の吹き出しを動かさない） */
     if (document.body.classList.contains("pop-open") && r.bottom > lim && r.top > 70) b.style.setProperty("--by", Math.round(Math.max(lim - r.bottom, 70 - r.top)) + "px");
-    /* 第38版：お届け一覧の見出しの吹き出し（#oj-dl）が、下のカードに隠れない */
-    var stand = b.closest && b.closest("#oj-dl");
-    var grid = document.getElementById("dl-grid");
-    if (stand && grid) {
+    /* 第39版：一覧の吹き出しは、画面の上端・見出し・案内・カウントの単位・カードにかからない */
+    function addBy(d) {
+      if (!d) return;
+      b.style.setProperty("--by", ((parseFloat(getComputedStyle(b).getPropertyValue("--by")) || 0) + d) + "px");
+    }
+    r = b.getBoundingClientRect();
+    if (r.top < 8) addBy(8 - r.top);
+    var stand = b.closest && (b.closest("#oj-dl") || b.closest("#oj-dl2"));
+    if (stand) {
+      if (stand.id === "oj-dl") {
+        r = b.getBoundingClientRect();
+        var cap = document.querySelector(".dl-note") || document.querySelector(".dl-title");
+        if (cap) {
+          var cr = cap.getBoundingClientRect();
+          if (r.top < cr.bottom + 6 && r.left < cr.right && r.right > cr.left) addBy(cr.bottom + 6 - r.top);
+        }
+      }
+      var avoid = [];
+      if (stand.id === "oj-dl") {
+        [".dl-title", ".dl-note", ".countdown", ".count-unit", ".count-num"].forEach(function (sel) {
+          [].slice.call(document.querySelectorAll(sel)).forEach(function (el) { avoid.push(el); });
+        });
+      }
+      [].slice.call(document.querySelectorAll("#dl-grid .dl-card:not(.is-oji)")).forEach(function (el) { avoid.push(el); });
+      avoid.forEach(function (el) {
+        if (!el) return;
+        var er = el.getBoundingClientRect();
+        if (er.width < 2 || er.height < 2) return;
+        r = b.getBoundingClientRect();
+        if (!(r.left < er.right && r.right > er.left && r.top < er.bottom && r.bottom > er.top)) return;
+        var mid = stand.getBoundingClientRect();
+        if (er.top >= mid.top + mid.height * 0.35) {
+          var floor = 8;
+          if (stand.id === "oj-dl") {
+            var cap = document.querySelector(".dl-note") || document.querySelector(".dl-title");
+            if (cap) floor = Math.max(floor, cap.getBoundingClientRect().bottom + 6);
+          }
+          var up = Math.min(r.bottom - er.top + 6, r.top - floor);
+          if (up > 0) addBy(-up);
+        } else {
+          addBy(er.bottom - r.top + 6);
+        }
+      });
       r = b.getBoundingClientRect();
-      var gt = grid.getBoundingClientRect().top - 6;
-      if (r.bottom > gt && r.top > 40) b.style.setProperty("--by", (parseFloat(getComputedStyle(b).getPropertyValue("--by")) || 0) + (gt - r.bottom) + "px");
+      if (r.top < 8) addBy(8 - r.top);
     }
   }
   var SHAPES = ["bs-jag", "bs-cloud", "bs-heart", "bs-flower", "bs-round"];
@@ -173,6 +211,9 @@
       var len = t.list.length, n = ((t.idx - 1) % len) + 1;
       t.n = n; t.total = len;
       clamp(t);
+      setTimeout(function () { clamp(t); }, 60);
+      setTimeout(function () { clamp(t); if (window.__fx37 && window.__fx37.place) try { window.__fx37.place(); } catch (e1) {} }, 220);
+      try { if (window.__fx37 && window.__fx37.place) window.__fx37.place(); } catch (e0) {}
       t.said = (t.said || 0) + 1;
       if (t.said > 1 || t.forceMove) { try { document.dispatchEvent(new CustomEvent("oji:say", { detail: { talker: t, n: n, total: len, line: line, count: t.said } })); } catch (e) {} }
     };

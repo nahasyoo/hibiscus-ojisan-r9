@@ -247,8 +247,20 @@
   if (html.classList.contains("sp") && !reduce) setInterval(function () { if (!busyNow() && heroVisible() && buds.length && !flying) popBud(pick(buds)); }, 8000);
   var pt = 0;
   function schedulePlace() { clearTimeout(pt); pt = setTimeout(place, 900); }
+  function schedulePlaceSoon() { clearTimeout(pt); pt = setTimeout(place, 60); }
   if (document.readyState === "complete") setTimeout(place, 1600); else window.addEventListener("load", function () { setTimeout(place, 1600); });
   window.addEventListener("resize", schedulePlace);
+  /* 第39版：吹き出しの大きさが変わったら、そのたびにつぼみがよける */
+  document.addEventListener("oji:say", schedulePlaceSoon);
+  if (window.ResizeObserver) {
+    var budRo = new ResizeObserver(function () { schedulePlaceSoon(); });
+    function hookBudBubble() {
+      var bb = document.getElementById("bubble");
+      if (bb && bb._budRo !== budRo) { try { budRo.observe(bb); bb._budRo = budRo; } catch (e2) {} }
+    }
+    hookBudBubble();
+    setInterval(hookBudBubble, 2000);
+  }
 
   /* ---------- B8・B9：ポップアップが開くとき ---------- */
   var GREET = {
@@ -288,20 +300,32 @@
       ring.animate([{ transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 0.95 }, { transform: "translate(-50%,-50%) scale(" + (Math.max(W, H) / 60).toFixed(1) + ") rotate(90deg)", opacity: 0 }], { duration: 1100, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = function () { ring.remove(); };
     } else burst(W / 2, H * 0.3, SP ? 16 : 24, { far: 220 });
     /* おじさんが画面の端から飛んできて、あいさつ（B8）。開けるたびにお祝い（B9） */
-    var w = SP ? 92 : 140, from = Math.random() < 0.5 ? -w - 20 : W + 20, x = SP ? 8 : W * 0.06, y = SP ? H - w * 1.75 - 96 : H * 0.62;
-    if (!SP && from > 0) x = W * 0.94 - w;
+    /* 第39版：絵だけ回し、台詞の文字は正立のまま。着地は画面の上の端で、本文に重ねない */
+    var w = SP ? 92 : 140, fromLeft = Math.random() < 0.5, from = fromLeft ? -w - 20 : W + 20;
+    var x = fromLeft ? (SP ? 8 : 24) : (W - w - (SP ? 8 : 24));
+    var y = SP ? 140 : 160;
     var f = flyer(pick([IMG.jump, IMG.wave]), w); f.classList.add("fx-greet");
+    var im = f.querySelector("img");
     var line = pick(GREET[id] || ["ようこそ！"]);
-    var b = say(f, (first ? "" : "また来たね！ ") + line, x < W / 2 ? "r" : "l");
+    var b = say(f, (first ? "" : "また来たね！ ") + line, fromLeft ? "r" : "l");
+    var delay = d.first ? 260 : 60;
     var a = f.animate([
-      { transform: "translate(" + from + "px," + (y - 140) + "px) rotate(" + (from < 0 ? -30 : 30) + "deg) scale(.6)" },
-      { transform: "translate(" + x + "px," + (y - 40) + "px) rotate(" + (from < 0 ? 370 : -370) + "deg) scale(1.05)", offset: 0.25 },
-      { transform: "translate(" + x + "px," + y + "px) rotate(" + (from < 0 ? 360 : -360) + "deg) scale(1)", offset: 0.3 },
-      { transform: "translate(" + x + "px," + y + "px) rotate(" + (from < 0 ? 360 : -360) + "deg) scale(1)", offset: 0.86 },
-      { transform: "translate(" + (from) + "px," + (y - 220) + "px) rotate(" + (from < 0 ? 300 : -300) + "deg) scale(.6)" }
-    ], { duration: 3400, easing: "ease-in-out", delay: d.first ? 260 : 60 });
+      { transform: "translate(" + from + "px," + (y - 40) + "px)" },
+      { transform: "translate(" + x + "px," + y + "px)", offset: 0.25 },
+      { transform: "translate(" + x + "px," + y + "px)", offset: 0.86 },
+      { transform: "translate(" + from + "px," + (y - 80) + "px)" }
+    ], { duration: 3400, easing: "ease-in-out", delay: delay });
     a.id = "fx-greet";
-    setTimeout(function () { var q = f.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + 20, SP ? 14 : 22, { up: true, far: 160 }); }, (d.first ? 260 : 60) + 1100);
+    if (im && im.animate) {
+      im.animate([
+        { transform: "rotate(" + (fromLeft ? -30 : 30) + "deg) scale(.6)" },
+        { transform: "rotate(" + (fromLeft ? 360 : -360) + "deg) scale(1.05)", offset: 0.25 },
+        { transform: "rotate(" + (fromLeft ? 360 : -360) + "deg) scale(1)", offset: 0.3 },
+        { transform: "rotate(" + (fromLeft ? 360 : -360) + "deg) scale(1)", offset: 0.86 },
+        { transform: "rotate(" + (fromLeft ? 300 : -300) + "deg) scale(.6)" }
+      ], { duration: 3400, easing: "ease-in-out", delay: delay });
+    }
+    setTimeout(function () { var q = f.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + 20, SP ? 14 : 22, { up: true, far: 160 }); }, delay + 1100);
     a.onfinish = function () { f.remove(); };
     var all = ["info", "sea", "fukugi", "garden", "goal"].every(function (k) { return seen[k]; });
     if (all && first) setTimeout(celebrateAll, 1400);

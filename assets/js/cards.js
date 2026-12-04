@@ -112,10 +112,17 @@
     if (opener && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
     opener = null;
   }
+  var closeAt = 0;
   function close() {
-    if (cur < 0 || closing) return;
+    /* 第39版：閉じる動きの finished が届かないことがごくまれにあったので、必ず終える。途中で止まった閉じも、もう一度 × で終えられる */
+    if (cur < 0) return;
+    if (closing) {
+      if (Date.now() - closeAt < 450) return;
+      finishClose();
+      return;
+    }
     if (busy) { cancelAll(); busy = false; }  /* 第37版：開いている途中（450ms以内）でも × で閉じられる */
-    closing = true;
+    closing = true; closeAt = Date.now();
     var host = PANES[cur].host; busy = true;
     var r = opener && opener.isConnected ? opener.getBoundingClientRect() : null;
     if (!reduce && host.animate && r && r.width > 2) {
@@ -123,7 +130,10 @@
       var a = host.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)", scale: 1, opacity: 1 }, { clipPath: inset(r, host), scale: 0.86, opacity: 0.4 }], { duration: 380, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
       a.id = "pop-close"; anims.push(a);
       var b = bd.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: "forwards" }); anims.push(b);
-      a.finished.then(finishClose).catch(finishClose);
+      var done = false;
+      function once() { if (done) return; done = true; finishClose(); }
+      a.finished.then(once).catch(once);
+      setTimeout(once, 500);
     } else finishClose();
   }
   window.__ojiPop = { open: function (id, from) { var i = PANES.map(function (p) { return p.id; }).indexOf(id); if (i >= 0) open(i, from); }, close: close, current: function () { return cur < 0 ? null : PANES[cur].id; }, panes: PANES.map(function (p) { return p.id; }), isBusy: function () { return busy; } };
