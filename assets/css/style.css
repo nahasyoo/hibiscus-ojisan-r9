@@ -3553,6 +3553,13 @@ html body .dpair { display: inline-flex !important; flex-direction: column !impo
 html body .dpair > .dl1, html body .dpair > .dl2 { display: block !important; margin-left: 0 !important; padding-left: 0 !important; text-indent: 0 !important; }
 html body .dpad { visibility: hidden; }
 html body .dpad { display: inline-block; white-space: nowrap; overflow: hidden; vertical-align: top; }
+/* 意見20：長い作り手名が、音ボタン（「♪ 音を止める」表示のときも）にかからない */
+@media (max-width: 899px) {
+  html body .brand { max-width: calc(100vw - 185px) !important; font-size: 12px !important; white-space: nowrap !important; overflow: hidden; }
+  html body .brand .brand-name { overflow-wrap: normal; }
+}
+@media (max-width: 389px) { html body .brand { font-size: 11px !important; } }
+@media (max-width: 359px) { html body .brand { max-width: calc(100vw - 72px) !important; } }
 
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
