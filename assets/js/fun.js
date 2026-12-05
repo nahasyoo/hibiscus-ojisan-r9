@@ -479,8 +479,10 @@
     var PINK = ["#ff8fb1", "#ff6f9a", "#ffb3c9"];
     function size() {
       var r = cv.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      /* 第41版hotfix：スマホではキャンバスを画面の実ピクセルの2倍にしない（重い・チカチカの原因） */
+      dpr = W < 900 || (r.width < 900) ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       W = Math.max(1, r.width); H = Math.max(1, r.height);
+      if (W < 900) dpr = 1;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
@@ -513,7 +515,15 @@
       }
       return tr;
     }
-    function frame() {
+    var lastDraw = 0;
+    function frame(now) {
+      if (running) raf = requestAnimationFrame(frame);
+      /* スマホは約30fps。走る／顔出しのあいだは描かず、動きを譲る */
+      if (W < 900) {
+        if (now && now - lastDraw < 33) return;
+        if (document.querySelector(".lane-runner, .face-peek, .fx-flyer")) return;
+      }
+      lastDraw = now || performance.now();
       ctx.clearRect(0, 0, W, H);
       var rects = textRects();
       for (var i = 0; i < ps.length; i++) {
@@ -537,7 +547,6 @@
         ctx.fill();
         ctx.restore();
       }
-      if (running) raf = requestAnimationFrame(frame);
     }
     function go() { if (running) return; running = true; raf = requestAnimationFrame(frame); }
     function halt() { running = false; cancelAnimationFrame(raf); }
@@ -547,5 +556,6 @@
       new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) go(); else halt(); }); }).observe(cv);
     } else { go(); }
     document.addEventListener("visibilitychange", function () { if (document.hidden) halt(); else go(); });
+    window.__hpPetals = { go: go, halt: halt };
   }
 })();

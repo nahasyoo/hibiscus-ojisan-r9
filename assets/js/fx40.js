@@ -21,6 +21,9 @@
     var lr = lane.getBoundingClientRect();
     if (lr.bottom < 0 || lr.top > innerHeight || lr.height < 20) { done(); return; }
     running = true;
+    var heroVid = document.getElementById("slot-hero"), vidWas = false;
+    if (heroVid && !heroVid.paused) { try { heroVid.pause(); vidWas = true; } catch (e) {} }
+    if (window.__hpPetals && window.__hpPetals.halt) window.__hpPetals.halt();
     var h = lr.height - 6, W = lr.width;
     var r = document.createElement("span"); r.className = "lane-runner";
     var im = document.createElement("img"); im.src = (window.__fx37 && window.__fx37.runSrc) || RUN; im.alt = ""; im.style.height = h + "px"; r.appendChild(im);
@@ -34,7 +37,12 @@
     ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
-    a.onfinish = function () { r.remove(); running = false; done(); };
+    a.onfinish = function () {
+      r.remove(); running = false;
+      if (vidWas && heroVid) { var p = heroVid.play(); if (p && p.catch) p.catch(function () {}); }
+      if (window.__hpPetals && window.__hpPetals.go) window.__hpPetals.go();
+      done();
+    };
   }
   window.__fx40 = { run: run };
   /* fx37 の大きな動き（のぞく・横切る・くるくる）を、スマホでは通り道を走る動きにかえる */
@@ -193,7 +201,7 @@
   }
   window.__fx40.aimAll = aimAll;
   document.addEventListener("oji:say", function () { [30, 120, 260, 420, 650].forEach(function (ms) { setTimeout(aimAll, ms); }); });
-  setInterval(aimAll, 200);
+  setInterval(aimAll, 1000);
   window.addEventListener("scroll", function () { requestAnimationFrame(aimAll); }, { passive: true });
   window.addEventListener("load", function () { setTimeout(aimAll, 300); setTimeout(tuck, 1800); setTimeout(tuck, 2600); });
 
