@@ -197,6 +197,22 @@
         else if (mx >= bl + bw - 8 && my < bt + bh - 4) ldir = "r";
         else if (mx <= bl + 8 && my < bt + bh - 4) ldir = "l";
         else ldir = "b";
+        /* のぞき：見えている顔が吹き出しの横（画面の端の細い部分）にあるときは、下ではなく左右にしっぽを出す。顔が吹き出しの下に見える（止まっている）ときは、今までどおり下 */
+        if (isPeek) {
+          var brv = b.getBoundingClientRect();
+          var irv = lim.getBoundingClientRect();
+          var visL = Math.max(irv.left, 0), visR = Math.min(irv.right, innerWidth);
+          var visT = Math.max(irv.top, 0), visB = Math.min(irv.bottom, innerHeight);
+          var vw = visR - visL, vh = visB - visT, fpl = host.classList.contains("fp-l");
+          if (vw < 4 || vh < 4 || (b._vx != null && b._vx < 0.12)) {
+            /* 顔がまだ／もうほとんど見えない：出てくる（戻る）側の端へしっぽを向ける */
+            ldir = fpl ? "l" : "r";
+          } else {
+            var vmx = (visL + visR) / 2;
+            if (visR <= brv.left + 10 && vmx < brv.left + 4) ldir = "l";
+            else if (visL >= brv.right - 10 && vmx > brv.right - 4) ldir = "r";
+          }
+        }
         var llean = (ldir === "l" || ldir === "r") ? (my >= bt + bh / 2 ? 1 : -1) : (mx >= bl + bw / 2 ? 1 : -1);
         var ltp;
         if (isLane) ltp = 72;
