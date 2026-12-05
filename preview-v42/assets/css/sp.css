@@ -229,7 +229,7 @@ html:not([data-local]) .local-notice { display: none; }
 .count-num.is-tick { animation: tick 0.45s ease-out; }
 @keyframes tick { 0% { transform: translateY(-30%) scale(1.25); color: #fff; } 100% { transform: none; } }
 
-.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.32; mix-blend-mode: soft-light; z-index: 0; pointer-events: none; }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.38; mix-blend-mode: soft-light; z-index: 0; pointer-events: none; }
 .oj-window {
   position: absolute; z-index: 5; right: var(--pad); top: -3.2rem;
   width: clamp(5.2rem, 22vw, 8rem); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
@@ -3307,8 +3307,8 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
   /* 8) 音ボタンは右上。題との間をあける（padding-top で確保） */
   html body #sound-toggle { top: 10px !important; right: 10px !important; }
   html body .sound-hint { top: 52px !important; }
-  /* 4) メイン画面の動画は、文字が読める薄さで */
-  html body .hero .hero-bg { opacity: 0.24 !important; }
+  /* 4) メイン画面の動画は、文字が読める薄さで（第42版：やすさん12/5「透け感をほんの少し」で 0.24→0.29） */
+  html body .hero .hero-bg { opacity: 0.29 !important; }
   /* 11) 上に浮く丸い粒は、少なく・花びらの形に */
   html body .fx37-sky .fx-spark { width: 9px !important; height: 13px !important; border-radius: 80% 0 80% 0 !important; background: rgba(255, 150, 190, 0.75) !important; box-shadow: none !important; }
   html body .fx37-sky .fx-spark:nth-child(n+6) { display: none !important; }
@@ -4716,3 +4716,23 @@ html.line-inapp, html.line-inapp body { -webkit-text-size-adjust: 100% !importan
 
 /* 第42版：走るおじさん(.lane-runner)は body 直下の fixed。ポップアップ・絵日記が開いたら隠す */
 html body.pop-open .lane-runner, html.alb-view-on .lane-runner { visibility: hidden !important; }
+
+/* ===== 第42版 preview（やすさん 12/5 21:13）：スマホ版の第3章「毎月咲く花」だけ。絵日記カードと「12輪のうち…」の間に立っていたおじさん1体を外し（やすさんの指示による意図的な削除）、文と12輪の列を上に詰めて、12輪が前へ・次へのボタンやドットに重ならず一画面に収まるようにする。PC版・他の頁は触らない ===== */
+html body #garden .g-oji41 { display: none !important; }
+@media (max-width: 899px) {
+  html body #garden .g-row41 .g-days { margin-top: 0 !important; }
+  html body #garden .g-days .gd-num { font-size: 50px !important; -webkit-text-stroke-width: 6px !important; line-height: 1 !important; }
+  html body #garden .months { height: 176px !important; margin-top: 6px !important; }
+  html body #garden .mo { bottom: calc(var(--mr) * 80px + var(--my) * 16px) !important; }
+  html body #garden .g-foot { padding-right: 0 !important; margin-top: 0 !important; padding-bottom: 0 !important; }
+  html body #garden .g-what { font-size: 15px !important; white-space: normal; }
+}
+/* 画面の見える高さが低い端末（360×650 など）は、さらに詰める */
+@media (max-width: 899px) and (max-height: 700px) {
+  html body #garden .garden-title { font-size: 26px !important; margin: 0.1rem 0 0.2rem !important; }
+  html body #garden .alb-link42 { min-height: 0 !important; padding: 5px 8px 5px 6px !important; }
+  html body #garden .alb-link42 .dl-book { width: 58px !important; height: 70px !important; }
+  html body #garden .g-days .gd-num { font-size: 40px !important; }
+  html body #garden .months { height: 150px !important; margin-top: 14px !important; }
+  html body #garden .mo { bottom: calc(var(--mr) * 68px + var(--my) * 14px) !important; }
+}

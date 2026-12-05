@@ -52,6 +52,8 @@
   var fullHoldingBgm = false;
   var activeDistrict = null;
   var bgmTarget = 1;
+  /* 第42版：ホームのBGM（テーマ曲のくり返し）の音量。ふだんの1.0を0.75に（やすさん 12/5「メインのbgmの音量を少し下げて」）。曲そのもの・クイズBGM・動画・テーマ曲ボタンの音量は変えない */
+  var BGM_HOME_VOL = 0.75;
 
   var bgm = document.getElementById("bgm");
   // 第34版（係長検算②）：入口が出ているときは、曲を先に読み込んでおく（初回だけ「参加」から鳴り出すまで約1.5秒かかっていたため）
@@ -194,7 +196,7 @@
     if (p && p.then) {
       p.then(function () {
         autoplayBlocked = false;
-        fadeTo(bgm, 1, 800);
+        fadeTo(bgm, BGM_HOME_VOL, 800);
         setBgmState("playing");
         renderToggle();
       }).catch(function () {
@@ -209,7 +211,7 @@
       setBgmState("blocked");
       renderToggle();
     } else {
-      fadeTo(bgm, 1, 800);
+      fadeTo(bgm, BGM_HOME_VOL, 800);
       setBgmState("playing");
       renderToggle();
     }
@@ -285,7 +287,7 @@
           bgm.currentTime = 0;
           var p = bgm.play();
           if (p && p.catch) p.catch(function () {});
-          fadeTo(bgm, 1, LOOP_FADE * 1000, function () { loopFading = false; });
+          fadeTo(bgm, BGM_HOME_VOL, LOOP_FADE * 1000, function () { loopFading = false; });
         });
       }
       renderToggle();
