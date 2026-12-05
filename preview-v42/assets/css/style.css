@@ -4160,7 +4160,9 @@ html body .alb-view .av-prog::after { content: ""; position: absolute; left: 0; 
 
 /* ===== 第42版 件A：絵日記へのリンク（日記帳の表紙・金の縁・流れる光・きらめき・ハイビスカス）===== */
 html body #garden .g-row41 { min-height: 0; justify-content: stretch; gap: 8px; }
-html body #garden .g-oji41 { display: none !important; }
+/* 第41版どおり花ページのおじさんは出す（件Aの「コメント0」は吹き出しだけ消す） */
+html body #garden .g-oji41 { order: 2; }
+html body #garden .g-oji41 .oj-bub, html body #garden .g-oji41 .bub-meta { display: none !important; }
 html body #garden .g-row41 .alb-link42 { order: 1; flex: 1 1 100%; }
 html body #garden .g-row41 .g-days { order: 3; flex-basis: 100%; margin-top: 2px; }
 html body .alb-link42 { --gold: linear-gradient(115deg, #fff3b0 0%, #ffd23f 22%, #b8860b 40%, #ffe98a 58%, #f6b800 78%, #fff3b0 100%);
@@ -4674,5 +4676,3 @@ html body .al-bub::before {
   z-index: 2 !important;
 }
 
-/* v42 回帰：吹き出しのSVGは本体より外へ余白を持つため、幅が狭い画面で横にはみ出して見える（body の横スクロール幅が増える）。clip で横へ出さない */
-html body { overflow-x: hidden; overflow-x: clip; }

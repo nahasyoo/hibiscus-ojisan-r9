@@ -104,7 +104,17 @@
     buds.forEach(function (b, i) {
       if (b.parentNode !== lane) lane.appendChild(b);
       var bw = b.offsetWidth || 44;
-      b.style.left = (i % 2 === 0 ? 10 : W - bw - 10) + "px"; b.style.top = ((H - bw) / 2) + "px";
+      var bl = (i % 2 === 0 ? 10 : W - bw - 10);
+      /* つぼみは音ボタン・LINEボタンに重ねない：右のつぼみはボタンの左へ寄せる（消さない） */
+      if (i % 2 === 1) {
+        var lrr = lane.getBoundingClientRect();
+        ["#sound-toggle", ".btn-line", "#share-line", "a[href*='line.me']", ".line-share"].forEach(function (sel) {
+          var el = document.querySelector(sel); if (!el) return; var q = el.getBoundingClientRect();
+          if (q.width < 4 || q.top > lrr.bottom + 4 || q.bottom < lrr.top - 4) return;
+          bl = Math.min(bl, q.left - lrr.left - bw - 10);
+        });
+      }
+      b.style.left = Math.max(4, bl) + "px"; b.style.top = ((H - bw) / 2) + "px";
     });
     emos.forEach(function (m, i) {
       if (i >= 2) { m.remove(); return; }

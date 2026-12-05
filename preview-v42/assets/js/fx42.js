@@ -103,7 +103,8 @@
   var KEEP = ".alb-link42, .ch-title, .ch-step, .ch-say, .ch-lead, .g-days, .months, .g-what, .pi-count, .goal-sign, .gs-date, .gs-venue, .bubble, .oj-bub, .qz-bub, .ep-bubble, .card, .hero-toc, .sound-toggle, .pop-close, .av-nav, h1, h2, .qz-choice, .ep-title, video";
   function sparkClear() {
     var boxes = [].slice.call(document.querySelectorAll(KEEP)).map(function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width > 2 && r.height > 2; });
-    [].slice.call(document.querySelectorAll(".fx-spark, .fx-gold, .fx-pet, .fx-conf, .fx-emo, .fx-bud")).forEach(function (e) {
+    /* おじさん・つぼみ・絵文字（.fx-emo / .fx-bud）は第41版どおり隠さない。きらめき類だけ文字に重ねない */
+    [].slice.call(document.querySelectorAll(".fx-spark, .fx-gold, .fx-pet, .fx-conf")).forEach(function (e) {
       var r = e.getBoundingClientRect(); if (!r.width) return;
       var hit = boxes.some(function (a) { return r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; });
       e.classList.toggle("hide42", hit);
@@ -111,12 +112,7 @@
   }
   setInterval(sparkClear, 300);
   /* ポップアップが開いているあいだは、横からの顔のぞきを出さない（本文に重なるため） */
-  function hidePeek() {
-    if (!body.classList.contains("pop-open")) return;
-    [].slice.call(document.querySelectorAll(".face-peek")).forEach(function (e) { e.remove(); });
-  }
-  setInterval(hidePeek, 200);
-  document.addEventListener("oji:popopen", hidePeek);
+  /* 第41版どおり：ポップアップの中でも、横からの顔のぞきは出す（消さない） */
 
   /* 第1回ページ：しっぽをおじさん側（上〜右）に向ける */
   function epTail() {
@@ -392,7 +388,10 @@
       var dash = svg.querySelector(".bs-dash");
       if (dash) dash.setAttribute("d", dashPath(W, H, rad, 8));
       var pad = Math.max(36, Math.ceil(len + 12));
-      var sw = W + pad * 2, sh = H + pad * 2;
+      /* 吹き出しの外側の余白(しっぽ用)が画面の右端を越えると横にはみ出すので、越える分だけこのSVGの右の余白を詰める（body側では止めない） */
+      var padR = pad;
+      try { var bq = b.getBoundingClientRect(), vwid = document.documentElement.clientWidth; if (bq.width && bq.right + pad > vwid) padR = Math.max(2, Math.floor(vwid - bq.right)); } catch (eR) {}
+      var sw = W + pad + padR, sh = H + pad * 2;
       svg.setAttribute("viewBox", -pad + " " + -pad + " " + sw + " " + sh);
       svg.setAttribute("width", String(sw));
       svg.setAttribute("height", String(sh));
@@ -411,5 +410,41 @@
   document.addEventListener("DOMContentLoaded", paintTails);
   paintTails();
 
+
+  /* ----- 第42版 追加：演出（おじさん・吹き出し）を音ボタンに絶対に重ねない。
+     音ボタンは「小さく LINE の直上」のまま動かさず、重なるときだけおじさんを左へずらし、吹き出しに当たるなら少し縮める。 ----- */
+  if (t && body.classList.contains("page-top")) {
+    var avoidBusy = false;
+    function rc(e) { return e ? e.getBoundingClientRect() : null; }
+    function avoidSound() {
+      if (avoidBusy) return; avoidBusy = true;
+      try {
+        var o = document.getElementById("ojisan"); if (!o) return;
+        var a = rc(t); if (!a || !a.width) return;
+        var st = o.style;
+        var had = st.getPropertyValue("translate") || st.getPropertyValue("scale");
+        st.removeProperty("translate"); st.removeProperty("scale");
+        var r = rc(o);
+        if (!r.width || !r.height) return;
+        var G = 6, hit = r.right > a.left - G && r.left < a.right + G && r.bottom > a.top - G && r.top < a.bottom + G;
+        if (!hit) { return; }
+        var limit = a.left - G;
+        var b = document.getElementById("bubble"), br = rc(b);
+        var bubOn = br && br.width > 10 && b.offsetParent !== null && !b.classList.contains("lane-hide42");
+        var dx = r.right - limit;
+        var sc = 1;
+        if (bubOn) {
+          var room = (limit - 2) - (br.right + 2);            /* 吹き出しの右端〜音ボタンの左 */
+          if (room < r.width) sc = Math.max(0.78, room / r.width);
+        }
+        st.setProperty("translate", (-dx) + "px 0", "important");
+        if (sc < 1) st.setProperty("scale", String(sc), "important");
+        var r2 = rc(o), fix = r2.right - limit;
+        if (Math.abs(fix) > 0.5) st.setProperty("translate", (-(dx + fix)) + "px 0", "important");
+      } finally { avoidBusy = false; }
+    }
+    setInterval(avoidSound, 200); addEventListener("resize", avoidSound); addEventListener("orientationchange", avoidSound);
+    document.addEventListener("DOMContentLoaded", avoidSound); avoidSound();
+  }
 
 })();

@@ -98,7 +98,7 @@
     var row = document.createElement("div"); row.className = "g-row41";
     ttl.parentNode.insertBefore(row, ttl.nextSibling);
     var days = document.getElementById("garden-days"); if (days) row.appendChild(days);
-    st.classList.add("g-oji41"); row.appendChild(st); st.hidden = true; st.style.display = "none"; /* 第42版：おじさんと吹き出しは外し、その位置に絵日記のリンク */
+    st.classList.add("g-oji41"); row.appendChild(st); /* 第42版：花ページのおじさんは第41版どおり出す（吹き出しだけ外し、絵日記のリンクは題の下） */
   }
   gardenOji(); setTimeout(gardenOji, 500);
 
