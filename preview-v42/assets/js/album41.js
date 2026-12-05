@@ -85,7 +85,25 @@
   var LAST_SAY = "また、絵日記も更新するさー！ 来月もたのしみにしててね〜";
   var COVER_OJI = "assets/img/quiz/oji_q09_perfect.webp"; /* 表紙：歯のきれいなおじさん（クイズ用の新しい絵） */
   var WD = ["日", "月", "火", "水", "木", "金", "土"];
-  var view = null, pages = [], at = 0, opener = null, anim = null, openT = 0;
+  var view = null, pages = [], at = 0, opener = null, anim = null, openT = 0, peeking = false, peekGen = 0;
+  /* LINE内ブラウザ・低性能端末では、重い影と3Dのたわみをやめて transform だけで指に追従する */
+  var liteFlip = (function () {
+    try {
+      var ua = navigator.userAgent || "";
+      if (/Line\//i.test(ua)) return true;
+      if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) return true;
+      if (navigator.deviceMemory && navigator.deviceMemory <= 2) return true;
+      var c = navigator.connection || navigator.mozConnection;
+      if (c && (c.saveData || /2g|slow-2g/i.test(c.effectiveType || ""))) return true;
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+    } catch (e) {}
+    return false;
+  })();
+  if (liteFlip) document.documentElement.classList.add("alb-lite");
+  function cancelPeek() {
+    peeking = false; peekGen++; clearTimeout(openT); openT = 0;
+    if (view && at === 0) { var lf = leafAt(0); if (lf) setA(lf, 0); }
+  }
   function make() {
     view = el("div", "alb-view", document.body); view.hidden = true;
     view.setAttribute("role", "dialog"); view.setAttribute("aria-modal", "true"); view.setAttribute("aria-label", "ハイビスカスおじさんの絵日記");
@@ -105,32 +123,44 @@
     var nx = el("button", "av-next", nav, "次へ ▶"); nx.type = "button"; nx.addEventListener("click", function () { go(at + 1); });
     /* スマホ：左右にフリックでめくる（縦のスクロールはじゃましない：touch-action: pan-y）。PC：ページを押すと次へ */
     /* 指についてくるめくり：横に動かすと紙がその分だけ曲がりながら起きあがり、離すと半分より先ならめくれ、手前なら戻る */
-    var sx = null, sy = 0, st = 0, drag = null;
-    stage.addEventListener("pointerdown", function (e) { if (busy) return; sx = e.clientX; sy = e.clientY; st = Date.now(); drag = null; });
-    stage.addEventListener("pointermove", function (e) {
-      if (sx == null || busy) return; var dx = e.clientX - sx, dy = e.clientY - sy;
+    var sx = null, sy = 0, st = 0, drag = null, dragRaf = 0, dragA = 0;
+    function onDown(x, y) { cancelPeek(); if (busy) return false; sx = x; sy = y; st = Date.now(); drag = null; return true; }
+    function onMove(x, y, ev) {
+      if (sx == null || busy) return;
+      var dx = x - sx, dy = y - sy;
       if (!drag) {
         if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
         var fw = dx < 0; if (fw ? at >= pages.length - 1 : at <= 0) { sx = null; return; }
         drag = { fw: fw, leaf: leafAt(fw ? at : at - 1), a: fw ? 0 : -180 };
         drag.leaf.style.zIndex = "999"; drag.leaf.classList.add("is-turning");
-        try { stage.setPointerCapture(e.pointerId); } catch (x) {}
+        if (ev && ev.pointerId != null) { try { stage.setPointerCapture(ev.pointerId); } catch (x) {} }
+        if (ev && ev.cancelable) ev.preventDefault();
       }
+      if (drag && ev && ev.cancelable) ev.preventDefault();
       var w = view.querySelector(".av-book").getBoundingClientRect().width || 300, k = Math.max(0, Math.min(1, Math.abs(dx) / (w * 0.95)));
-      drag.a = drag.fw ? -180 * k : -180 + 180 * k; setA(drag.leaf, drag.a);
-    });
+      drag.a = drag.fw ? -180 * k : -180 + 180 * k; dragA = drag.a;
+      if (!dragRaf) dragRaf = requestAnimationFrame(function () { dragRaf = 0; if (drag) setA(drag.leaf, dragA); });
+    }
+    stage.addEventListener("pointerdown", function (e) { onDown(e.clientX, e.clientY); });
+    stage.addEventListener("pointermove", function (e) { onMove(e.clientX, e.clientY, e); });
+    /* LINE などは pointer が遅れることがあるので touch でも同じ処理（move はドラッグ中だけ preventDefault） */
+    stage.addEventListener("touchstart", function (e) { if (!e.touches || !e.touches[0]) return; onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    stage.addEventListener("touchmove", function (e) { if (!e.touches || !e.touches[0]) return; onMove(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
     function endDrag(e, cancel) {
+      if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
       if (sx == null) return; var dx = e ? e.clientX - sx : 0, dy = e ? e.clientY - sy : 0; sx = null;
       if (drag) {
         var d = drag, prog = d.fw ? -d.a / 180 : (180 + d.a) / 180; drag = null;
         var done = !cancel && (prog > 0.33 || (Date.now() - st < 300 && prog > 0.08));
-        flip(d.leaf, d.a, done ? (d.fw ? -180 : 0) : (d.fw ? 0 : -180), 420 * (done ? 1 - prog : prog) + 160, function () { if (done) at += d.fw ? 1 : -1; render(); });
+        flip(d.leaf, d.a, done ? (d.fw ? -180 : 0) : (d.fw ? 0 : -180), (liteFlip ? 180 : 420) * (done ? 1 - prog : prog) + (liteFlip ? 80 : 160), function () { if (done) at += d.fw ? 1 : -1; render(); });
         return;
       }
       if (!cancel && e && e.pointerType === "mouse" && Math.abs(dx) < 6 && Math.abs(dy) < 6 && Date.now() - st < 500) { var r = stage.getBoundingClientRect(); go(at + (e.clientX < r.left + r.width * 0.3 ? -1 : 1)); }
     }
     stage.addEventListener("pointerup", function (e) { endDrag(e, false); });
     stage.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+    stage.addEventListener("touchend", function (e) { var t = (e.changedTouches && e.changedTouches[0]) || {}; endDrag({ clientX: t.clientX, clientY: t.clientY, pointerType: "touch" }, false); }, { passive: true });
+    stage.addEventListener("touchcancel", function (e) { endDrag(null, true); }, { passive: true });
     window.addEventListener("keydown", function (e) {
       if (!view || view.hidden) return;
       if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); }
@@ -186,13 +216,19 @@
   function leafAt(i) { return view.querySelectorAll(".av-leaf")[i]; }
   /* 紙の角度 a（0＝右に伏せている／-180＝めくり終わり）。途中は紙が少したわみ（skew）、光と影が動く */
   function setA(lf, a) {
+    lf.style.setProperty("--a", Number(a).toFixed(1)); /* 単位は付けない（CSS 側で * 1deg） */
+    if (liteFlip) {
+      lf.style.setProperty("--g", "0"); lf.style.setProperty("--b", "0"); lf.style.setProperty("--s", "1");
+      lf.style.setProperty("--rx", "0"); lf.style.setProperty("--rz", "0");
+      return;
+    }
     var p = Math.sin(Math.min(1, Math.max(0, -a / 180)) * Math.PI);
-    lf.style.setProperty("--a", a.toFixed(1)); lf.style.setProperty("--g", p.toFixed(3));
+    lf.style.setProperty("--g", p.toFixed(3));
     lf.style.setProperty("--b", (-p * 6).toFixed(2)); lf.style.setProperty("--s", (1 - p * 0.04).toFixed(3));
     /* 角から持ち上がる：めくり始めは右下の角が先に起き、途中で丸くたわむ */
     var q = Math.min(1, Math.max(0, -a / 180)), lift = Math.sin(Math.min(1, q * 1.6) * Math.PI) * (1 - q);
     lf.style.setProperty("--rx", (lift * 14).toFixed(2)); lf.style.setProperty("--rz", (-lift * 5).toFixed(2));
-    var bk = view.querySelector(".av-book"); bk.style.setProperty("--cast", p.toFixed(3));
+    var bk = view.querySelector(".av-book"); if (bk) bk.style.setProperty("--cast", p.toFixed(3));
   }
   function flip(lf, from, to, ms, done) {
     busy = true; lf.style.zIndex = "999"; lf.classList.add("is-turning");
@@ -227,7 +263,7 @@
   }
   function go(i) {
     if (!view || busy || i < 0 || i >= pages.length || i === at) return; clearTimeout(openT);
-    if (Math.abs(i - at) === 1 && !reduce) { var fw = i > at, lf = leafAt(fw ? at : at - 1); flip(lf, fw ? 0 : -180, fw ? -180 : 0, 900, function () { at = i; render(); }); return; }
+    if (Math.abs(i - at) === 1 && !reduce) { var fw = i > at, lf = leafAt(fw ? at : at - 1); flip(lf, fw ? 0 : -180, fw ? -180 : 0, liteFlip ? 280 : 560, function () { at = i; render(); }); return; }
     at = i; render();
   }
   function open(i, from) {
@@ -240,17 +276,38 @@
     view.hidden = false; document.documentElement.classList.add("alb-view-on"); render();
     var book = view.querySelector(".av-book");
     if (!reduce && book.animate) {
-      /* 窓の所から本が大きく出てきて（ポップアップと同じ花の形でひらく）、表紙が開く */
       var r = (from || document.body).getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      var R1 = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 1.45, R0 = Math.max(24, Math.min(r.width, r.height) * 0.45);
-      anim = view.animate([{ clipPath: flower(cx, cy, R0, -40), opacity: .7 }, { clipPath: flower(cx, cy, R1 * 0.42, 10), opacity: 1, offset: .45 }, { clipPath: flower(cx, cy, R1, 36), opacity: 1 }], { duration: 700, easing: "cubic-bezier(.25,.8,.3,1)" });
       var br = book.getBoundingClientRect(), bx = cx - (br.left + br.width / 2), by = cy - (br.top + br.height / 2);
-      book.animate([{ transform: "translate(" + bx + "px," + by + "px) scale(.25) rotate(-8deg)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,1.2,.4,1)" });
-      /* 初めて開いたときだけ：表紙の角が少しめくれて戻る合図 */
+      if (liteFlip) {
+        /* LINE・低性能：clip-path の花アニメは重いので、短い transform だけ */
+        book.animate([{ transform: "translate(" + bx + "px," + by + "px) scale(.4)" }, { transform: "none" }], { duration: 280, easing: "ease-out" });
+      } else {
+        var R1 = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 1.45, R0 = Math.max(24, Math.min(r.width, r.height) * 0.45);
+        anim = view.animate([{ clipPath: flower(cx, cy, R0, -40), opacity: .7 }, { clipPath: flower(cx, cy, R1 * 0.42, 10), opacity: 1, offset: .45 }, { clipPath: flower(cx, cy, R1, 36), opacity: 1 }], { duration: 700, easing: "cubic-bezier(.25,.8,.3,1)" });
+        book.animate([{ transform: "translate(" + bx + "px," + by + "px) scale(.25) rotate(-8deg)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,1.2,.4,1)" });
+      }
+      /* 初めて開いたときだけ：表紙の角が少しめくれて戻る合図。busy にしない。途中のタップで打ち切る */
       var seen = false; try { seen = localStorage.getItem("hp-diary-peek") === "1"; localStorage.setItem("hp-diary-peek", "1"); } catch (e) {}
-      if (!seen) openT = setTimeout(function () { if (!view.hidden && at === 0 && !busy) { var lf = leafAt(0); if (!lf) return; /* 合図のめくりは busy にしない（開いてすぐクリックできるように） */
-      var a0 = 0; function soft(from, to, ms, done) { var t0 = performance.now(); function step(t) { var k = Math.min(1, (t - t0) / ms); lf.style.setProperty("--a", (from + (to - from) * k) + "deg"); if (k < 1) requestAnimationFrame(step); else done && done(); } requestAnimationFrame(step); }
-      soft(0, -32, 520, function () { soft(-32, 0, 480, function () { render(); }); }); } }, 400);
+      if (!seen) openT = setTimeout(function () {
+        if (!view.hidden && at === 0 && !busy) {
+          var lf = leafAt(0); if (!lf) return;
+          var my = ++peekGen; peeking = true;
+          function soft(from, to, ms, done) {
+            var t0 = performance.now();
+            function step(t) {
+              if (!peeking || my !== peekGen) return;
+              var k = Math.min(1, (t - t0) / ms);
+              setA(lf, from + (to - from) * k);
+              if (k < 1) requestAnimationFrame(step); else done && done();
+            }
+            requestAnimationFrame(step);
+          }
+          soft(0, liteFlip ? -20 : -32, liteFlip ? 280 : 520, function () {
+            if (!peeking || my !== peekGen) return;
+            soft(liteFlip ? -20 : -32, 0, liteFlip ? 240 : 480, function () { if (peeking && my === peekGen) { peeking = false; render(); } });
+          });
+        }
+      }, liteFlip ? 160 : 400);
     }
     setTimeout(function () { try { view.querySelector(".av-close").focus({ preventScroll: true }); } catch (e) {} }, 40);
   }
@@ -263,7 +320,7 @@
   }, 3000);
   function close() {
     if (!view || view.hidden) return;
-    clearTimeout(openT);
+    cancelPeek();
     if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
     [].slice.call(view.querySelectorAll("video")).forEach(function (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} });
     view.hidden = true; document.documentElement.classList.remove("alb-view-on");

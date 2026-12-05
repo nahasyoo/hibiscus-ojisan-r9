@@ -1226,10 +1226,14 @@
     gestured = true;
     try { localStorage.setItem(HINT_KEY, "done"); } catch (e) {}
     if (soundWanted && !isSoundOn() && !fullHoldingBgm) startBgm();
+    /* LINEは最初のタップの直後に play() が失敗することがあるので、同じ操作の中でもう一度 */
+    if (soundWanted && !fullHoldingBgm) {
+      setTimeout(function () { if (soundWanted && !pageQuiet && !fullHoldingBgm && bgm && bgm.paused) startBgm(); }, 0);
+    }
     if (hint) hint.hidden = true;
   }
 
-  ["click", "keydown", "touchend", "pointerup"].forEach(function (type) {
+  ["click", "keydown", "touchend", "pointerup", "pointerdown"].forEach(function (type) {
     document.addEventListener(type, onFirstGesture, { capture: true, passive: true });
   });
 

@@ -4158,42 +4158,6 @@ html body .alb-view .am-f { width: 64px; height: 64px; animation: qd-medal 3.2s 
 html body .alb-view .av-prog { display: block; width: 120px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); position: relative; overflow: hidden; }
 html body .alb-view .av-prog::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 100%); background: #ffd54f; border-radius: 3px; }
 
-/* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
-html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
-html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-@media (max-width: 899px) {
-  /* ポップアップ＝全画面のシート（上に「つまみ」、下は端末の安全域を空ける） */
-  html.sp .pop-pane, html.sp #story.is-pop { top: 0 !important; bottom: 0 !important; left: 0 !important; right: 0 !important; border-radius: 0 !important;
-    padding-bottom: calc(var(--pop-nav-h) + 10px + env(safe-area-inset-bottom, 0px)) !important; }
-  html.sp .pop-pane::before, html.sp #story.is-pop::before { content: ""; position: sticky; top: 6px; display: block; width: 46px; height: 5px; margin: 6px auto -11px; border-radius: 3px; background: rgba(255,255,255,.6); z-index: 30; }
-  html.sp .pop-nav { left: 0 !important; right: 0 !important; bottom: 0 !important; height: calc(var(--pop-nav-h) + env(safe-area-inset-bottom, 0px)); padding: 5px 10px calc(5px + env(safe-area-inset-bottom, 0px)); }
-  html.sp .pop-close { top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; width: 52px; height: 52px; }
-  html.sp .pop-nav button { min-height: 46px; min-width: 64px; font-size: 15px; }
-  /* 押せる所はすべて 44px 以上 */
-  html.sp .mv-link, html.sp .gv-link { display: inline-flex; align-items: center; min-height: 44px; }
-  html.sp .sound-toggle, html.sp .sound-dock, html.sp .back-top, html.sp .er-sound { min-height: 48px; min-width: 48px; }
-  html.sp .hero-toc a, html.sp .hero-toc button { min-height: 48px; }
-  html.sp .fx-bud { width: 44px; height: 44px; }
-  html.sp .card { min-height: 48px !important; }
-  html.sp .bubble { min-height: 44px; }
-  html.sp .dl-grid a, html.sp .dl-grid button { min-height: 48px; }
-  html.sp .site-footer a, html.sp .site-footer button { min-height: 44px; display: inline-flex; align-items: center; }
-  /* 横にはみ出さない */
-  html.sp .hero, html.sp .hero-grid, html.sp .chapter, html.sp .pop-pane, html.sp main { max-width: 100vw; overflow-x: clip; }
-  html.sp .fx-album-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html.sp .fx-al img, html.sp .fx-al video { height: 96px; }
-  /* 文字は少し大きく（スマホで読みやすく） */
-  html.sp .ch-lead, html.sp .g-what, html.sp .wait-list li { font-size: 17px; line-height: 1.7; }
-}
-@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  /* ホバーの代わり：押した瞬間に弾む */
-  html.sp .card:active { transform: scale(.95); }
-  html.sp .fx-bud:active { transform: scale(.9); }
-}
-/* 第37版 スマホ版：左上の作り手表示も押せる高さ44px以上（見た目の位置は変えない） */
-html.sp .brand { padding-top: 9px !important; padding-bottom: 9px !important; margin-top: -9px !important; margin-bottom: -9px !important; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
-@media (max-width: 599px) and (max-height: 699px) { html.sp .countdown { margin-top: 12px !important; } }
-
 /* ===== 第42版 件A：絵日記へのリンク（日記帳の表紙・金の縁・流れる光・きらめき・ハイビスカス）===== */
 html body #garden .g-row41 { min-height: 0; justify-content: stretch; gap: 8px; }
 html body #garden .g-oji41 { display: none !important; }
@@ -4438,3 +4402,220 @@ html body .run-lane .fx-emo,
 html body .run-lane .fx-bud { z-index: 0; }
 html body .lane-say[data-tail="b"]::after,
 html body .lane-say[data-tail="b"]::before { top: auto; bottom: -9px; left: 28px; right: auto; transform: none; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid #ffeef5; border-bottom: 0; }
+
+/* v42 G: 絵日記のめくりは transform だけで指に追従。重い filter はやめる */
+html body .alb-view .av-stage,
+html body .alb-view .av-book { touch-action: none; }
+html body .alb-view .av-leaf.is-turning { filter: none !important; }
+html.alb-lite body .alb-view .av-stage { perspective: 900px; }
+html.alb-lite body .alb-view .av-page { box-shadow: 0 4px 12px rgba(0,0,0,.28) !important; }
+html.alb-lite body .alb-view .av-back { box-shadow: none !important; }
+html.alb-lite body .alb-view .av-leaf,
+html.alb-lite body .alb-view .av-leaf.is-turned {
+  transform: rotateY(calc(var(--a, 0) * 1deg)) !important;
+  filter: none !important;
+}
+html.alb-lite body .alb-view .ac-flower img,
+html.alb-lite body .alb-view .al-oji,
+html.alb-lite body .alb-view .ac-oji { filter: none !important; animation: none !important; }
+
+/* v42 H: 点線（outline-offset:-8px）より内側に文字が収まるよう、余白を確保 */
+html body .bubble,
+html body .bubble[class*="bs-"],
+html body #bubble,
+html body .oj-bub,
+html body .qz-bub,
+html body .ep-bubble,
+html body .fx-say,
+html body .lane-say,
+html body .face-peek .peek-say {
+  box-sizing: border-box !important;
+  padding: max(0.7rem, 12px) max(0.85rem, 14px) max(0.7rem, 12px) max(0.9rem, 16px) !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+html body .bubble .bk { white-space: normal !important; }
+html body .bubble p, html body .oj-bub p, html body .ep-bubble p, html body .qz-bub {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+@media (max-width: 359px) {
+  html body .bubble, html body .oj-bub, html body .qz-bub, html body .ep-bubble {
+    font-size: 0.92rem !important;
+    padding: 12px 14px !important;
+  }
+}
+
+/* v42 H: 高さ 100% でつぶれて文字が下にはみ出さない */
+html body .bubble,
+html body .oj-bub,
+html body .qz-bub,
+html body .ep-bubble {
+  height: auto !important;
+  flex-shrink: 0 !important;
+  max-height: none !important;
+}
+html body #pi-stand .oj-bub,
+html body #pop-info .oj-bub {
+  max-height: 44% !important;
+}
+
+
+/* v42 H 追加：ホームの .hero .stage .bubble の max-height:100% / overflow:hidden より詳細度を上げる */
+@media (max-width: 899px) {
+  html body .hero .stage .bubble,
+  html body .hero .stage #bubble,
+  html body .hero .stage .bubble#bubble {
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+  }
+}
+html body .hero .stage .bubble .bub-meta,
+html body .bubble .bub-meta,
+html body .oj-bub .bub-meta {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+  display: block !important;
+}
+
+/* v42 I：古い回転四角の ::after しっぽは出さない */
+html body .bubble::after,
+html body #bubble::after,
+html body .bubble[class*="bs-"]::after,
+html body .oj-bub::after,
+html body .qz-bub::after,
+html body .qz-bub[data-tail]::after,
+html body .fx-say::after,
+html body .run-lane .lane-say::after,
+html body .lane-say[data-tail]::after,
+html body .lane-say[data-tail="b"]::after,
+html body .lane-say[data-tail="b"]::before,
+html body .face-peek .peek-say::after,
+html body .ep-bubble::after,
+html body .ep-bubble::after,
+html body .al-bub::after,
+html body [data-tail]::after {
+  content: none !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+/* v42 I：本体＋しっぽを一つのSVG（とがった三角、グラデと縁がつながる。接合部に境目を出さない） */
+html body .has-shape42 {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  /* 3px の透明な縁はレイアウト用に残す。見た目の縁は SVG が描く */
+}
+html body .bub-shape42 {
+  position: absolute !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body .has-shape42 > *:not(.bub-shape42):not(.bub-tail42) {
+  position: relative;
+  z-index: 1;
+}
+html body .bub-tail42 { display: none !important; }
+
+/* v42 J：LINEの中ブラウザ — dvh / visualViewport の高さ、safe-area、誤タップ防止、重い演出の軽減 */
+html { --app-vh: 100dvh; }
+html body .hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  min-height: var(--app-vh, 100dvh);
+}
+html.line-inapp,
+html.hp-lite {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.line-inapp input,
+html.line-inapp textarea,
+html.hp-lite input,
+html.hp-lite textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html.line-inapp body {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: 0;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+html.line-inapp button,
+html.line-inapp [role="button"],
+html.line-inapp .bm-next,
+html.line-inapp #sound-toggle,
+html.line-inapp .pop-close,
+html.line-inapp .av-close,
+html.line-inapp .pop-nav a,
+html.line-inapp .qz-pick,
+html.line-inapp .qz-choice,
+html.hp-lite button,
+html.hp-lite [role="button"],
+html.hp-lite .bm-next,
+html.hp-lite #sound-toggle,
+html.hp-lite .pop-close {
+  min-height: 44px;
+  min-width: 44px;
+  box-sizing: border-box;
+}
+html.line-inapp .fx-spark,
+html.hp-lite .fx-spark { filter: none !important; opacity: .65; }
+html.line-inapp .av-leaf.is-turning,
+html.hp-lite .av-leaf.is-turning { filter: none !important; box-shadow: 0 6px 14px rgba(0,0,0,.25) !important; }
+html.line-inapp .bubble.is-pop,
+html.hp-lite .bubble.is-pop { animation-duration: .18s !important; }
+@media (max-width: 899px) {
+  html.line-inapp .oj-stand.oj-dl2,
+  html.hp-lite .oj-stand.oj-dl2 { --oh: min(460px, calc(var(--app-vh, 100dvh) - 140px)); }
+  html.line-inapp #hero #ojisan,
+  html.line-inapp #hero .oji-pic img { max-height: min(470px, calc(var(--app-vh, 100dvh) - 300px)) !important; }
+}
+
+/* v42 H 続き：クイズの吹き出しが画面幅を超えない。日時ページは短い画面でも吹き出しを画面内・おじさん左へ */
+html body .qz-bub,
+html body .qz-bub.qz-pop {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  flex: 1 1 0 !important;
+}
+html body .qz-ask,
+html body .qz-line,
+html body .qz-row,
+html body .pop-quiz .qz-talk,
+html body .pop-quiz .qz-head {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+@media (max-width: 399px), (max-height: 680px) {
+  html body #pi-stand .oj-bub,
+  html body #pop-info .oj-bub {
+    top: 14% !important;
+    bottom: auto !important;
+    max-height: none !important;
+  }
+}

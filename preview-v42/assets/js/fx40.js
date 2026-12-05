@@ -5,6 +5,7 @@
 (function () {
   "use strict";
   var html = document.documentElement, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function readMs(s) { return Math.max(2500, 2200 + String(s == null ? "" : s).length * 130); }
   function mob() { return window.innerWidth <= 899; }
   var hero = document.getElementById("hero"), grid = hero && hero.querySelector(".hero-grid");
   var lane = null;
@@ -20,10 +21,13 @@
     var lr = lane.getBoundingClientRect();
     if (lr.bottom < 0 || lr.top > innerHeight || lr.height < 20) { done(); return; }
     running = true;
+    var heroVid = document.getElementById("slot-hero"), vidWas = false;
+    if (heroVid && !heroVid.paused) { try { heroVid.pause(); vidWas = true; } catch (e) {} }
+    if (window.__hpPetals && window.__hpPetals.halt) window.__hpPetals.halt();
     var h = lr.height - 6, W = lr.width;
     var r = document.createElement("span"); r.className = "lane-runner";
     var im = document.createElement("img"); im.src = (window.__fx37 && window.__fx37.runSrc) || RUN; im.alt = ""; im.style.height = h + "px"; r.appendChild(im);
-    var s = document.createElement("span"); s.className = "lane-say"; s.textContent = pick(LINES); s.setAttribute("data-tail", "b"); r.appendChild(s);
+    var s = document.createElement("span"); s.className = "lane-say"; var laneText = pick(LINES); s.textContent = laneText; s.setAttribute("data-tail", "b"); r.appendChild(s);
     /* 絵文字が台詞の「沖」などに重ならないよう、通り道の吹き出しより後ろへ */
     [].slice.call((lane && lane.querySelectorAll(".fx-emo, .fx-bud")) || []).forEach(function (em) { em.style.zIndex = "0"; });
     s.style.zIndex = "2"; r.style.zIndex = "3";
@@ -33,10 +37,15 @@
     var a = r.animate([
       { transform: "translateX(" + (-w) + "px)" },
       { transform: "translateX(" + (W + 10) + "px)" }
-    ], { duration: 5200, easing: "linear" });
+    ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
-    a.onfinish = function () { r.remove(); running = false; done(); };
+    a.onfinish = function () {
+      r.remove(); running = false;
+      if (vidWas && heroVid) { var p = heroVid.play(); if (p && p.catch) p.catch(function () {}); }
+      if (window.__hpPetals && window.__hpPetals.go) window.__hpPetals.go();
+      done();
+    };
   }
   window.__fx40 = { run: run };
   /* fx37 の大きな動き（のぞく・横切る・くるくる）を、スマホでは通り道を走る動きにかえる */
@@ -51,7 +60,9 @@
         if (mob()) return run(done);
         /* PC（第40版・係長②）：本文の上を全身で横切らない。画面の端から顔だけチラッと（約2秒・下は押せる） */
         var f = window.__fx40 && window.__fx40.peekFace && window.__fx40.peekFace({});
-        setTimeout(function () { if (typeof done === "function") done(); }, f ? 2200 : 50);
+        var wait = 50;
+        try { if (f && f.effect && f.effect.getTiming) wait = (f.effect.getTiming().duration || 0) + 50; } catch (e) { wait = 2200; }
+        setTimeout(function () { if (typeof done === "function") done(); }, wait);
       };
     });
     return true;
@@ -119,17 +130,18 @@
     var box = document.createElement("div"); box.className = "face-peek fp-" + side; box.setAttribute("aria-hidden", "true");
     box.style.top = y + "px"; box.style.width = s + "px"; box.style.height = Math.round(s * 185 / 220) + "px";
     var im = document.createElement("img"); im.src = FACE; im.alt = ""; box.appendChild(im);
-    var say = document.createElement("span"); say.className = "peek-say"; say.textContent = opt.text || pick(PEEK); box.appendChild(say);
+    var say = document.createElement("span"); say.className = "peek-say"; var peekText = opt.text || pick(PEEK); say.textContent = peekText; box.appendChild(say);
     document.body.appendChild(box);
     var out = side === "l" ? -s - 10 : W + 10, inn = side === "l" ? -s * 0.38 : W - s * 0.62;
     var tilt = side === "l" ? 16 : -16;
+    var peekDur = Math.max(opt.dur || 0, readMs(peekText));
     var a = box.animate([
       { transform: "translateX(" + out + "px) rotate(" + tilt + "deg)" },
       { transform: "translateX(" + inn + "px) rotate(" + (tilt * 0.6) + "deg)", offset: 0.14 },
       { transform: "translateX(" + inn + "px) rotate(" + (tilt * 0.3) + "deg)", offset: 0.5 },
       { transform: "translateX(" + inn + "px) rotate(" + (tilt * 0.6) + "deg)", offset: 0.86 },
       { transform: "translateX(" + out + "px) rotate(" + tilt + "deg)" }
-    ], { duration: opt.dur || 2000, easing: "ease-in-out" });
+    ], { duration: peekDur, easing: "ease-in-out" });
     a.id = "fx-face-peek";
     peeking = { box: box, anim: a };
     a.onfinish = function () { box.remove(); peeking = null; };
@@ -204,8 +216,10 @@
     if (!st || !b || !tx) return;
     var key = tx.textContent + "|" + innerWidth + "x" + innerHeight;
     if (b._fitKey === key) return; b._fitKey = key;
-    tx.style.fontSize = ""; var fs = parseFloat(getComputedStyle(tx).fontSize) || 15, n = 0;
-    while (b.scrollHeight > st.clientHeight + 1 && fs > 10.5 && n < 12) { fs -= 0.75; tx.style.fontSize = fs + "px"; n++; }
+    tx.style.fontSize = ""; b.style.fontSize = "";
+    var fs = parseFloat(getComputedStyle(b).fontSize) || 15, n = 0;
+    /* 第41版hotfix：本文だけでなく吹き出し全体（「タップで次へ」を含む）が場所に収まるまで少し小さくする */
+    while ((b.scrollHeight > st.clientHeight + 1 || b.scrollWidth > st.clientWidth + 1) && fs > 10.5 && n < 12) { fs -= 0.75; b.style.fontSize = fs + "px"; n++; }
   }
   function aimAll() {
     fitBubble();
@@ -213,7 +227,7 @@
   }
   window.__fx40.aimAll = aimAll;
   document.addEventListener("oji:say", function () { [30, 120, 260, 420, 650].forEach(function (ms) { setTimeout(aimAll, ms); }); });
-  setInterval(aimAll, 200);
+  setInterval(aimAll, 1000);
   window.addEventListener("scroll", function () { requestAnimationFrame(aimAll); }, { passive: true });
   window.addEventListener("load", function () { setTimeout(aimAll, 300); setTimeout(tuck, 1800); setTimeout(tuck, 2600); });
 

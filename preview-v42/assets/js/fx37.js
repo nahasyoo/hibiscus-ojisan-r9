@@ -9,6 +9,7 @@
    演出の層（#fx37）は pointer-events:none なので、吹き出し・ボタンのタップをじゃましない。 */
 (function () {
   "use strict";
+  function readMs(s) { return Math.max(2500, 2200 + String(s == null ? "" : s).length * 130); }
   var html = document.documentElement, body = document.body;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   try { if (sessionStorage.getItem("hp-calm") === "1") reduce = true; } catch (e) {}
@@ -107,14 +108,14 @@
   var MOVES = {
     /* 画面の左はしから飛びこんで、弧をえがいて右上へ飛んでいく */
     across: function (done) {
-      var W = innerWidth, H = innerHeight, w = SP ? 110 : 170, f = flyer(IMG.jump, w), b = say(f, pick(HELLO), "r");
+      var W = innerWidth, H = innerHeight, w = SP ? 110 : 170, line = pick(HELLO), f = flyer(IMG.jump, w), b = say(f, line, "r");
       var y0 = H * (SP ? 0.42 : 0.5), y1 = H * 0.12;
       var a = f.animate([
         { transform: "translate(" + (-w - 20) + "px," + y0 + "px) rotate(-20deg)" },
         { transform: "translate(" + (W * 0.3) + "px," + (H * 0.18) + "px) rotate(8deg)", offset: 0.4 },
         { transform: "translate(" + (W * 0.62) + "px," + (H * 0.22) + "px) rotate(-6deg)", offset: 0.7 },
         { transform: "translate(" + (W + 40) + "px," + y1 + "px) rotate(25deg)" }
-      ], { duration: SP ? 3600 : 4200, easing: "ease-in-out" });
+      ], { duration: Math.max(SP ? 3600 : 4200, readMs(line)), easing: "ease-in-out" });
       a.id = "fx-across";
       var tr = setInterval(function () { var r = f.getBoundingClientRect(); burst(r.left + r.width / 2, r.bottom - 10, 3, { far: 90, spread: 0 }); }, 180);
       a.onfinish = function () { clearInterval(tr); f.remove(); done(); };
@@ -122,7 +123,8 @@
     },
     /* 画面の右はしから半分だけのぞいて、手をふって、引っこむ */
     peek: function (done) {
-      var W = innerWidth, H = innerHeight, w = SP ? (H < 700 ? 92 : 120) : 180, f = flyer(IMG.wave, w), b = say(f, pick(SP ? ["ばあ！", "のぞき見！", "こっちこっち！", "ここだよー！"] : ["のぞいちゃった！", "ばあ！", "こっちこっち！", "おじさん、ここだよー！"]), "l");
+      var peekLine = pick(SP ? ["ばあ！", "のぞき見！", "こっちこっち！", "ここだよー！"] : ["のぞいちゃった！", "ばあ！", "こっちこっち！", "おじさん、ここだよー！"]);
+      var W = innerWidth, H = innerHeight, w = SP ? (H < 700 ? 92 : 120) : 180, f = flyer(IMG.wave, w), b = say(f, peekLine, "l");
       var st = document.getElementById("stage"), sr = st ? st.getBoundingClientRect() : null;
       var y = SP && sr && sr.top > 0 ? Math.min(H - w * 1.8, sr.top + 10) : H * 0.28;
       /* スマホ：おじさんの吹き出し（#bubble）にかぶらない高さを選ぶ */
@@ -136,13 +138,14 @@
         { transform: "translate(" + (W - w * 0.82) + "px," + (y - 10) + "px) rotate(-10deg)", offset: 0.5 },
         { transform: "translate(" + (W - w * 0.78) + "px," + y + "px) rotate(-14deg)", offset: 0.82 },
         { transform: "translate(" + (W + 10) + "px," + y + "px) rotate(-18deg)" }
-      ], { duration: 3600, easing: "cubic-bezier(.3,1.4,.5,1)" });
+      ], { duration: Math.max(3600, readMs(peekLine)), easing: "cubic-bezier(.3,1.4,.5,1)" });
       if (SP) { b.style.bottom = "auto"; b.style.top = "44%"; b.style.whiteSpace = "nowrap"; }
       a.id = "fx-peek"; a.onfinish = function () { f.remove(); done(); }; log("peek");
     },
     /* くるくる回りながら花をまく（画面の上のほう、文字の少ない所） */
     spin: function (done) {
-      var W = innerWidth, H = innerHeight, w = SP ? 130 : 190, f = flyer(IMG.scatter, w), b = say(f, pick(["花をどうぞー！", "くるくる〜！", "お祝いさー！", "ハイビスカス、まくよー！"]), "r");
+      var spinLine = pick(["花をどうぞー！", "くるくる〜！", "お祝いさー！", "ハイビスカス、まくよー！"]);
+      var W = innerWidth, H = innerHeight, w = SP ? 130 : 190, f = flyer(IMG.scatter, w), b = say(f, spinLine, "r");
       var x = SP ? W * 0.5 - w / 2 : W * 0.58, y = SP ? H * 0.16 : H * 0.08;
       var a = f.animate([
         { transform: "translate(" + x + "px," + (-w * 2) + "px) rotate(0deg) scale(.5)" },
@@ -150,7 +153,7 @@
         { transform: "translate(" + x + "px," + y + "px) rotate(720deg) scale(1.08)", offset: 0.6 },
         { transform: "translate(" + x + "px," + y + "px) rotate(720deg) scale(1)", offset: 0.8 },
         { transform: "translate(" + x + "px," + (-w * 2) + "px) rotate(1080deg) scale(.5)" }
-      ], { duration: 4200, easing: "ease-in-out" });
+      ], { duration: Math.max(4200, readMs(spinLine)), easing: "ease-in-out" });
       a.id = "fx-spin";
       setTimeout(function () { var r = f.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.3, SP ? 26 : 40, { up: true, far: 260 }); }, 1300);
       setTimeout(function () { var r = f.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.3, SP ? 18 : 30, { far: 300 }); }, 2400);
@@ -213,10 +216,11 @@
     if (b._open) return; b._open = true; b.classList.add("is-open"); found++;
     var r = b.getBoundingClientRect();
     var pop = el("span", "fx-budpop", b), im = el("img", "", pop); im.src = IMG.jump; im.alt = "";
-    var t = say(pop, pick(["ばあ！ 見つかった！", "えっ！ ここにいたの？", "みっけ！", "わあ！ びっくりした？", "はいさい！ つぼみの中から"]), "r");
+    var budLine = pick(["ばあ！ 見つかった！", "えっ！ ここにいたの？", "みっけ！", "わあ！ びっくりした？", "はいさい！ つぼみの中から"]);
+    var t = say(pop, budLine, "r");
     burst(r.left + r.width / 2, r.top + r.height / 2, reduce ? 0 : 22, { up: true, far: 180 });
     log("bud");
-    setTimeout(function () { b.classList.remove("is-open"); pop.remove(); b._open = false; }, 2600);
+    setTimeout(function () { b.classList.remove("is-open"); pop.remove(); b._open = false; }, readMs(budLine));
   }
   window.__fx37.popBud = function (i) { if (buds[i]) popBud(buds[i]); return !!buds[i]; };
   function place() {
@@ -329,14 +333,16 @@
     var f = flyer(pick([IMG.jump, IMG.wave]), w); f.classList.add("fx-greet");
     var im = f.querySelector("img");
     var line = pick(GREET[id] || ["ようこそ！"]);
-    var b = say(f, (first ? "" : "また来たね！ ") + line, fromLeft ? "r" : "l");
+    var greetText = (first ? "" : "また来たね！ ") + line;
+    var b = say(f, greetText, fromLeft ? "r" : "l");
     var delay = d.first ? 260 : 60;
+    var greetDur = Math.max(3400, readMs(greetText));
     var a = f.animate([
       { transform: "translate(" + from + "px," + (y - 40) + "px)" },
       { transform: "translate(" + x + "px," + y + "px)", offset: 0.25 },
       { transform: "translate(" + x + "px," + y + "px)", offset: 0.86 },
       { transform: "translate(" + from + "px," + (y - 80) + "px)" }
-    ], { duration: 3400, easing: "ease-in-out", delay: delay });
+    ], { duration: greetDur, easing: "ease-in-out", delay: delay });
     a.id = "fx-greet";
     if (im && im.animate) {
       im.animate([
@@ -345,7 +351,7 @@
         { transform: "rotate(" + (fromLeft ? 360 : -360) + "deg) scale(1)", offset: 0.3 },
         { transform: "rotate(" + (fromLeft ? 360 : -360) + "deg) scale(1)", offset: 0.86 },
         { transform: "rotate(" + (fromLeft ? 300 : -300) + "deg) scale(.6)" }
-      ], { duration: 3400, easing: "ease-in-out", delay: delay });
+      ], { duration: greetDur, easing: "ease-in-out", delay: delay });
     }
     setTimeout(function () { var q = f.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + 20, SP ? 14 : 22, { up: true, far: 160 }); }, delay + 1100);
     a.onfinish = function () { f.remove(); };

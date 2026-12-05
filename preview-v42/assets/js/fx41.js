@@ -87,7 +87,7 @@
     if (sc) { var top = a.box.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 12; sc.scrollTo({ top: top, behavior: "smooth" }); }
     else a.box.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  setInterval(albGo, 250);
+  setInterval(albGo, 2000);
   document.addEventListener("scroll", albGo, true);
   window.addEventListener("oji:popopen", function () { [60, 400, 1200].forEach(function (ms) { setTimeout(albGo, ms); }); });
 
@@ -118,7 +118,7 @@
       e.classList.toggle("cut41", cut);
     });
   }
-  setInterval(cutDeco, 300);
+  setInterval(cutDeco, 1000);
 
   /* ---------- 吹き出しの書き出し：「？」「！」だけが次の行へ落ちないように（禁則） ---------- */
   function kinsoku() {
@@ -129,7 +129,7 @@
     });
   }
   document.addEventListener("oji:say", function () { setTimeout(kinsoku, 0); });
-  setInterval(kinsoku, 300);
+  setInterval(kinsoku, 2000);
 
   /* 係長の第40版検算（注意）：走るおじさん・顔チラッの吹き出しが画面の端で切れない */
   function clampSay() {
@@ -142,7 +142,7 @@
       b.style.setProperty("--cx", Math.round(nx) + "px"); if (nx) b.style.translate = Math.round(nx) + "px 0";
     });
   }
-  setInterval(clampSay, 120);
+  setInterval(clampSay, 250);
 
   /* お祝い（ぜんぶ見てくれた）は、項目にかかる帯ではなく、顔だけチラッと（約2秒） */
   setInterval(function () {
@@ -162,7 +162,7 @@
     var sr = st.getBoundingClientRect(), br = b.getBoundingClientRect();
     if (br.top < low - 1 || br.top > low + 40) { var cur = br.top - sr.top; b.style.setProperty("top", Math.round(cur + (low - br.top)) + "px", "important"); }
   }
-  setInterval(infoBub, 150);
+  setInterval(infoBub, 400);
   window.addEventListener("oji:popopen", function () { [50, 300, 900].forEach(function (ms) { setTimeout(infoBub, ms); }); });
 })();
 
