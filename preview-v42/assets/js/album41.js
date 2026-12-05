@@ -1,0 +1,259 @@
+/* 第41版 9:37/9:40 やすさん「毎月咲く花のページのアルバムが見えづらい」「クリックしたら開く形が良い」
+   ・下に浮いていた半透明のアルバム帯（#garden .fx-album）は見せず、花の数のすぐ下に「アルバムの窓」（白地・不透明・細い罫線）
+   ・窓のどこを押しても、ポップアップと同じ花の形で大きく開く。写真を1枚ずつ大きく（左右スワイプ・前へ／次へ）。×・Esc で閉じる
+   ・中身は fx37 が作るアルバム（月替わり）をそのまま使う。将来は咲いた花の数だけ小さな写真が窓に並ぶ（data-n） */
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function el(t, c, p, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; if (p) p.appendChild(e); return e; }
+  function flower(cx, cy, R, rot) {
+    var pts = [], N = 60, k = rot * Math.PI / 180;
+    for (var j = 0; j < N; j++) { var t = j / N * Math.PI * 2, rr = R * (0.78 + 0.22 * Math.abs(Math.cos(2.5 * t))); pts.push((cx + rr * Math.cos(t + k)).toFixed(1) + "px " + (cy + rr * Math.sin(t + k)).toFixed(1) + "px"); }
+    return "polygon(" + pts.join(",") + ")";
+  }
+  function src() { var g = document.getElementById("garden"); return g && g.querySelector(".fx-album"); }
+  function items() {
+    var a = src(); if (!a) return [];
+    return [].slice.call(a.querySelectorAll(".fx-al")).map(function (li) {
+      var v = li.querySelector("video"), im = li.querySelector("img"), cap = li.querySelector("figcaption");
+      return { t: v ? "video" : (li.classList.contains("fx-al-oji") ? "oji" : (li.classList.contains("fx-al-emo") ? "emo" : "photo")), src: v ? v.getAttribute("data-src") : (im && im.getAttribute("src")), alt: im ? im.alt : "", cap: cap ? cap.textContent : "" };
+    });
+  }
+  /* ---------- 10:28 やすさん：絵日記は月ごとに「足していく」 ----------
+     公開を始めた 2026年12月 から、日本時間の今月までを順に並べる（毎月1日0時に、album40.js に用意したその月のページが本の後ろに自動で足される）。
+     月の境には「○月」の中扉。年をまたいでも 2026-12 → 2027-01 → … → 2027-11 と積み上がる。テスト用に window.__ALB_NOW（ミリ秒）で日付をずらせる */
+  var START = { y: 2026, m: 12 }, END = { y: 2027, m: 11 };
+  function jstNow() { var d = new Date((window.__ALB_NOW || Date.now()) + 9 * 3600000); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 }; }
+  function months() {
+    var n = jstNow(), out = [], y = START.y, m = START.m;
+    if (n.y * 12 + n.m > END.y * 12 + END.m) n = END;
+    if (n.y * 12 + n.m < START.y * 12 + START.m) n = START;
+    while (y * 12 + m <= n.y * 12 + n.m) { out.push({ y: y, m: m }); m++; if (m > 12) { m = 1; y++; } }
+    return out;
+  }
+  function monthItems(m) {
+    var d = (window.__ALBUM40 || {})[String(m)], fx = window.__fx37 || {}, IMG = fx.img || {}, EMO = fx.emo || {};
+    if (!d || !d.garden) return { word: "", items: [] };
+    return { word: d.garden.word || "", items: d.garden.items.map(function (it) {
+      if (it.t === "oji") return { t: "oji", src: IMG[it.img] || it.src, alt: "おじさん", cap: it.cap || "" };
+      if (it.t === "emo") { var e = EMO[it.k] || []; return { t: "emo", src: e[0] || it.src, alt: e[1] || "", cap: it.cap || "" }; }
+      return { t: it.t, src: it.src, alt: it.alt || "", cap: it.cap || "" };
+    }).filter(function (x) { return x.src; }) };
+  }
+  function seqKey() { var a = months(); return a.length + ":" + a[a.length - 1].y + "-" + a[a.length - 1].m; }
+
+  /* ---------- 窓 ---------- */
+  var win = null, curKey = "";
+  function build() {
+    var a = src(), g = document.getElementById("garden"); if (!a || !g) return;
+    var m = a.getAttribute("data-month") || "", word = (a.querySelector(".fx-album-word") || {}).textContent || "";
+    var its = items(), key = m + "|" + its.length + "|" + word;
+    if (win && win.isConnected && key === curKey) return;
+    curKey = key;
+    if (!win) { win = el("button", "alb-link42"); win.type = "button"; win.addEventListener("click", function (e) { open(0, win); }); }
+    var big = its.filter(function (x) { return x.t === "photo"; })[0] || its.filter(function (x) { return x.t === "oji"; })[0] || its[0];
+    var pc = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
+    win.innerHTML = "";
+    /* 第42版：絵日記へのリンク。日記帳の表紙（金の縁・ステッチ・ハイビスカス）が少し開き、中の絵がのぞく。言葉は「こちらをタップ」 */
+    var bk = el("span", "dl-book", win); bk.setAttribute("aria-hidden", "true");
+    var pg = el("span", "dl-pg", bk);
+    if (big) { var im = el("img", "", pg); im.src = big.src; im.alt = ""; im.decoding = "async"; }
+    el("span", "dl-cov", bk).innerHTML = '<img src="assets/img/emoji/emo_hibiscus.webp" alt="" width="30" height="30"><i>絵日記</i>';
+    var tx = el("span", "dl-tx", win);
+    tx.innerHTML = '<span class="dl-l1">おじさんの絵日記を</span><span class="dl-l2">見たい方は、</span><span class="dl-l3">こちらを<b>' + (pc ? "クリック" : "タップ") + '</b> ▶</span>';
+    ["a", "b", "c", "d", "e"].forEach(function (k) { var sp = el("span", "dl-sp dl-sp-" + k, win); sp.setAttribute("aria-hidden", "true"); sp.textContent = "✦"; });
+    var hb = el("span", "dl-hb", win); hb.setAttribute("aria-hidden", "true"); hb.innerHTML = '<img src="assets/img/emoji/emo_hibiscus.webp" alt="" width="34" height="34">';
+    el("span", "dl-shine", win).setAttribute("aria-hidden", "true");
+    win.setAttribute("aria-label", "おじさんの絵日記を見たい方は、こちらを" + (pc ? "クリック" : "タップ") + "（" + m + "月の絵日記をひらきます）");
+    /* 置き場所：第3章の題のすぐ下（旧：おじさんと吹き出しがいた所）。花の数はその下 */
+    var days = document.getElementById("garden-days"), row = days && days.closest(".g-row41");
+    if (row && win.parentNode !== row) row.insertBefore(win, row.firstChild);
+    else if (!row && days && days.parentNode && days.previousSibling !== win) days.parentNode.insertBefore(win, days);
+    document.documentElement.classList.add("alb41");
+  }
+  setInterval(build, 1500);
+  window.addEventListener("oji:popopen", function () { setTimeout(build, 60); });
+  document.addEventListener("DOMContentLoaded", build); build();
+
+  /* ---------- 大きく見る：表紙つきの本が出てきて開き、1ページに1枚。紙をめくる（CSS 3D・外部ライブラリなし） ----------
+     ページの中身は album40.js の、その月の garden.items（1行足すとページが1枚ふえる）。最後のページはおじさんのひとこと */
+  var LAST_OJI = "assets/img/quiz/oji_q10_cheer.webp";
+  var LAST_SAY = "また、絵日記も更新するさー！ 来月もたのしみにしててね〜";
+  var COVER_OJI = "assets/img/quiz/oji_q09_perfect.webp"; /* 表紙：歯のきれいなおじさん（クイズ用の新しい絵） */
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  var view = null, pages = [], at = 0, opener = null, anim = null, openT = 0;
+  function make() {
+    view = el("div", "alb-view", document.body); view.hidden = true;
+    view.setAttribute("role", "dialog"); view.setAttribute("aria-modal", "true"); view.setAttribute("aria-label", "ハイビスカスおじさんの絵日記");
+    var top = el("div", "av-top", view); el("p", "av-title", top); el("p", "av-count", top);
+    var x = el("button", "av-close", view); x.type = "button"; x.setAttribute("aria-label", "閉じる"); x.innerHTML = '<span aria-hidden="true">×</span>';
+    x.addEventListener("click", close);
+    var stage = el("div", "av-stage", view);
+    el("div", "av-book", stage);
+    /* 10:04 やすさん「みんなめくれないと思うから、小さく矢印とフリックの文言も」：本の下に小さく。矢印を押してもめくれる */
+    var hint = el("div", "av-hint", view);
+    var hl = el("button", "av-h-l", hint, "◀"); hl.type = "button"; hl.setAttribute("aria-label", "前のページ"); hl.addEventListener("click", function () { go(at - 1); });
+    el("span", "av-h-t", hint, (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) ? "クリックでめくる" : "フリックでめくる");
+    var hr = el("button", "av-h-r", hint, "▶"); hr.type = "button"; hr.setAttribute("aria-label", "次のページ"); hr.addEventListener("click", function () { go(at + 1); });
+    var nav = el("div", "av-nav", view);
+    var pv = el("button", "av-prev", nav, "◀ 前へ"); pv.type = "button"; pv.addEventListener("click", function () { go(at - 1); });
+    var dots = el("div", "av-dots", nav); dots.setAttribute("aria-hidden", "true");
+    var nx = el("button", "av-next", nav, "次へ ▶"); nx.type = "button"; nx.addEventListener("click", function () { go(at + 1); });
+    /* スマホ：左右にフリックでめくる（縦のスクロールはじゃましない：touch-action: pan-y）。PC：ページを押すと次へ */
+    /* 指についてくるめくり：横に動かすと紙がその分だけ曲がりながら起きあがり、離すと半分より先ならめくれ、手前なら戻る */
+    var sx = null, sy = 0, st = 0, drag = null;
+    stage.addEventListener("pointerdown", function (e) { if (busy) return; sx = e.clientX; sy = e.clientY; st = Date.now(); drag = null; });
+    stage.addEventListener("pointermove", function (e) {
+      if (sx == null || busy) return; var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!drag) {
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        var fw = dx < 0; if (fw ? at >= pages.length - 1 : at <= 0) { sx = null; return; }
+        drag = { fw: fw, leaf: leafAt(fw ? at : at - 1), a: fw ? 0 : -180 };
+        drag.leaf.style.zIndex = "999"; drag.leaf.classList.add("is-turning");
+        try { stage.setPointerCapture(e.pointerId); } catch (x) {}
+      }
+      var w = view.querySelector(".av-book").getBoundingClientRect().width || 300, k = Math.max(0, Math.min(1, Math.abs(dx) / (w * 0.95)));
+      drag.a = drag.fw ? -180 * k : -180 + 180 * k; setA(drag.leaf, drag.a);
+    });
+    function endDrag(e, cancel) {
+      if (sx == null) return; var dx = e ? e.clientX - sx : 0, dy = e ? e.clientY - sy : 0; sx = null;
+      if (drag) {
+        var d = drag, prog = d.fw ? -d.a / 180 : (180 + d.a) / 180; drag = null;
+        var done = !cancel && (prog > 0.33 || (Date.now() - st < 300 && prog > 0.08));
+        flip(d.leaf, d.a, done ? (d.fw ? -180 : 0) : (d.fw ? 0 : -180), 420 * (done ? 1 - prog : prog) + 160, function () { if (done) at += d.fw ? 1 : -1; render(); });
+        return;
+      }
+      if (!cancel && e && e.pointerType === "mouse" && Math.abs(dx) < 6 && Math.abs(dy) < 6 && Date.now() - st < 500) { var r = stage.getBoundingClientRect(); go(at + (e.clientX < r.left + r.width * 0.3 ? -1 : 1)); }
+    }
+    stage.addEventListener("pointerup", function (e) { endDrag(e, false); });
+    stage.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+    window.addEventListener("keydown", function (e) {
+      if (!view || view.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); e.stopImmediatePropagation(); go(at + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopImmediatePropagation(); go(at - 1); }
+    }, true);
+  }
+  function media(it, box) {
+    if (it.t === "video") { var v = el("video", "ap-media", box); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.setAttribute("aria-hidden", "true"); v.preload = "none"; v.setAttribute("data-src", it.src); return v; }
+    var im = el("img", "ap-media" + (it.t === "photo" ? "" : " is-art"), box); im.src = it.src; im.alt = it.alt || it.cap || ""; im.decoding = "async"; return im;
+  }
+  function buildBook(m, word) {
+    var book = view.querySelector(".av-book"); book.innerHTML = "";
+    var its = items(); pages = [];
+    /* 表紙 */
+    pages.push(function (pg) { pg.classList.add("is-cover"); pg.innerHTML = '<span class="ac-label"><span class="ac-t">ハイビスカスおじさんの<br><b>絵日記</b></span><span class="ac-m">' + (function () { var a = months(), l = a[a.length - 1]; return a.length > 1 ? "2026年12月〜" + l.y + "年" + l.m + "月" : "2026年12月"; })() + '</span></span><img class="ac-oji" src="' + COVER_OJI + '" alt="ハイビスカスを持って笑うおじさん" decoding="async">' + (word ? '<span class="ac-w"></span>' : ""); if (word) pg.querySelector(".ac-w").textContent = "「" + word + "」"; });
+    var seq = months(), total = 0, no = 0;
+    seq.forEach(function (ym) { total += monthItems(ym.m).items.length; });
+    seq.forEach(function (ym) {
+      var mi = monthItems(ym.m);
+      /* 月の境：「○月」の中扉 */
+      pages.push(function (pg) { pg.classList.add("is-month"); pg.setAttribute("data-ym", ym.y + "-" + ym.m); pg.innerHTML = '<span class="am-y">' + ym.y + '年</span><span class="am-m"><b>' + ym.m + '</b>月</span><span class="am-w"></span><img class="am-f" src="assets/img/emoji/emo_hibiscus.webp" alt="" width="64" height="64">'; pg.querySelector(".am-w").textContent = mi.word ? "「" + mi.word + "」" : ""; });
+      mi.items.forEach(function (it, i) { no++; var myNo = no; pages.push(function (pg) {
+      var yy = ym.y, mm = ym.m;
+      pg.classList.add("is-diary");
+      var day = Math.min(28, 1 + i * 4 + (i ? 2 : 0)), wd = WD[new Date(yy, mm - 1, day).getDay()];
+      var hd = el("p", "ap-date", pg); hd.innerHTML = '<b>' + mm + '月' + day + '日</b>（' + wd + '）<span class="ap-wx">てんき：はれ ☀</span>';
+      var f = el("figure", "ap-fig", pg); media(it, f);
+      el("p", "ap-text", pg, it.cap || "きょうも、いい日だったさー");
+      el("span", "ap-no", pg, myNo + " / " + total); }); });
+    });
+    /* 最後のページ：おじさんのひとこと（しっぽはおじさんへ） */
+    pages.push(function (pg) { pg.classList.add("is-last"); var b = el("p", "al-bub", pg, LAST_SAY); b.setAttribute("data-tail", "b"); var o = el("img", "al-oji", pg); o.src = LAST_OJI; o.alt = "手をあげるおじさん"; });
+    pages.forEach(function (fill, i) {
+      var leaf = el("div", "av-leaf", book); leaf.style.zIndex = String(pages.length - i); leaf.setAttribute("data-i", i);
+      var front = el("div", "av-page", leaf); fill(front);
+      el("div", "av-back", leaf);
+    });
+    el("i", "av-spine", book);
+  }
+  var busy = false;
+  function leafAt(i) { return view.querySelectorAll(".av-leaf")[i]; }
+  /* 紙の角度 a（0＝右に伏せている／-180＝めくり終わり）。途中は紙が少したわみ（skew）、光と影が動く */
+  function setA(lf, a) {
+    var p = Math.sin(Math.min(1, Math.max(0, -a / 180)) * Math.PI);
+    lf.style.setProperty("--a", a.toFixed(1)); lf.style.setProperty("--g", p.toFixed(3));
+    lf.style.setProperty("--b", (-p * 6).toFixed(2)); lf.style.setProperty("--s", (1 - p * 0.04).toFixed(3));
+    /* 角から持ち上がる：めくり始めは右下の角が先に起き、途中で丸くたわむ */
+    var q = Math.min(1, Math.max(0, -a / 180)), lift = Math.sin(Math.min(1, q * 1.6) * Math.PI) * (1 - q);
+    lf.style.setProperty("--rx", (lift * 14).toFixed(2)); lf.style.setProperty("--rz", (-lift * 5).toFixed(2));
+    var bk = view.querySelector(".av-book"); bk.style.setProperty("--cast", p.toFixed(3));
+  }
+  function flip(lf, from, to, ms, done) {
+    busy = true; lf.style.zIndex = "999"; lf.classList.add("is-turning");
+    if (reduce) ms = 1;
+    var t0 = performance.now();
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      setA(lf, from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step); else { lf.classList.remove("is-turning"); busy = false; done && done(); }
+    })(t0);
+  }
+  function render() {
+    var leaves = view.querySelectorAll(".av-leaf");
+    [].forEach.call(leaves, function (lf, i) {
+      var turned = i < at; lf.classList.toggle("is-turned", turned); lf.classList.toggle("is-cur", i === at); setA(lf, turned ? -180 : 0);
+      lf.style.zIndex = String(turned ? i + 1 : pages.length * 2 - i);
+      lf.setAttribute("aria-hidden", i === at ? "false" : "true");
+      [].forEach.call(lf.querySelectorAll("video"), function (v) {
+        if (i === at) { if (!v.src) v.src = v.getAttribute("data-src"); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else { try { v.pause(); } catch (e) {} }
+      });
+    });
+    var n = pages.length;
+    view.querySelector(".av-count").textContent = at === 0 ? "表紙" : (at === n - 1 ? "おわり" : at + " / " + (n - 2));
+    var d = view.querySelector(".av-dots"); d.innerHTML = ""; if (n <= 12) { for (var i = 0; i < n; i++) el("i", i === at ? "on" : "", d); } else { var pr = el("span", "av-prog", d); pr.style.setProperty("--p", (at / (n - 1)).toFixed(3)); }
+    view.querySelector(".av-prev").disabled = at === 0; view.querySelector(".av-next").disabled = at === n - 1;
+    var last = view.querySelector(".av-leaf.is-cur .al-bub"); if (last) setTimeout(aimLast, 30);
+  }
+  function aimLast() {
+    var b = view.querySelector(".av-leaf.is-cur .al-bub"), o = view.querySelector(".av-leaf.is-cur .al-oji"); if (!b || !o) return;
+    var br = b.getBoundingClientRect(), orr = o.getBoundingClientRect(); if (!br.width || !orr.width) return;
+    var mx = orr.left + orr.width * 0.5; b.style.setProperty("--tp", Math.round(Math.max(18, Math.min(br.width - 18, mx - br.left))) + "px");
+  }
+  function go(i) {
+    if (!view || busy || i < 0 || i >= pages.length || i === at) return; clearTimeout(openT);
+    if (Math.abs(i - at) === 1 && !reduce) { var fw = i > at, lf = leafAt(fw ? at : at - 1); flip(lf, fw ? 0 : -180, fw ? -180 : 0, 900, function () { at = i; render(); }); return; }
+    at = i; render();
+  }
+  function open(i, from) {
+    if (!items().length) return;
+    if (!view) make();
+    var a = src(), m = (a && a.getAttribute("data-month")) || "", word = ((a && a.querySelector(".fx-album-word")) || {}).textContent || "";
+    view.querySelector(".av-title").textContent = "ハイビスカスおじさんの絵日記（" + m + "月）";
+    buildBook(m, word.replace(/^「|」$/g, "")); bookKey = seqKey();
+    opener = from || null; at = 0;
+    view.hidden = false; document.documentElement.classList.add("alb-view-on"); render();
+    var book = view.querySelector(".av-book");
+    if (!reduce && book.animate) {
+      /* 窓の所から本が大きく出てきて（ポップアップと同じ花の形でひらく）、表紙が開く */
+      var r = (from || document.body).getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var R1 = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 1.45, R0 = Math.max(24, Math.min(r.width, r.height) * 0.45);
+      anim = view.animate([{ clipPath: flower(cx, cy, R0, -40), opacity: .7 }, { clipPath: flower(cx, cy, R1 * 0.42, 10), opacity: 1, offset: .45 }, { clipPath: flower(cx, cy, R1, 36), opacity: 1 }], { duration: 700, easing: "cubic-bezier(.25,.8,.3,1)" });
+      var br = book.getBoundingClientRect(), bx = cx - (br.left + br.width / 2), by = cy - (br.top + br.height / 2);
+      book.animate([{ transform: "translate(" + bx + "px," + by + "px) scale(.25) rotate(-8deg)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,1.2,.4,1)" });
+      /* 初めて開いたときだけ：表紙の角が少しめくれて戻る合図 */
+      var seen = false; try { seen = localStorage.getItem("hp-diary-peek") === "1"; localStorage.setItem("hp-diary-peek", "1"); } catch (e) {}
+      if (!seen) openT = setTimeout(function () { if (!view.hidden && at === 0 && !busy) { var lf = leafAt(0); flip(lf, 0, -32, 520, function () { flip(lf, -32, 0, 480, function () { render(); }); }); } }, 900);
+    }
+    setTimeout(function () { try { view.querySelector(".av-close").focus({ preventScroll: true }); } catch (e) {} }, 40);
+  }
+  /* 開いたまま月をまたいだら、その月のページを本の後ろに足す（今のページはそのまま） */
+  var bookKey = "";
+  setInterval(function () {
+    if (!view || view.hidden || busy) return; var k = seqKey(); if (k === bookKey) return; bookKey = k;
+    var a = src(), m = (a && a.getAttribute("data-month")) || "", word = ((a && a.querySelector(".fx-album-word")) || {}).textContent || "";
+    var keep = at; buildBook(m, word.replace(/^「|」$/g, "")); at = Math.min(keep, pages.length - 1); render();
+  }, 3000);
+  function close() {
+    if (!view || view.hidden) return;
+    clearTimeout(openT);
+    if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
+    [].slice.call(view.querySelectorAll("video")).forEach(function (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} });
+    view.hidden = true; document.documentElement.classList.remove("alb-view-on");
+    if (opener && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  /* ポップアップを閉じたら、開いていたアルバムも閉じる */
+  var mo = new MutationObserver(function () { if (!document.body.classList.contains("pop-open")) close(); });
+  mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  window.__album41 = { months: months, open: open, close: close, go: go, at: function () { return at; }, n: function () { return pages.length; }, isOpen: function () { return !!view && !view.hidden; }, build: build };
+})();

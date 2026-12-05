@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja" class="sp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ハイビスカスおじさん カウントダウン">
+  <meta property="og:title" content="ハイビスカスおじさんのカウントダウン｜令和9年度 九州・沖縄ブロック 農業委員会女性委員研修会">
+  <meta property="og:description" content="2027年11月17日（水）〜18日（木）沖縄ハーバービューホテル。開催までの日数と、ハイビスカスおじさんの沖縄の旅を毎月お届けします。">
+  <meta property="og:image" content="https://nahasyoo.github.io/hibiscus-ojisan-r9/assets/img/ogp.jpg">
+  <meta property="og:url" content="https://nahasyoo.github.io/hibiscus-ojisan-r9/episodes/001/">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2b0840">
+  <meta name="description" content="第1回。プロモーション映像の全編と圏域の短い抜粋です。">
+  <title>【スマホ版】第1回｜かき回せ、悩みなんて。</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch.png">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script src="../../episodes-data.js"></script>
+  <script src="../../hp-config.js"></script>
+  <noscript><style>
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .sound-hint { display: none !important; }
+  </style></noscript>
+</head>
+<body class="page-episode" data-episode="001">
+  <div class="brand">
+    <img src="../../assets/img/flower-mark.webp" alt="" width="22" height="22">
+    <span class="brand-name">沖縄県農業委員会女性協議会</span>
+  </div>
+  <button type="button" class="sound-toggle is-off" id="sound-toggle" aria-label="音を出す" title="音を出す">
+    <span class="st-ico" aria-hidden="true">
+      <svg class="icon-sound-on" viewBox="0 0 24 24">
+        <path d="M3.2 9.2v5.6h3.4L12 20.2V3.8L6.6 9.2H3.2z"/>
+        <path d="M15.6 7.6a5.2 5.2 0 0 1 0 8.8"/>
+        <path d="M18.2 5.2a8.4 8.4 0 0 1 0 13.6"/>
+      </svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24">
+        <path d="M3.2 9.2v5.6h3.4L12 20.2V3.8L6.6 9.2H3.2z"/>
+        <path d="M15.6 7.6a5.2 5.2 0 0 1 0 8.8"/>
+        <path d="M18.2 5.2a8.4 8.4 0 0 1 0 13.6"/>
+        <path d="M4.2 4.2l15.6 15.6"/>
+      </svg>
+    </span>
+    <span class="st-cap" id="st-cap" aria-hidden="true">♪ 音を出す</span>
+  </button>
+
+  <button type="button" class="back-top" id="back-top" hidden aria-label="はじめに戻る"><span class="bt-arrow" aria-hidden="true">↑</span><span class="bt-text">はじめに戻る</span></button>
+  <p class="sound-hint" id="sound-hint" hidden>♪ <span class="nw">タップで</span><span class="nw">音楽スタート</span></p>
+  <button type="button" class="sound-dock" id="sound-dock" hidden aria-label="音を出す" title="音を出す"><span class="sd-note" aria-hidden="true">♪</span><span class="sd-cap">音を出す</span></button>
+
+  <main>
+    <section class="episode-hero">
+      <p class="ep-index" id="ep-label">第1回</p>
+      <p class="ep-month" id="ep-month" hidden></p>
+      <h1 id="ep-title">41市町村の風景</h1>
+      <img class="ep-ojisan" src="../../assets/img/oji_illust_upper_still.webp" width="292" height="302" alt="" loading="lazy">
+      <p class="section-lead" id="ep-lead">全編（約2分41秒）と、<wbr><span class="phrase-keep">5つの圏域の抜粋。</span></p>
+    </section>
+
+    <section class="full-pv reveal" id="full-pv-section" aria-label="映像">
+      <div class="main-player" id="main-player">
+        <video id="episode-main" muted playsinline preload="none"
+               poster="media/poster_nc.webp"
+               data-src="media/main_nc.mp4"></video>
+        <button type="button" class="pv-play" id="pv-play" hidden>再生</button>
+      </div>
+      <p class="media-fallback" hidden></p>
+    </section>
+
+    <section class="districts reveal" id="districts" hidden aria-label="圏域の抜粋"></section>
+
+    <nav class="ep-nav" id="ep-nav" aria-label="前後の回"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">沖縄県農業委員会女性協議会</div>
+    <div class="footer-copy">
+      <p><a href="../../index.html">トップページへ戻る</a></p>
+    </div>
+  </footer>
+
+  <audio id="bgm" preload="none"
+         data-src="../../assets/audio/theme.mp3"
+         data-file="../../ハイビスカスおじさん_テーマ_軽量版.mp3"></audio>
+
+  <script src="../../assets/js/deco.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/oji-lines.js"></script>
+  <script src="../../assets/js/talk.js"></script>
+  <script src="../../assets/js/motion.js"></script>
+</body>
+</html>
