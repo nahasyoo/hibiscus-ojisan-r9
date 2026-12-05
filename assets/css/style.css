@@ -4193,3 +4193,36 @@ html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* 第37版 スマホ版：左上の作り手表示も押せる高さ44px以上（見た目の位置は変えない） */
 html.sp .brand { padding-top: 9px !important; padding-bottom: 9px !important; margin-top: -9px !important; margin-bottom: -9px !important; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
 @media (max-width: 599px) and (max-height: 699px) { html.sp .countdown { margin-top: 12px !important; } }
+
+/* ===== 第41版hotfix：吹き出しが文字をきちんと囲む（色・形・飾りは変えない。大きさを文字量に合わせる） ===== */
+.bubble, .oj-bub, .fx-say, .lane-say, .peek-say {
+  box-sizing: border-box;
+}
+.bubble p, .oj-bub p, .fx-say, .lane-say, .peek-say {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.bubble .bk, .oj-bub .bk {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bubble .bub-meta, .oj-bub .bub-meta {
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+/* ホームの吹き出しが overflow:hidden と max-height:100% で「タップで次へ」や本文を切っていたのを、文字量に合わせて広げる */
+@media (max-width: 899px) {
+  html body .hero .stage .bubble {
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    box-sizing: border-box;
+  }
+}

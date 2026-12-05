@@ -202,7 +202,8 @@
       SHAPES.forEach(function (c) { t.bubble.classList.remove(c); });
       t.bubble.classList.add(shapeOf(line, t.idx));
       t.bubble.setAttribute("data-line", line);
-      t.dur = Math.max(3600, Math.min(6500, 2400 + line.length * 110));
+      /* 第41版hotfix：表示は読み終える長さ（最低2.5秒、または 2.2秒＋1文字0.13秒の大きい方）。タップで次へはそのまま。以前は 3.6〜6.5秒（2400+字数×110、上限6500） */
+      t.dur = Math.max(2500, 2200 + String(line).length * 130);
       if (!reduce) t.bubble.classList.add("is-pop");
       t.last = Date.now();
       /* 第37版：台詞の総数（n／○）は出さない。点滅する「タップで次へ ▶」だけ残す（何もしなくても数秒ごとに次へ流れる） */
@@ -291,9 +292,27 @@
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  /* スクロールしたら、見えているおじさんが次の一言へ（画面の高さの約4分の1ごと・0.9秒あけて） */
+  /* スクロールしたら、見えているおじさんが次の一言へ（画面の高さの約4分の1ごと・0.9秒あけて）
+     第41版hotfix：幅が変わらない高さだけの小さな resize / スクロール（LINEの上下バーの出入り）では次へ進めない */
   var lastY = window.pageYOffset, acc = 0;
+  var vpW = window.innerWidth, vpH = window.innerHeight, hOnlyAt = 0;
+  function noteViewport() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w === vpW && h !== vpH) hOnlyAt = Date.now();
+    if (w !== vpW) { acc = 0; lastY = window.pageYOffset; }
+    vpW = w; vpH = h;
+  }
+  if (window.visualViewport) {
+    var vvW = window.visualViewport.width, vvH = window.visualViewport.height;
+    window.visualViewport.addEventListener("resize", function () {
+      if (Math.abs(window.visualViewport.width - vvW) < 2 && Math.abs(window.visualViewport.height - vvH) > 0) hOnlyAt = Date.now();
+      vvW = window.visualViewport.width; vvH = window.visualViewport.height;
+    });
+  }
+  function isHeightOnlyShift() { return Date.now() - hOnlyAt < 500; }
   function onScroll() {
+    noteViewport();
+    if (isHeightOnlyShift()) { lastY = window.pageYOffset; return; }
     var y = window.pageYOffset; acc += Math.abs(y - lastY); lastY = y;
     var step = Math.max(140, window.innerHeight * 0.25);
     if (acc < step) return;
@@ -310,11 +329,15 @@
     hero.concat(rest).forEach(function (t) {
       try {
         if (key !== t.key) { t.next(); return; } /* 第38版：開催前／中／後が切り替わったら、前の台詞を残さずすぐ替える */
-        if (Date.now() - t.last > (t.dur || 4500) && visible(t.watch)) t.next();
+        if (Date.now() - t.last > (t.dur || 2500) && visible(t.watch)) t.next();
       } catch (e) {}
     });
   }, 200);
-  window.addEventListener("resize", function () { talkers.forEach(clamp); });
+  window.addEventListener("resize", function () {
+    noteViewport();
+    talkers.forEach(clamp);
+  });
+
   /* 第37版：ポップアップが開いたら（開く動きで大きさが変わるので）、動きのあとにも吹き出しの位置を画面の中に直す */
   window.addEventListener("oji:popopen", function () {
     [0, 120, 400, 1050, 1600].forEach(function (ms) { setTimeout(function () { talkers.forEach(function (t) { if (t.clampEl && visible(t.watch)) clamp(t); }); }, ms); });

@@ -5,6 +5,7 @@
 (function () {
   "use strict";
   var html = document.documentElement, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function readMs(s) { return Math.max(2500, 2200 + String(s == null ? "" : s).length * 130); }
   function mob() { return window.innerWidth <= 899; }
   var hero = document.getElementById("hero"), grid = hero && hero.querySelector(".hero-grid");
   var lane = null;
@@ -23,14 +24,14 @@
     var h = lr.height - 6, W = lr.width;
     var r = document.createElement("span"); r.className = "lane-runner";
     var im = document.createElement("img"); im.src = (window.__fx37 && window.__fx37.runSrc) || RUN; im.alt = ""; im.style.height = h + "px"; r.appendChild(im);
-    var s = document.createElement("span"); s.className = "lane-say"; s.textContent = pick(LINES); r.appendChild(s);
+    var s = document.createElement("span"); s.className = "lane-say"; var laneText = pick(LINES); s.textContent = laneText; r.appendChild(s);
     var fs = Math.max(10, Math.min(15, Math.floor(h * 0.36))); s.style.fontSize = fs + "px"; if (h < 50) { s.style.padding = "3px 9px"; }
     lane.appendChild(r);
     var w = h * 313 / 440 + 150;
     var a = r.animate([
       { transform: "translateX(" + (-w) + "px)" },
       { transform: "translateX(" + (W + 10) + "px)" }
-    ], { duration: 5200, easing: "linear" });
+    ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
     a.onfinish = function () { r.remove(); running = false; done(); };
@@ -48,7 +49,9 @@
         if (mob()) return run(done);
         /* PC（第40版・係長②）：本文の上を全身で横切らない。画面の端から顔だけチラッと（約2秒・下は押せる） */
         var f = window.__fx40 && window.__fx40.peekFace && window.__fx40.peekFace({});
-        setTimeout(function () { if (typeof done === "function") done(); }, f ? 2200 : 50);
+        var wait = 50;
+        try { if (f && f.effect && f.effect.getTiming) wait = (f.effect.getTiming().duration || 0) + 50; } catch (e) { wait = 2200; }
+        setTimeout(function () { if (typeof done === "function") done(); }, wait);
       };
     });
     return true;
@@ -93,17 +96,18 @@
     var box = document.createElement("div"); box.className = "face-peek fp-" + side; box.setAttribute("aria-hidden", "true");
     box.style.top = y + "px"; box.style.width = s + "px"; box.style.height = Math.round(s * 185 / 220) + "px";
     var im = document.createElement("img"); im.src = FACE; im.alt = ""; box.appendChild(im);
-    var say = document.createElement("span"); say.className = "peek-say"; say.textContent = opt.text || pick(PEEK); box.appendChild(say);
+    var say = document.createElement("span"); say.className = "peek-say"; var peekText = opt.text || pick(PEEK); say.textContent = peekText; box.appendChild(say);
     document.body.appendChild(box);
     var out = side === "l" ? -s - 10 : W + 10, inn = side === "l" ? -s * 0.38 : W - s * 0.62;
     var tilt = side === "l" ? 16 : -16;
+    var peekDur = Math.max(opt.dur || 0, readMs(peekText));
     var a = box.animate([
       { transform: "translateX(" + out + "px) rotate(" + tilt + "deg)" },
       { transform: "translateX(" + inn + "px) rotate(" + (tilt * 0.6) + "deg)", offset: 0.14 },
       { transform: "translateX(" + inn + "px) rotate(" + (tilt * 0.3) + "deg)", offset: 0.5 },
       { transform: "translateX(" + inn + "px) rotate(" + (tilt * 0.6) + "deg)", offset: 0.86 },
       { transform: "translateX(" + out + "px) rotate(" + tilt + "deg)" }
-    ], { duration: opt.dur || 2000, easing: "ease-in-out" });
+    ], { duration: peekDur, easing: "ease-in-out" });
     a.id = "fx-face-peek";
     peeking = { box: box, anim: a };
     a.onfinish = function () { box.remove(); peeking = null; };
@@ -178,8 +182,10 @@
     if (!st || !b || !tx) return;
     var key = tx.textContent + "|" + innerWidth + "x" + innerHeight;
     if (b._fitKey === key) return; b._fitKey = key;
-    tx.style.fontSize = ""; var fs = parseFloat(getComputedStyle(tx).fontSize) || 15, n = 0;
-    while (b.scrollHeight > st.clientHeight + 1 && fs > 10.5 && n < 12) { fs -= 0.75; tx.style.fontSize = fs + "px"; n++; }
+    tx.style.fontSize = ""; b.style.fontSize = "";
+    var fs = parseFloat(getComputedStyle(b).fontSize) || 15, n = 0;
+    /* 第41版hotfix：本文だけでなく吹き出し全体（「タップで次へ」を含む）が場所に収まるまで少し小さくする */
+    while ((b.scrollHeight > st.clientHeight + 1 || b.scrollWidth > st.clientWidth + 1) && fs > 10.5 && n < 12) { fs -= 0.75; b.style.fontSize = fs + "px"; n++; }
   }
   function aimAll() {
     fitBubble();

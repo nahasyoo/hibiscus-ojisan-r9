@@ -67,6 +67,7 @@
       node.appendChild(document.createTextNode(" "));
     });
   }
+  function readMs(s) { return Math.max(2500, 2200 + String(s == null ? "" : s).length * 130); }
   function makeTalker(bubbleId, textId, pool, interval, shuffle) {
     var b = document.getElementById(bubbleId), t = document.getElementById(textId);
     if (!b || !t) return null;
@@ -92,12 +93,15 @@
     function next() {
       var l = list();
       if (!l.length) return;
-      say(l[idx % l.length]);
+      var line = l[idx % l.length];
+      say(line);
       idx += 1;
+      if (timer) { clearTimeout(timer); timer = null; }
+      timer = setTimeout(next, readMs(line));
     }
-    function start() { if (!timer) { next(); timer = setInterval(next, interval); } }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-    function skip() { if (timer) { clearInterval(timer); } next(); timer = setInterval(next, interval); }
+    function start() { if (!timer) next(); }
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+    function skip() { if (timer) { clearTimeout(timer); timer = null; } next(); }
     return { say: say, start: start, stop: stop, skip: skip };
   }
 
