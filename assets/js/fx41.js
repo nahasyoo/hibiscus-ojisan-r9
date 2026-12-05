@@ -54,6 +54,8 @@
     var a = document.createElement("a"); a.className = "toc-line"; a.href = "https://line.me/R/share?text=" + encodeURIComponent(txt);
     a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "LINEで送る（送り先を選ぶ画面が開きます）");
     a.innerHTML = '<span class="tl-ico" aria-hidden="true">LINE</span><span class="tl-t">で送る</span>';
+    /* 10:23 やすさん：LINEの左に「皆様をハイビスカスのような笑顔に→」（このHPのために描いた飾り文字＋小さなハイビスカス） */
+    if (window.__SMILE41 && !toc.querySelector(".toc-smile")) { var sm = document.createElement("span"); sm.className = "toc-smile"; sm.setAttribute("role", "img"); sm.setAttribute("aria-label", "皆様をハイビスカスのような笑顔に"); sm.innerHTML = window.__SMILE41; toc.appendChild(sm); }
     toc.appendChild(a);
   }
   [0, 300, 1200, 3000].forEach(function (ms) { setTimeout(lineBtn, ms); });

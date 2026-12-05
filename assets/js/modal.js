@@ -15,7 +15,8 @@
 
   /* ---------- 第1画面の下の「▶ 第1回を見る」 ---------- */
   var toc = document.getElementById("hero-toc");
-  if (toc && latest) {
+  /* 第41版 10:23 やすさん：最下段の「▶ 第1回を見る」「お届け一覧」は外す（入口はホームのカード）。最下段は「皆様をハイビスカスのような笑顔に→」＋LINEで送る */
+  if (false && toc && latest) {
     var a = el("a", "toc-ep");
     a.href = latest.href;
     a.setAttribute("data-ep", latest.id);
@@ -36,7 +37,7 @@
   /* 第1画面の数字（開催まで）と「▶ 第1回を見る」が重なる低い画面では、第1画面のおじさんの絵だけを少しずつ小さくする（形・衣装は変えない） */
   function fitToc() {
     /* ①数字と「▶ 第1回を見る」が重ならない ②吹き出しとおじさん（弾む高さ 7px＋傾きを含む）が重ならない、まで、おじさんの絵だけを少しずつ小さくする */
-    var oj = document.getElementById("ojisan"), t = toc && toc.querySelector(".toc-ep"), bub = document.getElementById("bubble");
+    var oj = document.getElementById("ojisan"), t = toc && toc.querySelector(".toc-smile, .toc-line"), bub = document.getElementById("bubble");
     if (!oj) return;
     oj.style.maxHeight = "";
     var cells = document.querySelectorAll(".count-cell"), n = 0, mob = window.innerWidth < 900;

@@ -4131,6 +4131,23 @@ html body .alb-view .av-h-l { animation-direction: reverse; }
 html body .alb-view .av-hint { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
 html body .alb-view .av-h-l, html body .alb-view .av-h-r { min-height: 44px; }
 html body .alb-view .av-book { max-height: calc(100svh - 236px); width: min(92vw, 560px, calc((100svh - 236px) * .74)); }
+/* ===== 第41版 10:23：最下段は「皆様をハイビスカスのような笑顔に→」＋LINEで送る（PCも同じ） ===== */
+html body .hero-toc .toc-ep, html body .hero-toc .toc-more, html body .hero-toc .toc-trip { display: none !important; }
+html body .hero-toc .toc-smile { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: flex-end; }
+html body .hero-toc .toc-smile .sm-svg { display: block; width: 100%; height: auto; max-height: 56px; max-width: 520px; overflow: visible; filter: drop-shadow(0 2px 3px rgba(90,20,40,.25)); }
+html body .hero-toc .toc-smile .sm-f { transform-box: fill-box; transform-origin: center; animation: sm-spin 7s ease-in-out infinite; }
+html body .hero-toc .toc-smile .sm-arrow { animation: sm-arrow 1.6s ease-in-out infinite; }
+@keyframes sm-arrow { 0%,100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+@keyframes sm-spin { 0%,100% { scale: 1; } 50% { scale: 1.15; } }
+html body .hero-toc .toc-line { display: inline-flex !important; align-items: center; justify-content: center; gap: 2px; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; background: #06c755; color: #fff; font: 800 15px/1 var(--readable, sans-serif); text-decoration: none; flex: 0 0 auto; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+html body .hero-toc .toc-line .tl-ico { font-size: 11px; background: #fff; color: #06c755; border-radius: 6px; padding: 3px 4px; }
+html body .hero-toc { display: flex !important; align-items: center; gap: 8px !important; flex-wrap: nowrap !important; }
+@media (prefers-reduced-motion: reduce) { html body .hero-toc .toc-smile * { animation: none !important; } }
+@media (min-width: 900px) {
+  html body .hero .hero-toc { justify-content: center !important; margin: 0 auto 4px !important; }
+  html body .hero-toc .toc-smile { flex: 0 1 auto; }
+  html body .hero-toc .toc-smile .sm-svg { width: 480px; max-height: 50px; }
+}
 
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
