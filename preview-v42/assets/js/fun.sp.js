@@ -424,15 +424,37 @@
     if (!vid || !src || document.documentElement.getAttribute("data-local") === "1") return;
     if (box) box.hidden = false;
     vid.muted = true;
-    function go() { vid.src = src; var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
+    function tryPlay() {
+      if (reduce) return;
+      var p = vid.play();
+      if (p && p.catch) p.catch(function () { armUnlock(); });
+      else if (vid.paused) armUnlock();
+    }
+    function armUnlock() {
+      if (vid.getAttribute("data-arm-play") === "1") return;
+      vid.setAttribute("data-arm-play", "1");
+      function once() {
+        tryPlay();
+        document.removeEventListener("touchstart", once, true);
+        document.removeEventListener("click", once, true);
+      }
+      document.addEventListener("touchstart", once, { capture: true, passive: true });
+      document.addEventListener("click", once, { capture: true });
+    }
+    function go() { if (!vid.getAttribute("src")) vid.src = src; tryPlay(); }
+    if (vid.id === "slot-hero") {
+      if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster.webp");
+      vid.setAttribute("preload", "auto");
+    }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (es) {
         es.forEach(function (e) {
-          if (e.isIntersecting) { if (!vid.getAttribute("src")) go(); else if (!reduce) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } }
+          if (e.isIntersecting) { if (!vid.getAttribute("src")) go(); else tryPlay(); }
           else vid.pause();
         });
       }, { threshold: 0.1 }).observe(box || vid);
-    } else go();
+    }
+    if (vid.id === "slot-hero" || !("IntersectionObserver" in window)) go();
     vid.addEventListener("error", function () { if (box) box.hidden = true; });
   }
   if (!reduce) {
