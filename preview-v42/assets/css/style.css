@@ -4256,104 +4256,100 @@ html body .alb-link42 .dl-shine::after { content: ""; position: absolute; top: -
 /* ===== 第42版 件C：「NEW」はおじさんのgif（cd-emo）と重ならない左上に ===== */
 html body .card-sea .cd-badge { left: 10px !important; right: auto !important; top: 3px !important; padding: 0 8px !important; font-size: 11px !important; line-height: 1.3 !important; }
 
-/* ===== 第42版 件E：全ページの吹き出しをハイビスカスのピンク1種に統一。ページごとに変えるのは動きだけ。しっぽは data-tail でおじさんを向く ===== */
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble,
-html body #bubble#bubble,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble {
-  background: #e8408a !important; background-image: none !important; border: 0 !important; outline: 0 !important; color: #fff !important;
-  box-shadow: 0 6px 14px rgba(90, 0, 50, .38) !important; filter: none !important; border-radius: 20px !important; }
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble::before,
-html body #bubble#bubble::before,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub::before,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub::before,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say::before,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say::before,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say::before,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble::before { content: none !important; display: none !important; }
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble > p::before,
-html body #bubble#bubble > p::before,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub > p::before,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub > p::before,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say > p::before,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say > p::before,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say > p::before,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble > p::before,
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble > p::after,
-html body #bubble#bubble > p::after,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub > p::after,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub > p::after,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say > p::after,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say > p::after,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say > p::after,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble > p::after { content: none !important; display: none !important; }
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble::after,
-html body #bubble#bubble::after,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub::after,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub::after,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say::after,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say::after,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say::after,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble::after { background: #e8408a !important; border-color: #e8408a !important; box-shadow: none !important; }
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble p,
-html body #bubble#bubble p,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub p,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub p,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say p,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say p,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say p,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble p,
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble .bub-meta,
-html body #bubble#bubble .bub-meta,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub .bub-meta,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub .bub-meta,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say .bub-meta,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say .bub-meta,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say .bub-meta,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble .bub-meta,
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble .bm-next,
-html body #bubble#bubble .bm-next,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub .bm-next,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub .bm-next,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say .bm-next,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say .bm-next,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say .bm-next,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble .bm-next,
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble .bm-next b,
-html body #bubble#bubble .bm-next b,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub .bm-next b,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub .bm-next b,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say .bm-next b,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say .bm-next b,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say .bm-next b,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble .bm-next b,
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble *,
-html body #bubble#bubble *,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub *,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub *,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say *,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say *,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say *,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble * { color: #fff !important; text-shadow: 0 1px 0 rgba(120, 10, 60, .55) !important; }
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble .bl-lead,
-html body #bubble#bubble .bl-lead,
-html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub .bl-lead,
-html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub .bl-lead,
-html body .fx-say.fx-say.fx-say.fx-say.fx-say.fx-say .bl-lead,
-html body .run-lane .lane-say.lane-say.lane-say.lane-say.lane-say.lane-say .bl-lead,
-html body .face-peek .peek-say.peek-say.peek-say.peek-say.peek-say.peek-say .bl-lead,
-html body .ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble.ep-bubble .bl-lead { color: #fff1a8 !important; text-shadow: 0 2px 0 #9c1b58 !important; }
-
-/* しっぽを大きく：吹き出しの縁から 12px 以上、おじさんの方へ突き出す */
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble[data-tail], html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub[data-tail], html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub[data-tail] { --to: 16px !important; }
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble[data-tail]::after, html body .oj-bub.oj-bub.oj-bub.oj-bub.oj-bub.oj-bub[data-tail]::after, html body .qz-bub.qz-bub.qz-bub.qz-bub.qz-bub.qz-bub[data-tail]::after { width: 26px !important; height: 26px !important; border-radius: 4px !important; }
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble[data-tail="r"]::after, html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble[data-tail="l"]::after { top: calc(var(--tp, 50%) - 13px) !important; }
-html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble[data-tail="b"]::after, html body .bubble.bubble.bubble.bubble.bubble.bubble.bubble[data-tail="t"]::after { left: calc(var(--tp, 50%) - 13px) !important; }
-html body #bubble#bubble, html body .bubble.bubble.bubble { overflow: visible !important; }
+/* ===== 第42版 件E 作り直し：ベタ塗りのピンクはやめ、第41版・花のページにあった「淡いピンクの吹き出し」に全ページをそろえる =====
+   白〜淡いピンクのグラデーション、左上のハイビスカス印、濃い紫の太めの文字、点線、 「タップで次へ ▶」。しっぽはおじさん向き。変化は動きだけ。 */
+html body .bubble,
+html body .bubble[class*="bs-"],
+html body #bubble,
+html body .oj-bub,
+html body .qz-bub,
+html body .qz-bub.is-ok,
+html body .qz-bub.is-ng,
+html body .fx-say,
+html body .run-lane .lane-say,
+html body .face-peek .peek-say,
+html body .ep-bubble {
+  background: linear-gradient(180deg, #fffdf7 0%, #ffeef5 100%) !important;
+  background-image: linear-gradient(180deg, #fffdf7 0%, #ffeef5 100%) !important;
+  border: 3px solid #ff9ec4 !important;
+  outline: 2px dashed rgba(255, 120, 170, 0.45) !important;
+  outline-offset: -8px !important;
+  color: #5a1236 !important;
+  box-shadow: 0 6px 16px rgba(60, 0, 40, .28) !important;
+  filter: none !important;
+  border-radius: 1.4rem !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+/* 形のマスク（ギザギザ・雲・花びら）は使わず、同じ角丸にそろえる */
+html body .bubble::before,
+html body .bubble[class*="bs-"]::before,
+html body .oj-bub::before {
+  content: none !important;
+  background: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  display: none !important;
+}
+/* 左上のハイビスカスの印（第41版と同じ） */
+html body .bubble > p::before,
+html body .oj-bub > p::before,
+html body .ep-bubble > p::before,
+html body .qz-bub::before,
+html body .fx-say::before,
+html body .run-lane .lane-say::before,
+html body .face-peek .peek-say::before,
+html body .ep-bubble::before {
+  content: "\273F" !important;
+  display: block !important;
+  position: absolute !important;
+  left: -0.55rem !important;
+  top: -0.95rem !important;
+  color: #ff5f95 !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  text-shadow: 0 1px 0 #fff, 0 0 3px #fff !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+html body .bubble > p::after,
+html body .oj-bub > p::after,
+html body .bubble.bs-heart p::before,
+html body .bubble.bs-heart p::after { content: none !important; /* ハート飾りはやめて印は左上だけ */ }
+html body .bubble.bs-heart p::before { content: "\273F" !important; color: #ff5f95 !important; left: -0.55rem !important; top: -0.95rem !important; }
+/* 文字：濃い紫・太め（手書き風の見出しは Yusei Magic を混ぜる） */
+html body .bubble, html body .bubble p, html body .oj-bub, html body .oj-bub p,
+html body .qz-bub, html body .qz-bub *, html body .fx-say, html body .lane-say,
+html body .face-peek .peek-say, html body .ep-bubble, html body .ep-bubble p,
+html body .bubble .bl-lead, html body .qz-lead {
+  color: #5a1236 !important;
+  text-shadow: none !important;
+}
+html body .bubble p, html body .oj-bub p, html body .qz-bub, html body .ep-bubble {
+  font-weight: 700 !important;
+  color: #5a1236 !important;
+}
+html body .bubble .bub-meta, html body .bubble .bm-next, html body .bubble .bm-next b,
+html body .oj-bub .bub-meta, html body .oj-bub .bm-next, html body .ep-bubble .bm-next {
+  color: #8a2a5c !important;
+  text-shadow: none !important;
+}
+/* しっぽ：淡いピンク（ベタ塗りの濃いピンクにはしない） */
+html body .bubble::after,
+html body .bubble[class*="bs-"]::after,
+html body .oj-bub::after,
+html body .qz-bub::after,
+html body .qz-bub[data-tail]::after,
+html body .fx-say::after,
+html body .run-lane .lane-say::after,
+html body .face-peek .peek-say::after,
+html body .ep-bubble::after {
+  background: #ffeef5 !important;
+  background-color: #ffeef5 !important;
+  border-color: #ff9ec4 !important;
+  box-shadow: none !important;
+}
+html body #bubble#bubble, html body .bubble, html body .oj-bub, html body .qz-bub, html body .ep-bubble { overflow: visible !important; }
 
 /* ===== 第42版 件B：音のボタンを小さく控えめに、ホーム最下段のLINEボタンのすぐ上へ（押せる範囲は44px） ===== */
 html body.page-top #sound-toggle#sound-toggle { position: fixed !important; top: auto !important; left: auto !important; right: var(--st-r, 14px) !important; bottom: var(--st-b, 64px) !important;
@@ -4363,3 +4359,74 @@ html body.page-top #sound-toggle#sound-toggle .st-ico { width: 28px !important; 
 html body.page-top #sound-toggle#sound-toggle svg { width: 17px !important; height: 17px !important; }
 html body.pop-open #sound-toggle#sound-toggle { visibility: hidden !important; pointer-events: none !important; }
 html body .hide42 { visibility: hidden !important; }
+
+/* ===== 第42版 続き：表紙をクレヨン調に。中には絵日記の実際の写真。きらめきは文字・リンクに重ねない ===== */
+html body .alb-link42 .dl-book { width: 86px; height: 100px; }
+html body .alb-link42 .dl-pg { inset: 6px 0 6px 10px; background: #fffdf4; box-shadow: 0 3px 8px rgba(0,0,0,.45), inset 0 0 0 1px #f0e0c8; }
+html body .alb-link42 .dl-ruled { position: absolute; inset: 22px 3px 6px; background: repeating-linear-gradient(to bottom, transparent 0 11px, #e8c4c4 11px 12px); pointer-events: none; opacity: .7; }
+html body .alb-link42 .dl-date { position: absolute; top: 3px; left: 6px; z-index: 2; font-family: "Yusei Magic", "Hachi Maru Pop", cursive; font-size: 11px; font-weight: 700; color: #9a1848; text-shadow: 0 1px 0 #fff; }
+html body .alb-link42 .dl-pg img { position: relative; z-index: 1; height: 70%; margin-top: 22%; object-fit: cover; filter: contrast(1.05) saturate(1.15); }
+html body .alb-link42 .dl-cov { inset: 0 10px 0 0; background: none; border: 0; box-shadow: 3px 4px 0 #7a3a00, 4px 5px 8px rgba(0,0,0,.35); transform: rotateY(-58deg); animation-name: dl42cover2; }
+html body .alb-link42 .dl-cov .dl-paper { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes dl42cover2 { 0%, 100% { transform: rotateY(-58deg); } 50% { transform: rotateY(-76deg); } }
+@media (max-width: 359px) {
+  html body .alb-link42 .dl-book { width: 70px; height: 84px; }
+}
+@media (min-width: 900px) {
+  html body .alb-link42 .dl-book { width: 100px; height: 116px; }
+}
+
+/* 件E：日時ページの吹き出しが「開催まであと」に重ならない。ポップの回転はしっぽ側を軸に、上へはみ出さない */
+html body #pi-stand .oj-bub, html body #pop-info .oj-bub {
+  top: 48% !important; bottom: auto !important; height: auto !important; max-height: 44% !important; transform-origin: 90% 70% !important;
+}
+html body .bubble.is-pop, html body .oj-bub.is-pop, html body .qz-bub.is-pop, html body .ep-bubble.is-pop {
+  animation-name: pop42 !important;
+}
+@keyframes pop42 { 0% { transform: scale(.72); opacity: 0; } 100% { transform: none; opacity: 1; } }
+html body .bubble, html body .oj-bub, html body .qz-bub, html body .ep-bubble { overflow: visible !important; }
+
+/* 件B：音ボタンは飾り・手書き文字より前。手書き文字は押さない（透明部分が音ボタンを塞いでいた） */
+html body.page-top #sound-toggle#sound-toggle { z-index: 40 !important; }
+html body .hero-toc .toc-smile, html body .hero-toc .toc-smile * { pointer-events: none !important; }
+html body .hide42 { visibility: hidden !important; pointer-events: none !important; }
+html body .fx37-sky, html body .fx37-layer, html body .fx-spark, html body .fx-pet, html body .fx-gold, html body .fx-conf, html body .fx-emo, html body .fx-bud { pointer-events: none !important; }
+
+/* 表紙は閉じすぎず、クレヨンの表紙と中の写真が両方見える */
+html body .alb-link42 .dl-cov {
+  inset: 0 18px 0 0 !important; background: #f4dc9c !important; background-image:
+    repeating-linear-gradient(-18deg, transparent 0 7px, rgba(196, 74, 28, .12) 7px 8px),
+    radial-gradient(circle at 30% 20%, rgba(255,255,255,.45), transparent 50%) !important;
+  border: 3px solid #c44a1c !important; border-radius: 4px 6px 6px 4px !important;
+  box-shadow: 4px 3px 0 #8a3208, 5px 5px 8px rgba(0,0,0,.4) !important;
+  transform: rotateY(-36deg) !important; animation-name: dl42cover3 !important;
+  display: flex !important; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 4px 2px 6px; box-sizing: border-box;
+}
+html body .alb-link42 .dl-cov i {
+  font-family: "Yusei Magic", "Hachi Maru Pop", cursive !important; font-style: normal !important;
+  font-size: 13px !important; font-weight: 700 !important; color: #c00848 !important;
+  letter-spacing: .02em; line-height: 1.1; text-shadow: 1px 1px 0 #fff3c4, 0 0 0 #8a0030;
+}
+html body .alb-link42 .dl-cov-hb { width: 30px !important; height: 30px !important; margin-bottom: 2px; filter: contrast(1.1); }
+html body .alb-link42 .dl-cray { position: absolute; top: 3px; right: 3px; font-size: 11px; color: #8a3208; opacity: .8; }
+@keyframes dl42cover3 { 0%, 100% { transform: rotateY(-36deg); } 50% { transform: rotateY(-50deg); } }
+@media (max-width: 359px), (max-height: 560px) {
+  html body .alb-link42 { min-height: 80px !important; padding: 6px 8px 6px 6px !important; gap: 6px !important; margin: 4px 0 2px !important; }
+  html body .alb-link42 .dl-book { width: 64px !important; height: 76px !important; }
+  html body .alb-link42 .dl-l1, html body .alb-link42 .dl-l2 { font-size: 15px !important; }
+  html body .alb-link42 .dl-l3 { font-size: 16px !important; } html body .alb-link42 .dl-l3 b { font-size: 18px !important; }
+  html body #garden .g-foot { display: none !important; }
+}
+
+/* 第1回の吹き出しのしっぽ：おじさん側（右上）へ */
+html body .ep-bubble { overflow: visible !important; }
+html body .ep-bubble::after {
+  content: "" !important; position: absolute !important; display: block !important;
+  width: 22px !important; height: 22px !important; background: #ffeef5 !important;
+  transform: rotate(45deg) !important; border-radius: 3px !important;
+  top: -8px !important; bottom: auto !important; right: 18% !important; left: auto !important;
+  box-shadow: none !important; z-index: 0 !important;
+}
+html body .alb-link42 .dl-cov { overflow: visible !important; padding: 4px 2px 7px 10px !important; justify-content: flex-end !important; }
+html body .alb-link42 .dl-cov i { font-size: 12px !important; margin: 0 0 0 4px !important; white-space: nowrap; }

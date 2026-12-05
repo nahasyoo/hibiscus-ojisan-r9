@@ -58,7 +58,10 @@
     var bk = el("span", "dl-book", win); bk.setAttribute("aria-hidden", "true");
     var pg = el("span", "dl-pg", bk);
     if (big) { var im = el("img", "", pg); im.src = big.src; im.alt = ""; im.decoding = "async"; }
-    el("span", "dl-cov", bk).innerHTML = '<img src="assets/img/emoji/emo_hibiscus.webp" alt="" width="30" height="30"><i>絵日記</i>';
+    var cov = el("span", "dl-cov", bk);
+    cov.innerHTML = '<span class="dl-cray" aria-hidden="true">✎</span><img class="dl-cov-hb" src="assets/img/emoji/emo_hibiscus.webp" alt="" width="28" height="28"><i>絵日記</i>';
+    if (m) { var dt = el("span", "dl-date", pg); dt.textContent = m + "月"; }
+    el("span", "dl-ruled", pg);
     var tx = el("span", "dl-tx", win);
     tx.innerHTML = '<span class="dl-l1">おじさんの絵日記を</span><span class="dl-l2">見たい方は、</span><span class="dl-l3">こちらを<b>' + (pc ? "クリック" : "タップ") + '</b> ▶</span>';
     ["a", "b", "c", "d", "e"].forEach(function (k) { var sp = el("span", "dl-sp dl-sp-" + k, win); sp.setAttribute("aria-hidden", "true"); sp.textContent = "✦"; });
