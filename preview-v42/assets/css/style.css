@@ -4342,7 +4342,7 @@ html body .alb-link42 .dl-cov .dl-paper { width: 100%; height: 100%; display: bl
 
 /* 件E：日時ページの吹き出しが「開催まであと」に重ならない。ポップの回転はしっぽ側を軸に、上へはみ出さない */
 html body #pi-stand .oj-bub, html body #pop-info .oj-bub {
-  top: 48% !important; bottom: auto !important; height: auto !important; max-height: 44% !important; transform-origin: 90% 70% !important;
+  top: 48% !important; bottom: auto !important; height: auto !important; max-height: none !important; transform-origin: 90% 70% !important;
 }
 html body .bubble.is-pop, html body .oj-bub.is-pop, html body .qz-bub.is-pop, html body .ep-bubble.is-pop {
   animation-name: pop42 !important;
@@ -4457,7 +4457,8 @@ html body .ep-bubble {
 }
 html body #pi-stand .oj-bub,
 html body #pop-info .oj-bub {
-  max-height: 44% !important;
+  max-height: none !important;
+  height: auto !important;
 }
 
 
@@ -4634,4 +4635,17 @@ html body .pop-quiz .qz-head {
     bottom: auto !important;
     max-height: none !important;
   }
+}
+
+
+/* v42 回帰：SVG の塗りの前に台詞を出す。走る吹き出しは横書きのまま。日時は本文＋タップで次へが収まる高さ */
+html body .has-shape42 .bs-txt {
+  position: relative;
+  z-index: 1;
+}
+html body .run-lane .lane-say,
+html body .lane-say {
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
 }

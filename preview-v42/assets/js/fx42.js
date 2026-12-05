@@ -151,16 +151,27 @@
     return { x: (r.left + r.right) / 2, y: r.top + r.height * 0.32 };
   }
   function pickLocalSpeaker(b) {
-    var stand = b.closest && b.closest(".oj-stand, #pi-stand, #pq-stand, #oj-sea, #oj-dl, .oji-pic, .ep-hero, .ep-oji, #stage, .stage, .qz-stage, .al-page");
+    /* 走るおじさん／顔出しは、同じ枠の画像だけ。ホームの大きいおじさんやデコに取り違えない */
+    if (b.classList.contains("lane-say") || (b.closest && b.closest(".lane-runner"))) {
+      var lr = (b.closest && b.closest(".lane-runner")) || b.parentNode;
+      return lr && lr.querySelector("img");
+    }
+    if (b.classList.contains("peek-say") || (b.closest && b.closest(".face-peek"))) {
+      var pk = (b.closest && b.closest(".face-peek")) || b.parentNode;
+      return pk && pk.querySelector("img");
+    }
+    if (b.id === "bubble" || (b.closest && b.closest("#stage, .stage"))) {
+      return document.getElementById("ojisan") || document.querySelector("#stage img.ojisan, .oji-pic img");
+    }
+    var stand = b.closest && b.closest(".oj-stand, #pi-stand, #pq-stand, #oj-sea, #oj-dl, .oji-pic, .ep-hero, .ep-oji, .qz-stage, .al-page");
     var im = stand && stand.querySelector("img.ojisan, img[src*='oji'], img.g-oji, img.goal-oji, img.al-oji, img");
-    if (im && im.getBoundingClientRect().width >= 40) return im;
+    if (im && im.getBoundingClientRect().width >= 24) return im;
     var popId = document.body.getAttribute("data-pop");
     var sel = { sea: "#oj-sea img", garden: ".oj-garden img, img.g-oji", info: "#pi-stand img", quiz: "#pq-stand img, #pop-quiz img[src*='oji']", list: "#oj-dl img" };
     if (popId && sel[popId]) {
       im = document.querySelector(sel[popId]);
-      if (im && im.getBoundingClientRect().width >= 40) return im;
+      if (im && im.getBoundingClientRect().width >= 24) return im;
     }
-    if (b.id === "bubble" || (b.closest && b.closest("#stage"))) return document.getElementById("ojisan");
     return null;
   }
   function aimOne(b) {
@@ -177,11 +188,11 @@
     if (local) { imgs = [local]; }
     for (i = 0; i < imgs.length; i++) {
       if (imgs[i].closest && imgs[i].closest(".oji-ticker, #ot-track, .deco, .deco-item, .fx-bud, .fx-emo, .face-peek, #gate, .gate")) continue;
-      if (home && imgs[i].id !== "ojisan" && !(imgs[i].classList && (imgs[i].classList.contains("ojisan") || imgs[i].closest(".oji-pic")))) continue;
+      if (home && !b.classList.contains("lane-say") && !b.classList.contains("peek-say") && imgs[i].id !== "ojisan" && !(imgs[i].classList && (imgs[i].classList.contains("ojisan") || imgs[i].closest(".oji-pic")))) continue;
       if (popOpen && !home && imgs[i].closest && imgs[i].closest("#stage, .stage, .oji-pic")) continue;
       if (pop && !pop.contains(imgs[i]) && imgs[i] !== local) continue;
       r = imgs[i].getBoundingClientRect();
-      if (r.width < 40 || r.height < 40) continue;
+      if (r.width < 16 || r.height < 16) continue;
       if (r.bottom < 0 || r.top > (window.innerHeight || 0) || r.right < 0 || r.left > (window.innerWidth || 0)) continue;
       cs = getComputedStyle(imgs[i]);
       if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
@@ -196,9 +207,11 @@
       if (!b.getAttribute("data-tail")) b.setAttribute("data-tail", b.classList.contains("ep-bubble") ? "t" : "b");
       return;
     }
-    /* よくある漫画：下のふちのおじさん側の角から斜め下へ。口が明らかに上（第1回など）だけ上のふち。 */
+    /* 口が横にあれば横ふちの下寄りから口へ。上なら上、それ以外は下のふちのおじさん側。走るおじさんやデコは pickLocalSpeaker で除外済み */
     var dir;
     if (sp.m.y < br.top - 8) dir = "t";
+    else if (sp.m.x >= br.right - 8 && sp.m.y < br.bottom - 4) dir = "r";
+    else if (sp.m.x <= br.left + 8 && sp.m.y < br.bottom - 4) dir = "l";
     else dir = "b";
     b.setAttribute("data-tail", dir);
     var lean = (dir === "l" || dir === "r")
@@ -207,27 +220,43 @@
     b.setAttribute("data-lean", String(lean));
     var tp;
     if (dir === "b" || dir === "t") {
-      /* おじさん側の角寄り（端から約 18〜22%） */
       tp = lean > 0 ? 80 : 20;
     } else {
-      tp = ((sp.m.y - br.top) / Math.max(1, br.height)) * 100;
+      /* 横ふちは下寄り（およそ 58〜84%）に付け、口の高さへ寄せる */
+      var py = ((sp.m.y - br.top) / Math.max(1, br.height)) * 100;
+      tp = Math.max(58, Math.min(84, py));
     }
     b.style.setProperty("--tp", Math.max(16, Math.min(84, tp)) + "%");
+    b._aim42 = { x: sp.m.x - br.left, y: sp.m.y - br.top };
   }
   function arc(r, sx, sy, ex, ey) {
     return "A" + r + " " + r + " 0 0 1 " + ex + " " + ey;
   }
   function rr(n) { return Math.round(n * 10) / 10; }
   /* よくある漫画風のしっぽ：付け根は細め、外側へ少しカーブして先がとがる。lean で左右（上下）を反転 */
-  function tailSeg(dir, tp, x0, y0, x1, y1, lean, len) {
-    /* 付け根は細め。外側へカーブし、先は細くとがる */
+  function tailSeg(dir, tp, x0, y0, x1, y1, lean, len, aim) {
+    /* 付け根は細め。外側へカーブし、先は細くとがる。aim があれば口元へ向ける */
     var base = Math.max(6, Math.min(9, len * 0.32));
     var s = lean >= 0 ? 1 : -1;
     var a, b, tx, ty, c1x, c1y, c2x, c2y;
+    function tip(cx, cy, dtx, dty) {
+      tx = dtx; ty = dty;
+      if (aim) {
+        var dx = aim.x - cx, dy = aim.y - cy, dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        var L = Math.max(len * 0.9, Math.min(len * 1.35, dist * 0.55));
+        if (dir === "r") dx = Math.max(6, dx);
+        if (dir === "l") dx = Math.min(-6, dx);
+        if (dir === "b") dy = Math.max(6, dy);
+        if (dir === "t") dy = Math.min(-6, dy);
+        dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        tx = cx + dx / dist * L;
+        ty = cy + dy / dist * L;
+      }
+    }
     if (dir === "b") {
       a = tp - base * (s > 0 ? 0.6 : 0.4);
       b = tp + base * (s > 0 ? 0.4 : 0.6);
-      tx = tp + s * len * 0.85; ty = y1 + len * 1.05;
+      tip(tp, y1, tp + s * len * 0.85, y1 + len * 1.05);
       c1x = b + s * len * 0.15; c1y = y1 + len * 0.62;
       c2x = a + s * len * 0.08; c2y = y1 + len * 0.22;
       return ["L" + rr(b) + " " + rr(y1), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(a) + " " + rr(y1)];
@@ -235,7 +264,7 @@
     if (dir === "t") {
       a = tp - base * (s > 0 ? 0.4 : 0.6);
       b = tp + base * (s > 0 ? 0.6 : 0.4);
-      tx = tp + s * len * 0.85; ty = y0 - len * 1.05;
+      tip(tp, y0, tp + s * len * 0.85, y0 - len * 1.05);
       c1x = a + s * len * 0.08; c1y = y0 - len * 0.22;
       c2x = b + s * len * 0.15; c2y = y0 - len * 0.62;
       return ["L" + rr(a) + " " + rr(y0), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(b) + " " + rr(y0)];
@@ -243,19 +272,19 @@
     if (dir === "r") {
       a = tp - base * (s > 0 ? 0.6 : 0.4);
       b = tp + base * (s > 0 ? 0.4 : 0.6);
-      tx = x1 + len * 1.05; ty = tp + s * len * 0.85;
+      tip(x1, tp, x1 + len * 1.05, tp + s * len * 0.85);
       c1x = x1 + len * 0.62; c1y = a + s * len * 0.15;
       c2x = x1 + len * 0.22; c2y = b + s * len * 0.08;
       return ["L" + rr(x1) + " " + rr(a), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(x1) + " " + rr(b)];
     }
     a = tp - base * (s > 0 ? 0.4 : 0.6);
     b = tp + base * (s > 0 ? 0.6 : 0.4);
-    tx = x0 - len * 1.05; ty = tp + s * len * 0.85;
+    tip(x0, tp, x0 - len * 1.05, tp + s * len * 0.85);
     c1x = x0 - len * 0.62; c1y = b + s * len * 0.15;
     c2x = x0 - len * 0.22; c2y = a + s * len * 0.08;
     return ["L" + rr(x0) + " " + rr(b), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(x0) + " " + rr(a)];
   }
-  function shapePath(W, H, R, sw, dir, tp, lean, len) {
+  function shapePath(W, H, R, sw, dir, tp, lean, len, aim) {
     var o = sw / 2;
     var x0 = o, y0 = o, x1 = W - o, y1 = H - o;
     R = Math.max(0, Math.min(R - o, (x1 - x0) / 2, (y1 - y0) / 2));
@@ -264,16 +293,16 @@
     else tp = Math.max(x0 + margin, Math.min(x1 - margin, tp));
     var d = [];
     d.push("M" + (x0 + R) + " " + y0);
-    if (dir === "t") d = d.concat(tailSeg("t", tp, x0, y0, x1, y1, lean, len));
+    if (dir === "t") d = d.concat(tailSeg("t", tp, x0, y0, x1, y1, lean, len, aim));
     d.push("L" + (x1 - R) + " " + y0);
     d.push(arc(R, x1 - R, y0, x1, y0 + R));
-    if (dir === "r") d = d.concat(tailSeg("r", tp, x0, y0, x1, y1, lean, len));
+    if (dir === "r") d = d.concat(tailSeg("r", tp, x0, y0, x1, y1, lean, len, aim));
     d.push("L" + x1 + " " + (y1 - R));
     d.push(arc(R, x1, y1 - R, x1 - R, y1));
-    if (dir === "b") d = d.concat(tailSeg("b", tp, x0, y0, x1, y1, lean, len));
+    if (dir === "b") d = d.concat(tailSeg("b", tp, x0, y0, x1, y1, lean, len, aim));
     d.push("L" + (x0 + R) + " " + y1);
     d.push(arc(R, x0 + R, y1, x0, y1 - R));
-    if (dir === "l") d = d.concat(tailSeg("l", tp, x0, y0, x1, y1, lean, len));
+    if (dir === "l") d = d.concat(tailSeg("l", tp, x0, y0, x1, y1, lean, len, aim));
     d.push("L" + x0 + " " + (y0 + R));
     d.push(arc(R, x0, y0 + R, x0 + R, y0));
     d.push("Z");
@@ -309,6 +338,19 @@
         return;
       }
       aimOne(b);
+      /* 直下のテキストノードは SVG の塗りの後ろに隠れるので span で包む（走る吹き出しが空に見える原因） */
+      (function wrapTxt(el) {
+        var n, nx, sp;
+        for (n = el.firstChild; n; n = nx) {
+          nx = n.nextSibling;
+          if (n.nodeType === 3 && String(n.nodeValue).replace(/\s+/g, "")) {
+            sp = document.createElement("span");
+            sp.className = "bs-txt";
+            el.insertBefore(sp, n);
+            sp.appendChild(n);
+          }
+        }
+      })(b);
       var dir = b.getAttribute("data-tail") || "b";
       var W = b.offsetWidth, H = b.offsetHeight;
       if (W < 8 || H < 8) return;
@@ -346,7 +388,7 @@
       var lean = parseFloat(b.getAttribute("data-lean"));
       if (!lean) lean = (dir === "r" || dir === "b") ? 1 : -1;
       var len = Math.max(18, Math.min(32, H * 0.28));
-      if (path) path.setAttribute("d", shapePath(W, H, rad, 3, dir, tp, lean, len));
+      if (path) path.setAttribute("d", shapePath(W, H, rad, 3, dir, tp, lean, len, b._aim42));
       var dash = svg.querySelector(".bs-dash");
       if (dash) dash.setAttribute("d", dashPath(W, H, rad, 8));
       var pad = Math.max(36, Math.ceil(len + 12));

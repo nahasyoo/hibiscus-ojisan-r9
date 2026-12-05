@@ -21,18 +21,37 @@
     var lr = lane.getBoundingClientRect();
     if (lr.bottom < 0 || lr.top > innerHeight || lr.height < 20) { done(); return; }
     running = true;
-    var heroVid = document.getElementById("slot-hero"), vidWas = false;
-    if (heroVid && !heroVid.paused) { try { heroVid.pause(); vidWas = true; } catch (e) {} }
-    if (window.__hpPetals && window.__hpPetals.halt) window.__hpPetals.halt();
+    /* 背景動画を pause/play すると、後ろのイラストが点滅して見えるので止めない */
     var h = lr.height - 6, W = lr.width;
     var r = document.createElement("span"); r.className = "lane-runner";
-    var im = document.createElement("img"); im.src = (window.__fx37 && window.__fx37.runSrc) || RUN; im.alt = ""; im.style.height = h + "px"; r.appendChild(im);
-    var s = document.createElement("span"); s.className = "lane-say"; var laneText = pick(LINES); s.textContent = laneText; s.setAttribute("data-tail", "b"); r.appendChild(s);
+    var im = document.createElement("img"); im.src = (window.__fx37 && window.__fx37.runSrc) || RUN; im.alt = ""; im.style.height = h + "px";
+    var s = document.createElement("span"); s.className = "lane-say";
+    var laneText = pick(LINES);
+    var tx = document.createElement("span"); tx.className = "bs-txt"; tx.textContent = laneText; s.appendChild(tx);
+    s.setAttribute("data-tail", "r");
+    /* 吹き出しは走るおじさんの左に置き、右端の音ボタンへ先に重ならない */
+    r.appendChild(s); r.appendChild(im);
     /* 絵文字が台詞の「沖」などに重ならないよう、通り道の吹き出しより後ろへ */
     [].slice.call((lane && lane.querySelectorAll(".fx-emo, .fx-bud")) || []).forEach(function (em) { em.style.zIndex = "0"; });
     s.style.zIndex = "2"; r.style.zIndex = "3";
     var fs = Math.max(10, Math.min(15, Math.floor(h * 0.36))); s.style.fontSize = fs + "px"; if (h < 50) { s.style.padding = "3px 9px"; }
+    /* 音ボタン・LINEボタンと縦に重なるときは、通り道の右を空けて隠さない */
+    var padR = 8, lr2 = lane.getBoundingClientRect();
+    ["#sound-toggle", ".btn-line", "#share-line", "a[href*='line.me']", ".line-share"].forEach(function (sel) {
+      var el = document.querySelector(sel); if (!el) return;
+      var br = el.getBoundingClientRect();
+      if (br.width < 4 || br.height < 4) return;
+      if (br.top < lr2.bottom + 8 && br.bottom > lr2.top - 8) padR = Math.max(padR, lr2.right - br.left + 12);
+    });
+    lane.style.clipPath = "inset(0 " + padR + "px 0 0)";
     lane.appendChild(r);
+    var clipAt = lr2.right - padR;
+    (function tick() {
+      if (!r.isConnected) return;
+      var sb = s.getBoundingClientRect();
+      s.style.visibility = (sb.right > clipAt - 2) ? "hidden" : "";
+      requestAnimationFrame(tick);
+    })();
     var w = h * 313 / 440 + 150;
     var a = r.animate([
       { transform: "translateX(" + (-w) + "px)" },
@@ -42,8 +61,7 @@
     a.id = "fx-lane-run";
     a.onfinish = function () {
       r.remove(); running = false;
-      if (vidWas && heroVid) { var p = heroVid.play(); if (p && p.catch) p.catch(function () {}); }
-      if (window.__hpPetals && window.__hpPetals.go) window.__hpPetals.go();
+      lane.style.clipPath = "";
       done();
     };
   }
@@ -130,7 +148,9 @@
     var box = document.createElement("div"); box.className = "face-peek fp-" + side; box.setAttribute("aria-hidden", "true");
     box.style.top = y + "px"; box.style.width = s + "px"; box.style.height = Math.round(s * 185 / 220) + "px";
     var im = document.createElement("img"); im.src = FACE; im.alt = ""; box.appendChild(im);
-    var say = document.createElement("span"); say.className = "peek-say"; var peekText = opt.text || pick(PEEK); say.textContent = peekText; box.appendChild(say);
+    var say = document.createElement("span"); say.className = "peek-say"; var peekText = opt.text || pick(PEEK);
+    var ptx = document.createElement("span"); ptx.className = "bs-txt"; ptx.textContent = peekText; say.appendChild(ptx);
+    box.appendChild(say);
     document.body.appendChild(box);
     var out = side === "l" ? -s - 10 : W + 10, inn = side === "l" ? -s * 0.38 : W - s * 0.62;
     var tilt = side === "l" ? 16 : -16;
@@ -152,7 +172,7 @@
   document.addEventListener("pointerdown", function (e) {
     if (!peeking) return; var r = peeking.box.querySelector("img").getBoundingClientRect();
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-      var sy = peeking.box.querySelector(".peek-say"); if (sy) sy.textContent = pick(TICKLE);
+      var sy = peeking.box.querySelector(".peek-say .bs-txt") || peeking.box.querySelector(".peek-say"); if (sy) sy.textContent = pick(TICKLE);
       try { var a = peeking.anim, d = a.effect.getTiming().duration; if (a.currentTime < d * 0.86) a.currentTime = d * 0.86; } catch (x) {}
     }
   }, true);
