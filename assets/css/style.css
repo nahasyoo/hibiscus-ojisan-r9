@@ -4087,6 +4087,50 @@ html body .dl-next { margin: 14px 0 0; padding: 0; border-radius: 0; background:
 html body .dl-next .wait-list { list-style: none; padding: 0; }
 html body .dl-next .wait-card.is-tease { background: none; border: 0; box-shadow: none; padding: 6px 0; text-align: center; }
 html body .wait-tease { margin: 0; font: 900 18px/1.5 var(--readable, sans-serif); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.75); }
+/* ===== 10:00 やすさん「アルバムは本！本をめくる感じ」「表紙はハイビスカスおじさんの絵日記」：紙がたわみながらめくれる・影・背表紙・絵日記の紙 ===== */
+html body .alb-view .av-leaf, html body .alb-view .av-leaf.is-turned { transition: none; transform: rotateY(calc(var(--a, 0) * 1deg)) skewY(calc(var(--b, 0) * 1deg)) scaleY(var(--s, 1)); will-change: transform; }
+html body .alb-view .av-page::after, html body .alb-view .av-back::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: var(--g, 0);
+  background: linear-gradient(90deg, rgba(60,30,10,.38) 0%, rgba(255,255,255,.55) 38%, rgba(255,255,255,0) 55%, rgba(60,30,10,.32) 100%); }
+html body .alb-view .av-back::after { background: linear-gradient(270deg, rgba(60,30,10,.4) 0%, rgba(255,255,255,.4) 40%, rgba(60,30,10,.25) 100%); }
+html body .alb-view .av-book::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 998; border-radius: 4px 14px 14px 4px; background: linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,0) 70%); opacity: calc(var(--cast, 0) * .9); }
+html body .alb-view .av-leaf.is-turning { filter: drop-shadow(-10px 10px 14px rgba(0,0,0,.35)); }
+html body .alb-view .av-spine { position: absolute; left: -10px; top: -6px; bottom: -6px; width: 18px; z-index: 1000; border-radius: 8px 3px 3px 8px; background: linear-gradient(90deg, #5a0a26, #b3194e 45%, #6d0c2e); box-shadow: 2px 0 6px rgba(0,0,0,.45); pointer-events: none; }
+html body .alb-view .av-spine::before, html body .alb-view .av-spine::after { content: ""; position: absolute; left: 3px; right: 3px; height: 2px; background: #ffd54f; opacity: .8; }
+html body .alb-view .av-spine::before { top: 14%; } html body .alb-view .av-spine::after { bottom: 14%; }
+/* 表紙：ハイビスカスおじさんの絵日記（布張りの厚い表紙） */
+html body .alb-view .av-page.is-cover { justify-content: flex-start; gap: 6px; padding: 22px 16px 16px; background: radial-gradient(circle at 30% 18%, #ff94b8, #d81b60 55%, #8a0f3f); border: 0; box-shadow: 0 18px 40px rgba(0,0,0,.5), inset 0 0 0 6px rgba(255,213,79,.85), inset 0 0 0 9px rgba(120,10,50,.6); }
+html body .alb-view .ac-label { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 16px 10px; background: #fffaf0; border-radius: 10px; color: #7a0d3a; box-shadow: 0 3px 8px rgba(0,0,0,.3); max-width: 92%; }
+html body .alb-view .ac-label .ac-t { font: 800 clamp(15px, 4.4vw, 20px)/1.35 "Yusei Magic", "Hachi Maru Pop", var(--readable, sans-serif); text-shadow: none; color: #7a0d3a; text-align: center; }
+html body .alb-view .ac-label .ac-t b { display: block; font: 900 clamp(30px, 9.5vw, 46px)/1.1 "Yusei Magic", "Hachi Maru Pop", var(--readable, sans-serif); color: #c2185b; letter-spacing: .08em; }
+html body .alb-view .ac-label .ac-m { padding: 2px 14px; font-size: 15px; }
+html body .alb-view .ac-oji { flex: 1 1 auto; min-height: 0; max-height: 58%; width: auto; max-width: 80%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+html body .alb-view .av-page.is-cover .ac-w { font: 700 14px/1.4 var(--readable, sans-serif); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+/* 中のページ：罫線の紙・手書き風の日付とひとこと */
+html body .alb-view .av-page.is-diary { justify-content: flex-start; gap: 10px; padding: 18px 18px 30px 26px;
+  background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(120,160,200,.45) 29px 30px), linear-gradient(90deg, #efe4d2 0, #fffdf6 5%, #fffdf6 100%); }
+html body .alb-view .av-page.is-diary::before { content: ""; position: absolute; top: 0; bottom: 0; left: 16px; width: 1px; background: rgba(220,90,110,.45); }
+html body .alb-view .ap-date { margin: 0; width: 100%; font: 400 clamp(16px, 4.6vw, 21px)/1.5 "Yusei Magic", "Hachi Maru Pop", var(--readable, sans-serif); color: #3a2a6a; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+html body .alb-view .ap-date b { font-weight: 400; font-size: 1.15em; }
+html body .alb-view .ap-wx { font-size: .8em; color: #c2185b; }
+html body .alb-view .is-diary .ap-fig { flex: 0 1 auto; }
+html body .alb-view .is-diary .ap-media { max-height: 52svh; }
+html body .alb-view .ap-text { margin: 0; width: 100%; font: 400 clamp(17px, 5vw, 22px)/30px "Yusei Magic", "Hachi Maru Pop", var(--readable, sans-serif); color: #3a2a6a; }
+html body .alb-view .av-page.is-last { background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(120,160,200,.35) 29px 30px), #fffdf6; }
+html body .alb-win .aw-btn { font-family: "Yusei Magic", "Hachi Maru Pop", var(--readable, sans-serif); }
+html body .alb-view .av-title { font-size: clamp(13px, 3.8vw, 18px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 130px); }
+html body .alb-view .av-count { white-space: nowrap; }
+/* 10:03「本当にめくってるようなモーション」：角から持ち上がり（rotateX/Z）、丸い光と影 */
+html body .alb-view .av-leaf, html body .alb-view .av-leaf.is-turned { transform-origin: 0% 50%; transform: rotateY(calc(var(--a, 0) * 1deg)) rotateX(calc(var(--rx, 0) * 1deg)) rotateZ(calc(var(--rz, 0) * 1deg)) skewY(calc(var(--b, 0) * 1deg)) scaleY(var(--s, 1)); }
+html body .alb-view .av-page::after { background: radial-gradient(120% 90% at 100% 100%, rgba(60,30,10,.35) 0%, rgba(255,255,255,.55) 30%, rgba(255,255,255,0) 52%), linear-gradient(90deg, rgba(60,30,10,.3) 0%, transparent 25%, transparent 75%, rgba(60,30,10,.3) 100%); }
+html body .alb-view .av-book { max-height: calc(100svh - 206px); width: min(92vw, 560px, calc((100svh - 206px) * .74)); }
+html body .alb-view .av-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(64px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 4px; white-space: nowrap; z-index: 3; }
+html body .alb-view .av-h-t { font: 800 15px/1 var(--readable, sans-serif); color: #ffe9a8; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+html body .alb-view .av-h-l, html body .alb-view .av-h-r { min-width: 44px; min-height: 36px; border: 0; background: none; color: #ffd54f; font: 900 16px/1 sans-serif; cursor: pointer; animation: av-nudge 1.6s ease-in-out infinite; }
+html body .alb-view .av-h-l { animation-direction: reverse; }
+@keyframes av-nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+html body .alb-view .av-hint { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+html body .alb-view .av-h-l, html body .alb-view .av-h-r { min-height: 44px; }
+html body .alb-view .av-book { max-height: calc(100svh - 236px); width: min(92vw, 560px, calc((100svh - 236px) * .74)); }
 
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
