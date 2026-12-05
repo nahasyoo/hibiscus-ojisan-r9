@@ -176,11 +176,12 @@
   /* ---------- 空いている所を探す（文字・ボタン・吹き出し・おじさん・カウントダウンにかからない） ---------- */
   var AVOID = ".site-header, .brand, .catchphrase, .event-name, .meta-date, .meta-venue, .oji-ticker, .cards-strip, .countdown, .count-head, #ojisan, #bubble, .tap-tip, .tap-finger, .hero-toc, .sound-toggle, #st-cap, #sound-hint, .sea-zone .oj-window, .fx-emo, .fx-bud, .back-top, .sound-dock, header";
   /* 第41版（係長(d)：360幅で×が2〜5秒）：よける物の四角は1回だけ測って使い回す（以前は1点ごとに全部を測り直し、数千回になっていた） */
-  var avoidCache = null;
-  function avoidRects() {
-    if (avoidCache) return avoidCache;
+  var avoidCache = null, avoidCacheNo = null;
+  var AVOID_NO = AVOID.replace(".fx-emo, .fx-bud, ", "").replace("#bubble, ", ""); /* 置き済みの絵は吹き出しの下に入ってよい（吹き出しが上＝z-index 5）。出たり消えたりさせない */
+  function avoidRects(no) {
+    if (no ? avoidCacheNo : avoidCache) return no ? avoidCacheNo : avoidCache;
     var out = [];
-    [].slice.call(document.querySelectorAll(AVOID)).forEach(function (e) {
+    [].slice.call(document.querySelectorAll(no ? AVOID_NO : AVOID)).forEach(function (e) {
       var r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
       var cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return;
       /* 文字の行（見出し・日付・会場）は、文字そのものの四角だけをよける（行の右の空きは使える） */
@@ -188,6 +189,12 @@
       else out.push(r);
     });
     return out;
+  }
+  /* 第42版：置いてある絵・つぼみが今も空きにいるか（文字・ボタン・おじさんにかかっていないか）。自分自身の四角は含めずに測る */
+  function stillFree(e) {
+    var r = e.getBoundingClientRect(); if (r.width < 4) return false;
+    var pad = SP ? 3 : 10, L = r.left - pad, R = r.right + pad, T = r.top - pad, B = r.bottom + pad;
+    return !avoidRects(true).some(function (q) { return L < q.right && R > q.left && T < q.bottom && B > q.top; });
   }
   function freeBox(x, y, s) {
     var pad = SP ? 3 : 10, L = x - s / 2 - pad, R = x + s / 2 + pad, T = y - s / 2 - pad, B = y + s / 2 + pad;
@@ -226,18 +233,28 @@
   function place() {
     if (!hero || html.classList.contains("flat-mode")) return;
     if (document.body.classList.contains("pop-open")) return;  /* ポップアップの下では置き直さない */
-    avoidCache = avoidRects();
-    try { placeIn(); } finally { avoidCache = null; }
+    avoidCache = null; avoidCacheNo = null;
+    try { placeIn(); } finally { avoidCache = null; avoidCacheNo = null; }
   }
   function placeIn() {
-    [].slice.call(hero.querySelectorAll(".fx-emo, .fx-bud")).forEach(function (e) { e.remove(); });
-    buds = []; placed = [];
+    /* 第42版：place() のたびに全部消して置き直すと、絵（シーサー等）が消えては別の場所に出る＝ちらつく。
+       今も空きにいるものは動かさず残し、かぶってしまったものだけ消して、足りない分だけ足す（個数は第41版と同じ上限） */
     if (scrollY > 40) return;
-    var es = SP ? 40 : 70, bs = SP ? 44 : 48;
+    var es = SP ? 40 : 70, bs = SP ? 44 : 48, nB = SP ? 2 : 4, nE = SP ? 4 : 6;
+    var keepB = [], keepE = [], taken = [];
+    avoidCacheNo = null; avoidCacheNo = avoidRects(true);
+    [].slice.call(hero.querySelectorAll(".fx-emo, .fx-bud")).forEach(function (e) {
+      var isB = e.classList.contains("fx-bud"), ok = e._open || e.classList.contains("is-open") || stillFree(e);
+      if (ok && (isB ? keepB : keepE).length < (isB ? nB : nE)) {
+        (isB ? keepB : keepE).push(e); var r = e.getBoundingClientRect(); taken.push([r.left + r.width / 2, r.top + r.height / 2]);
+      } else e.remove();
+    });
+    buds = keepB; placed = [];
     var hr = hero.getBoundingClientRect();
-    var bspots = findSpots(hero, SP ? 2 : 4, bs, []);
+    avoidCache = null; avoidCache = avoidRects();
+    var bspots = keepB.length < nB ? findSpots(hero, nB - keepB.length, bs, taken) : [];
     /* 狭い画面で見つからないときは、上から順に細かく探して1つは置く */
-    if (!bspots.length) {
+    if (!bspots.length && !keepB.length) {
       var top = Math.max(hr.top, 0) + bs / 2, bot = Math.min(hr.bottom, innerHeight) - bs / 2;
       for (var yy = top; yy < bot && !bspots.length; yy += 6) for (var xx = innerWidth - bs / 2 - 2; xx > bs / 2; xx -= 6) if (freeBox(xx, yy, bs - 4)) { bspots.push([xx - hr.left, yy - hr.top]); break; }
     }
@@ -247,10 +264,10 @@
       b.innerHTML = '<svg class="fb-bud" viewBox="0 0 100 100" aria-hidden="true"><use href="#hp-bud"/></svg><svg class="fb-open" viewBox="0 0 100 100" aria-hidden="true"><use href="#hib3d"/></svg>';
       b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") popBud(b); });
       b.addEventListener("click", function (e) { e.stopPropagation(); popBud(b); });
-      buds.push(b);
+      buds.push(b); taken.push([p[0] + hr.left, p[1] + hr.top]);
     });
-    var taken = bspots.map(function (q) { return [q[0] + hr.left, q[1] + hr.top]; });
-    var spots = findSpots(hero, SP ? 4 : 6, es, taken);
+    avoidCache = null; avoidCache = avoidRects();
+    var spots = keepE.length < nE ? findSpots(hero, nE - keepE.length, es, taken) : [];
     var keys = EMO_KEYS.slice().sort(function () { return Math.random() - 0.5; });
     spots.forEach(function (p, k) {
       var m = el("img", "fx-emo", hero); m.src = EMO[keys[k % keys.length]][0]; m.alt = ""; m.setAttribute("aria-hidden", "true");

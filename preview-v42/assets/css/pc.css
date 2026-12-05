@@ -3345,9 +3345,9 @@ html body .bubble.bs-cloud[data-tail]::after { border-radius: 50% !important; wi
 /* fx-say（飛ぶおじさんの小さな吹き出し）にも、しっぽの土台 */
 .fx-say::after, .lane-say::after { content: ""; position: absolute; background: inherit; }
 /* 3) 通り道を走るおじさん */
-.run-lane .lane-runner { position: absolute; left: 0; bottom: 3px; display: flex; align-items: center; gap: 14px; will-change: transform; }
-.run-lane .lane-runner img { display: block; width: auto; filter: drop-shadow(0 4px 6px rgba(43,8,64,.35)); }
-.run-lane .lane-say { position: relative; white-space: nowrap; padding: 6px 12px; border-radius: 16px; background: #fffbe6; color: #7a1c46; border: 2px solid #ffd36b; font: 700 15px/1.3 var(--readable, sans-serif); }
+.lane-runner { position: absolute; left: 0; bottom: 3px; display: flex; align-items: center; gap: 14px; will-change: transform; }
+.lane-runner img { display: block; width: auto; filter: drop-shadow(0 4px 6px rgba(43,8,64,.35)); }
+.lane-say { position: relative; white-space: nowrap; padding: 6px 12px; border-radius: 16px; background: #fffbe6; color: #7a1c46; border: 2px solid #ffd36b; font: 700 15px/1.3 var(--readable, sans-serif); }
 .run-lane .fx-bud { position: absolute; }
 .run-lane .fx-emo { position: absolute; }
 .run-lane .fx-budpop { bottom: auto !important; top: -4px !important; width: 60px !important; }
@@ -3456,23 +3456,23 @@ body.theme-on .er-sound { background: #fff3b0; color: #2b0840; }
 
 /* ===== 第40版 18)：吹き出しを全部かわいらしく統一（形の種類は残す。白一色・黄色い縁だけの淡白な形をなくす） ===== */
 html body .bubble:not(.bs-jag):not(.bs-cloud):not(.bs-flower):not(.bs-heart),
-html body .fx-say, html body .run-lane .lane-say {
+html body .fx-say, html body .lane-say {
   background: linear-gradient(180deg, #fffdf7 0%, #ffeef5 100%) !important;
   border: 3px solid #ff9ec4 !important;
   outline: 2px dashed rgba(255, 120, 170, 0.45); outline-offset: -8px;
   color: #7a1c46;
 }
 html body .bubble:not(.bs-jag):not(.bs-cloud):not(.bs-flower):not(.bs-heart)::after,
-html body .fx-say::after, html body .run-lane .lane-say::after { background: #ff9ec4 !important; }
+html body .fx-say::after, html body .lane-say::after { background: #ff9ec4 !important; }
 html body .bubble:not(.bs-jag):not(.bs-cloud):not(.bs-flower):not(.bs-heart) > p::before,
-html body .fx-say::before, html body .run-lane .lane-say::before {
+html body .fx-say::before, html body .lane-say::before {
   content: "\273F"; position: absolute; left: -0.55rem; top: -0.95rem; color: #ff5f95; font-size: 17px; line-height: 1;
   text-shadow: 0 1px 0 #fff, 0 0 3px #fff; pointer-events: none;
 }
-html body .fx-say, html body .run-lane .lane-say { position: absolute; }
-html body .run-lane .lane-say { position: relative; }
+html body .fx-say, html body .lane-say { position: absolute; }
+html body .lane-say { position: relative; }
 html body .fx-say { border-radius: 1.3rem !important; }
-html body .run-lane .lane-say { border-radius: 18px !important; padding: 6px 12px !important; }
+html body .lane-say { border-radius: 18px !important; padding: 6px 12px !important; }
 /* 雲・花・ギザギザの縁にも、桃色の細い縁取りを足してそろえる */
 html body .bubble.bs-flower::before { background: linear-gradient(180deg, #fff8fb, #ffe1ee) !important; }
 html body .bubble.bs-flower::after { background: #ffe1ee !important; }
@@ -3759,7 +3759,7 @@ html body .sound-toggle, html body #sound-toggle { min-height: 44px !important; 
 /* 注意：NEW札は「今月のお届け」の文字にかけない（カードの右上へ） */
 html body .card-sea .cd-badge { left: auto !important; right: 64px !important; top: 6px !important; transform: none !important; }
 /* 注意：走るおじさんの吹き出しが右端で切れない */
-html body .run-lane .lane-say { max-width: calc(100vw - 24px) !important; }
+html body .lane-say { max-width: calc(100vw - 24px) !important; }
 /* 係長の第40版検算 (b)・意見8①：ごあんないの吹き出しは、日時・会場の枠にかけない（おじさんの横、枠より下） */
 html body #pop-info .goal-sign .dv41 { font-size: clamp(15px, 4.4vw, 22px) !important; }
 html body #pi-stand .oj-bub { bottom: auto !important; top: 40% !important; right: calc(88% + 20px) !important; left: auto !important; max-width: min(13rem, 48vw) !important; }
@@ -4232,7 +4232,7 @@ html body .qz-bub,
 html body .qz-bub.is-ok,
 html body .qz-bub.is-ng,
 html body .fx-say,
-html body .run-lane .lane-say,
+html body .lane-say,
 html body .face-peek .peek-say,
 html body .ep-bubble {
   background: linear-gradient(180deg, #fffdf7 0%, #ffeef5 100%) !important;
@@ -4263,7 +4263,7 @@ html body .oj-bub > p::before,
 html body .ep-bubble > p::before,
 html body .qz-bub::before,
 html body .fx-say::before,
-html body .run-lane .lane-say::before,
+html body .lane-say::before,
 html body .face-peek .peek-say::before,
 html body .ep-bubble::before {
   content: "\273F" !important;
@@ -4307,7 +4307,7 @@ html body .oj-bub::after,
 html body .qz-bub::after,
 html body .qz-bub[data-tail]::after,
 html body .fx-say::after,
-html body .run-lane .lane-say::after,
+html body .lane-say::after,
 html body .face-peek .peek-say::after,
 html body .ep-bubble::after {
   background: #ffeef5 !important;
@@ -4398,7 +4398,7 @@ html body .alb-link42 .dl-cov { overflow: visible !important; padding: 4px 2px 7
 html body .alb-link42 .dl-cov i { font-size: 12px !important; margin: 0 0 0 4px !important; white-space: nowrap; }
 
 /* v42 d2: 走るおじさんの吹き出しは下向きのしっぽ、絵文字より前 */
-html body .run-lane .lane-say,
+html body .lane-say,
 html body .lane-say { z-index: 3; }
 html body .run-lane .fx-emo,
 html body .run-lane .fx-bud { z-index: 0; }
@@ -4496,7 +4496,7 @@ html body .oj-bub::after,
 html body .qz-bub::after,
 html body .qz-bub[data-tail]::after,
 html body .fx-say::after,
-html body .run-lane .lane-say::after,
+html body .lane-say::after,
 html body .lane-say[data-tail]::after,
 html body .lane-say[data-tail="b"]::after,
 html body .lane-say[data-tail="b"]::before,
@@ -4645,7 +4645,7 @@ html body .has-shape42 .bs-txt {
   position: relative;
   z-index: 1;
 }
-html body .run-lane .lane-say,
+html body .lane-say,
 html body .lane-say {
   white-space: nowrap !important;
   word-break: normal !important;
@@ -4676,3 +4676,6 @@ html body .al-bub::before {
   z-index: 2 !important;
 }
 
+
+/* 第42版：走るおじさん(.lane-runner)は body 直下の fixed。ポップアップ・絵日記が開いたら隠す */
+html body.pop-open .lane-runner, html.alb-view-on .lane-runner { visibility: hidden !important; }

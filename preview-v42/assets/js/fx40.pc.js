@@ -35,26 +35,20 @@
     [].slice.call((lane && lane.querySelectorAll(".fx-emo, .fx-bud")) || []).forEach(function (em) { em.style.zIndex = "0"; });
     s.style.zIndex = "2"; r.style.zIndex = "3";
     var fs = Math.max(10, Math.min(15, Math.floor(h * 0.36))); s.style.fontSize = fs + "px"; if (h < 50) { s.style.padding = "3px 9px"; }
-    /* 音ボタン・LINEボタンと縦に重なるときは、通り道の右を空けて隠さない */
-    var padR = 8, lr2 = lane.getBoundingClientRect();
-    ["#sound-toggle", ".btn-line", "#share-line", "a[href*='line.me']", ".line-share"].forEach(function (sel) {
-      var el = document.querySelector(sel); if (!el) return;
-      var br = el.getBoundingClientRect();
-      if (br.width < 4 || br.height < 4) return;
-      if (br.top < lr2.bottom + 8 && br.bottom > lr2.top - 8) padR = Math.max(padR, lr2.right - br.left + 12);
-    });
-    lane.style.clipPath = "inset(0 " + padR + "px 0 0)";
-    lane.appendChild(r);
-    var clipAt = lr2.right - padR;
+    /* 第42版（やすさん14:13）：走るおじさんと吹き出しは音ボタン・LINEボタンより最前面。手前で切って隠さない（通過中の重なりは許す）。
+       body 直下に position:fixed で置き、通り道（.run-lane）の位置に合わせる */
+    var lr2 = lane.getBoundingClientRect();
+    r.style.cssText = "position:fixed;left:0;bottom:" + Math.round(innerHeight - lr2.bottom + 3) + "px;z-index:9100;pointer-events:none";
+    document.body.appendChild(r);
     var mainB = document.getElementById("bubble");
     (function tick() {
       if (!r.isConnected) { if (mainB) mainB.classList.remove("lane-hide42"); return; }
       var sb = s.getBoundingClientRect();
-      s.style.visibility = (sb.right > clipAt - 2) ? "hidden" : "";
+      var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
       /* 走る間、上のメイン吹き出しと重なるあいだだけ、メインを一時的に引っ込める（走り終わると戻る） */
       if (mainB) {
         var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect();
-        var hit = s.style.visibility !== "hidden" && sb.right > mb.left - 6 && sb.left < mb.right + 6 && sb.bottom > mb.top - 6 && sb.top < mb.bottom + 6;
+        var hit = sb.right > mb.left - 6 && sb.left < mb.right + 6 && sb.bottom > mb.top - 6 && sb.top < mb.bottom + 6;
         var hit2 = ib.right > mb.left - 6 && ib.left < mb.right + 6 && ib.bottom > mb.top - 6 && ib.top < mb.bottom + 6;
         mainB.classList.toggle("lane-hide42", hit || hit2);
       }
@@ -63,13 +57,12 @@
     var w = h * 313 / 440 + 150;
     var a = r.animate([
       { transform: "translateX(" + (-w) + "px)" },
-      { transform: "translateX(" + (W + 10) + "px)" }
+      { transform: "translateX(" + (innerWidth + 10) + "px)" }
     ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
     a.onfinish = function () {
       r.remove(); running = false;
-      lane.style.clipPath = "";
       if (mainB) mainB.classList.remove("lane-hide42");
       done();
     };
@@ -162,7 +155,7 @@
         side = side === "l" ? "r" : "l";
         for (tries = 0; tries < 8; tries++) { y = Math.round(H * (0.18 + Math.random() * 0.55)); if (!peekHits(y, side)) { ok = true; break; } }
       }
-      if (!ok) return null; /* 重ならず置ける場所がなければ、今回は出さない */
+      /* 第42版：重ならない場所がなくても、顔のぞきは出す（第41版どおり。数を減らさない）。縁から少し覗くだけなので、最後の候補のまま出す */
     }
     var box = document.createElement("div"); box.className = "face-peek fp-" + side; box.setAttribute("aria-hidden", "true");
     box.style.top = y + "px"; box.style.width = s + "px"; box.style.height = Math.round(s * 185 / 220) + "px";

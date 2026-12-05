@@ -30,6 +30,7 @@
     function Hooked(opts) {
       var c = opts !== undefined ? new Native(opts) : new Native();
       window.__hpCtx.push(c);
+      if (document.hidden) { try { var sp = c.suspend(); if (sp && sp.catch) sp.catch(function () {}); } catch (e) {} }
       return c;
     }
     Hooked.prototype = Native.prototype;
@@ -63,6 +64,34 @@
   }
 
   var quiet = false, mem = null;
+  function bgNow() { return quiet || document.hidden || document.visibilityState === "hidden"; }
+  /* 第42版：裏に回っている間は、あとから鳴らそうとする音（theme.mp3 の始まり・クイズ後の sfx_explain.mp3・新しい効果音）も必ず止める。
+     表に戻ったら onShow が、元々鳴っていたものだけ戻す。 */
+  try {
+    var nativePlay = HTMLMediaElement.prototype.play;
+    if (nativePlay && !nativePlay.__hp42q) {
+      var guardedPlay = function () {
+        if (bgNow()) { try { this.pause(); } catch (e) {} return Promise.resolve(); }
+        return nativePlay.apply(this, arguments);
+      };
+      guardedPlay.__hp42q = true;
+      HTMLMediaElement.prototype.play = guardedPlay;
+    }
+  } catch (eP) {}
+  ["AudioContext", "webkitAudioContext"].forEach(function (nm) {
+    try {
+      var P = window[nm] && window[nm].prototype; if (!P || !P.resume || P.resume.__hp42q) return;
+      var nativeResume = P.resume;
+      P.resume = function () { if (bgNow()) return Promise.resolve(); return nativeResume.apply(this, arguments); };
+      P.resume.__hp42q = true;
+    } catch (eR) {}
+  });
+  /* 念のため：裏にいる間、鳴っているものを見つけたらその場で止める */
+  setInterval(function () {
+    if (!(document.hidden || document.visibilityState === "hidden")) return;
+    allMedia().forEach(function (m) { if (!m.paused) { try { m.pause(); } catch (e) {} } });
+    (window.__hpCtx || []).forEach(function (c) { if (c && c.state === "running") { try { var p = c.suspend(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } });
+  }, 400);
   function onHide() {
     if (quiet) return;
     quiet = true;

@@ -180,7 +180,7 @@
     var seq = months(), total = 0, no = 0, now0 = jstNow();
     function itemVisible(ym, it, i) {
       var day = (it.day || Math.min(28, 1 + i * 4 + (i ? 2 : 0)));
-      if (ym.y > now0.y || (ym.y === now0.y && ym.m > now0.m) || (ym.y === now0.y && ym.m === now0.m && day > now0.d)) return false;
+      /* 第41版どおり：日付に関係なく全頁を常に出す（「今日より先の日付の頁は出さない」は外した） */
       return true;
     }
     seq.forEach(function (ym) { monthItems(ym.m).items.forEach(function (it, i) { if (itemVisible(ym, it, i)) total++; }); });
@@ -191,8 +191,7 @@
       var now = jstNow();
       mi.items.forEach(function (it, i) {
       var day = (it.day || Math.min(28, 1 + i * 4 + (i ? 2 : 0)));
-      /* 今月より先の日付の頁は出さない（今日が5日なら7日の頁はまだ） */
-      if (ym.y > now.y || (ym.y === now.y && ym.m > now.m) || (ym.y === now.y && ym.m === now.m && day > now.d)) return;
+      /* 第41版どおり全頁を出す */
       no++; var myNo = no; pages.push(function (pg) {
       var yy = ym.y, mm = ym.m;
       pg.classList.add("is-diary");

@@ -134,7 +134,7 @@
   /* 係長の第40版検算（注意）：走るおじさん・顔チラッの吹き出しが画面の端で切れない */
   function clampSay() {
     /* 第41版：毎回いったん元の位置で測ってから、画面の中へ寄せる（動きの途中で寄せたまま残らない） */
-    [].slice.call(document.querySelectorAll(".lane-say, .peek-say")).forEach(function (b) {
+    [].slice.call(document.querySelectorAll(".peek-say")).forEach(function (b) {
       b.style.translate = ""; var r = b.getBoundingClientRect(); if (!r.width) return;
       var nx = 0;
       if (r.right > innerWidth - 4) nx = -(r.right - (innerWidth - 4));

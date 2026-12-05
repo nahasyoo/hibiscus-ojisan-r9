@@ -171,6 +171,15 @@
     return null;
   }
   function aimOne(b) {
+    /* 走る吹き出し：画面の動き（transform・上下のはずみ）に左右されない“枠の中の位置”だけで向きと口元を決める＝おじさんと一体で、しっぽもブレない */
+    if (b.classList.contains("lane-say")) {
+      var lim = b.parentNode && b.parentNode.querySelector && b.parentNode.querySelector("img");
+      if (lim && b.offsetParent && lim.offsetParent === b.offsetParent) {
+        b.setAttribute("data-tail", "r"); b.setAttribute("data-lean", "1"); b.style.setProperty("--tp", "72%");
+        b._aim42 = { x: lim.offsetLeft + lim.offsetWidth * 0.5 - b.offsetLeft, y: lim.offsetTop + lim.offsetHeight * 0.32 - b.offsetTop };
+        return;
+      }
+    }
     /* ホーム下の顔出しデコや他章の立ち絵を拾うと、しっぽが逆側に付くので除外する */
     var imgs = document.querySelectorAll(".oj-stand img, .pi-stand img, #pi-stand img, .ep-oji img, .page-episode img[src*='oji'], .qz-oji img, #pop-quiz img[src*='oji'], .lane-runner img, .al-oji, .ep-hero img, #ojisan, .oji-pic img, img.ojisan, #hero img[src*='oji']");
     if (b.classList.contains("peek-say") || b.classList.contains("lane-say") || (b.closest && b.closest(".face-peek, .lane-runner"))) {

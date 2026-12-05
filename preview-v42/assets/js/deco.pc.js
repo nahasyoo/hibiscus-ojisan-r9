@@ -21,7 +21,7 @@
   holder.innerHTML = defs;
   document.body.insertBefore(holder.firstChild, document.body.firstChild);
 
-  var FACE = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/js\/deco\.js.*$/, "img/oji_face_illust.webp") : "assets/img/oji_face_illust.webp");
+  var FACE = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/js\/deco(?:\.\w+)?\.js.*$/, "img/oji_face_illust.webp") : "assets/img/oji_face_illust.webp");
   function mk(kind, css, cls, delay, rot) {
     var s = document.createElement("span");
     s.className = "deco " + cls;
