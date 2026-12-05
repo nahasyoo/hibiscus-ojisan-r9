@@ -106,6 +106,7 @@
 
   function isBgmAudible() {
     /* 第35版（係長の注意①）：表示は「曲が実際に鳴っているか」（再生中・止まっていない・音を止める途中でない）で決める */
+    if (qzHold && soundWanted && window.__qzSnd && window.__qzSnd.playing()) return true;
     return !!(
       bgm &&
       !bgm.paused &&
@@ -159,7 +160,9 @@
     if (hint) hint.hidden = !showHint;
   }
 
+  var qzHold = false; /* 第41版 5)：クイズのページだけ別のBGM（qzsnd41.js）。開いているあいだはテーマ曲を止めておく */
   function startBgm() {
+    if (qzHold) { if (soundWanted && window.__qzSnd) window.__qzSnd.bgmOn(); renderToggle(); return; }
     if (!bgm || !soundWanted || fullHoldingBgm) return;
     ensureSrc(bgm);
     if (!bgmStarted) {
@@ -220,6 +223,7 @@
   window.__hpResumeBgm = function () { if (fullHoldingBgm) resumeBgm(); };
 
   function stopBgm() {
+    if (window.__qzSnd) window.__qzSnd.bgmOff();
     if (!bgm) return;
     fadeTo(bgm, 0, 400, function () {
       if (!soundWanted) {
@@ -1157,6 +1161,16 @@
   function gateOn() { return document.documentElement.classList.contains("gate-on"); }
   /* 第32版：入口の「参加」「やっぱり参加する」から呼ぶ（押した操作の中で曲を始める） */
   window.__hpStartBgm = function () { setSoundWanted(true); };
+  window.__hpQuizBgm = {
+    wanted: function () { return soundWanted; },
+    hold: function (on) {
+      if (on === qzHold) return; qzHold = on;
+      if (on) { if (bgm && !bgm.paused) fadeTo(bgm, 0, 350, function () { if (qzHold) bgm.pause(); }); if (soundWanted && window.__qzSnd) window.__qzSnd.bgmOn(); }
+      else { if (window.__qzSnd) window.__qzSnd.bgmOff(); if (soundWanted && (gestured || bgmStarted)) startBgm(); }
+      renderToggle();
+    },
+    render: function () { renderToggle(); }
+  };
   function onFirstGesture(e) {
     /* 入口（参加／不参加を選ぶ画面）が出ている間は、押しても曲を始めない（不参加の画面では流さない） */
     if (gateOn()) return;

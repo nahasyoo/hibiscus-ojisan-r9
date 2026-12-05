@@ -25,7 +25,7 @@
     info.parentNode.insertBefore(plist, info.nextSibling);
     dlHome = document.createComment("deliveries-home"); dlSec.parentNode.insertBefore(dlHome, dlSec);
     PANES.push({ id: "list", name: "お届け一覧", host: plist });
-    var pq = $("pop-quiz"); if (pq) PANES.push({ id: "quiz", name: "おじさんの沖縄クイズ", host: pq });
+    var pq = $("pop-quiz"); if (pq) PANES.push({ id: "quiz", name: "おじさんと遊ぶ", host: pq });
   }
   function listIn(on) {
     if (!dlSec || !plist) return;

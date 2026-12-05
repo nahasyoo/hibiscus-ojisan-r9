@@ -68,6 +68,7 @@
   }
   function scroller(el) { while (el && el !== document.body) { var o = getComputedStyle(el).overflowY; if ((o === "auto" || o === "scroll") && el.scrollHeight > el.clientHeight + 2) return el; el = el.parentElement; } return null; }
   function albGo() {
+    go.hidden = true; return; /* 第41版 9:53：アルバムの入口は花のページの「アルバムの窓」だけ。ほかのページの案内は出さない */
     var open = document.body.classList.contains("pop-open"), a = open ? curAlbum() : null;
     if (!a || !a.box) { go.hidden = true; return; }
     var m = a.box.getAttribute("data-month") || "";

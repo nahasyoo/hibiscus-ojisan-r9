@@ -372,7 +372,7 @@
     });
   }
   /* 第40版 13)：アルバムは月替わり（日本時間の月。カウントダウン・台詞と同じ）。同じ月の中は同じ中身 */
-  var ALB = window.__ALBUM40 || {}, ALB_IDS = { info: "pop-info", sea: "ch-sea", fukugi: "deliveries", garden: "garden" };
+  var ALB = window.__ALBUM40 || {}, ALB_IDS = { garden: "garden" };  /* 第41版 9:53 やすさん：アルバムは「毎月咲く花」のページ（アルバムの窓）だけに集約 */  /* 第41版 9:36 やすさん：お届け一覧のページにはアルバムを出さない */
   function albMonth() { return new Date(Date.now() + 9 * 3600000).getUTCMonth() + 1; }
   function albRender(m) {
     var d = ALB[String(m)]; if (!d) return;

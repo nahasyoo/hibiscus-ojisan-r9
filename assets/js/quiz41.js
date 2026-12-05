@@ -66,6 +66,10 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
   var foot = el("div", "qz-foot", body);
   var nextB = el("button", "qz-next", foot, "次へ ▶"); nextB.type = "button"; nextB.hidden = true;
   var res = el("div", "qz-result", body); res.hidden = true;
+  /* 第41版 5)：下の余白を華やかに。空いている高さだけ使う台（金のメダル＋金色に光って舞い上がる花）。ボタン・問題文・選択肢には重ねない */
+  var deco = el("div", "qz-deco", body); deco.setAttribute("aria-hidden", "true"); deco.hidden = true;
+  function snd(n) { try { if (window.__qzSnd) window.__qzSnd.sfx(n); } catch (e) {} }
+  function bgmMode(m) { try { if (window.__qzSnd) window.__qzSnd.mode(m); } catch (e) {} }
   var set = [], k = 0, score = 0, answered = false, runN = 0, runOk = 0, thinkT = 0, msHit = null, streak = 0, cheerNext = false;
   try { var rs = JSON.parse(sessionStorage.getItem("hp-quiz-run") || "null"); if (rs) { runN = rs.n || 0; runOk = rs.ok || 0; } } catch (e) {}
   function saveRun() { try { sessionStorage.setItem("hp-quiz-run", JSON.stringify({ n: runN, ok: runOk })); } catch (e) {} }
@@ -82,8 +86,33 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     bub.style.fontSize = ""; ch.style.fontSize = ""; var fs = parseFloat(getComputedStyle(bub).fontSize) || 15;
     var limit = innerHeight - 8, n = 0;
     function bottom() { var r = (res.hidden ? (nextB.hidden ? ch : foot) : res).getBoundingClientRect(); return r.bottom; }
+    deco.hidden = true;
     while (bottom() > limit && n < 8) { fs -= 0.75; bub.style.fontSize = fs + "px"; ch.style.fontSize = (fs - 0.5) + "px"; n++; }
+    placeDeco(bottom());
     aimTail();
+  }
+  function placeDeco(b) {
+    var sp = Math.min(innerHeight, host.getBoundingClientRect().bottom) - b - 14;
+    if (sp < 96 || host.hidden) { deco.hidden = true; return; }
+    if (deco.parentNode !== host) host.appendChild(deco);
+    deco.hidden = false; var hr = host.getBoundingClientRect(), hh = Math.min(sp, 420);
+    deco.style.height = hh + "px"; deco.style.top = Math.round(b + 10 - hr.top + host.scrollTop) + "px";
+    deco.classList.toggle("is-tall", sp >= 200);
+  }
+  function fillDeco(kind) {
+    var st = stat(), tot = st.ok || 0;
+    var isRes = kind === "result", n = isRes ? score : 0;
+    deco.className = "qz-deco is-" + kind + (isRes && score === N ? " is-perfect" : "");
+    deco.innerHTML = '<div class="qd-stand"><div class="qd-medal"><span class="qd-m1">通算</span><b class="qd-m2">' + tot + '</b><span class="qd-m3">問正解</span></div></div><div class="qd-sky"></div>';
+    var sky = deco.querySelector(".qd-sky");
+    var many = isRes ? Math.max(n, 0) : 3;
+    for (var j = 0; j < many; j++) {
+      var f = el("i", "qd-fl" + (isRes ? " is-gold" : ""), sky);
+      f.style.left = (8 + (84 / Math.max(1, many - 1 || 1)) * j + (many === 1 ? 34 : 0)) + "%";
+      f.style.animationDelay = (isRes ? 1.9 + j * 0.28 : j * 1.4) + "s";
+    }
+    for (var s2 = 0; s2 < (isRes ? 10 + n * 3 : 6); s2++) { var sp = el("i", "qd-sp", sky); sp.style.left = (Math.random() * 96) + "%"; sp.style.top = (10 + Math.random() * 70) + "%"; sp.style.animationDelay = (Math.random() * 2.4) + "s"; }
+    if (isRes && score === N) for (var c = 0; c < 36; c++) { var cf = el("i", "qd-cf", deco); cf.style.left = (Math.random() * 100) + "%"; cf.style.animationDelay = (Math.random() * 2.2) + "s"; cf.style.setProperty("--h", Math.round(Math.random() * 360)); }
   }
   function show() {
     answered = false; var q = set[k];
@@ -91,6 +120,7 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     clearTimeout(thinkT);
     if (k === 0 && cheerNext) { cheerNext = false; setOji("cheer"); thinkT = setTimeout(function () { if (!answered && res.hidden) setOji("ask"); }, 1800); }
     else setOji(k % 2 ? "think" : "ask");  /* 問題ごとに ask と think を交互 */
+    bgmMode("play"); snd(k === 0 && cheerNext === false && deco._cont ? "cont" : "don"); deco._cont = false; fillDeco("ask");
     bl.innerHTML = ""; var no = el("span", "qz-no", bl, "第" + (k + 1) + "問"); el("span", "qz-furi", bl, pick((Q.furi && Q.furi[String(k + 1)]) || ["いくよ〜！"]));
     bq.textContent = q.q;
     genre.textContent = q.genre + (q.level ? "・" + q.level : "");
@@ -111,9 +141,11 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     var q = set[k], ok = i === q.answer;
     if (ok) score++;
     runN++; if (ok) runOk++; saveRun();
-    var st = stat(), before = st.a || 0; st.a = before + 1; st.ms = st.ms || [];
+    var st = stat(), before = st.a || 0; st.a = before + 1; st.ms = st.ms || []; if (ok) st.ok = (st.ok || 0) + 1;
+    snd("tap"); setTimeout(function () { snd(ok ? "ok" : "ng"); }, 110);
     Object.keys(window.QZ_MILESTONE || {}).forEach(function (m) { m = +m; if (before < m && st.a >= m && st.ms.indexOf(m) < 0) { st.ms.push(m); msHit = m; } });
     saveStat(st);
+    var m2 = deco.querySelector(".qd-m2"); if (m2 && ok) { m2.textContent = st.ok; m2.parentNode.classList.remove("is-up"); void m2.offsetWidth; m2.parentNode.classList.add("is-up"); }
     [].slice.call(ch.children).forEach(function (b, j) {
       b.disabled = true;
       if (j === q.answer) b.classList.add("is-right");
@@ -123,7 +155,7 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     buds[k].classList.add(ok ? "is-ok" : "is-ng"); buds[k].classList.remove("is-now");
     streak = ok ? streak + 1 : 0;
     setOji(ok ? ((q.level === "むずかしい" || streak >= 3) ? "surprise" : "ok") : "ng");
-    setTimeout(function () { if (answered && res.hidden && set[k] === q) { setOji("explain"); fit(); } }, 1600);
+    setTimeout(function () { if (answered && res.hidden && set[k] === q) { setOji("explain"); snd("explain"); fit(); } }, 1600);
     bub.classList.add(ok ? "is-ok" : "is-ng");
     bl.textContent = pick(ok ? Q.call_ok : Q.call_ng);
     bq.textContent = ok ? q.explain_ok : q.explain_ng;
@@ -146,6 +178,8 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     buds.forEach(function (b) { b.classList.remove("is-now"); });
     var perfect = score === N;
     var ms0 = msHit;
+    bgmMode("result"); snd("drumroll");
+    setTimeout(function () { if (!res.hidden) { snd(perfect ? "perfect" : (score === 0 ? "sad" : (score <= 2 ? "fan1" : (score <= 4 ? "fan2" : "fan3")))); if (score) setTimeout(function () { snd("shine"); }, 500); } }, 1700);
     setOji(perfect ? "perfect" : (score === 0 ? "sad" : (score <= 2 ? "shy" : "clap")));
     if (perfect || ms0) { clearTimeout(thinkT); thinkT = setTimeout(function () { if (!res.hidden) { setOji(ms0 && !perfect ? "cheer" : "dance"); fit(); } }, perfect ? 3200 : 2400); }
     bl.textContent = perfect ? "全問正解〜！" : "けっか発表〜！";
@@ -166,9 +200,10 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     }
     var bt = el("div", "qz-btns", res);
     var again = el("button", "qz-again", bt, "つづけて5問 ▶"); again.type = "button";
-    again.addEventListener("click", function () { cheerNext = true; start(); });
+    again.addEventListener("click", function () { cheerNext = true; deco._cont = true; start(); });
     var reset = el("button", "qz-reset", bt, "最初から ↻"); reset.type = "button";
     reset.addEventListener("click", function () { runN = 0; runOk = 0; saveRun(); start(); });
+    fillDeco("result");
     requestAnimationFrame(fit); setTimeout(fit, 150);
   }
   nextB.addEventListener("click", function () { k++; if (k < N) show(); else finish(); });

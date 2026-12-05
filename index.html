@@ -152,7 +152,7 @@
               <li><button type="button" class="card card-sea" data-pane="sea"><span class="cd-no">第1章</span><span class="cd-t">今月のお届け</span><span class="cd-place">海の入り口</span><span class="cd-s">第1回を見る</span></button></li>
               <li><button type="button" class="card card-garden" data-pane="garden"><span class="cd-no">第3章</span><span class="cd-t">毎月咲く花</span><span class="cd-place">古宇利の花畑</span><span class="cd-s">毎月1輪ずつ</span></button></li>
               <li><button type="button" class="card card-list" data-pane="list"><span class="cd-no">これまでの回</span><span class="cd-t">お届け一覧</span><span class="cd-place">これまでの回</span><span class="cd-s">ぜんぶ見る</span></button></li>
-              <li><button type="button" class="card card-quiz" data-pane="quiz"><span class="cd-no">おたのしみ</span><span class="cd-t">おじさんの沖縄クイズ</span><span class="cd-place">4択・5問</span><span class="cd-s">あそんでみて！</span></button></li>
+              <li><button type="button" class="card card-quiz" data-pane="quiz"><span class="cd-no">おたのしみ</span><span class="cd-t">おじさんと遊ぶ</span><span class="cd-place">4択・5問</span><span class="cd-s">あそんでみて！</span></button></li>
             </ul>
           </nav>
 
@@ -183,11 +183,6 @@
 
     <!-- ===== 第32版：お届け一覧（スクロールしなくても、どんな回・情報があるか見える。押すとポップアップで開く） ===== -->
     <section class="deliveries" id="deliveries" aria-labelledby="dl-title">
-      <!-- 第41版 10)：「次のお届け」はお届け一覧のいちばん上に（背景はフクギ並木の写真） -->
-      <div class="dl-next" id="dl-next">
-        <p class="dn-head">次のお届け<small>（フクギ並木）</small></p>
-        <div class="dn-list" id="dn-list"></div>
-      </div>
       <div class="dl-head">
         <div class="dl-headtext">
           <h2 class="dl-title" id="dl-title">お届け一覧</h2>
@@ -196,6 +191,8 @@
         <span class="oj-stand oj-dl" id="oj-dl" aria-hidden="true"><img src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" decoding="async"></span>
       </div>
       <ul class="dl-grid" id="dl-grid"></ul>
+      <!-- 第41版 9:55：届いた回だけを並べる。まだの回は中身を伏せて「次は何が届くかな？ お楽しみに」だけ -->
+      <div class="dl-next" id="dl-next"><div class="dn-list" id="dn-list"><ol class="wait-list" id="wait-list"></ol></div></div>
     </section>
 
     <!-- ===== 第20版：スクロールで進む「おじさんの島」の旅（章は .chapter をコピーして足せます。README参照） ===== -->
@@ -219,23 +216,7 @@
         </div>
       </section>
 
-      <section class="chapter" id="ch-fukugi" data-chapter="2" aria-labelledby="ch2-title">
-        <div class="ch-scene"><img class="ch-bg" src="assets/img/v10/s2_fukugi.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" style="--pos:50% 60%"></div>
-        <div class="ch-sky" aria-hidden="true"></div>
-        <div class="ch-body ch-body-split">
-          <div class="ch-text">
-            <p class="ch-step">第2章　次のお届け<small class="ch-place">（フクギ並木）</small></p>
-            <p class="ch-say">「この並木を、いっしょに歩こうね」</p>
-            <h2 class="ch-title" id="ch2-title">次のお届けへ、<br>歩いていこう</h2>
-            <ol class="wait-list" id="wait-list"></ol>
-          </div>
-          <figure class="guide" id="guide">
-            <div class="bubble guide-bubble" id="guide-bubble"><p id="guide-text"></p></div>
-            <span class="oj-stand oj-in oj-s2"><img class="guide-oji" src="assets/img/oji_illust_point.webp" width="247" height="520" alt="指をさして笑うハイビスカスおじさん（イラスト）" loading="lazy" decoding="async"></span>
-          </figure>
-        </div>
-      </section>
-
+      <!-- 第41版 9:55 やすさん：フクギ並木の章はホームから外した（写真は「お届け一覧」の背景に） -->
       <section class="chapter" id="garden" data-chapter="3" aria-labelledby="ch3-title">
         <div class="ch-scene"><picture><source media="(max-width: 899px)" srcset="assets/img/v10/s3_bridge_m.webp" width="780" height="1688"><img class="ch-bg" src="assets/img/v10/s3_bridge.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" style="--pos:40% 50%"></picture></div>
         <div class="ch-sky" aria-hidden="true"></div>
@@ -307,7 +288,7 @@
     </div>
   </section>
   <!-- 第41版 17)：「おじさんの沖縄クイズ」（準備中）。押すと、おじさんの一言だけ -->
-  <section class="pop-pane pop-quiz" id="pop-quiz" role="dialog" aria-modal="true" aria-label="おじさんの沖縄クイズ" hidden>
+  <section class="pop-pane pop-quiz" id="pop-quiz" role="dialog" aria-modal="true" aria-label="おじさんと遊ぶ（おじさんの沖縄クイズ）" hidden>
     <div class="pq-body">
       <p class="ch-step">おたのしみ　おじさんの沖縄クイズ<small class="ch-place">（準備中）</small></p>
       <h2 class="ch-title pq-title">おじさんの<br>沖縄クイズ</h2>
@@ -358,8 +339,10 @@
   <script src="assets/js/fx37.js"></script>
   <script src="assets/js/fx40.js"></script>
   <script src="assets/js/fx41.js"></script>
+  <script src="assets/js/album41.js"></script>
   <script src="assets/js/quiz-data.js"></script>
   <script src="assets/js/quiz-img.js"></script>
+  <script src="assets/js/qzsnd41.js"></script>
   <script src="assets/js/quiz41.js"></script>
 </body>
 </html>

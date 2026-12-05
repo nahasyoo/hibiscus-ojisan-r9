@@ -145,35 +145,7 @@
       li.appendChild(b);
       grid.appendChild(li);
     });
-    if (data.upcomingNote) {
-      var later = el("li", "dl-card dl-later");
-      later.appendChild(el("span", "dl-label", "第2回以降"));
-      later.appendChild(phr("dl-name", data.upcomingNote));
-      /* 第33版（主任⑩）：予告の絵（おじさんのシルエットと鍵）。帯や太い線は使わない */
-      var art = el("span", "dl-art");
-      art.setAttribute("aria-hidden", "true");
-      art.innerHTML = '<span class="dl-sil"></span><svg class="dl-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="currentColor"/><circle cx="12" cy="15.2" r="1.7" fill="#2b0840"/></svg><span class="dl-q">？</span>';
-      later.appendChild(art);
-      grid.appendChild(later);
-    }
-    [["#garden", "花のカウント", "毎月1輪、咲いていく。"], ["#ch-goal", "開催日と会場", "ゴールは、沖縄。"]].forEach(function (s) {
-      if (!document.querySelector(s[0])) return;
-      var li = el("li", "dl-card is-jump");
-      var j = el("a", "dl-jump"); j.href = s[0];
-      j.appendChild(phr("dl-label", s[1]));
-      j.appendChild(phr("dl-name", s[2]));
-      /* 第33版（主任⑩）：今の輪数／あと○日 */
-      if (CNT) {
-        var st = el("span", "dl-stat");
-        if (s[0] === "#garden") { st.appendChild(el("span", "ds-pre", "いま")); st.appendChild(el("span", "ds-num", String(CNT.bloomed))); st.appendChild(el("span", "ds-unit", "／" + CNT.total + "輪")); }
-        else if (CNT.phase === "before") { st.appendChild(el("span", "ds-pre", "あと")); st.appendChild(el("span", "ds-num", String(CNT.days))); st.appendChild(el("span", "ds-unit", "日")); }
-        else st.appendChild(el("span", "ds-unit", CNT.phase === "during" ? "開催中" : "開催しました"));
-        j.appendChild(st);
-      }
-      /* 第33版（主任⑧）：下へ飛ぶだけのタイルは「↓ 下で見る」と書く（ポップアップの「ひらく」とは別の合図） */
-      j.appendChild(el("span", "dl-down", "↓ 下で見る"));
-      li.appendChild(j); grid.appendChild(li);
-    });
+    /* 第41版 9:35 やすさん「お届け一覧のこの部分はいらないのでは」：「第2回以降（鍵）」「花のカウント」「開催日と会場」の3枚は出さない */
     /* スマホ：カードの並びの最後の1枠に、指さしのおじさん（左のカードを指す）。PC では出さない */
     var sl = el("li", "dl-card is-oji");
     sl.setAttribute("aria-hidden", "true");

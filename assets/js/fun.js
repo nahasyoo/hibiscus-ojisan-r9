@@ -377,12 +377,14 @@
       li.appendChild(a);
       wait.appendChild(li);
     });
-    if (data.upcomingNote) {
+    /* 第41版 9:55 やすさん「次届けるものは事前には知らせない」：まだの回は中身を出さず、ひとことだけ */
+    var tease = el("li", "wait-card is-tease"); tease.appendChild(el("p", "wait-tease", "次は何が届くかな？ お楽しみに")); wait.appendChild(tease);
+    if (false && data.upcomingNote) {
       var later = el("li", "wait-card is-later");
       later.appendChild(el("p", "wait-later", data.upcomingNote));
       wait.appendChild(later);
     }
-    (data.upcoming || []).forEach(function (u, i) {
+    (false ? data.upcoming || [] : []).forEach(function (u, i) {
       var li = el("li", "wait-card c" + (i % 3));
       li.appendChild(el("span", "wait-num", u.label || ""));
       li.appendChild(el("span", "wait-title", "公開をお待ちください"));

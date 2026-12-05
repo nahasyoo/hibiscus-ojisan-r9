@@ -3613,10 +3613,11 @@ html body main > .deliveries { display: none !important; }
 html body .pop-list .deliveries { display: block !important; }
 @media (max-width: 899px) {
   /* スマホのホームは一画面。下へスクロールしても何も出ない */
-  html:not(.flat-mode) body main > .story:not(.is-pop) { display: none !important; }
-  html:not(.flat-mode) body .endroll, html:not(.flat-mode) body .site-footer, html:not(.flat-mode) body #back-top { display: none !important; }
-  html:not(.flat-mode), html:not(.flat-mode) body { overscroll-behavior-y: none; }
-  html:not(.flat-mode) body:not(.pop-open) { height: 100svh; overflow: hidden !important; }
+  /* 第41版 9:34 やすさん「第一回のページがスクロールできない」：この固定はホームだけ（第1回ページ body.page-episode には効かせない） */
+  html:not(.flat-mode) body:not(.page-episode) main > .story:not(.is-pop) { display: none !important; }
+  html:not(.flat-mode) body:not(.page-episode) .endroll, html:not(.flat-mode) body:not(.page-episode) .site-footer, html:not(.flat-mode) body:not(.page-episode) #back-top { display: none !important; }
+  html:not(.flat-mode):not(.ep-page), html:not(.flat-mode) body:not(.page-episode) { overscroll-behavior-y: none; }
+  html:not(.flat-mode) body:not(.pop-open):not(.page-episode):not(.ep-open) { height: 100svh; overflow: hidden !important; }
   html body .hero { height: 100svh !important; min-height: 0 !important; max-height: 100svh !important; overflow: hidden !important; }
 }
 
@@ -3981,6 +3982,111 @@ html body .qz-prog { flex: none; }
   html body .qz-title { font-size: clamp(14px, 4vw, 17px); overflow: visible; }
   html body .qz-bud { width: 22px; height: 22px; }
 }
+/* 9:35 3枚を外したあと（スマホ）：見出しの下の見えないおじさん（#oj-dl・288px の空き）をなくし、一覧の下のおじさん（#oj-dl2）は見せる */
+@media (max-width: 899px) {
+  html body #pop-list #oj-dl { display: none !important; }
+  html body #pop-list #oj-dl2 { visibility: visible !important; opacity: 1 !important; }
+  html body #pop-list #dl-grid > .dl-card.is-oji { min-height: 0 !important; margin-top: .5rem; }
+}
+/* ===== 第41版 9:37/9:40 毎月咲く花：アルバムの窓（白地・不透明・細い罫線）と、押すと大きく開くアルバム ===== */
+html.alb41 body #garden .fx-album { display: none !important; }
+html body .alb-win { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; max-width: 520px; margin: 10px 0 14px; padding: 10px 12px 12px; box-sizing: border-box; background: #fff; color: #3a1030; border: 1px solid #e3c9d6; border-radius: 14px; box-shadow: 0 6px 18px rgba(40,0,30,.22); text-align: left; font: 700 15px/1.35 var(--readable, sans-serif); cursor: pointer; position: relative; z-index: 6; }
+html body .alb-win:focus-visible { outline: 3px solid #ff5f95; outline-offset: 3px; }
+html body .alb-win .aw-h { display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 16px; color: #b0124f; }
+html body .alb-win .aw-m { margin-left: 2px; padding: 0 8px; border-radius: 999px; background: #ffe3ef; color: #b0124f; font-size: 13px; }
+html body .alb-win .aw-word { color: #5a3a4c; font-size: 13px; font-weight: 700; }
+html body .alb-win .aw-fig { position: relative; display: block; border-radius: 10px; overflow: hidden; background: #f6eef2; aspect-ratio: 16 / 9; }
+html body .alb-win .aw-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+html body .alb-win .aw-img.is-art { object-fit: contain; }
+html body .alb-win:hover .aw-img { transform: scale(1.03); }
+html body .alb-win .aw-hint { position: absolute; right: 8px; bottom: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.94); color: #b0124f; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+html body .alb-win .aw-hint::before { content: "🔍 "; }
+html body .alb-win .aw-thumbs { display: flex; gap: 6px; }
+html body .alb-win .aw-thumbs img { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid #e3c9d6; }
+html body .alb-win .aw-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 999px; background: linear-gradient(180deg, #ff6f9f, #e0195e); color: #fff; font-weight: 900; font-size: 15px; box-shadow: 0 3px 0 #9c0d40; }
+@media (min-width: 900px) { html body .alb-win { max-width: 440px; } }
+/* 大きく見る */
+html body .alb-view { position: fixed; inset: 0; z-index: 12000; display: flex; flex-direction: column; background: rgba(24,6,30,.96); color: #fff; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; touch-action: pan-y; overscroll-behavior: contain; }
+html body .alb-view[hidden] { display: none !important; }
+html body .alb-view .av-top { display: flex; align-items: baseline; gap: 10px; padding-right: 60px; min-height: 44px; }
+html body .alb-view .av-title { margin: 0; font: 900 17px/1.3 var(--readable, sans-serif); color: #ffe066; }
+html body .alb-view .av-count { margin: 0; font: 700 14px/1 var(--readable, sans-serif); opacity: .85; }
+html body .alb-view .av-close { position: absolute; top: 10px; right: 10px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ffe066; background: #2b0840; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+html body .alb-view .av-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; touch-action: pan-y; user-select: none; }
+html body .alb-view .av-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%; max-height: 100%; }
+html body .alb-view .av-media { max-width: min(100%, 1000px); max-height: calc(100svh - 190px); border-radius: 12px; object-fit: contain; background: #000; -webkit-user-drag: none; }
+html body .alb-view .av-media.is-art { background: transparent; max-height: calc(100svh - 230px); }
+html body .alb-view figcaption { font: 800 16px/1.4 var(--readable, sans-serif); text-align: center; }
+html body .alb-view .av-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; }
+html body .alb-view .av-prev, html body .alb-view .av-next { min-width: 96px; min-height: 48px; border-radius: 999px; border: 2px solid #ffe066; background: rgba(255,255,255,.1); color: #fff; font: 900 15px/1 var(--readable, sans-serif); cursor: pointer; }
+html body .alb-view .av-prev:disabled, html body .alb-view .av-next:disabled { opacity: .35; cursor: default; }
+html body .alb-view .av-dots { display: flex; gap: 6px; }
+html body .alb-view .av-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.35); }
+html body .alb-view .av-dots i.on { background: #ffe066; }
+html.alb-view-on .face-peek, html.alb-view-on .fx37-layer { display: none !important; }
+/* ===== 9:42 アルバムは本：表紙つき・1ページ1枚・紙をめくる（CSS 3D） ===== */
+html body .alb-view .av-stage { perspective: 1800px; touch-action: pan-y; padding: 6px 0; }
+html body .alb-view .av-book { position: relative; width: min(92vw, 560px, calc((100svh - 170px) * .74)); aspect-ratio: 3 / 4; max-height: calc(100svh - 170px); transform-style: preserve-3d; }
+html body .alb-view .av-leaf { position: absolute; inset: 0; transform-origin: 0% 50%; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.35,.1,.25,1); }
+html body .alb-view .av-leaf.is-turned { transform: rotateY(-178deg); }
+html body .alb-view .av-page, html body .alb-view .av-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 4px 14px 14px 4px; box-sizing: border-box; overflow: hidden; }
+html body .alb-view .av-page { background: linear-gradient(90deg, #efe4d2 0, #fbf6ee 4%, #fffdf8 60%, #f6efe3 100%); color: #3a1030; box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 6px 0 10px -6px rgba(90,50,20,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 16px 30px; }
+html body .alb-view .av-back { transform: rotateY(180deg); background: linear-gradient(270deg, #e9dcc6, #f8f1e6); box-shadow: inset -6px 0 10px -6px rgba(90,50,20,.35); }
+html body .alb-view .av-leaf.is-turned .av-page::after, html body .alb-view .av-leaf:not(.is-turned):not(.is-cur) .av-page { visibility: visible; }
+/* 表紙 */
+html body .alb-view .av-page.is-cover { background: radial-gradient(circle at 30% 20%, #ff8fb5, #c2185b 60%, #7a0d3a); color: #fff; border: 3px solid #ffd54f; gap: 10px; text-align: center; }
+html body .alb-view .ac-flower img { width: 96px; height: 96px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+html body .alb-view .ac-t { font: 900 clamp(28px, 8vw, 44px)/1.15 var(--readable, sans-serif); text-shadow: 0 3px 8px rgba(0,0,0,.4); }
+html body .alb-view .ac-m { padding: 4px 18px; border-radius: 999px; background: #ffe066; color: #7a0d3a; font: 900 20px/1.2 var(--readable, sans-serif); }
+html body .alb-view .ac-w { font: 700 15px/1.4 var(--readable, sans-serif); opacity: .95; }
+/* 写真のページ */
+html body .alb-view .ap-fig { margin: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+html body .alb-view .ap-media { width: 100%; max-height: calc(100% - 50px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: #000; border: 6px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.25); rotate: -1.2deg; box-sizing: border-box; -webkit-user-drag: none; }
+html body .alb-view .ap-media.is-art { object-fit: contain; background: transparent; border: 0; box-shadow: none; rotate: 0deg; }
+html body .alb-view .ap-fig figcaption { font: 800 17px/1.4 var(--readable, sans-serif); color: #5a1236; text-align: center; }
+html body .alb-view .ap-no { position: absolute; bottom: 8px; right: 14px; font: 700 12px/1 var(--readable, sans-serif); color: #9a7a6a; }
+/* 最後のページ：おじさんのひとこと（しっぽは下のおじさんへ） */
+html body .alb-view .av-page.is-last { justify-content: flex-end; gap: 22px; padding-bottom: 12px; }
+html body .alb-view .al-bub { position: relative; margin: 0; max-width: 86%; padding: 12px 16px; border-radius: 18px; background: #fff; border: 3px solid #ff9ec4; color: #5a1236; font: 900 clamp(15px, 4.4vw, 19px)/1.45 var(--readable, sans-serif); text-align: center; box-shadow: 0 4px 12px rgba(60,0,40,.2); }
+html body .alb-view .al-bub::after { content: ""; position: absolute; top: 100%; left: var(--tp, 50%); width: 22px; height: 22px; margin: -11px 0 0 -11px; background: #fff; border-right: 3px solid #ff9ec4; border-bottom: 3px solid #ff9ec4; transform: rotate(45deg); }
+html body .alb-view .al-oji { height: min(52%, 300px); width: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
+html body .alb-view .av-leaf.is-cur .al-oji { animation: qz-a-spring .8s cubic-bezier(.3,1.7,.5,1) .5s 2 both; }
+@media (prefers-reduced-motion: reduce) { html body .alb-view .av-leaf { transition: none; } }
+/* ===== 第41版 5)：クイズの下の余白を華やかに（金のメダルの台＋金色に光って舞い上がる花）。空いた高さだけ使う ===== */
+html body #pop-quiz .qz-deco { position: relative; width: 100%; max-width: 520px; margin: 0 auto; pointer-events: none; overflow: visible; z-index: 0; }
+html body #pop-quiz .qz-deco[hidden] { display: none; }
+html body #pop-quiz .qd-stand { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); width: 132px; height: 92px; display: flex; justify-content: center; align-items: flex-end; }
+html body #pop-quiz .qd-stand::before { content: ""; position: absolute; bottom: 0; left: 8px; right: 8px; height: 22px; border-radius: 50% / 60%; background: radial-gradient(ellipse at 50% 30%, #fff6c8, #e8b84a 45%, #9a6a12); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+html body #pop-quiz .qd-medal { position: relative; bottom: 12px; width: 84px; height: 84px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #6a3d00; background: radial-gradient(circle at 32% 28%, #fffbe0 0, #ffe27a 22%, #f2b632 55%, #b77a10 100%); border: 2px solid #fff3b0; box-shadow: 0 0 0 3px rgba(183,122,16,.55), 0 6px 18px rgba(255,190,40,.55), inset 0 -4px 8px rgba(120,70,0,.35); animation: qd-medal 3.2s ease-in-out infinite; }
+html body #pop-quiz .qd-medal::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.75) 50%, transparent 65%); background-size: 260% 100%; animation: qd-shine 2.8s ease-in-out infinite; }
+html body #pop-quiz .qd-m1, html body #pop-quiz .qd-m3 { font: 800 11px/1.1 var(--readable, sans-serif); }
+html body #pop-quiz .qd-m2 { font: 900 26px/1 var(--readable, sans-serif); text-shadow: 0 1px 0 #fff6c0; }
+html body #pop-quiz .qd-medal.is-up { animation: qd-up .7s cubic-bezier(.3,1.7,.5,1) 1, qd-medal 3.2s ease-in-out .7s infinite; }
+html body #pop-quiz .qd-sky { position: absolute; inset: 0 0 60px 0; overflow: hidden; }
+html body #pop-quiz .qd-fl { position: absolute; bottom: -40px; width: 38px; height: 38px; background: url("../img/emoji/emo_hibiscus.webp") center / contain no-repeat; opacity: 0; animation: qd-rise 5.6s ease-out infinite; }
+html body #pop-quiz .qd-fl.is-gold { width: 46px; height: 46px; filter: sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.25) drop-shadow(0 0 8px #ffd34d) drop-shadow(0 0 16px rgba(255,200,40,.8)); animation: qd-rise-gold 4.2s cubic-bezier(.2,.7,.3,1) infinite; }
+html body #pop-quiz .qz-deco.is-ask .qd-fl { width: 28px; height: 28px; animation-duration: 6.4s; }
+html body #pop-quiz .qd-sp { position: absolute; width: 10px; height: 10px; background: radial-gradient(circle, #fff 0, #ffe47a 35%, transparent 70%); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: qd-tw 2.4s ease-in-out infinite; opacity: 0; }
+html body #pop-quiz .qd-cf { position: absolute; top: -20px; width: 8px; height: 13px; background: hsl(calc(var(--h) * 1deg) 90% 60%); border-radius: 2px; animation: qd-fall 3.4s linear infinite; opacity: 0; }
+html body #pop-quiz .qz-deco:not(.is-tall) .qd-stand { transform: translateX(-50%) scale(.78); transform-origin: 50% 100%; }
+html body #pop-quiz .qz-deco.is-perfect .qd-medal { box-shadow: 0 0 0 3px rgba(183,122,16,.55), 0 0 30px 8px rgba(255,210,60,.85), inset 0 -4px 8px rgba(120,70,0,.35); }
+@keyframes qd-medal { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes qd-shine { 0%,40% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+@keyframes qd-up { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes qd-rise { 0% { transform: translateY(0) rotate(0); opacity: 0; } 15% { opacity: .85; } 100% { transform: translateY(-260px) rotate(200deg); opacity: 0; } }
+@keyframes qd-rise-gold { 0% { transform: translateY(0) scale(.5) rotate(0); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-320px) scale(1.1) rotate(260deg); opacity: 0; } }
+@keyframes qd-tw { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.3) rotate(45deg); } }
+@keyframes qd-fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(440px) rotate(720deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html body #pop-quiz .qz-deco * { animation: none !important; opacity: 1; } }
+html body #pop-quiz > .qz-deco { position: absolute; left: 0; right: 0; margin: 0 auto; max-width: 520px; }
+html body #pop-quiz > .qz-deco { overflow: hidden; }
+/* ===== 第41版 9:56：フクギ並木の写真は「お届け一覧」ページ全体の背景（文字が読めるよう薄い暗幕）。「次のお届け」欄はやめ、伏せたひとことだけ ===== */
+html body #pop-list { background: linear-gradient(rgba(8,28,14,.42), rgba(8,28,14,.58)), url("../img/v10/s2_fukugi.webp") 50% 60% / cover no-repeat #183020; }
+html body #pop-list .deliveries { background: transparent !important; }
+html body .dl-next { margin: 14px 0 0; padding: 0; border-radius: 0; background: none !important; box-shadow: none; }
+html body .dl-next .wait-list { list-style: none; padding: 0; }
+html body .dl-next .wait-card.is-tease { background: none; border: 0; box-shadow: none; padding: 6px 0; text-align: center; }
+html body .wait-tease { margin: 0; font: 900 18px/1.5 var(--readable, sans-serif); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.75); }
 
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
