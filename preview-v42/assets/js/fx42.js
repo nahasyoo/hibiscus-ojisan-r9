@@ -126,6 +126,7 @@
         var all = document.querySelectorAll(".page-episode img, .ep-main img, img[src*='oji']");
         for (var i = 0; i < all.length; i++) { if (all[i].getBoundingClientRect().width > 40) { sp = all[i]; break; } }
       }
+      if (b.classList.contains("has-shape42")) return;
       if (!sp) { if (!b.getAttribute("data-tail")) b.setAttribute("data-tail", "t"); return; }
       var br = b.getBoundingClientRect(), sr = sp.getBoundingClientRect();
       var dx = (sr.left + sr.right) / 2 - (br.left + br.right) / 2;
@@ -149,32 +150,69 @@
   function mouthOf(r) {
     return { x: (r.left + r.right) / 2, y: r.top + r.height * 0.32 };
   }
+  function pickLocalSpeaker(b) {
+    var stand = b.closest && b.closest(".oj-stand, #pi-stand, #pq-stand, #oj-sea, #oj-dl, .oji-pic, .ep-hero, .ep-oji, #stage, .stage, .qz-stage, .al-page");
+    var im = stand && stand.querySelector("img.ojisan, img[src*='oji'], img.g-oji, img.goal-oji, img.al-oji, img");
+    if (im && im.getBoundingClientRect().width >= 40) return im;
+    var popId = document.body.getAttribute("data-pop");
+    var sel = { sea: "#oj-sea img", garden: ".oj-garden img, img.g-oji", info: "#pi-stand img", quiz: "#pq-stand img, #pop-quiz img[src*='oji']", list: "#oj-dl img" };
+    if (popId && sel[popId]) {
+      im = document.querySelector(sel[popId]);
+      if (im && im.getBoundingClientRect().width >= 40) return im;
+    }
+    if (b.id === "bubble" || (b.closest && b.closest("#stage"))) return document.getElementById("ojisan");
+    return null;
+  }
   function aimOne(b) {
-    var imgs = document.querySelectorAll(".oj-stand img, .pi-stand img, #pi-stand img, .ep-oji img, .page-episode img[src*='oji'], .qz-oji img, #pop-quiz img[src*='oji'], .lane-runner img, .face-peek img, .al-oji, .ep-hero img");
-    var sp = null, br = b.getBoundingClientRect(), i, r, best = 1e9, m;
+    /* ホーム下の顔出しデコや他章の立ち絵を拾うと、しっぽが逆側に付くので除外する */
+    var imgs = document.querySelectorAll(".oj-stand img, .pi-stand img, #pi-stand img, .ep-oji img, .page-episode img[src*='oji'], .qz-oji img, #pop-quiz img[src*='oji'], .lane-runner img, .al-oji, .ep-hero img, #ojisan, .oji-pic img, img.ojisan, #hero img[src*='oji']");
+    if (b.classList.contains("peek-say") || b.classList.contains("lane-say") || (b.closest && b.closest(".face-peek, .lane-runner"))) {
+      imgs = document.querySelectorAll(".face-peek img, .lane-runner img, .al-oji, #ojisan");
+    }
+    var sp = null, br = b.getBoundingClientRect(), i, r, best = 1e9, m, cs, area, d;
+    var pop = b.closest && b.closest(".pop-pane, .pop, #pop-info, #pop-quiz, #pop-sea, #pop-garden, .chapter, .ep-main, article.episode, .page-episode");
+    var home = !!(b.id === "bubble" || (b.closest && b.closest("#stage, .stage")));
+    var popOpen = document.body.classList.contains("pop-open");
+    var local = pickLocalSpeaker(b);
+    if (local) { imgs = [local]; }
     for (i = 0; i < imgs.length; i++) {
+      if (imgs[i].closest && imgs[i].closest(".oji-ticker, #ot-track, .deco, .deco-item, .fx-bud, .fx-emo, .face-peek, #gate, .gate")) continue;
+      if (home && imgs[i].id !== "ojisan" && !(imgs[i].classList && (imgs[i].classList.contains("ojisan") || imgs[i].closest(".oji-pic")))) continue;
+      if (popOpen && !home && imgs[i].closest && imgs[i].closest("#stage, .stage, .oji-pic")) continue;
+      if (pop && !pop.contains(imgs[i]) && imgs[i] !== local) continue;
       r = imgs[i].getBoundingClientRect();
-      if (r.width < 24 || r.height < 24) continue;
+      if (r.width < 40 || r.height < 40) continue;
+      if (r.bottom < 0 || r.top > (window.innerHeight || 0) || r.right < 0 || r.left > (window.innerWidth || 0)) continue;
+      cs = getComputedStyle(imgs[i]);
+      if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
       m = mouthOf(r);
       var dx = m.x - (br.left + br.right) / 2;
       var dy = m.y - (br.top + br.bottom) / 2;
-      var d = dx * dx + dy * dy;
+      area = Math.max(1, r.width * r.height);
+      d = (dx * dx + dy * dy) / area;
       if (d < best) { best = d; sp = { r: r, m: m, dx: dx, dy: dy }; }
     }
     if (!sp) {
       if (!b.getAttribute("data-tail")) b.setAttribute("data-tail", b.classList.contains("ep-bubble") ? "t" : "b");
       return;
     }
-    var dir = Math.abs(sp.dx) > Math.abs(sp.dy) ? (sp.dx > 0 ? "r" : "l") : (sp.dy > 0 ? "b" : "t");
+    /* よくある漫画：下のふちのおじさん側の角から斜め下へ。口が明らかに上（第1回など）だけ上のふち。 */
+    var dir;
+    if (sp.m.y < br.top - 8) dir = "t";
+    else dir = "b";
     b.setAttribute("data-tail", dir);
     var lean = (dir === "l" || dir === "r")
       ? (sp.m.y >= (br.top + br.bottom) / 2 ? 1 : -1)
       : (sp.m.x >= (br.left + br.right) / 2 ? 1 : -1);
     b.setAttribute("data-lean", String(lean));
     var tp;
-    if (dir === "l" || dir === "r") tp = ((sp.m.y - br.top) / Math.max(1, br.height)) * 100;
-    else tp = ((sp.m.x - br.left) / Math.max(1, br.width)) * 100;
-    b.style.setProperty("--tp", Math.max(18, Math.min(82, tp)) + "%");
+    if (dir === "b" || dir === "t") {
+      /* おじさん側の角寄り（端から約 18〜22%） */
+      tp = lean > 0 ? 80 : 20;
+    } else {
+      tp = ((sp.m.y - br.top) / Math.max(1, br.height)) * 100;
+    }
+    b.style.setProperty("--tp", Math.max(16, Math.min(84, tp)) + "%");
   }
   function arc(r, sx, sy, ex, ey) {
     return "A" + r + " " + r + " 0 0 1 " + ex + " " + ey;
@@ -182,39 +220,39 @@
   function rr(n) { return Math.round(n * 10) / 10; }
   /* よくある漫画風のしっぽ：付け根は細め、外側へ少しカーブして先がとがる。lean で左右（上下）を反転 */
   function tailSeg(dir, tp, x0, y0, x1, y1, lean, len) {
-    var base = Math.max(7, Math.min(11, len * 0.42));
+    /* 付け根は細め。外側へカーブし、先は細くとがる */
+    var base = Math.max(6, Math.min(9, len * 0.32));
     var s = lean >= 0 ? 1 : -1;
     var a, b, tx, ty, c1x, c1y, c2x, c2y;
     if (dir === "b") {
-      a = tp - base * (s > 0 ? 0.55 : 0.45);
-      b = tp + base * (s > 0 ? 0.45 : 0.55);
-      tx = tp + s * len * 0.72; ty = y1 + len;
-      c1x = b + s * len * 0.02; c1y = y1 + len * 0.58;
-      c2x = a + s * len * 0.18; c2y = y1 + len * 0.26;
+      a = tp - base * (s > 0 ? 0.6 : 0.4);
+      b = tp + base * (s > 0 ? 0.4 : 0.6);
+      tx = tp + s * len * 0.85; ty = y1 + len * 1.05;
+      c1x = b + s * len * 0.15; c1y = y1 + len * 0.62;
+      c2x = a + s * len * 0.08; c2y = y1 + len * 0.22;
       return ["L" + rr(b) + " " + rr(y1), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(a) + " " + rr(y1)];
     }
     if (dir === "t") {
-      a = tp - base * (s > 0 ? 0.45 : 0.55);
-      b = tp + base * (s > 0 ? 0.55 : 0.45);
-      tx = tp + s * len * 0.72; ty = y0 - len;
-      c1x = a + s * len * 0.18; c1y = y0 - len * 0.26;
-      c2x = b + s * len * 0.02; c2y = y0 - len * 0.58;
+      a = tp - base * (s > 0 ? 0.4 : 0.6);
+      b = tp + base * (s > 0 ? 0.6 : 0.4);
+      tx = tp + s * len * 0.85; ty = y0 - len * 1.05;
+      c1x = a + s * len * 0.08; c1y = y0 - len * 0.22;
+      c2x = b + s * len * 0.15; c2y = y0 - len * 0.62;
       return ["L" + rr(a) + " " + rr(y0), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(b) + " " + rr(y0)];
     }
     if (dir === "r") {
-      a = tp - base * (s > 0 ? 0.55 : 0.45);
-      b = tp + base * (s > 0 ? 0.45 : 0.55);
-      tx = x1 + len; ty = tp + s * len * 0.72;
-      c1x = x1 + len * 0.58; c1y = a + s * len * 0.02;
-      c2x = x1 + len * 0.26; c2y = b + s * len * 0.18;
+      a = tp - base * (s > 0 ? 0.6 : 0.4);
+      b = tp + base * (s > 0 ? 0.4 : 0.6);
+      tx = x1 + len * 1.05; ty = tp + s * len * 0.85;
+      c1x = x1 + len * 0.62; c1y = a + s * len * 0.15;
+      c2x = x1 + len * 0.22; c2y = b + s * len * 0.08;
       return ["L" + rr(x1) + " " + rr(a), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(x1) + " " + rr(b)];
     }
-    /* l: path goes high-y -> low-y */
-    a = tp - base * (s > 0 ? 0.45 : 0.55);
-    b = tp + base * (s > 0 ? 0.55 : 0.45);
-    tx = x0 - len; ty = tp + s * len * 0.72;
-    c1x = x0 - len * 0.58; c1y = b + s * len * 0.02;
-    c2x = x0 - len * 0.26; c2y = a + s * len * 0.18;
+    a = tp - base * (s > 0 ? 0.4 : 0.6);
+    b = tp + base * (s > 0 ? 0.6 : 0.4);
+    tx = x0 - len * 1.05; ty = tp + s * len * 0.85;
+    c1x = x0 - len * 0.62; c1y = b + s * len * 0.15;
+    c2x = x0 - len * 0.22; c2y = a + s * len * 0.08;
     return ["L" + rr(x0) + " " + rr(b), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(x0) + " " + rr(a)];
   }
   function shapePath(W, H, R, sw, dir, tp, lean, len) {
@@ -240,6 +278,19 @@
     d.push(arc(R, x0, y0 + R, x0 + R, y0));
     d.push("Z");
     return d.join("");
+  }
+  function dashPath(W, H, R, inset) {
+    var x0 = inset, y0 = inset, x1 = W - inset, y1 = H - inset;
+    var r = Math.max(0, Math.min(R - inset, (x1 - x0) / 2, (y1 - y0) / 2));
+    return "M" + (x0 + r) + " " + y0 +
+      " L" + (x1 - r) + " " + y0 +
+      " A" + r + " " + r + " 0 0 1 " + x1 + " " + (y0 + r) +
+      " L" + x1 + " " + (y1 - r) +
+      " A" + r + " " + r + " 0 0 1 " + (x1 - r) + " " + y1 +
+      " L" + (x0 + r) + " " + y1 +
+      " A" + r + " " + r + " 0 0 1 " + x0 + " " + (y1 - r) +
+      " L" + x0 + " " + (y0 + r) +
+      " A" + r + " " + r + " 0 0 1 " + (x0 + r) + " " + y0 + " Z";
   }
   function parseTp(b, dir, W, H) {
     var raw = (getComputedStyle(b).getPropertyValue("--tp") || "50%").trim();
@@ -276,31 +327,39 @@
         defs.appendChild(lg);
         svg.appendChild(defs);
         svg.appendChild(svgEl("path", { "class": "bs-path", fill: "url(#" + gid + ")", stroke: "#ff9ec4", "stroke-width": "3", "stroke-linejoin": "miter", "stroke-miterlimit": "8", "stroke-linecap": "butt" }));
+        svg.appendChild(svgEl("path", { "class": "bs-dash", fill: "none", stroke: "rgba(255,120,170,0.45)", "stroke-width": "2", "stroke-dasharray": "5 4", "stroke-linejoin": "round" }));
         b.insertBefore(svg, b.firstChild);
         b.classList.add("has-shape42");
         b.style.setProperty("background", "none", "important");
         b.style.setProperty("background-image", "none", "important");
         b.style.setProperty("border-color", "transparent", "important");
+      b.style.setProperty("outline", "none", "important");
         if (cs.position === "static") b.style.position = "relative";
       }
       b.classList.add("has-shape42");
       b.style.setProperty("background", "none", "important");
       b.style.setProperty("background-image", "none", "important");
       b.style.setProperty("border-color", "transparent", "important");
+      b.style.setProperty("outline", "none", "important");
       var path = svg.querySelector(".bs-path");
       var tp = parseTp(b, dir, W, H);
       var lean = parseFloat(b.getAttribute("data-lean"));
       if (!lean) lean = (dir === "r" || dir === "b") ? 1 : -1;
-      var len = Math.max(16, Math.min(28, H * 0.25));
+      var len = Math.max(18, Math.min(32, H * 0.28));
       if (path) path.setAttribute("d", shapePath(W, H, rad, 3, dir, tp, lean, len));
-      var pad = Math.max(32, Math.ceil(len + 8));
-      svg.setAttribute("viewBox", -pad + " " + -pad + " " + (W + pad * 2) + " " + (H + pad * 2));
-      svg.style.left = (-bw - pad) + "px";
-      svg.style.top = (-bw - pad) + "px";
-      svg.style.maxWidth = "none";
-      svg.style.maxHeight = "none";
-      svg.style.width = (W + pad * 2) + "px";
-      svg.style.height = (H + pad * 2) + "px";
+      var dash = svg.querySelector(".bs-dash");
+      if (dash) dash.setAttribute("d", dashPath(W, H, rad, 8));
+      var pad = Math.max(36, Math.ceil(len + 12));
+      var sw = W + pad * 2, sh = H + pad * 2;
+      svg.setAttribute("viewBox", -pad + " " + -pad + " " + sw + " " + sh);
+      svg.setAttribute("width", String(sw));
+      svg.setAttribute("height", String(sh));
+      svg.style.setProperty("left", (-bw - pad) + "px", "important");
+      svg.style.setProperty("top", (-bw - pad) + "px", "important");
+      svg.style.setProperty("max-width", "none", "important");
+      svg.style.setProperty("max-height", "none", "important");
+      svg.style.setProperty("width", sw + "px", "important");
+      svg.style.setProperty("height", sh + "px", "important");
       svg.style.display = "";
       svg.setAttribute("data-dir", dir);
     });

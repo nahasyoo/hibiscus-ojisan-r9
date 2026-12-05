@@ -205,9 +205,11 @@
     var len = (side === "r" || side === "l") ? br.height : br.width;
     var want = (side === "r" || side === "l") ? (Math.max(sr.top + 8, Math.min(sr.bottom - 8, my)) - br.top) : (Math.max(sr.left + 8, Math.min(sr.right - 8, mx)) - br.left);
     var tp = Math.max(14, Math.min(len - 14, want));
-    if (b.getAttribute("data-tail") !== side) b.setAttribute("data-tail", side);
-    b.style.setProperty("--tp", Math.round(tp) + "px");
-    b.style.setProperty("--to", Math.round((side === "r" || side === "l" ? pad[0] : pad[1]) + 9) + "px");
+    if (!b.classList.contains("has-shape42") && !b.querySelector(".bub-shape42")) {
+      if (b.getAttribute("data-tail") !== side) b.setAttribute("data-tail", side);
+      b.style.setProperty("--tp", Math.round(tp) + "px");
+      b.style.setProperty("--to", Math.round((side === "r" || side === "l" ? pad[0] : pad[1]) + 9) + "px");
+    }
   }
   /* 14) スマホ：吹き出しが場所（.stage）に入りきらないときだけ、文字を少し小さくする */
   function fitBubble() {

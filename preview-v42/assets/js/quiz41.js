@@ -78,7 +78,7 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     var my = o.top + o.height * 0.16, tp = Math.max(16, Math.min(b.height - 16, my - b.top));
     bub.style.setProperty("--tp", Math.round(tp) + "px"); bub.style.setProperty("--to", "12px");
     var side = o.right <= b.left + 2 ? "l" : (o.left >= b.right - 2 ? "r" : (o.top >= b.bottom - 2 ? "b" : "t"));
-    if (bub.getAttribute("data-tail") !== side) bub.setAttribute("data-tail", side);
+    if (!bub.classList.contains("has-shape42") && bub.getAttribute("data-tail") !== side) bub.setAttribute("data-tail", side);
     if (side === "t" || side === "b") bub.style.setProperty("--tp", Math.round(Math.max(16, Math.min(b.width - 16, o.left + o.width / 2 - b.left))) + "px");
   }
   function fit() {

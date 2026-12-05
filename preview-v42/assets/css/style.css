@@ -4527,6 +4527,7 @@ html body .has-shape42 {
   background-image: none !important;
   background-color: transparent !important;
   border: 3px solid transparent !important;
+  outline: none !important;
 }
 html body .bub-shape42 {
   position: absolute !important;
@@ -4539,8 +4540,10 @@ html body .bub-shape42 {
   max-width: none !important;
   max-height: none !important;
   flex: none !important;
-  width: auto !important;
-  height: auto !important;
+  /* width/height は JS が px で指定する。auto !important にすると縮小して本体が欠け、点線だけ残る */
+}
+html body .has-shape42 {
+  outline: none !important; /* 点線は白い本体の中に SVG で描く。CSSの outline だと後ろの板に見える */
 }
 html body .has-shape42 > *:not(.bub-shape42):not(.bub-tail42) {
   position: relative;
