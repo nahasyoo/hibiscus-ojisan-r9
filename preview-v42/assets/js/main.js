@@ -1,5 +1,23 @@
 (function () {
   "use strict";
+  /* 第42版 F：AudioContext を覚えておき、画面が隠れたら suspend する */
+  if (!window.__hpCtx) window.__hpCtx = [];
+  function hookAC(name) {
+    var Native = window[name];
+    if (!Native || Native.__hp42) return;
+    function Hooked() {
+      var c = new Native(arguments.length ? arguments[0] : undefined);
+      window.__hpCtx.push(c);
+      return c;
+    }
+    Hooked.prototype = Native.prototype;
+    try { Object.setPrototypeOf(Hooked, Native); } catch (e) {}
+    Hooked.__hp42 = true;
+    window[name] = Hooked;
+  }
+  hookAC("AudioContext");
+  hookAC("webkitAudioContext");
+
   document.documentElement.classList.add("js");
 
   var TARGET = Date.parse(window.HP_CONFIG && window.HP_CONFIG.target);
@@ -25,6 +43,8 @@
   var lite = isLitePlayback();
 
   var gestured = false;
+  var pageQuiet = false;
+  var quietMem = null;
   var soundWanted = localStorage.getItem(STORAGE_KEY) !== "off";
   var autoplayBlocked = false;
   var bgmStarted = false;
@@ -162,6 +182,7 @@
 
   var qzHold = false, qzSavedT = 0; /* 第41版 5)：クイズのページだけ別のBGM（qzsnd41.js）。開いているあいだはテーマ曲を止めておく */
   function startBgm() {
+    if (pageQuiet) return; /* 画面が隠れているあいだは始めない（LINEの中ブラウザを閉じたあと鳴り続けない） */
     if (qzHold) { if (soundWanted && window.__qzSnd) window.__qzSnd.bgmOn(); renderToggle(); return; }
     if (!bgm || !soundWanted || fullHoldingBgm) return;
     ensureSrc(bgm);
@@ -412,6 +433,10 @@
   function fillEpisodePage() {
     if (!isEpisode) return;
     var id = document.body.getAttribute("data-episode") || "";
+    if (!id) {
+      var pm = (location.pathname || "").match(/episodes\/(\d+)/);
+      if (pm) { id = pm[1]; document.body.setAttribute("data-episode", id); }
+    }
     var items = publishedEpisodes();
     var ep = null;
     var idx = -1;
@@ -1213,4 +1238,87 @@
     /* Try immediately. If the browser blocks it, we wait for a gesture. */
     startBgm();
   }
+
+  /* 第42版 F：LINEの中ブラウザを閉じても曲が鳴り続けないよう、
+     画面が隠れた・freeze・pagehide ではすべての音をすぐ止める。戻ったら消音設定を守って続きから再開。 */
+  function mediaList() {
+    var out = [], seen = [];
+    function add(m) {
+      if (!m || seen.indexOf(m) >= 0) return;
+      seen.push(m); out.push(m);
+    }
+    document.querySelectorAll("audio, video").forEach(add);
+    if (bgm) add(bgm);
+    if (window.__qzSnd && window.__qzSnd._els) window.__qzSnd._els().forEach(add);
+    return out;
+  }
+  function hardPauseAll() {
+    if (pageQuiet) return;
+    pageQuiet = true;
+    if (bgm && bgm._fadeRaf) { cancelAnimationFrame(bgm._fadeRaf); bgm._fadeRaf = 0; }
+    var mem = { media: [], ctx: [], qz: null };
+    mediaList().forEach(function (m) {
+      var rec = { el: m, playing: !m.paused && !m.ended, muted: !!m.muted, t: 0 };
+      try { rec.t = m.currentTime || 0; } catch (e) {}
+      mem.media.push(rec);
+      try { m.pause(); } catch (e) {}
+    });
+    if (window.__qzSnd && window.__qzSnd.hardPause) mem.qz = window.__qzSnd.hardPause();
+    (window.__hpCtx || []).forEach(function (c) {
+      if (c && c.state === "running") {
+        mem.ctx.push(c);
+        try { var p = c.suspend(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      }
+    });
+    quietMem = mem;
+  }
+  function hardResumeAll() {
+    if (!pageQuiet) return;
+    pageQuiet = false;
+    var mem = quietMem || { media: [], ctx: [], qz: null };
+    quietMem = null;
+    var wanted = soundWanted && localStorage.getItem(STORAGE_KEY) !== "off";
+    mem.media.forEach(function (s) {
+      if (!s.playing || !s.el) return;
+      if (s.el === bgm || (s.el.id === "bgm")) {
+        if (wanted && !qzHold) startBgm();
+        return;
+      }
+      if (!s.muted && !wanted) return;
+      var p = s.el.play();
+      if (p && p.catch) p.catch(function () {});
+    });
+    if (wanted && qzHold && window.__qzSnd && window.__qzSnd.hardResume) window.__qzSnd.hardResume(mem.qz);
+    if (wanted) {
+      mem.ctx.forEach(function (c) { try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} });
+    }
+  }
+  function onHide() { hardPauseAll(); }
+  function onShow() { if (!document.hidden && document.visibilityState !== "hidden") hardResumeAll(); }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || document.visibilityState === "hidden") onHide();
+    else onShow();
+  });
+  window.addEventListener("pagehide", onHide);
+  window.addEventListener("freeze", onHide);
+  window.addEventListener("pageshow", onShow);
+  window.addEventListener("resume", onShow);
+  window.__hpPageQuiet = {
+    pause: hardPauseAll,
+    resume: hardResumeAll,
+    isQuiet: function () { return pageQuiet; },
+    snapshot: function () {
+      return {
+        quiet: pageQuiet,
+        hidden: !!document.hidden,
+        vis: document.visibilityState,
+        wanted: soundWanted,
+        media: mediaList().map(function (m) {
+          return { id: m.id || m.src || "", tag: m.tagName, paused: !!m.paused, muted: !!m.muted };
+        }),
+        qzPaused: window.__qzSnd && window.__qzSnd.allPaused ? window.__qzSnd.allPaused() : true,
+        ctx: (window.__hpCtx || []).map(function (c) { return c.state; })
+      };
+    }
+  };
 })();

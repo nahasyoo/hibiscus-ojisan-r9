@@ -35,12 +35,50 @@
     try { a.currentTime = 0; } catch (e) {}
     a.volume = SFX_VOL; var p = a.play(); if (p && p.catch) p.catch(function () {});
   }
+  function hardPause() {
+    var st = { mode: mode, on: on, times: {} };
+    Object.keys(tracks).forEach(function (m) {
+      var b = tracks[m];
+      clearInterval(b._f);
+      st.times[m] = { t: b.currentTime || 0, playing: !b.paused && !b.ended };
+      try { b.pause(); } catch (e) {}
+    });
+    Object.keys(pool).forEach(function (name) {
+      (pool[name] || []).forEach(function (a) { try { a.pause(); } catch (e) {} });
+    });
+    return st;
+  }
+  function hardResume(st) {
+    if (!st || !st.on || !wanted()) return;
+    on = true;
+    if (st.mode && BGM[st.mode]) mode = st.mode;
+    var t = st.times && st.times[mode];
+    var a = track(mode);
+    if (t && t.playing) {
+      try { a.currentTime = t.t || 0; } catch (e) {}
+    }
+    playCur();
+  }
+  function allPaused() {
+    var bgmOk = Object.keys(tracks).every(function (m) { return tracks[m].paused || tracks[m].ended; });
+    var sfxOk = Object.keys(pool).every(function (name) { return (pool[name] || []).every(function (a) { return a.paused || a.ended; }); });
+    return bgmOk && sfxOk;
+  }
   window.__qzSnd = {
     bgmOn: function () { on = true; playCur(); },
     bgmOff: function () { on = false; stopAll(); },
     mode: function (m) { if (BGM[m] && m !== mode) { mode = m; playCur(); } return mode; },
     sfx: sfx,
     playing: function () { return Object.keys(tracks).some(function (m) { return !tracks[m].paused; }); },
+    hardPause: hardPause,
+    hardResume: hardResume,
+    allPaused: allPaused,
+    _els: function () {
+      var out = [];
+      Object.keys(tracks).forEach(function (m) { out.push(tracks[m]); });
+      Object.keys(pool).forEach(function (name) { (pool[name] || []).forEach(function (a) { out.push(a); }); });
+      return out;
+    },
     list: function () { return { bgm: BGM, sfx: SFX.map(function (n) { return SRC[n]; }) }; }
   };
   function isQuiz() { return document.body.getAttribute("data-pop") === "quiz" && document.body.classList.contains("pop-open"); }

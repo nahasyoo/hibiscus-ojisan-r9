@@ -23,7 +23,7 @@
      公開を始めた 2026年12月 から、日本時間の今月までを順に並べる（毎月1日0時に、album40.js に用意したその月のページが本の後ろに自動で足される）。
      月の境には「○月」の中扉。年をまたいでも 2026-12 → 2027-01 → … → 2027-11 と積み上がる。テスト用に window.__ALB_NOW（ミリ秒）で日付をずらせる */
   var START = { y: 2026, m: 12 }, END = { y: 2027, m: 11 };
-  function jstNow() { var d = new Date((window.__ALB_NOW || Date.now()) + 9 * 3600000); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 }; }
+  function jstNow() { var d = new Date((window.__ALB_NOW || Date.now()) + 9 * 3600000); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
   function months() {
     var n = jstNow(), out = [], y = START.y, m = START.m;
     if (n.y * 12 + n.m > END.y * 12 + END.m) n = END;
@@ -40,6 +40,7 @@
       return { t: it.t, src: it.src, alt: it.alt || "", cap: it.cap || "" };
     }).filter(function (x) { return x.src; }) };
   }
+  function displayMonth() { var a = months(); return a.length ? a[a.length - 1].m : START.m; }
   function seqKey() { var a = months(); return a.length + ":" + a[a.length - 1].y + "-" + a[a.length - 1].m; }
 
   /* ---------- 窓 ---------- */
@@ -67,7 +68,7 @@
     ["a", "b", "c", "d", "e"].forEach(function (k) { var sp = el("span", "dl-sp dl-sp-" + k, win); sp.setAttribute("aria-hidden", "true"); sp.textContent = "✦"; });
     var hb = el("span", "dl-hb", win); hb.setAttribute("aria-hidden", "true"); hb.innerHTML = '<img src="assets/img/emoji/emo_hibiscus.webp" alt="" width="34" height="34">';
     el("span", "dl-shine", win).setAttribute("aria-hidden", "true");
-    win.setAttribute("aria-label", "おじさんの絵日記を見たい方は、こちらを" + (pc ? "クリック" : "タップ") + "（" + m + "月の絵日記をひらきます）");
+    win.setAttribute("aria-label", "おじさんの絵日記を見たい方は、こちらを" + (pc ? "クリック" : "タップ") + "（" + displayMonth() + "月の絵日記をひらきます）");
     /* 置き場所：第3章の題のすぐ下（旧：おじさんと吹き出しがいた所）。花の数はその下 */
     var days = document.getElementById("garden-days"), row = days && days.closest(".g-row41");
     if (row && win.parentNode !== row) row.insertBefore(win, row.firstChild);
@@ -146,17 +147,28 @@
     var its = items(); pages = [];
     /* 表紙 */
     pages.push(function (pg) { pg.classList.add("is-cover"); pg.innerHTML = '<span class="ac-label"><span class="ac-t">ハイビスカスおじさんの<br><b>絵日記</b></span><span class="ac-m">' + (function () { var a = months(), l = a[a.length - 1]; return a.length > 1 ? "2026年12月〜" + l.y + "年" + l.m + "月" : "2026年12月"; })() + '</span></span><img class="ac-oji" src="' + COVER_OJI + '" alt="ハイビスカスを持って笑うおじさん" decoding="async">' + (word ? '<span class="ac-w"></span>' : ""); if (word) pg.querySelector(".ac-w").textContent = "「" + word + "」"; });
-    var seq = months(), total = 0, no = 0;
-    seq.forEach(function (ym) { total += monthItems(ym.m).items.length; });
+    var seq = months(), total = 0, no = 0, now0 = jstNow();
+    function itemVisible(ym, it, i) {
+      var day = (it.day || Math.min(28, 1 + i * 4 + (i ? 2 : 0)));
+      if (ym.y > now0.y || (ym.y === now0.y && ym.m > now0.m) || (ym.y === now0.y && ym.m === now0.m && day > now0.d)) return false;
+      return true;
+    }
+    seq.forEach(function (ym) { monthItems(ym.m).items.forEach(function (it, i) { if (itemVisible(ym, it, i)) total++; }); });
     seq.forEach(function (ym) {
       var mi = monthItems(ym.m);
       /* 月の境：「○月」の中扉 */
       pages.push(function (pg) { pg.classList.add("is-month"); pg.setAttribute("data-ym", ym.y + "-" + ym.m); pg.innerHTML = '<span class="am-y">' + ym.y + '年</span><span class="am-m"><b>' + ym.m + '</b>月</span><span class="am-w"></span><img class="am-f" src="assets/img/emoji/emo_hibiscus.webp" alt="" width="64" height="64">'; pg.querySelector(".am-w").textContent = mi.word ? "「" + mi.word + "」" : ""; });
-      mi.items.forEach(function (it, i) { no++; var myNo = no; pages.push(function (pg) {
+      var now = jstNow();
+      mi.items.forEach(function (it, i) {
+      var day = (it.day || Math.min(28, 1 + i * 4 + (i ? 2 : 0)));
+      /* 今月より先の日付の頁は出さない（今日が5日なら7日の頁はまだ） */
+      if (ym.y > now.y || (ym.y === now.y && ym.m > now.m) || (ym.y === now.y && ym.m === now.m && day > now.d)) return;
+      no++; var myNo = no; pages.push(function (pg) {
       var yy = ym.y, mm = ym.m;
       pg.classList.add("is-diary");
-      var day = Math.min(28, 1 + i * 4 + (i ? 2 : 0)), wd = WD[new Date(yy, mm - 1, day).getDay()];
-      var hd = el("p", "ap-date", pg); hd.innerHTML = '<b>' + mm + '月' + day + '日</b>（' + wd + '）<span class="ap-wx">てんき：はれ ☀</span>';
+      var day = (it.day || Math.min(28, 1 + i * 4 + (i ? 2 : 0)));
+      var wd = WD[new Date(yy, mm - 1, day).getDay()];
+      var hd = el("p", "ap-date", pg); hd.innerHTML = '<b>' + mm + '月' + day + '日</b>（' + wd + '）' + (it.wx ? '<span class="ap-wx">てんき：' + it.wx + '</span>' : '');
       var f = el("figure", "ap-fig", pg); media(it, f);
       el("p", "ap-text", pg, it.cap || "きょうも、いい日だったさー");
       el("span", "ap-no", pg, myNo + " / " + total); }); });
@@ -236,7 +248,9 @@
       book.animate([{ transform: "translate(" + bx + "px," + by + "px) scale(.25) rotate(-8deg)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,1.2,.4,1)" });
       /* 初めて開いたときだけ：表紙の角が少しめくれて戻る合図 */
       var seen = false; try { seen = localStorage.getItem("hp-diary-peek") === "1"; localStorage.setItem("hp-diary-peek", "1"); } catch (e) {}
-      if (!seen) openT = setTimeout(function () { if (!view.hidden && at === 0 && !busy) { var lf = leafAt(0); flip(lf, 0, -32, 520, function () { flip(lf, -32, 0, 480, function () { render(); }); }); } }, 900);
+      if (!seen) openT = setTimeout(function () { if (!view.hidden && at === 0 && !busy) { var lf = leafAt(0); if (!lf) return; /* 合図のめくりは busy にしない（開いてすぐクリックできるように） */
+      var a0 = 0; function soft(from, to, ms, done) { var t0 = performance.now(); function step(t) { var k = Math.min(1, (t - t0) / ms); lf.style.setProperty("--a", (from + (to - from) * k) + "deg"); if (k < 1) requestAnimationFrame(step); else done && done(); } requestAnimationFrame(step); }
+      soft(0, -32, 520, function () { soft(-32, 0, 480, function () { render(); }); }); } }, 400);
     }
     setTimeout(function () { try { view.querySelector(".av-close").focus({ preventScroll: true }); } catch (e) {} }, 40);
   }

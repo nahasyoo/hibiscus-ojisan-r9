@@ -23,7 +23,10 @@
     var h = lr.height - 6, W = lr.width;
     var r = document.createElement("span"); r.className = "lane-runner";
     var im = document.createElement("img"); im.src = (window.__fx37 && window.__fx37.runSrc) || RUN; im.alt = ""; im.style.height = h + "px"; r.appendChild(im);
-    var s = document.createElement("span"); s.className = "lane-say"; s.textContent = pick(LINES); r.appendChild(s);
+    var s = document.createElement("span"); s.className = "lane-say"; s.textContent = pick(LINES); s.setAttribute("data-tail", "b"); r.appendChild(s);
+    /* 絵文字が台詞の「沖」などに重ならないよう、通り道の吹き出しより後ろへ */
+    [].slice.call((lane && lane.querySelectorAll(".fx-emo, .fx-bud")) || []).forEach(function (em) { em.style.zIndex = "0"; });
+    s.style.zIndex = "2"; r.style.zIndex = "3";
     var fs = Math.max(10, Math.min(15, Math.floor(h * 0.36))); s.style.fontSize = fs + "px"; if (h < 50) { s.style.padding = "3px 9px"; }
     lane.appendChild(r);
     var w = h * 313 / 440 + 150;
@@ -90,6 +93,29 @@
     var M = mob(), W = innerWidth, H = innerHeight, s = M ? 78 : 112;
     var side = opt.side || (Math.random() < 0.5 ? "l" : "r");
     var y = opt.y != null ? opt.y : Math.round(H * (0.25 + Math.random() * 0.45));
+    function peekHits(yy, sd) {
+      var pw = s, ph = Math.round(s * 185 / 220), left = sd === "l" ? 0 : W - pw * 0.62;
+      var right = sd === "l" ? pw * 0.62 : W, top = yy, bottom = yy + ph + 36;
+      var mains = document.querySelectorAll(".card, .meta-venue, .mv-btn, .mv-big, .countdown, .count-grid, .event-name, .catchphrase, .hero-toc, .sound-toggle, .alb-link42, .hotel, a.mv-btn, .btn-hotel");
+      for (var i = 0; i < mains.length; i++) {
+        var r = mains[i].getBoundingClientRect(); if (r.width < 2) continue;
+        if (left < r.right && right > r.left && top < r.bottom && bottom > r.top) return true;
+      }
+      return false;
+    }
+    if (opt.y == null) {
+      var tries = 0, ok = false;
+      while (tries < 10) {
+        y = Math.round(H * (0.18 + Math.random() * 0.55));
+        if (!peekHits(y, side)) { ok = true; break; }
+        tries++;
+      }
+      if (!ok) {
+        side = side === "l" ? "r" : "l";
+        for (tries = 0; tries < 8; tries++) { y = Math.round(H * (0.18 + Math.random() * 0.55)); if (!peekHits(y, side)) { ok = true; break; } }
+      }
+      if (!ok) return null; /* 重ならず置ける場所がなければ、今回は出さない */
+    }
     var box = document.createElement("div"); box.className = "face-peek fp-" + side; box.setAttribute("aria-hidden", "true");
     box.style.top = y + "px"; box.style.width = s + "px"; box.style.height = Math.round(s * 185 / 220) + "px";
     var im = document.createElement("img"); im.src = FACE; im.alt = ""; box.appendChild(im);

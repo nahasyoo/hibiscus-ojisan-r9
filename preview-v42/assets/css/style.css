@@ -4430,3 +4430,11 @@ html body .ep-bubble::after {
 }
 html body .alb-link42 .dl-cov { overflow: visible !important; padding: 4px 2px 7px 10px !important; justify-content: flex-end !important; }
 html body .alb-link42 .dl-cov i { font-size: 12px !important; margin: 0 0 0 4px !important; white-space: nowrap; }
+
+/* v42 d2: 走るおじさんの吹き出しは下向きのしっぽ、絵文字より前 */
+html body .run-lane .lane-say,
+html body .lane-say { z-index: 3; }
+html body .run-lane .fx-emo,
+html body .run-lane .fx-bud { z-index: 0; }
+html body .lane-say[data-tail="b"]::after,
+html body .lane-say[data-tail="b"]::before { top: auto; bottom: -9px; left: 28px; right: auto; transform: none; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid #ffeef5; border-bottom: 0; }

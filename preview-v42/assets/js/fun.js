@@ -368,15 +368,7 @@
   /* 公開済みのほかの回（第2回以降が増えたら、ここに並ぶ） */
   var wait = document.getElementById("wait-list");
   if (wait) {
-    published.slice(1).forEach(function (ep) {
-      var li = el("li", "wait-card is-live");
-      var a = el("a", "wait-link");
-      a.href = ep.href;
-      a.appendChild(el("span", "wait-num", ep.label || ""));
-      a.appendChild(el("span", "wait-title", ep.title || ""));
-      li.appendChild(a);
-      wait.appendChild(li);
-    });
+    /* 第42版：届いた回はすべてお届け一覧（#dl-grid）に出す。wait-list には「次は何が届くかな？」だけ（公開済みの第1回を重ねて出さない） */
     /* 第41版 9:55 やすさん「次届けるものは事前には知らせない」：まだの回は中身を出さず、ひとことだけ */
     var tease = el("li", "wait-card is-tease"); tease.appendChild(el("p", "wait-tease", "次は何が届くかな？ お楽しみに")); wait.appendChild(tease);
     if (false && data.upcomingNote) {
