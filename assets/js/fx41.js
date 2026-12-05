@@ -165,3 +165,24 @@
   setInterval(infoBub, 150);
   window.addEventListener("oji:popopen", function () { [50, 300, 900].forEach(function (ms) { setTimeout(infoBub, ms); }); });
 })();
+
+/* 第41版：画面に固定されたおじさん（.oj-stand）の上から指で上下になぞっても、うしろのページがスクロールするようにする */
+(function () {
+  var sc = null, y0 = 0, t0 = 0;
+  function host(el) {
+    var s = el.closest && el.closest(".oj-stand"); if (!s) return null;
+    var p = s.parentElement;
+    while (p && p !== document.body) { var o = getComputedStyle(p).overflowY; if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 2) return p; p = p.parentElement; }
+    return null;
+  }
+  document.addEventListener("touchstart", function (e) {
+    sc = e.touches.length === 1 ? host(e.target) : null;
+    if (sc) { y0 = e.touches[0].clientY; t0 = sc.scrollTop; }
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (!sc || e.touches.length !== 1) return;
+    sc.scrollTop = t0 + (y0 - e.touches[0].clientY);
+  }, { passive: true });
+  document.addEventListener("touchend", function () { sc = null; }, { passive: true });
+  document.addEventListener("touchcancel", function () { sc = null; }, { passive: true });
+})();
