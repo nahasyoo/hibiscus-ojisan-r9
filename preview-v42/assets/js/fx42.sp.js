@@ -152,6 +152,9 @@
       var lr = (b.closest && b.closest(".lane-runner")) || b.parentNode;
       return lr && lr.querySelector("img");
     }
+    if (b.closest && b.closest(".fx-budpop")) {
+      var bp = b.closest(".fx-budpop"); return bp && bp.querySelector("img");
+    }
     if (b.classList.contains("peek-say") || (b.closest && b.closest(".face-peek"))) {
       var pk = (b.closest && b.closest(".face-peek")) || b.parentNode;
       return pk && pk.querySelector("img");
@@ -172,11 +175,31 @@
   }
   function aimOne(b) {
     /* 走る吹き出し：画面の動き（transform・上下のはずみ）に左右されない“枠の中の位置”だけで向きと口元を決める＝おじさんと一体で、しっぽもブレない */
-    if (b.classList.contains("lane-say")) {
-      var lim = b.parentNode && b.parentNode.querySelector && b.parentNode.querySelector("img");
+    if (b.classList.contains("lane-say") || b.classList.contains("peek-say") || (b.classList.contains("fx-say") && b.closest && b.closest(".fx-budpop"))) {
+      var isLane = b.classList.contains("lane-say"), isPeek = b.classList.contains("peek-say");
+      var host = isLane ? b.closest(".lane-runner") : (isPeek ? b.closest(".face-peek") : b.closest(".fx-budpop"));
+      var lim = host && host.querySelector("img");
       if (lim && b.offsetParent && lim.offsetParent === b.offsetParent) {
-        b.setAttribute("data-tail", "r"); b.setAttribute("data-lean", "1"); b.style.setProperty("--tp", "72%");
-        b._aim42 = { x: lim.offsetLeft + lim.offsetWidth * 0.5 - b.offsetLeft, y: lim.offsetTop + lim.offsetHeight * 0.32 - b.offsetTop };
+        /* 動く・回る・画面の外から出てくるおじさんの吹き出し：画面の座標ではなく、同じ枠の中の位置（レイアウト）だけで向きと口元を決める。
+           枠ごと動くので、出てくる途中・止まった所・戻る途中のどこでも、しっぽの先はおじさんの顔の中心へ向く */
+        var trn = (b.style.translate || "").match(/-?[\d.]+/g) || [];
+        var tx0 = parseFloat(trn[0]) || 0, ty0 = parseFloat(trn[1]) || 0;
+        var mx = lim.offsetLeft + lim.offsetWidth * 0.5, my = lim.offsetTop + lim.offsetHeight * (isLane ? 0.32 : 0.45);
+        var bl = b.offsetLeft + tx0, bt = b.offsetTop + ty0, bw = b.offsetWidth, bh = b.offsetHeight;
+        var ldir;
+        if (isLane) ldir = "r";
+        else if (my < bt - 8) ldir = "t";
+        else if (mx >= bl + bw - 8 && my < bt + bh - 4) ldir = "r";
+        else if (mx <= bl + 8 && my < bt + bh - 4) ldir = "l";
+        else ldir = "b";
+        var llean = (ldir === "l" || ldir === "r") ? (my >= bt + bh / 2 ? 1 : -1) : (mx >= bl + bw / 2 ? 1 : -1);
+        var ltp;
+        if (isLane) ltp = 72;
+        else if (ldir === "b" || ldir === "t") ltp = llean > 0 ? 80 : 20;
+        else ltp = Math.max(58, Math.min(84, ((my - bt) / Math.max(1, bh)) * 100));
+        b.setAttribute("data-tail", ldir); b.setAttribute("data-lean", String(llean));
+        b.style.setProperty("--tp", Math.max(16, Math.min(84, ltp)) + "%");
+        b._aim42 = { x: mx - bl, y: my - bt };
         return;
       }
     }
@@ -337,7 +360,7 @@
       var r = b.getBoundingClientRect(), cs = getComputedStyle(b);
       var oldTail = b.querySelector(".bub-tail42");
       if (oldTail && oldTail.parentNode) oldTail.parentNode.removeChild(oldTail);
-      if (r.width < 4 || r.height < 4 || cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) {
+      if (b.offsetWidth < 4 || b.offsetHeight < 4 || cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) {
         var hide = b.querySelector(".bub-shape42");
         if (hide) hide.style.display = "none";
         return;
@@ -415,6 +438,14 @@
     });
   }
   setInterval(paintTails, 200);
+  /* 第42版：走る／のぞく／つぼみから出るおじさんの吹き出しは、できた瞬間にしっぽまで描く（200ms待つと、最初の0.5秒しっぽが無い） */
+  try {
+    new MutationObserver(function (ms) {
+      var hit = false;
+      ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (nd) { if (nd.nodeType === 1 && ((nd.matches && nd.matches(".face-peek, .lane-runner, .fx-budpop")) || (nd.querySelector && nd.querySelector(".peek-say, .lane-say, .fx-budpop")))) hit = true; }); });
+      if (hit) { paintTails(); requestAnimationFrame(function () { paintTails(); requestAnimationFrame(paintTails); }); }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (e0) {}
   document.addEventListener("oji:say", function () { [20, 80, 200].forEach(function (ms) { setTimeout(paintTails, ms); }); });
   document.addEventListener("DOMContentLoaded", paintTails);
   paintTails();

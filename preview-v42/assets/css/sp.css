@@ -3546,7 +3546,7 @@ html body .brand .brand-name { overflow-wrap: anywhere; }
 }
 @media (min-width: 900px) {
   /* 係長① PC：第1画面のつぼみは吹き出しにかかるので出さない */
-  html body .hero .fx-bud { display: none !important; }
+  /* 第42版：PCでもつぼみを出す（置き場所は吹き出し・ボタンをよける findSpots）。ホバーで開く・自動で開く */
 }
 /* 第40版 21)：日時2行の「日」を縦にそろえる（かたまりは中央のまま、中は左揃え） */
 html body .dpair { display: inline-flex !important; flex-direction: column !important; align-items: flex-start !important; text-align: left !important; vertical-align: top; }
@@ -4158,6 +4158,41 @@ html body .alb-view .am-f { width: 64px; height: 64px; animation: qd-medal 3.2s 
 html body .alb-view .av-prog { display: block; width: 120px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); position: relative; overflow: hidden; }
 html body .alb-view .av-prog::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 100%); background: #ffd54f; border-radius: 3px; }
 
+/* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
+html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
+html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (max-width: 899px) {
+  /* ポップアップ＝全画面のシート（上に「つまみ」、下は端末の安全域を空ける） */
+  html.sp .pop-pane, html.sp #story.is-pop { top: 0 !important; bottom: 0 !important; left: 0 !important; right: 0 !important; border-radius: 0 !important;
+    padding-bottom: calc(var(--pop-nav-h) + 10px + env(safe-area-inset-bottom, 0px)) !important; }
+  html.sp .pop-pane::before, html.sp #story.is-pop::before { content: ""; position: sticky; top: 6px; display: block; width: 46px; height: 5px; margin: 6px auto -11px; border-radius: 3px; background: rgba(255,255,255,.6); z-index: 30; }
+  html.sp .pop-nav { left: 0 !important; right: 0 !important; bottom: 0 !important; height: calc(var(--pop-nav-h) + env(safe-area-inset-bottom, 0px)); padding: 5px 10px calc(5px + env(safe-area-inset-bottom, 0px)); }
+  html.sp .pop-close { top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; width: 52px; height: 52px; }
+  html.sp .pop-nav button { min-height: 46px; min-width: 64px; font-size: 15px; }
+  /* 押せる所はすべて 44px 以上 */
+  html.sp .mv-link, html.sp .gv-link { display: inline-flex; align-items: center; min-height: 44px; }
+  html.sp .sound-toggle, html.sp .sound-dock, html.sp .back-top, html.sp .er-sound { min-height: 48px; min-width: 48px; }
+  html.sp .hero-toc a, html.sp .hero-toc button { min-height: 48px; }
+  html.sp .fx-bud { width: 44px; height: 44px; }
+  html.sp .card { min-height: 48px !important; }
+  html.sp .bubble { min-height: 44px; }
+  html.sp .dl-grid a, html.sp .dl-grid button { min-height: 48px; }
+  html.sp .site-footer a, html.sp .site-footer button { min-height: 44px; display: inline-flex; align-items: center; }
+  /* 横にはみ出さない */
+  html.sp .hero, html.sp .hero-grid, html.sp .chapter, html.sp .pop-pane, html.sp main { max-width: 100vw; overflow-x: clip; }
+  html.sp .fx-album-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.sp .fx-al img, html.sp .fx-al video { height: 96px; }
+  /* 文字は少し大きく（スマホで読みやすく） */
+  html.sp .ch-lead, html.sp .g-what, html.sp .wait-list li { font-size: 17px; line-height: 1.7; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  /* ホバーの代わり：押した瞬間に弾む */
+  html.sp .card:active { transform: scale(.95); }
+  html.sp .fx-bud:active { transform: scale(.9); }
+}
+/* 第37版 スマホ版：左上の作り手表示も押せる高さ44px以上（見た目の位置は変えない） */
+html.sp .brand { padding-top: 9px !important; padding-bottom: 9px !important; margin-top: -9px !important; margin-bottom: -9px !important; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
+@media (max-width: 599px) and (max-height: 699px) { html.sp .countdown { margin-top: 12px !important; } }
 /* ===== 第42版 件A：絵日記へのリンク（日記帳の表紙・金の縁・流れる光・きらめき・ハイビスカス）===== */
 html body #garden .g-row41 { min-height: 0; justify-content: stretch; gap: 8px; }
 /* 第41版どおり花ページのおじさんは出す（件Aの「コメント0」は吹き出しだけ消す） */
@@ -4323,7 +4358,7 @@ html body.page-top #sound-toggle#sound-toggle { position: fixed !important; top:
 html body.page-top #sound-toggle#sound-toggle .st-cap { display: none !important; }
 html body.page-top #sound-toggle#sound-toggle .st-ico { width: 28px !important; height: 28px !important; min-width: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, .78) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); margin: 0 !important; padding: 0 !important; }
 html body.page-top #sound-toggle#sound-toggle svg { width: 17px !important; height: 17px !important; }
-html body.pop-open #sound-toggle#sound-toggle { visibility: hidden !important; pointer-events: none !important; }
+/* 第42版：ポップアップ中も音ボタンは第41版どおり見える（9d4c7d2 で隠していたのを戻す） */
 html body .hide42 { visibility: hidden !important; }
 
 /* ===== 第42版 続き：表紙をクレヨン調に。中には絵日記の実際の写真。きらめきは文字・リンクに重ねない ===== */
@@ -4356,7 +4391,7 @@ html body .bubble, html body .oj-bub, html body .qz-bub, html body .ep-bubble { 
 html body.page-top #sound-toggle#sound-toggle { z-index: 40 !important; }
 html body .hero-toc .toc-smile, html body .hero-toc .toc-smile * { pointer-events: none !important; }
 html body .hide42 { visibility: hidden !important; pointer-events: none !important; }
-html body .fx37-sky, html body .fx37-layer, html body .fx-spark, html body .fx-pet, html body .fx-gold, html body .fx-conf, html body .fx-emo, html body .fx-bud { pointer-events: none !important; }
+html body .fx37-sky, html body .fx37-layer, html body .fx-spark, html body .fx-pet, html body .fx-gold, html body .fx-conf, html body .fx-emo { pointer-events: none !important; }  /* つぼみ(.fx-bud)は押せる＝第41版どおり。f82dcf6で誤って none にしていた */
 
 /* 表紙は閉じすぎず、クレヨンの表紙と中の写真が両方見える */
 html body .alb-link42 .dl-cov {
@@ -4400,8 +4435,7 @@ html body .alb-link42 .dl-cov i { font-size: 12px !important; margin: 0 0 0 4px 
 /* v42 d2: 走るおじさんの吹き出しは下向きのしっぽ、絵文字より前 */
 html body .lane-say,
 html body .lane-say { z-index: 3; }
-html body .run-lane .fx-emo,
-html body .run-lane .fx-bud { z-index: 0; }
+html body .run-lane .fx-emo { z-index: 0; }
 html body .lane-say[data-tail="b"]::after,
 html body .lane-say[data-tail="b"]::before { top: auto; bottom: -9px; left: 28px; right: auto; transform: none; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid #ffeef5; border-bottom: 0; }
 

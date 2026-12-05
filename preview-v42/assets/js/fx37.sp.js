@@ -202,9 +202,9 @@
     if (!ok) return false;
     var e = document.elementFromPoint(x, y); return !!e && !(e.closest && e.closest("a, button, .bubble"));
   }
-  function findSpots(host, n, s, taken) {
+  function findSpots(host, n, s, taken, minY) {
     var r = host.getBoundingClientRect(), out = [], tries = 0;
-    var top = Math.max(r.top, 0), bot = Math.min(r.bottom, innerHeight);
+    var top = Math.max(r.top, 0, minY || 0), bot = Math.min(r.bottom, innerHeight);
     while (out.length < n && tries < 900) {
       tries++;
       var x = rnd(r.left + s, r.right - s), y = rnd(top + s, bot - s);
@@ -252,7 +252,7 @@
     buds = keepB; placed = [];
     var hr = hero.getBoundingClientRect();
     avoidCache = null; avoidCache = avoidRects();
-    var bspots = keepB.length < nB ? findSpots(hero, nB - keepB.length, bs, taken) : [];
+    var bspots = keepB.length < nB ? findSpots(hero, nB - keepB.length, bs, taken, SP ? 0 : 210) : [];
     /* 狭い画面で見つからないときは、上から順に細かく探して1つは置く */
     if (!bspots.length && !keepB.length) {
       var top = Math.max(hr.top, 0) + bs / 2, bot = Math.min(hr.bottom, innerHeight) - bs / 2;

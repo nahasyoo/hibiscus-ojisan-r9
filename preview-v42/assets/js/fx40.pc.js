@@ -32,7 +32,7 @@
     /* 吹き出しは走るおじさんの左に置き、右端の音ボタンへ先に重ならない */
     r.appendChild(s); r.appendChild(im);
     /* 絵文字が台詞の「沖」などに重ならないよう、通り道の吹き出しより後ろへ */
-    [].slice.call((lane && lane.querySelectorAll(".fx-emo, .fx-bud")) || []).forEach(function (em) { em.style.zIndex = "0"; });
+    [].slice.call((lane && lane.querySelectorAll(".fx-emo")) || []).forEach(function (em) { em.style.zIndex = "0"; });
     s.style.zIndex = "2"; r.style.zIndex = "3";
     var fs = Math.max(10, Math.min(15, Math.floor(h * 0.36))); s.style.fontSize = fs + "px"; if (h < 50) { s.style.padding = "3px 9px"; }
     /* 第42版（やすさん14:13）：走るおじさんと吹き出しは音ボタン・LINEボタンより最前面。手前で切って隠さない（通過中の重なりは許す）。
@@ -164,6 +164,15 @@
     var ptx = document.createElement("span"); ptx.className = "bs-txt"; ptx.textContent = peekText; say.appendChild(ptx);
     box.appendChild(say);
     document.body.appendChild(box);
+    /* 第42版：顔が画面の外にいる間（出てくる途中・戻る途中）は吹き出しを出さない。顔が半分近く見えてから出し、見えなくなる前に引っ込める＝しっぽは必ず見えている顔を向く */
+    (function sayTick() {
+      if (!box.isConnected) return;
+      var ir = im.getBoundingClientRect(), vw = Math.max(0, Math.min(ir.right, innerWidth) - Math.max(ir.left, 0)), vh = Math.max(0, Math.min(ir.bottom, innerHeight) - Math.max(ir.top, 0));
+      var frac = (ir.width * ir.height) ? (vw * vh) / (ir.width * ir.height) : 0;
+      var want = frac >= 0.5 ? "" : "0.001";
+      if (say.style.opacity !== want) say.style.opacity = want;
+      requestAnimationFrame(sayTick);
+    })();
     var out = side === "l" ? -s - 10 : W + 10, inn = side === "l" ? -s * 0.38 : W - s * 0.62;
     var tilt = side === "l" ? 16 : -16;
     var peekDur = Math.max(opt.dur || 0, readMs(peekText));
