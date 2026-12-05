@@ -3972,6 +3972,15 @@ html body .qz-oji.is-dance    { animation: qz-a-dance .8s ease-in-out infinite; 
 @keyframes qz-a-sink   { 0%, 100% { translate: 0 0; } 50% { translate: 0 4px; } }
 @keyframes qz-a-dance  { 0%, 100% { rotate: -3deg; translate: -2px 0; } 50% { rotate: 3deg; translate: 2px -4px; } }
 html body .qz-genre { display: none !important; }
+/* 公開ページで（字の幅のちがいで）つぼみ5つ目が×に触れた → ×の分の空きを広げ、題は縮める */
+html body .qz-top { padding-right: 60px !important; flex-wrap: nowrap; }
+html body .qz-title { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: clamp(14px, 4.4vw, 26px); }
+html body .qz-prog { flex: none; }
+@media (max-width: 379px) { html body .qz-top { flex-wrap: wrap; } }
+@media (max-width: 430px) {
+  html body .qz-title { font-size: clamp(14px, 4vw, 17px); overflow: visible; }
+  html body .qz-bud { width: 22px; height: 22px; }
+}
 
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
