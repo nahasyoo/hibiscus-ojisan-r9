@@ -4224,9 +4224,9 @@ html body .alb-link42 .dl-l2 { font-size: 18px; }
 html body .alb-link42 .dl-l3 { font-size: 20px; color: #fff6c8; }
 html body .alb-link42 .dl-l3 b { color: #ffe14d; font-size: 24px; letter-spacing: .02em; text-shadow: 0 2px 0 #8a0a3e, 0 0 10px rgba(255,220,80,.9); }
 html body .alb-link42 .dl-sp { position: absolute; color: #fff7c2; font-size: 16px; line-height: 1; text-shadow: 0 0 6px #ffd23f, 0 0 12px #fff; pointer-events: none; animation: dl42tw 1.8s ease-in-out infinite; }
-html body .alb-link42 .dl-sp-a { top: -9px; left: 24%; }
+html body .alb-link42 .dl-sp-a { top: -9px; left: 7%; }
 html body .alb-link42 .dl-sp-b { top: -8px; right: 22%; font-size: 13px; animation-delay: .5s; }
-html body .alb-link42 .dl-sp-c { bottom: -9px; left: 12%; font-size: 14px; animation-delay: 1s; }
+html body .alb-link42 .dl-sp-c { bottom: -9px; left: 42%; font-size: 14px; animation-delay: 1s; }
 html body .alb-link42 .dl-sp-d { bottom: -9px; right: 30%; animation-delay: .3s; }
 html body .alb-link42 .dl-sp-e { top: 42%; right: -9px; font-size: 14px; animation-delay: .8s; }
 html body .alb-link42 .dl-hb { position: absolute; top: -17px; right: -8px; width: 34px; height: 34px; pointer-events: none; animation: dl42sway 3s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
