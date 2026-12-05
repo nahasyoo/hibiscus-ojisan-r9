@@ -164,13 +164,13 @@
     var ptx = document.createElement("span"); ptx.className = "bs-txt"; ptx.textContent = peekText; say.appendChild(ptx);
     box.appendChild(say);
     document.body.appendChild(box);
-    /* 第42版：顔が画面の外にいる間（出てくる途中・戻る途中）は吹き出しを出さない。顔が半分近く見えてから出し、見えなくなる前に引っ込める＝しっぽは必ず見えている顔を向く */
+    /* 第42版：吹き出しは第41版どおり出し続ける（回数・時間は減らさない）。しっぽの先だけ、画面に見えている顔の部分へ向ける。
+       見えている幅の割合(_vx)を毎コマ測り、変わったらしっぽを描き直す */
     (function sayTick() {
       if (!box.isConnected) return;
-      var ir = im.getBoundingClientRect(), vw = Math.max(0, Math.min(ir.right, innerWidth) - Math.max(ir.left, 0)), vh = Math.max(0, Math.min(ir.bottom, innerHeight) - Math.max(ir.top, 0));
-      var frac = (ir.width * ir.height) ? (vw * vh) / (ir.width * ir.height) : 0;
-      var want = frac >= 0.5 ? "" : "0.001";
-      if (say.style.opacity !== want) say.style.opacity = want;
+      var ir = im.getBoundingClientRect(), vw = Math.max(0, Math.min(ir.right, innerWidth) - Math.max(ir.left, 0));
+      var vx = ir.width ? Math.max(0.08, Math.min(1, vw / ir.width)) : 1;
+      if (say._vx == null || Math.abs(vx - say._vx) > 0.04) { say._vx = vx; if (window.__fx42 && window.__fx42.paint) window.__fx42.paint(); }
       requestAnimationFrame(sayTick);
     })();
     var out = side === "l" ? -s - 10 : W + 10, inn = side === "l" ? -s * 0.38 : W - s * 0.62;

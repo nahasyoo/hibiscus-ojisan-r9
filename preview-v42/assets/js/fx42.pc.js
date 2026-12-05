@@ -185,6 +185,11 @@
         var trn = (b.style.translate || "").match(/-?[\d.]+/g) || [];
         var tx0 = parseFloat(trn[0]) || 0, ty0 = parseFloat(trn[1]) || 0;
         var mx = lim.offsetLeft + lim.offsetWidth * 0.5, my = lim.offsetTop + lim.offsetHeight * (isLane ? 0.32 : 0.45);
+        if (isPeek && b._vx != null && b._vx < 0.98) {
+          /* 画面の外から出てくる顔：見えている部分の真ん中へ（左から出る顔は右側が、右から出る顔は左側が見えている） */
+          var fpl = host.classList.contains("fp-l");
+          mx = lim.offsetLeft + lim.offsetWidth * (fpl ? 1 - b._vx / 2 : b._vx / 2);
+        }
         var bl = b.offsetLeft + tx0, bt = b.offsetTop + ty0, bw = b.offsetWidth, bh = b.offsetHeight;
         var ldir;
         if (isLane) ldir = "r";
@@ -438,6 +443,7 @@
     });
   }
   setInterval(paintTails, 200);
+  window.__fx42 = window.__fx42 || {}; window.__fx42.paint = paintTails;
   /* 第42版：走る／のぞく／つぼみから出るおじさんの吹き出しは、できた瞬間にしっぽまで描く（200ms待つと、最初の0.5秒しっぽが無い） */
   try {
     new MutationObserver(function (ms) {
