@@ -167,6 +167,10 @@
     }
     var dir = Math.abs(sp.dx) > Math.abs(sp.dy) ? (sp.dx > 0 ? "r" : "l") : (sp.dy > 0 ? "b" : "t");
     b.setAttribute("data-tail", dir);
+    var lean = (dir === "l" || dir === "r")
+      ? (sp.m.y >= (br.top + br.bottom) / 2 ? 1 : -1)
+      : (sp.m.x >= (br.left + br.right) / 2 ? 1 : -1);
+    b.setAttribute("data-lean", String(lean));
     var tp;
     if (dir === "l" || dir === "r") tp = ((sp.m.y - br.top) / Math.max(1, br.height)) * 100;
     else tp = ((sp.m.x - br.left) / Math.max(1, br.width)) * 100;
@@ -175,42 +179,63 @@
   function arc(r, sx, sy, ex, ey) {
     return "A" + r + " " + r + " 0 0 1 " + ex + " " + ey;
   }
-  function shapePath(W, H, R, sw, dir, tp, tailW, tailH) {
+  function rr(n) { return Math.round(n * 10) / 10; }
+  /* よくある漫画風のしっぽ：付け根は細め、外側へ少しカーブして先がとがる。lean で左右（上下）を反転 */
+  function tailSeg(dir, tp, x0, y0, x1, y1, lean, len) {
+    var base = Math.max(7, Math.min(11, len * 0.42));
+    var s = lean >= 0 ? 1 : -1;
+    var a, b, tx, ty, c1x, c1y, c2x, c2y;
+    if (dir === "b") {
+      a = tp - base * (s > 0 ? 0.55 : 0.45);
+      b = tp + base * (s > 0 ? 0.45 : 0.55);
+      tx = tp + s * len * 0.72; ty = y1 + len;
+      c1x = b + s * len * 0.02; c1y = y1 + len * 0.58;
+      c2x = a + s * len * 0.18; c2y = y1 + len * 0.26;
+      return ["L" + rr(b) + " " + rr(y1), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(a) + " " + rr(y1)];
+    }
+    if (dir === "t") {
+      a = tp - base * (s > 0 ? 0.45 : 0.55);
+      b = tp + base * (s > 0 ? 0.55 : 0.45);
+      tx = tp + s * len * 0.72; ty = y0 - len;
+      c1x = a + s * len * 0.18; c1y = y0 - len * 0.26;
+      c2x = b + s * len * 0.02; c2y = y0 - len * 0.58;
+      return ["L" + rr(a) + " " + rr(y0), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(b) + " " + rr(y0)];
+    }
+    if (dir === "r") {
+      a = tp - base * (s > 0 ? 0.55 : 0.45);
+      b = tp + base * (s > 0 ? 0.45 : 0.55);
+      tx = x1 + len; ty = tp + s * len * 0.72;
+      c1x = x1 + len * 0.58; c1y = a + s * len * 0.02;
+      c2x = x1 + len * 0.26; c2y = b + s * len * 0.18;
+      return ["L" + rr(x1) + " " + rr(a), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(x1) + " " + rr(b)];
+    }
+    /* l: path goes high-y -> low-y */
+    a = tp - base * (s > 0 ? 0.45 : 0.55);
+    b = tp + base * (s > 0 ? 0.55 : 0.45);
+    tx = x0 - len; ty = tp + s * len * 0.72;
+    c1x = x0 - len * 0.58; c1y = b + s * len * 0.02;
+    c2x = x0 - len * 0.26; c2y = a + s * len * 0.18;
+    return ["L" + rr(x0) + " " + rr(b), "Q" + rr(c1x) + " " + rr(c1y) + " " + rr(tx) + " " + rr(ty), "Q" + rr(c2x) + " " + rr(c2y) + " " + rr(x0) + " " + rr(a)];
+  }
+  function shapePath(W, H, R, sw, dir, tp, lean, len) {
     var o = sw / 2;
     var x0 = o, y0 = o, x1 = W - o, y1 = H - o;
     R = Math.max(0, Math.min(R - o, (x1 - x0) / 2, (y1 - y0) / 2));
-    var half = tailW / 2;
-    var m = R + half + 1;
-    if (dir === "l" || dir === "r") tp = Math.max(y0 + m, Math.min(y1 - m, tp));
-    else tp = Math.max(x0 + m, Math.min(x1 - m, tp));
+    var margin = R + 10;
+    if (dir === "l" || dir === "r") tp = Math.max(y0 + margin, Math.min(y1 - margin, tp));
+    else tp = Math.max(x0 + margin, Math.min(x1 - margin, tp));
     var d = [];
     d.push("M" + (x0 + R) + " " + y0);
-    if (dir === "t") {
-      d.push("L" + (tp - half) + " " + y0);
-      d.push("L" + tp + " " + (y0 - tailH));
-      d.push("L" + (tp + half) + " " + y0);
-    }
+    if (dir === "t") d = d.concat(tailSeg("t", tp, x0, y0, x1, y1, lean, len));
     d.push("L" + (x1 - R) + " " + y0);
     d.push(arc(R, x1 - R, y0, x1, y0 + R));
-    if (dir === "r") {
-      d.push("L" + x1 + " " + (tp - half));
-      d.push("L" + (x1 + tailH) + " " + tp);
-      d.push("L" + x1 + " " + (tp + half));
-    }
+    if (dir === "r") d = d.concat(tailSeg("r", tp, x0, y0, x1, y1, lean, len));
     d.push("L" + x1 + " " + (y1 - R));
     d.push(arc(R, x1, y1 - R, x1 - R, y1));
-    if (dir === "b") {
-      d.push("L" + (tp + half) + " " + y1);
-      d.push("L" + tp + " " + (y1 + tailH));
-      d.push("L" + (tp - half) + " " + y1);
-    }
+    if (dir === "b") d = d.concat(tailSeg("b", tp, x0, y0, x1, y1, lean, len));
     d.push("L" + (x0 + R) + " " + y1);
     d.push(arc(R, x0 + R, y1, x0, y1 - R));
-    if (dir === "l") {
-      d.push("L" + x0 + " " + (tp + half));
-      d.push("L" + (x0 - tailH) + " " + tp);
-      d.push("L" + x0 + " " + (tp - half));
-    }
+    if (dir === "l") d = d.concat(tailSeg("l", tp, x0, y0, x1, y1, lean, len));
     d.push("L" + x0 + " " + (y0 + R));
     d.push(arc(R, x0, y0 + R, x0 + R, y0));
     d.push("Z");
@@ -238,7 +263,6 @@
       if (W < 8 || H < 8) return;
       var bw = parseFloat(cs.borderTopWidth) || 3;
       var rad = parseFloat(cs.borderTopLeftRadius) || 22;
-      var pad = 26;
       var svg = null;
       for (var c = b.firstChild; c; c = c.nextSibling) if (c.classList && c.classList.contains("bub-shape42")) { svg = c; break; }
       if (!svg) {
@@ -254,15 +278,27 @@
         svg.appendChild(svgEl("path", { "class": "bs-path", fill: "url(#" + gid + ")", stroke: "#ff9ec4", "stroke-width": "3", "stroke-linejoin": "miter", "stroke-miterlimit": "8", "stroke-linecap": "butt" }));
         b.insertBefore(svg, b.firstChild);
         b.classList.add("has-shape42");
+        b.style.setProperty("background", "none", "important");
+        b.style.setProperty("background-image", "none", "important");
+        b.style.setProperty("border-color", "transparent", "important");
         if (cs.position === "static") b.style.position = "relative";
       }
+      b.classList.add("has-shape42");
+      b.style.setProperty("background", "none", "important");
+      b.style.setProperty("background-image", "none", "important");
+      b.style.setProperty("border-color", "transparent", "important");
       var path = svg.querySelector(".bs-path");
       var tp = parseTp(b, dir, W, H);
-      var tailW = 18, tailH = 16;
-      if (path) path.setAttribute("d", shapePath(W, H, rad, 3, dir, tp, tailW, tailH));
+      var lean = parseFloat(b.getAttribute("data-lean"));
+      if (!lean) lean = (dir === "r" || dir === "b") ? 1 : -1;
+      var len = Math.max(16, Math.min(28, H * 0.25));
+      if (path) path.setAttribute("d", shapePath(W, H, rad, 3, dir, tp, lean, len));
+      var pad = Math.max(32, Math.ceil(len + 8));
       svg.setAttribute("viewBox", -pad + " " + -pad + " " + (W + pad * 2) + " " + (H + pad * 2));
       svg.style.left = (-bw - pad) + "px";
       svg.style.top = (-bw - pad) + "px";
+      svg.style.maxWidth = "none";
+      svg.style.maxHeight = "none";
       svg.style.width = (W + pad * 2) + "px";
       svg.style.height = (H + pad * 2) + "px";
       svg.style.display = "";

@@ -4511,12 +4511,22 @@ html body [data-tail]::after {
   transform: none !important;
   box-shadow: none !important;
 }
-/* v42 I：本体＋しっぽを一つのSVG（とがった三角、グラデと縁がつながる。接合部に境目を出さない） */
+/* v42 I：本体＋しっぽを一つのSVG。CSSの塗りと縁は必ず消す（先の background/border !important ショートハンドより詳細度を上げる）。
+   グローバルの svg{max-width:100%} でしっぽ用SVGが縮んで二重に見えるのを防ぐ。 */
+html body .bubble.has-shape42,
+html body #bubble.has-shape42,
+html body .oj-bub.has-shape42,
+html body .qz-bub.has-shape42,
+html body .ep-bubble.has-shape42,
+html body .fx-say.has-shape42,
+html body .lane-say.has-shape42,
+html body .peek-say.has-shape42,
+html body .al-bub.has-shape42,
 html body .has-shape42 {
-  background-color: transparent !important;
+  background: none !important;
   background-image: none !important;
-  border-color: transparent !important;
-  /* 3px の透明な縁はレイアウト用に残す。見た目の縁は SVG が描く */
+  background-color: transparent !important;
+  border: 3px solid transparent !important;
 }
 html body .bub-shape42 {
   position: absolute !important;
@@ -4526,6 +4536,11 @@ html body .bub-shape42 {
   display: block !important;
   margin: 0 !important;
   padding: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  flex: none !important;
+  width: auto !important;
+  height: auto !important;
 }
 html body .has-shape42 > *:not(.bub-shape42):not(.bub-tail42) {
   position: relative;
@@ -4565,7 +4580,6 @@ html.line-inapp body {
 }
 html.line-inapp button,
 html.line-inapp [role="button"],
-html.line-inapp .bm-next,
 html.line-inapp #sound-toggle,
 html.line-inapp .pop-close,
 html.line-inapp .av-close,
@@ -4574,7 +4588,6 @@ html.line-inapp .qz-pick,
 html.line-inapp .qz-choice,
 html.hp-lite button,
 html.hp-lite [role="button"],
-html.hp-lite .bm-next,
 html.hp-lite #sound-toggle,
 html.hp-lite .pop-close {
   min-height: 44px;
