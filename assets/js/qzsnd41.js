@@ -46,7 +46,7 @@
   function isQuiz() { return document.body.getAttribute("data-pop") === "quiz" && document.body.classList.contains("pop-open"); }
   function sync() { if (window.__hpQuizBgm) window.__hpQuizBgm.hold(isQuiz()); }
   window.addEventListener("oji:popopen", function (e) { if (e.detail && e.detail.id === "quiz") { mode = "play"; if (window.__hpQuizBgm) window.__hpQuizBgm.hold(true); } else sync(); });
-  new MutationObserver(function () { setTimeout(sync, 0); }).observe(document.body, { attributes: true, attributeFilter: ["data-pop", "class"] });
+  new MutationObserver(function () { sync(); /* 閉じた操作と同じ流れで鳴らし直す（iPhone の自動再生制限） */ }).observe(document.body, { attributes: true, attributeFilter: ["data-pop", "class"] });
   /* iPhone：止められていたら、クイズの中の最初のタップで鳴らし直す */
   document.addEventListener("pointerdown", function () { if (isQuiz() && on && wanted() && !window.__qzSnd.playing()) playCur(); }, true);
 })();

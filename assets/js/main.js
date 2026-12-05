@@ -160,7 +160,7 @@
     if (hint) hint.hidden = !showHint;
   }
 
-  var qzHold = false; /* 第41版 5)：クイズのページだけ別のBGM（qzsnd41.js）。開いているあいだはテーマ曲を止めておく */
+  var qzHold = false, qzSavedT = 0; /* 第41版 5)：クイズのページだけ別のBGM（qzsnd41.js）。開いているあいだはテーマ曲を止めておく */
   function startBgm() {
     if (qzHold) { if (soundWanted && window.__qzSnd) window.__qzSnd.bgmOn(); renderToggle(); return; }
     if (!bgm || !soundWanted || fullHoldingBgm) return;
@@ -1165,8 +1165,21 @@
     wanted: function () { return soundWanted; },
     hold: function (on) {
       if (on === qzHold) return; qzHold = on;
-      if (on) { if (bgm && !bgm.paused) fadeTo(bgm, 0, 350, function () { if (qzHold) bgm.pause(); }); if (soundWanted && window.__qzSnd) window.__qzSnd.bgmOn(); }
-      else { if (window.__qzSnd) window.__qzSnd.bgmOff(); if (soundWanted && (gestured || bgmStarted)) startBgm(); }
+      /* 10:13 やすさん：クイズを閉じたら、音を出していた人には、ふつうのBGMを止めた所の続きから鳴らす（消音の人は消音のまま。クイズ中に切り替えたらその最新の状態） */
+      if (on) {
+        if (bgm) { qzSavedT = bgm.currentTime || 0; }
+        if (bgm && !bgm.paused) fadeTo(bgm, 0, 350, function () { if (qzHold) { qzSavedT = bgm.currentTime || qzSavedT; bgm.pause(); } });
+        if (soundWanted && window.__qzSnd) window.__qzSnd.bgmOn();
+      } else {
+        if (window.__qzSnd) window.__qzSnd.bgmOff();
+        if (soundWanted && bgm) {
+          try { if (qzSavedT && Math.abs((bgm.currentTime || 0) - qzSavedT) > 1) bgm.currentTime = qzSavedT; } catch (e) {}
+          fullHoldingBgm = false; startBgm();
+          setTimeout(function () { if (!qzHold && soundWanted && bgm.paused) startBgm(); }, 700);
+          var again = function () { document.removeEventListener("pointerdown", again, true); if (!qzHold && soundWanted && bgm.paused) startBgm(); };
+          document.addEventListener("pointerdown", again, true);
+        }
+      }
       renderToggle();
     },
     render: function () { renderToggle(); }
