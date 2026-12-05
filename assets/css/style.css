@@ -4148,6 +4148,15 @@ html body .hero-toc { display: flex !important; align-items: center; gap: 8px !i
   html body .hero-toc .toc-smile { flex: 0 1 auto; }
   html body .hero-toc .toc-smile .sm-svg { width: 480px; max-height: 50px; }
 }
+/* 10:28 絵日記：月の境の中扉 */
+html body .alb-view .av-page.is-month { gap: 10px; background: radial-gradient(circle at 50% 40%, #fff6e8, #fde3ea 70%, #f7cfdc); }
+html body .alb-view .am-y { font: 700 16px/1 var(--readable, sans-serif); color: #9a5a6a; }
+html body .alb-view .am-m { font: 400 clamp(26px, 8vw, 36px)/1 "Yusei Magic", "Hachi Maru Pop", var(--readable, sans-serif); color: #7a0d3a; }
+html body .alb-view .am-m b { font-weight: 400; font-size: 2.6em; color: #d81b60; margin-right: .05em; }
+html body .alb-view .am-w { font: 400 clamp(16px, 4.6vw, 20px)/1.5 "Yusei Magic", "Hachi Maru Pop", var(--readable, sans-serif); color: #5a1236; text-align: center; padding: 0 10px; }
+html body .alb-view .am-f { width: 64px; height: 64px; animation: qd-medal 3.2s ease-in-out infinite; }
+html body .alb-view .av-prog { display: block; width: 120px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); position: relative; overflow: hidden; }
+html body .alb-view .av-prog::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 100%); background: #ffd54f; border-radius: 3px; }
 
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }

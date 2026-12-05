@@ -19,6 +19,29 @@
       return { t: v ? "video" : (li.classList.contains("fx-al-oji") ? "oji" : (li.classList.contains("fx-al-emo") ? "emo" : "photo")), src: v ? v.getAttribute("data-src") : (im && im.getAttribute("src")), alt: im ? im.alt : "", cap: cap ? cap.textContent : "" };
     });
   }
+  /* ---------- 10:28 やすさん：絵日記は月ごとに「足していく」 ----------
+     公開を始めた 2026年12月 から、日本時間の今月までを順に並べる（毎月1日0時に、album40.js に用意したその月のページが本の後ろに自動で足される）。
+     月の境には「○月」の中扉。年をまたいでも 2026-12 → 2027-01 → … → 2027-11 と積み上がる。テスト用に window.__ALB_NOW（ミリ秒）で日付をずらせる */
+  var START = { y: 2026, m: 12 }, END = { y: 2027, m: 11 };
+  function jstNow() { var d = new Date((window.__ALB_NOW || Date.now()) + 9 * 3600000); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 }; }
+  function months() {
+    var n = jstNow(), out = [], y = START.y, m = START.m;
+    if (n.y * 12 + n.m > END.y * 12 + END.m) n = END;
+    if (n.y * 12 + n.m < START.y * 12 + START.m) n = START;
+    while (y * 12 + m <= n.y * 12 + n.m) { out.push({ y: y, m: m }); m++; if (m > 12) { m = 1; y++; } }
+    return out;
+  }
+  function monthItems(m) {
+    var d = (window.__ALBUM40 || {})[String(m)], fx = window.__fx37 || {}, IMG = fx.img || {}, EMO = fx.emo || {};
+    if (!d || !d.garden) return { word: "", items: [] };
+    return { word: d.garden.word || "", items: d.garden.items.map(function (it) {
+      if (it.t === "oji") return { t: "oji", src: IMG[it.img] || it.src, alt: "おじさん", cap: it.cap || "" };
+      if (it.t === "emo") { var e = EMO[it.k] || []; return { t: "emo", src: e[0] || it.src, alt: e[1] || "", cap: it.cap || "" }; }
+      return { t: it.t, src: it.src, alt: it.alt || "", cap: it.cap || "" };
+    }).filter(function (x) { return x.src; }) };
+  }
+  function seqKey() { var a = months(); return a.length + ":" + a[a.length - 1].y + "-" + a[a.length - 1].m; }
+
   /* ---------- 窓 ---------- */
   var win = null, curKey = "";
   function build() {
@@ -116,15 +139,22 @@
     var book = view.querySelector(".av-book"); book.innerHTML = "";
     var its = items(); pages = [];
     /* 表紙 */
-    pages.push(function (pg) { pg.classList.add("is-cover"); pg.innerHTML = '<span class="ac-label"><span class="ac-t">ハイビスカスおじさんの<br><b>絵日記</b></span><span class="ac-m">' + m + '月</span></span><img class="ac-oji" src="' + COVER_OJI + '" alt="ハイビスカスを持って笑うおじさん" decoding="async">' + (word ? '<span class="ac-w"></span>' : ""); if (word) pg.querySelector(".ac-w").textContent = "「" + word + "」"; });
-    var now = new Date(Date.now() + (9 * 60 + new Date().getTimezoneOffset()) * 60000), yy = now.getFullYear(), mm = +m || now.getMonth() + 1;
-    its.forEach(function (it, i) { pages.push(function (pg) {
+    pages.push(function (pg) { pg.classList.add("is-cover"); pg.innerHTML = '<span class="ac-label"><span class="ac-t">ハイビスカスおじさんの<br><b>絵日記</b></span><span class="ac-m">' + (function () { var a = months(), l = a[a.length - 1]; return a.length > 1 ? "2026年12月〜" + l.y + "年" + l.m + "月" : "2026年12月"; })() + '</span></span><img class="ac-oji" src="' + COVER_OJI + '" alt="ハイビスカスを持って笑うおじさん" decoding="async">' + (word ? '<span class="ac-w"></span>' : ""); if (word) pg.querySelector(".ac-w").textContent = "「" + word + "」"; });
+    var seq = months(), total = 0, no = 0;
+    seq.forEach(function (ym) { total += monthItems(ym.m).items.length; });
+    seq.forEach(function (ym) {
+      var mi = monthItems(ym.m);
+      /* 月の境：「○月」の中扉 */
+      pages.push(function (pg) { pg.classList.add("is-month"); pg.setAttribute("data-ym", ym.y + "-" + ym.m); pg.innerHTML = '<span class="am-y">' + ym.y + '年</span><span class="am-m"><b>' + ym.m + '</b>月</span><span class="am-w"></span><img class="am-f" src="assets/img/emoji/emo_hibiscus.webp" alt="" width="64" height="64">'; pg.querySelector(".am-w").textContent = mi.word ? "「" + mi.word + "」" : ""; });
+      mi.items.forEach(function (it, i) { no++; var myNo = no; pages.push(function (pg) {
+      var yy = ym.y, mm = ym.m;
       pg.classList.add("is-diary");
       var day = Math.min(28, 1 + i * 4 + (i ? 2 : 0)), wd = WD[new Date(yy, mm - 1, day).getDay()];
       var hd = el("p", "ap-date", pg); hd.innerHTML = '<b>' + mm + '月' + day + '日</b>（' + wd + '）<span class="ap-wx">てんき：はれ ☀</span>';
       var f = el("figure", "ap-fig", pg); media(it, f);
       el("p", "ap-text", pg, it.cap || "きょうも、いい日だったさー");
-      el("span", "ap-no", pg, (i + 1) + " / " + its.length); }); });
+      el("span", "ap-no", pg, myNo + " / " + total); }); });
+    });
     /* 最後のページ：おじさんのひとこと（しっぽはおじさんへ） */
     pages.push(function (pg) { pg.classList.add("is-last"); var b = el("p", "al-bub", pg, LAST_SAY); b.setAttribute("data-tail", "b"); var o = el("img", "al-oji", pg); o.src = LAST_OJI; o.alt = "手をあげるおじさん"; });
     pages.forEach(function (fill, i) {
@@ -168,7 +198,7 @@
     });
     var n = pages.length;
     view.querySelector(".av-count").textContent = at === 0 ? "表紙" : (at === n - 1 ? "おわり" : at + " / " + (n - 2));
-    var d = view.querySelector(".av-dots"); d.innerHTML = ""; for (var i = 0; i < n; i++) el("i", i === at ? "on" : "", d);
+    var d = view.querySelector(".av-dots"); d.innerHTML = ""; if (n <= 12) { for (var i = 0; i < n; i++) el("i", i === at ? "on" : "", d); } else { var pr = el("span", "av-prog", d); pr.style.setProperty("--p", (at / (n - 1)).toFixed(3)); }
     view.querySelector(".av-prev").disabled = at === 0; view.querySelector(".av-next").disabled = at === n - 1;
     var last = view.querySelector(".av-leaf.is-cur .al-bub"); if (last) setTimeout(aimLast, 30);
   }
@@ -187,7 +217,7 @@
     if (!view) make();
     var a = src(), m = (a && a.getAttribute("data-month")) || "", word = ((a && a.querySelector(".fx-album-word")) || {}).textContent || "";
     view.querySelector(".av-title").textContent = "ハイビスカスおじさんの絵日記（" + m + "月）";
-    buildBook(m, word.replace(/^「|」$/g, ""));
+    buildBook(m, word.replace(/^「|」$/g, "")); bookKey = seqKey();
     opener = from || null; at = 0;
     view.hidden = false; document.documentElement.classList.add("alb-view-on"); render();
     var book = view.querySelector(".av-book");
@@ -204,6 +234,13 @@
     }
     setTimeout(function () { try { view.querySelector(".av-close").focus({ preventScroll: true }); } catch (e) {} }, 40);
   }
+  /* 開いたまま月をまたいだら、その月のページを本の後ろに足す（今のページはそのまま） */
+  var bookKey = "";
+  setInterval(function () {
+    if (!view || view.hidden || busy) return; var k = seqKey(); if (k === bookKey) return; bookKey = k;
+    var a = src(), m = (a && a.getAttribute("data-month")) || "", word = ((a && a.querySelector(".fx-album-word")) || {}).textContent || "";
+    var keep = at; buildBook(m, word.replace(/^「|」$/g, "")); at = Math.min(keep, pages.length - 1); render();
+  }, 3000);
   function close() {
     if (!view || view.hidden) return;
     clearTimeout(openT);
@@ -215,5 +252,5 @@
   /* ポップアップを閉じたら、開いていたアルバムも閉じる */
   var mo = new MutationObserver(function () { if (!document.body.classList.contains("pop-open")) close(); });
   mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-  window.__album41 = { open: open, close: close, go: go, at: function () { return at; }, n: function () { return pages.length; }, isOpen: function () { return !!view && !view.hidden; }, build: build };
+  window.__album41 = { months: months, open: open, close: close, go: go, at: function () { return at; }, n: function () { return pages.length; }, isOpen: function () { return !!view && !view.hidden; }, build: build };
 })();
