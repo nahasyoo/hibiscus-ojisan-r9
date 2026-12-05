@@ -513,7 +513,7 @@
       /* スマホは約30fps。走る／顔出しのあいだは描かず、動きを譲る */
       if (W < 900) {
         if (now && now - lastDraw < 33) return;
-        if (document.querySelector(".lane-runner, .face-peek, .fx-flyer")) return;
+        /* 第42版：走る間に描くのをやめると、花びらがその場で固まって止まり、終わると動き出して点滅に見える。止めずに描き続ける */
       }
       lastDraw = now || performance.now();
       ctx.clearRect(0, 0, W, H);

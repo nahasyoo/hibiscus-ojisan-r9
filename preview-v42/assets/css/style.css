@@ -4649,3 +4649,30 @@ html body .lane-say {
   word-break: normal !important;
   overflow-wrap: normal !important;
 }
+
+/* v42 走るおじさんの吹き出しが通るあいだ、重なるメイン吹き出しは一時的に引っ込める */
+html body #bubble.lane-hide42 { opacity: 0 !important; visibility: hidden !important; transition: opacity .15s !important; }
+
+/* v42 低い画面（高さ700〜740）：通り道が場所を取って、おじさん＋吹き出しの場所が49pxに潰れ、吹き出しがカード下端にかかっていた。
+   通り道は場所を取らず、おじさんの場所の下に重ねて走る（メイン吹き出しは重なるあいだだけ引っ込む） */
+@media (max-width: 899px) and (min-height: 690px) and (max-height: 745px) {
+  html body .hero .run-lane { margin-top: -56px !important; z-index: 3; }
+}
+
+/* v42 E：絵日記の最後の頁の吹き出しにも、左上のハイビスカスの印（他の吹き出しと同じ） */
+html body .al-bub::before {
+  content: "\273F" !important;
+  display: block !important;
+  position: absolute !important;
+  left: -0.55rem !important;
+  top: -0.95rem !important;
+  color: #ff5f95 !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  text-shadow: 0 1px 0 #fff, 0 0 3px #fff !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+/* v42 回帰：吹き出しのSVGは本体より外へ余白を持つため、幅が狭い画面で横にはみ出して見える（body の横スクロール幅が増える）。clip で横へ出さない */
+html body { overflow-x: hidden; overflow-x: clip; }

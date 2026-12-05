@@ -46,10 +46,18 @@
     lane.style.clipPath = "inset(0 " + padR + "px 0 0)";
     lane.appendChild(r);
     var clipAt = lr2.right - padR;
+    var mainB = document.getElementById("bubble");
     (function tick() {
-      if (!r.isConnected) return;
+      if (!r.isConnected) { if (mainB) mainB.classList.remove("lane-hide42"); return; }
       var sb = s.getBoundingClientRect();
       s.style.visibility = (sb.right > clipAt - 2) ? "hidden" : "";
+      /* 走る間、上のメイン吹き出しと重なるあいだだけ、メインを一時的に引っ込める（走り終わると戻る） */
+      if (mainB) {
+        var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect();
+        var hit = s.style.visibility !== "hidden" && sb.right > mb.left - 6 && sb.left < mb.right + 6 && sb.bottom > mb.top - 6 && sb.top < mb.bottom + 6;
+        var hit2 = ib.right > mb.left - 6 && ib.left < mb.right + 6 && ib.bottom > mb.top - 6 && ib.top < mb.bottom + 6;
+        mainB.classList.toggle("lane-hide42", hit || hit2);
+      }
       requestAnimationFrame(tick);
     })();
     var w = h * 313 / 440 + 150;
@@ -62,6 +70,7 @@
     a.onfinish = function () {
       r.remove(); running = false;
       lane.style.clipPath = "";
+      if (mainB) mainB.classList.remove("lane-hide42");
       done();
     };
   }
