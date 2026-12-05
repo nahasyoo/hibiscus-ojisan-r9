@@ -3561,6 +3561,418 @@ html body .dpad { display: inline-block; white-space: nowrap; overflow: hidden; 
 @media (max-width: 389px) { html body .brand { font-size: 11px !important; } }
 @media (max-width: 359px) { html body .brand { max-width: calc(100vw - 72px) !important; } }
 
+/* ======================= 第41版 ======================= */
+/* 7) 日時・会場：見出し「日時：」「会場：」＋中身は見出しの右で行頭をそろえる。3行同じ大きさ、日・曜日・時刻が縦一直線 */
+html body .dv41 { display: flex !important; align-items: baseline; gap: 0; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; text-align: left; line-height: 1.32; }
+html body .dv41 .dv-h { flex: none; width: 3.2em; white-space: nowrap; font-weight: 700; opacity: .92; }
+html body .dv41 .dv-g { display: inline-grid !important; grid-template-columns: auto auto auto auto auto; justify-content: start; align-items: baseline; }
+html body .dv41 .dv-g > span { white-space: nowrap; font-size: 1em !important; font-weight: 700; color: inherit; opacity: 1; }
+html body .dv41 .dv-y { grid-column: 1 / -1; }
+html body .dv41 .dv-m { justify-self: end; }
+html body .dv41 .dv-d { justify-self: end; }
+html body .dv41 .dv-w { justify-self: start; }
+html body .dv41 .dv-t { justify-self: start; padding-left: .25em; }
+html body .dv41 .dv-s { justify-self: start; padding-left: .35em; }
+html body .dv41 .dv-v { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+html body .dv41 .dv-vn { font-weight: 700; white-space: nowrap; }
+/* ホーム：研修会名が主役（大きく太く）、日時・会場は控えめに同じ大きさ */
+html body .hero .event-name .en-l1 { font-weight: 800 !important; }
+html body .hero .event-name .en-l2 { font-weight: 900 !important; letter-spacing: .01em; }
+html body .hero #event-date, html body .hero #event-venue { margin: 0 !important; padding: 0 !important; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.75); }
+html body .hero #event-date .md-small, html body .hero #event-date .md-big { display: none !important; }
+html body .hero #event-venue { margin-top: 2px !important; } /* 9) 会場は日時のすぐ下 */
+html body .hero #event-venue .dv-vn { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+html body .hero #event-venue .mv-btn { margin: 0 !important; }
+@media (max-width: 899px) {
+  html body .hero .event-name .en-l1 { font-size: clamp(16px, 4.9vw, 21px) !important; line-height: 1.2 !important; }
+  html body .hero .event-name .en-l2 { font-size: clamp(22px, 7.1vw, 30px) !important; line-height: 1.15 !important; }
+  html body .hero #event-date, html body .hero #event-venue { font-size: clamp(12px, 3.5vw, 14.5px) !important; }
+}
+@media (min-width: 900px) {
+  html body .hero .event-name .en-l1 { font-size: 30px !important; }
+  html body .hero .event-name .en-l2 { font-size: 46px !important; line-height: 1.15 !important; }
+  html body .hero #event-date, html body .hero #event-venue { font-size: 18px !important; }
+}
+/* 入口ゲート：参加・不参加の上に、ホームと同じ日時・会場のかたまり */
+html body .gate-q .gq-date, html body .gate-q .gq-venue { display: flex !important; justify-content: center; margin-top: .35em; font-size: clamp(13px, 3.8vw, 18px) !important; }
+html body .gate-q .gq-date .dv41, html body .gate-q .gq-venue .dv41 { width: 15.8em; }
+html body .gate-q .gq-venue .dv-vn { text-decoration: none; }
+/* ポップアップ・ゴールの標識 */
+html body .goal-sign .gs-date, html body .goal-sign .gs-venue { display: flex !important; justify-content: center; }
+html body .goal-sign .gs-date .dv41, html body .goal-sign .gs-venue .dv41 { width: 16.5em; }
+html body .goal-sign .gs-date .nw { display: none !important; }
+/* 14) ポップアップ内の「ホテルを見る」も押せる大きさ44px以上 */
+html body .dv-btn, html body .mv-btn { min-height: 44px !important; min-width: 44px; display: inline-flex !important; align-items: center !important; }
+
+/* 19) 音ボタンは右上の1か所だけ。右下の「♪音を止める」はなくす */
+html body #sound-dock, html body .sound-dock { display: none !important; }
+html body .sound-hint { display: none !important; }
+
+/* 12) ホームの下の「お届け一覧」（ページ内）はなくす（お届け一覧はポップアップだけ） */
+html body main > .deliveries { display: none !important; }
+html body .pop-list .deliveries { display: block !important; }
+@media (max-width: 899px) {
+  /* スマホのホームは一画面。下へスクロールしても何も出ない */
+  html:not(.flat-mode) body main > .story:not(.is-pop) { display: none !important; }
+  html:not(.flat-mode) body .endroll, html:not(.flat-mode) body .site-footer, html:not(.flat-mode) body #back-top { display: none !important; }
+  html:not(.flat-mode), html:not(.flat-mode) body { overscroll-behavior-y: none; }
+  html:not(.flat-mode) body:not(.pop-open) { height: 100svh; overflow: hidden !important; }
+  html body .hero { height: 100svh !important; min-height: 0 !important; max-height: 100svh !important; overflow: hidden !important; }
+}
+
+/* 17) ホームのカード：今月のお届け・お届け一覧／小：日時と会場・毎月咲く花・おじさんの沖縄クイズ */
+html body .hero .cs-list { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+html body .hero .cs-list li:has(.card-sea) { grid-column: 1 / span 9 !important; grid-row: 1 !important; }
+html body .hero .cs-list li:has(.card-list) { grid-column: 10 / span 3 !important; grid-row: 1 !important; display: block !important; }
+html body .hero .cs-list li:has(.card-info) { grid-column: 1 / span 4 !important; grid-row: 2 !important; }
+html body .hero .cs-list li:has(.card-garden) { grid-column: 5 / span 4 !important; grid-row: 2 !important; }
+html body .hero .cs-list li:has(.card-quiz) { grid-column: 9 / span 4 !important; grid-row: 2 !important; }
+html body .card.card-quiz { background: linear-gradient(rgba(30,6,44,.15), rgba(30,6,44,.6)), url("../img/v10/s4_shuri.webp") 62% 50% / cover no-repeat; }
+html body .hero .card-quiz .cd-t { white-space: normal !important; line-height: 1.15 !important; text-align: center; }
+
+/* 4) LINEで送る（スマホだけ） */
+html body .toc-line { display: none; }
+@media (max-width: 899px) {
+  html body .hero-toc .toc-line { display: inline-flex !important; align-items: center; justify-content: center; gap: 2px; min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 999px; background: #06c755; color: #fff; font: 800 13px/1 var(--readable, sans-serif); text-decoration: none; box-shadow: 0 3px 8px rgba(0,0,0,.25); white-space: nowrap; flex: none; }
+  html body .hero-toc .toc-line .tl-ico { font-size: 11px; letter-spacing: .02em; background: #fff; color: #06c755; border-radius: 6px; padding: 3px 4px; }
+}
+@media (max-width: 379px) { html body .hero-toc .toc-line .tl-t { display: none; } html body .hero-toc .toc-line { padding: 0 8px; } }
+
+/* 16) アルバムの入口（どのポップアップでも、最初の表示の下に） */
+html body .alb-go { position: fixed; left: 50%; transform: translateX(-50%); z-index: 9500; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #ff9ec4; background: linear-gradient(180deg, #fff6fa, #ffe3ef); color: #b0124f; font: 800 14px/1 var(--readable, sans-serif); box-shadow: 0 4px 12px rgba(80,10,50,.3); white-space: nowrap; cursor: pointer; }
+html body .alb-go[hidden] { display: none !important; }
+html body .alb-go img { width: 22px; height: 22px; }
+
+/* 8)③ ポップアップの下の「前へ・次へ」にアルバム帯がかからないよう、下に余白 */
+html body .pop-pane, html body .story.is-pop .chapter.pop-on, html body #pop-list { scroll-padding-bottom: 140px; }
+html body .story.is-pop .chapter.pop-on .ch-body, html body #pop-info .pi-body, html body #pop-list .deliveries { padding-bottom: 150px !important; }
+
+/* 13) しっぽは一目で分かる大きさに（全部の吹き出し） */
+html body [data-tail]::after { width: 24px !important; height: 24px !important; }
+html body [data-tail="r"]::after, html body [data-tail="l"]::after { top: calc(var(--tp, 50%) - 12px) !important; }
+html body [data-tail="b"]::after, html body [data-tail="t"]::after { left: calc(var(--tp, 50%) - 12px) !important; }
+html body .bubble.bs-cloud[data-tail]::after { width: 18px !important; height: 18px !important; }
+
+/* 吹き出しの書き出し：「？」だけが次の行へ落ちない */
+html body .kin41 { white-space: nowrap; }
+
+/* 切れた飾りは出さない */
+html body .cut41 { visibility: hidden !important; }
+
+/* 8)② 顔だけチラッとの吹き出しは、斜めの長い帯にしない（折り返して顔の上、しっぽは口へ） */
+html body .face-peek .peek-say { white-space: normal !important; width: max-content; max-width: 10.5em; top: auto !important; bottom: calc(100% + 14px); line-height: 1.35; }
+html body .face-peek.fp-l .peek-say { left: 40% !important; }
+html body .face-peek.fp-r .peek-say { right: 40% !important; left: auto !important; }
+
+/* 17) おじさんの沖縄クイズ（準備中） */
+html body .pop-quiz { overflow: hidden; background: linear-gradient(rgba(20,4,34,.35), rgba(20,4,34,.75)), url("../img/v10/s4_shuri.webp") 62% 50% / cover no-repeat; color: #fff; }
+html body .pop-quiz .pq-body { padding: 72px 20px 120px; max-width: 720px; margin: 0 auto; text-align: center; }
+html body .pop-quiz .pq-title { color: #ffe066; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+html body .pop-quiz .pq-talk { display: flex; align-items: flex-end; justify-content: center; gap: 22px; margin-top: 16px; }
+html body .pop-quiz .pq-stand { position: relative !important; flex: none; width: auto !important; }
+html body .pop-quiz .pq-stand img { height: min(42svh, 340px); width: auto; }
+html body .pop-quiz .pq-say { position: relative; margin: 0 0 40% 0; padding: 12px 16px; border-radius: 20px; background: linear-gradient(180deg, #fff6fa, #ffe3ef); color: #7a1c46; border: 3px solid #ff9ec4; font: 800 17px/1.45 var(--readable, sans-serif); text-shadow: none; }
+html body .pop-quiz .pq-say::after { content: ""; position: absolute; right: -13px; top: 40%; width: 24px; height: 24px; background: #ffe3ef; border-right: 3px solid #ff9ec4; border-top: 3px solid #ff9ec4; transform: rotate(45deg); }
+html body .pop-quiz .pq-talk { flex-direction: row-reverse; }
+html body .pop-quiz .pq-say::after { right: auto; left: -13px; transform: rotate(-135deg); }
+
+/* 10) お届け一覧の上に「次のお届け」（背景はフクギ並木） */
+html body .dl-next { margin: 0 0 14px; padding: 14px 16px 12px; border-radius: 18px; color: #fff; background: linear-gradient(rgba(10,30,10,.35), rgba(10,30,10,.7)), url("../img/v10/s2_fukugi.webp") 50% 60% / cover no-repeat; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+html body .dl-next .dn-head { margin: 0 0 6px; font: 900 20px/1.2 var(--readable, sans-serif); color: #ffe066; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+html body .dl-next .dn-head small { font-size: 12px; color: #fff; margin-left: .4em; font-weight: 600; }
+html body .dl-next .wait-list { margin: 0; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+html body .dl-next .wait-list * { color: inherit; }
+
+/* 15) 毎月咲く花：題が最上段、おじさんは題の下で花に添える */
+html body #garden .g-row41 { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+html body #garden .g-row41 .g-days { flex: 1 1 auto; margin: 0; }
+html body #garden .g-oji41 { position: relative !important; inset: auto !important; transform: none !important; flex: none; width: auto !important; height: auto !important; margin: 0 !important; }
+html body #garden .g-oji41 img { height: 120px !important; width: auto !important; position: static !important; }
+@media (min-width: 900px) { html body #garden .g-oji41 img { height: 170px !important; } }
+/* 第41版：会場の行は1行（会場名＋ホテルを見る） */
+html body .dv41 .dv-vn { font-size: 1em !important; }
+html body .hero .dv41 .dv-v { flex-wrap: nowrap !important; }
+@media (max-width: 899px) {
+  html body .hero #event-venue .mv-btn { font-size: 11px !important; padding: 0 8px !important; min-height: 44px !important; margin: -10px 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; }
+  html body .hero #event-venue .mv-btn .mv-btn-in { display: inline-block; padding: 4px 9px; border-radius: 999px; background: #fff3c4; color: #7a1c46; box-shadow: 0 2px 5px rgba(0,0,0,.25); }
+}
+/* 12) 実際に見える高さが低い時（320×500 など）：おじさんの場所を外し、数字と余白を詰めて一画面に */
+@media (max-width: 899px) and (max-height: 600px) {
+  html body .hero .stage, html body .hero .run-lane { display: none !important; }
+  html body .hero .count-num { font-size: 30px !important; }
+  html body .hero .count-label { font-size: 11px !important; margin: 0 !important; }
+  html body .hero .card.card-sea { min-height: 54px !important; height: 54px !important; }
+  html body .hero .cs-lead { display: none !important; }
+  html body .hero .event-name .en-l2 { font-size: clamp(20px, 6.6vw, 26px) !important; }
+}
+@media (max-width: 899px) {
+  html body .hero-toc { gap: 6px !important; }
+  html body .hero-toc .toc-ep, html body .hero-toc .toc-more { flex: 1 1 0 !important; min-width: 0 !important; }
+}
+@media (max-width: 899px) and (max-height: 600px) {
+  html body .hero .sea-zone { flex: none !important; height: auto !important; min-height: 0 !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+  html body .hero .countdown { padding-top: 2px !important; padding-bottom: 2px !important; min-height: 0 !important; height: auto !important; }
+  html body .hero .count-num { font-size: 26px !important; }
+  html body .hero .count-unit { font-size: 10px !important; }
+  html body .hero .count-head { margin: 0 !important; }
+}
+@media (max-width: 899px) {
+  html body .hero-toc { box-sizing: border-box !important; max-width: 100vw !important; width: 100% !important; left: 0 !important; right: 0 !important; padding-left: 10px !important; padding-right: 10px !important; }
+  html body .hero-toc .toc-ep, html body .hero-toc .toc-more { padding-left: 8px !important; padding-right: 8px !important; font-size: 14px !important; white-space: nowrap; overflow: hidden; }
+}
+@media (max-width: 899px) and (max-height: 600px) {
+  html body .hero .countdown .count-grid .count-cell .count-num { font-size: 26px !important; line-height: 1 !important; }
+  html body .hero .countdown .count-grid { margin: 0 !important; padding: 0 !important; }
+  html body .hero .card.card-sea { min-height: 50px !important; height: 50px !important; }
+  html body .hero .cs-list .card:not(.card-sea):not(.card-list) { min-height: 38px !important; height: 38px !important; }
+  html body .hero .cs-list .card:not(.card-sea):not(.card-list) .cd-place { display: none !important; }
+}
+@media (max-width: 899px) and (max-height: 600px) {
+  html body .hero .card.card-sea { min-height: 60px !important; height: 60px !important; }
+}
+@media (max-width: 359px) {
+  html body .hero #event-venue { font-size: 11.5px !important; }
+  html body .hero #event-venue .mv-btn { padding: 0 2px !important; font-size: 10px !important; }
+  html body .hero #event-venue .mv-btn .mv-btn-in { padding: 4px 6px !important; }
+  html body .hero #event-venue .dv-h { width: 3em !important; }
+}
+@media (max-width: 899px) and (max-height: 600px) {
+  html body .hero .sea-zone { padding-bottom: 4px !important; margin-top: 6px !important; }
+}
+@media (max-width: 899px) and (max-height: 600px) {
+  html body main .hero .hero-grid > .sea-zone, html body .hero div.sea-zone { padding-bottom: 4px !important; }
+}
+@media (max-width: 899px) and (max-height: 600px) { html body #hero .sea-zone { padding-bottom: 4px !important; } }
+@media (max-width: 899px) and (max-height: 600px) { html body #hero .sea-zone { margin-top: 26px !important; } }
+html body #hero #event-venue a.dv-vn, html body #hero #event-venue .dv-vn { font-size: inherit !important; letter-spacing: 0 !important; }
+@media (max-width: 899px) { html body #hero #event-venue .mv-btn .mv-btn-in { font-size: 11px !important; } }
+@media (max-width: 359px) { html body #hero #event-venue .mv-btn .mv-btn-in { font-size: 10px !important; padding: 4px 6px !important; } }
+/* 係長の第40版検算 (a)：「ホテルを見る」を海の帯（sea-zone）の上に出して、押せるように */
+html body #hero .event, html body #hero #event-venue, html body #hero #event-venue .mv-btn { position: relative; z-index: 30 !important; }
+html body #hero .sea-zone { z-index: 1; }
+html body #hero #event-venue .mv-btn { margin: 0 !important; }
+/* (c) ポップアップを開いている間は、飛ぶおじさん（全身）を出さない */
+html body.pop-open .fx37-layer .fx-flyer { display: none !important; }
+/* 注意：音ボタンも押せる高さ44px以上 */
+html body .sound-toggle, html body #sound-toggle { min-height: 44px !important; min-width: 44px !important; }
+/* 注意：NEW札は「今月のお届け」の文字にかけない（カードの右上へ） */
+html body .card-sea .cd-badge { left: auto !important; right: 64px !important; top: 6px !important; transform: none !important; }
+/* 注意：走るおじさんの吹き出しが右端で切れない */
+html body .run-lane .lane-say { max-width: calc(100vw - 24px) !important; }
+/* 係長の第40版検算 (b)・意見8①：ごあんないの吹き出しは、日時・会場の枠にかけない（おじさんの横、枠より下） */
+html body #pop-info .goal-sign .dv41 { font-size: clamp(15px, 4.4vw, 22px) !important; }
+html body #pi-stand .oj-bub { bottom: auto !important; top: 40% !important; right: calc(88% + 20px) !important; left: auto !important; max-width: min(13rem, 48vw) !important; }
+/* 意見15：毎月咲く花の吹き出しは、おじさんの左（題・日数にかけない） */
+html body #garden .g-row41 { flex-wrap: wrap; min-height: 128px; position: relative; justify-content: flex-end; }
+html body #garden .g-row41 .g-days { order: 3; flex-basis: 100%; }
+html body #garden .g-oji41 .oj-bub { bottom: auto !important; top: 4px !important; right: calc(100% + 10px) !important; left: auto !important; max-width: min(13rem, 58vw) !important; }
+/* お祝いの帯は、題にかけない（下の方に出す） */
+html body .fx-banner { top: auto !important; bottom: 120px !important; }
+/* 意見17：クイズのおじさんを必ず見せる */
+html body .pop-quiz .pq-stand, html body .pop-quiz .pq-stand img { opacity: 1 !important; visibility: visible !important; transform: none !important; translate: none !important; display: block !important; }
+html body .fx-banner { display: none !important; }
+/* 係長の第40版検算（注意）・第40版のPC NG：PC1366×768 でカウントを第1画面に入れ、「開催まで」と数字を重ねない。数字は左の列だけ（おじさんにかけない） */
+@media (min-width: 900px) {
+  html body #hero .sea-zone { margin-top: 6px !important; padding-top: 4px !important; padding-bottom: 8px !important; }
+  html body #hero .sea-zone .countdown { max-width: 650px !important; margin-left: 48px !important; margin-right: auto !important; padding-top: 2px !important; }
+  html body #hero .countdown .count-head { position: static !important; margin: 0 0 4px !important; transform: none !important; }
+  html body #hero .countdown .count-label { position: static !important; display: block !important; line-height: 1.2 !important; margin: 0 !important; }
+  html body #hero .countdown .count-grid .count-cell .count-num { font-size: 64px !important; line-height: 1 !important; }
+  html body #hero .countdown .count-grid { justify-content: start !important; }
+}
+@media (min-width: 900px) {
+  html body #hero #ojisan, html body #hero .oji-pic img { max-height: min(470px, calc(100vh - 300px)) !important; height: auto !important; width: auto !important; }
+}
+/* 会場名のリンクも押せる高さ44px（見た目の行の高さは変えない） */
+html body .dv41 a.dv-vn { display: inline-flex !important; align-items: center; min-height: 44px; margin-top: -12px !important; margin-bottom: -12px !important; }
+html body #pop-info .goal-sign, html body #pop-info .goal-sign .gs-venue, html body #pop-info .goal-sign .mv-btn { position: relative; z-index: 12 !important; }
+html body #hero #event-venue a.dv-vn, html body #pop-info a.dv-vn, html body .goal-sign a.dv-vn, html body #gate a.dv-vn { display: inline-flex !important; align-items: center !important; min-height: 44px !important; margin-top: -12px !important; margin-bottom: -12px !important; }
+/* ===== 第41版：おじさんの沖縄クイズ ===== */
+html body .pop-quiz.qz-on { overflow-y: auto; }
+html body .pop-quiz.qz-on .pq-body { padding: 58px 14px 16px !important; max-width: 760px; text-align: left; display: flex; flex-direction: column; gap: 8px; min-height: 100%; box-sizing: border-box; }
+html body .qz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 44px; }
+html body .qz-title { margin: 0; font: 900 clamp(17px, 5vw, 26px)/1.15 var(--readable, sans-serif); color: #ffe066; text-shadow: 0 2px 6px rgba(0,0,0,.65); white-space: nowrap; }
+html body .qz-prog { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+html body .qz-bud { position: relative; width: 26px; height: 26px; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg); background: linear-gradient(135deg, #6fbf73, #2e7d32); box-shadow: 0 2px 4px rgba(0,0,0,.35); transition: background .35s, transform .35s; }
+html body .qz-bud .qz-n { position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(45deg); font: 800 12px/1 var(--readable, sans-serif); color: #fff; }
+html body .qz-bud.is-now { transform: rotate(-45deg) scale(1.22); box-shadow: 0 0 0 3px #ffe066, 0 2px 6px rgba(0,0,0,.4); }
+html body .qz-bud.is-ok { background: radial-gradient(circle at 50% 50%, #ffe066 0 18%, #ff5f95 19% 100%); border-radius: 50%; transform: rotate(0) scale(1.1); animation: qz-bloom .6s cubic-bezier(.2,1.6,.4,1); }
+html body .qz-bud.is-ok .qz-n, html body .qz-bud.is-ng .qz-n { transform: none; }
+html body .qz-bud.is-ng { background: linear-gradient(135deg, #b0a3b8, #6e6178); border-radius: 50%; transform: rotate(0); }
+@keyframes qz-bloom { 0% { transform: scale(.4) rotate(-90deg); } 100% { transform: scale(1.1) rotate(0); } }
+html body .qz-stage { position: relative; display: flex; align-items: flex-start; gap: 18px; min-height: 0; }
+html body .qz-oji { flex: none; width: auto; height: clamp(110px, 24svh, 230px); filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+html body .qz-oji.is-ask { animation: qz-sway 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+html body .qz-oji.is-ok { animation: qz-hop .7s ease-out 2; }
+html body .qz-oji.is-ng { height: clamp(70px, 14svh, 130px); animation: qz-shake .5s ease-in-out 2; }
+html body .qz-oji.is-end { animation: qz-hop .8s ease-out 3; }
+@keyframes qz-sway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+@keyframes qz-hop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -16px; } }
+@keyframes qz-shake { 0%, 100% { translate: 0 0; } 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+html body .qz-bub { position: relative; flex: 1 1 auto; min-width: 0; padding: 10px 14px 12px; border-radius: 20px; background: linear-gradient(180deg, #fff9fc, #ffe3ef); border: 3px solid #ff9ec4; outline: 2px dashed rgba(255,158,196,.6); outline-offset: 3px; color: #5a1236; font: 700 15px/1.5 var(--readable, sans-serif); box-shadow: 0 6px 16px rgba(60,0,40,.3); }
+html body .qz-bub[data-tail]::after { background: #ffeef5 !important; border: 3px solid #ff9ec4; }
+html body .qz-bub[data-tail="l"]::after { border-top: 0 !important; border-right: 0 !important; }
+html body .qz-bub[data-tail="r"]::after { border-bottom: 0 !important; border-left: 0 !important; }
+html body .qz-bub[data-tail="t"]::after { border-bottom: 0 !important; border-right: 0 !important; }
+html body .qz-bub[data-tail="b"]::after { border-top: 0 !important; border-left: 0 !important; }
+html body .qz-bub.is-ok { border-color: #ffb300; background: linear-gradient(180deg, #fffdf2, #fff1c2); }
+html body .qz-bub.is-ng { border-color: #9fa8da; background: linear-gradient(180deg, #f8f9ff, #e3e7fb); }
+html body .qz-bub.qz-pop { animation: qz-pop .35s cubic-bezier(.2,1.5,.4,1); }
+@keyframes qz-pop { 0% { transform: scale(.85); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
+html body .qz-lead { margin: 0 0 2px; font-size: 1.12em; font-weight: 900; color: #e0195e; }
+html body .qz-bub.is-ok .qz-lead { color: #e65100; }
+html body .qz-bub.is-ng .qz-lead { color: #3949ab; }
+html body .qz-q { margin: 0; line-break: strict; overflow-wrap: anywhere; }
+html body .qz-genre { position: absolute; left: 0; bottom: -2px; margin: 0; font: 700 10px/1.2 var(--readable, sans-serif); color: #fff; background: rgba(30,6,44,.55); padding: 2px 6px; border-radius: 8px; max-width: 46%; }
+html body .qz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; font-size: 15px; }
+html body .qz-choices[hidden] { display: none !important; }
+html body .qz-c { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 10px; border-radius: 14px; border: 2px solid #fff; background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,236,245,.96)); color: #4a0f2e; font: 800 1em/1.25 var(--readable, sans-serif); text-align: left; box-shadow: 0 4px 0 #c2185b, 0 6px 12px rgba(0,0,0,.25); cursor: pointer; transition: transform .1s; }
+html body .qz-c:active { transform: translateY(3px); box-shadow: 0 1px 0 #c2185b; }
+html body .qz-c .qz-k { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ff5f95; color: #fff; font-size: 13px; }
+html body .qz-c.is-long { grid-column: 1 / -1; }
+html body .qz-c.is-right { background: linear-gradient(180deg, #fffbe0, #ffe58a); border-color: #ffb300; box-shadow: 0 4px 0 #f57f17; animation: qz-pop .4s; }
+html body .qz-c.is-right .qz-k { background: #f57f17; }
+html body .qz-c.is-wrong { background: #ece8f1; color: #6a5a78; border-color: #b0a3b8; box-shadow: 0 2px 0 #8e7fa0; }
+html body .qz-c.is-wrong .qz-k { background: #8e7fa0; }
+html body .qz-c.is-off { display: none !important; }
+html body .qz-c:disabled { cursor: default; }
+html body .qz-foot { display: flex; justify-content: center; }
+html body .qz-next, html body .qz-again { min-height: 50px; padding: 0 26px; border-radius: 999px; border: 0; background: linear-gradient(180deg, #ff6f9f, #e0195e); color: #fff; font: 900 17px/1 var(--readable, sans-serif); box-shadow: 0 4px 0 #9c0d40, 0 8px 16px rgba(0,0,0,.3); cursor: pointer; }
+html body .qz-next[hidden] { display: none !important; }
+html body .qz-result { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+html body .qz-result[hidden] { display: none !important; }
+html body .qz-garden { display: flex; gap: 10px; }
+html body .qz-flower { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle, #9ccc65 0 30%, #558b2f 31%); transform: scale(.7); animation: qz-grow .6s ease-out both; }
+html body .qz-flower.is-bloom { background: url("../img/emoji/emo_hibiscus.webp") center / contain no-repeat; transform: scale(1); animation: qz-bloom .7s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes qz-grow { from { transform: scale(0); } to { transform: scale(.7); } }
+html body .qz-gift { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.92); color: #c2185b; font: 900 16px/1.2 var(--readable, sans-serif); box-shadow: 0 6px 18px rgba(0,0,0,.35); animation: qz-gift 1.2s cubic-bezier(.2,1.4,.4,1) both; }
+html body .qz-gift img { width: 56px; height: 56px; animation: qz-spin 2.4s linear infinite; }
+@keyframes qz-gift { 0% { transform: translateY(40px) scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes qz-spin { to { rotate: 360deg; } }
+html body .qz-petal { position: fixed; z-index: 9800; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 60% 0 60% 0; background: #ff5f95; pointer-events: none; }
+/* クイズ中は「前へ・次へ」をしまって、問題と選択肢の場所をあける（× はそのまま） */
+html body[data-pop="quiz"] #pop-nav, html body[data-pop="quiz"] .alb-go { display: none !important; }
+@media (max-width: 899px) {
+  html body .qz-choices { grid-template-columns: 1fr; gap: 6px; }
+  html body .qz-c { min-height: 44px; padding: 4px 10px; }
+  html body .qz-stage { gap: 16px; }
+}
+@media (max-width: 899px) and (max-height: 600px) {
+  html body .pop-quiz.qz-on .pq-body { padding-top: 54px !important; gap: 6px; }
+  html body .qz-oji { height: 92px; }
+  html body .qz-oji.is-ng { height: 64px; }
+  html body .qz-genre { display: none; }
+  html body .qz-bub { padding: 7px 11px 8px; font-size: 13.5px; line-height: 1.42; }
+}
+@media (min-width: 900px) {
+  html body .pop-quiz.qz-on .pq-body { padding-top: 70px !important; gap: 14px; }
+  html body .qz-bub { font-size: 18px; }
+  html body .qz-choices { font-size: 17px; }
+}
+@media (max-width: 379px) {
+  html body .qz-top { flex-wrap: wrap; gap: 4px; padding-right: 46px; }
+  html body .qz-title { font-size: 16px; }
+  html body .qz-bud { width: 22px; height: 22px; }
+}
+/* 第41版：低い画面（320×500など）でもカードと下のボタンは44px以上 */
+@media (max-width: 899px) and (max-height: 600px) {
+  html body #hero .cs-list .card { min-height: 44px !important; }
+  html body #hero .hero-toc .toc-ep, html body #hero .hero-toc .toc-more { min-height: 44px; }
+}
+/* 第41版（係長：第1章のしっぽ・PCで吹き出しがおじさんにかかる／下で切れる）：第1章の吹き出しはおじさんの右、口の高さに固定 */
+html body #oj-sea .oj-bub { --sx: 0px !important; --sy: 0px !important; bottom: auto !important; top: -8px !important; left: calc(100% + 18px) !important; right: auto !important; max-width: min(15rem, 62vw) !important; }
+@media (min-width: 900px) { html body #oj-sea .oj-bub { top: -64px !important; max-width: 19rem !important; font-size: 17px; } }
+@media (min-width: 900px) {
+  /* PC：「第1回を見る」とその文字の上に吹き出しを重ねないよう、第1章のおじさんを右の空いた海の上へ */
+  html body #oj-sea { translate: 300px 0; }
+  html body #oj-sea .oj-bub { top: -8px !important; max-width: min(19rem, calc(100vw - 1080px + 19rem)) !important; }
+}
+@media (min-width: 900px) {
+  html body #oj-sea { translate: 250px 0; }
+  html body #oj-sea .oj-bub { top: -40px !important; max-width: 16rem !important; font-size: 16px; }
+}
+/* クイズ：跳ねてもタイトル・つぼみに重ならない */
+@keyframes qz-hop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -6px; } }
+html body .qz-stage { margin-top: 8px; }
+/* PC：研修会名の枠を文字の幅にして、右の吹き出しとかぶらない */
+@media (min-width: 900px) { html body #hero .event-name { width: fit-content; max-width: 100%; } }
+html body .pop-pane.pop-quiz.qz-on { padding-bottom: 0 !important; }
+/* クイズ中は、開く前から出ていたのぞき顔もしまう */
+html body[data-pop="quiz"] .face-peek { display: none !important; }
+/* ===== 第41版 クイズ「リッチに」（やすさん 08:59〜09:03）===== */
+html body .qz-no { display: inline-block; margin-right: .4em; padding: 1px 10px; border-radius: 999px; background: linear-gradient(180deg, #ff6f9f, #e0195e); color: #fff; font-weight: 900; animation: qz-no-in .55s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes qz-no-in { 0% { transform: scale(2.2) rotate(-12deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+html body .qz-furi { display: inline; }
+html body .qz-c { animation: qz-c-in .3s cubic-bezier(.2,1.3,.4,1) both; }
+html body .qz-c:disabled { animation: none; }
+@keyframes qz-c-in { 0% { transform: translateY(14px) scale(.94); opacity: 0; } 100% { transform: none; opacity: 1; } }
+html body .qz-oji.is-think { animation: qz-think 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes qz-think { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; translate: 0 -2px; } }
+/* 不正解：ズコッ（ずり落ちて傾き、戻る） */
+html body .qz-oji.is-ng { animation: qz-zukko .9s cubic-bezier(.3,1.4,.5,1) both; transform-origin: 50% 100%; }
+@keyframes qz-zukko { 0% { translate: 0 0; rotate: 0deg; } 25% { translate: 0 14px; rotate: -24deg; } 55% { translate: 0 10px; rotate: -18deg; } 100% { translate: 0 0; rotate: 0deg; } }
+html body .qz-oji.is-explain { animation: qz-sway 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+html body .qz-count { margin: 0; display: flex; align-items: baseline; gap: 6px; color: #fff; font: 900 18px/1 var(--readable, sans-serif); text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+html body .qz-sc { font-size: 52px; color: #ffe066; min-width: .7em; text-align: center; }
+html body .qz-sc.is-done { animation: qz-pop .5s cubic-bezier(.2,1.8,.4,1); }
+html body .qz-run { margin: 0; padding: 3px 12px; border-radius: 999px; background: rgba(30,6,44,.55); color: #fff; font: 800 14px/1.3 var(--readable, sans-serif); }
+html body .qz-ms { display: inline-block; margin-top: 4px; color: #b8005a; font-weight: 900; }
+html body .qz-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+html body .qz-reset { min-height: 50px; padding: 0 20px; border-radius: 999px; border: 2px solid #fff; background: rgba(255,255,255,.9); color: #c2185b; font: 900 16px/1 var(--readable, sans-serif); box-shadow: 0 4px 0 #c2185b; cursor: pointer; }
+html body .qz-gift { flex-direction: column; border-radius: 24px; padding: 10px 22px; }
+html body .qz-gift img { width: 96px; height: 96px; }
+@media (max-width: 899px) and (max-height: 600px) {
+  html body .qz-sc { font-size: 38px; }
+  html body .qz-gift { padding: 6px 14px; flex-direction: row; }
+  html body .qz-gift img { width: 56px; height: 56px; }
+  html body .qz-flower { width: 30px; height: 30px; }
+  html body .qz-result { gap: 6px; }
+  html body .qz-again, html body .qz-reset { min-height: 46px; font-size: 15px; padding: 0 16px; }
+}
+/* ズコッ：画面の左へはみ出さないよう、左下を軸に少しだけ傾けて沈む */
+html body .qz-oji.is-ng { transform-origin: 0% 100%; animation-name: qz-zukko2; }
+@keyframes qz-zukko2 { 0% { translate: 0 0; rotate: 0deg; scale: 1 1; } 25% { translate: 0 16px; rotate: 6deg; scale: 1.04 .9; } 55% { translate: 0 12px; rotate: 4deg; scale: 1 .94; } 100% { translate: 0 0; rotate: 0deg; scale: 1 1; } }
+@media (max-width: 899px) and (max-height: 700px) {
+  html body .qz-sc { font-size: 42px; }
+  html body .qz-gift img { width: 72px; height: 72px; }
+  html body .qz-flower { width: 32px; height: 32px; }
+  html body .qz-result { gap: 6px; }
+}
+/* 9:14 やすさん：指は下向き（押す場所＝下の入口）に動く */
+@keyframes cs-point { 0%, 100% { translate: 0 0; } 50% { translate: 0 5px; } }
+html body .hero .cs-lead { white-space: nowrap; }
+/* 入口（ゲート）が出ている間は、下のページをスクロールさせない（PC 1366×768 で下が動いていた） */
+html.gate-on, html.gate-on body { overflow: hidden !important; }
+/* ===== 第41版 クイズ用おじさん12種（9:17 やすさん）：絵ごとに動きを変える。動きは小さく（吹き出し・選択肢・問題文に重ねない） ===== */
+html body .qz-oji { height: clamp(120px, 25svh, 240px) !important; transform-origin: 50% 100%; will-change: translate, rotate, scale; }
+html body .qz-oji.is-ng { height: clamp(120px, 25svh, 240px) !important; }
+@media (max-width: 899px) and (max-height: 600px) { html body .qz-oji, html body .qz-oji.is-ng { height: 104px !important; } }
+html body .qz-oji.is-ask      { animation: qz-a-ask 2.4s ease-in-out infinite; }
+html body .qz-oji.is-think    { animation: qz-a-think 3s ease-in-out infinite; }
+html body .qz-oji.is-ok       { animation: qz-a-hop .55s cubic-bezier(.3,1.6,.5,1) 2; }
+html body .qz-oji.is-ng       { animation: qz-zukko3 .9s cubic-bezier(.3,1.4,.5,1) both; transform-origin: 0% 100%; }
+html body .qz-oji.is-explain  { animation: qz-a-nod 1.8s ease-in-out infinite; }
+html body .qz-oji.is-shy      { animation: qz-a-shy 1.4s ease-in-out infinite; }
+html body .qz-oji.is-surprise { animation: qz-a-pop .6s cubic-bezier(.2,1.8,.4,1) both; }
+html body .qz-oji.is-clap     { animation: qz-a-clap .5s ease-in-out 4; }
+html body .qz-oji.is-perfect  { animation: qz-a-rise .9s cubic-bezier(.2,1.4,.4,1) both; }
+html body .qz-oji.is-cheer    { animation: qz-a-spring .7s cubic-bezier(.3,1.7,.5,1) 2; }
+html body .qz-oji.is-sad      { animation: qz-a-sink 2.4s ease-in-out infinite; }
+html body .qz-oji.is-dance    { animation: qz-a-dance .8s ease-in-out infinite; }
+@keyframes qz-a-ask    { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+@keyframes qz-a-think  { 0%, 100% { rotate: 0deg; translate: 0 0; } 50% { rotate: -3deg; translate: 0 -2px; } }
+@keyframes qz-a-hop    { 0%, 100% { translate: 0 0; scale: 1 1; } 30% { translate: 0 -6px; scale: .98 1.02; } 70% { scale: 1.02 .98; } }
+@keyframes qz-zukko3   { 0% { translate: 0 0; rotate: 0deg; } 25% { translate: 0 12px; rotate: 4deg; } 55% { translate: 0 9px; rotate: 3deg; } 100% { translate: 0 0; rotate: 0deg; } }
+@keyframes qz-a-nod    { 0%, 100% { translate: 0 0; } 50% { translate: 0 3px; } }
+@keyframes qz-a-shy    { 0%, 100% { rotate: 0deg; } 25% { rotate: -2.5deg; } 75% { rotate: 2.5deg; } }
+@keyframes qz-a-pop    { 0% { scale: .7; opacity: .2; } 60% { scale: 1.04; opacity: 1; } 100% { scale: 1; } }
+@keyframes qz-a-clap   { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes qz-a-rise   { 0% { translate: 0 30px; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes qz-a-spring { 0%, 100% { translate: 0 0; scale: 1 1; } 35% { translate: 0 -7px; scale: .97 1.03; } }
+@keyframes qz-a-sink   { 0%, 100% { translate: 0 0; } 50% { translate: 0 4px; } }
+@keyframes qz-a-dance  { 0%, 100% { rotate: -3deg; translate: -2px 0; } 50% { rotate: 3deg; translate: 2px -4px; } }
+html body .qz-genre { display: none !important; }
+
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
 html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

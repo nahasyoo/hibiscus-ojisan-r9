@@ -117,6 +117,8 @@
 
   function isVideoAudible() {
     /* 第35版：動画はいつも消音なので、音ボタンの表示はテーマ曲だけで決める */
+    /* 第41版：動画の音を出しているあいだは「音あり」 */
+    if (vidHeld && !vidHeld.paused && !vidHeld.muted) return true;
     return false && !!(
       mainVideo &&
       !mainVideo.paused &&
@@ -232,6 +234,8 @@
   function forceMute(e) {
     var v = e.target;
     if (!v || v.tagName !== "VIDEO") return;
+    /* 第41版 意見11：再生中のお話の動画（BGMを止めて動画の音に切り替えた物）は消音に戻さない */
+    if (typeof vidHeld !== "undefined" && vidHeld === v && soundWanted) return;
     if (!v.muted) v.muted = true;
     v.setAttribute("muted", "");
   }
@@ -1115,6 +1119,40 @@
     setSoundWanted(false); themeLabel();
   }, true); });
   window.__hpTheme = { on: function () { return themeOn; }, start: themeStart, stop: function () { themeEnd(true); } };
+  /* 第41版 11)：第1回などの動画を再生したら、サイトのBGM（テーマ曲）を止めて動画の音に切り替える。
+     一時停止・終わり・閉じるでBGMに戻す。音ボタンが「止める」状態（音なし）の人は、動画も音なしのまま。同時に2つ鳴らない */
+  var vidHeld = null, vidBack = false;
+  function isEpVideo(v) { return v && v.tagName === "VIDEO" && !v.hasAttribute("aria-hidden") && (v.controls || v.id === "episode-main" || v.classList.contains("em-video")); }
+  function vidHold(v) {
+    if (!soundWanted) { v.muted = true; return; }
+    if (vidHeld !== v) { vidBack = vidHeld ? vidBack : (themeOn || (bgm && !bgm.paused)); }
+    vidHeld = v;
+    if (themeOn) { themeOn = false; document.body.classList.remove("theme-on"); if (bgm) bgm.loop = themeLoop; themeLabel(); }
+    if (bgm && !bgm.paused) { try { bgm.pause(); } catch (e) {} setBgmState("paused-pv"); }
+    document.querySelectorAll("video").forEach(function (m) { if (m !== v && !m.muted && !m.paused) { try { m.pause(); } catch (e) {} } });
+    v.muted = false; v.removeAttribute("muted"); if (v.volume === 0) v.volume = 1;
+    renderToggle();
+  }
+  function vidRelease(v) {
+    if (vidHeld !== v) return;
+    vidHeld = null;
+    if (vidBack && soundWanted) { startBgm(); }
+    vidBack = false; renderToggle();
+  }
+  document.addEventListener("play", function (e) { if (isEpVideo(e.target)) vidHold(e.target); }, true);
+  document.addEventListener("pause", function (e) { if (isEpVideo(e.target)) vidRelease(e.target); }, true);
+  document.addEventListener("ended", function (e) { if (isEpVideo(e.target)) vidRelease(e.target); }, true);
+  document.addEventListener("emptied", function (e) { if (isEpVideo(e.target)) vidRelease(e.target); }, true);
+  /* BGMを鳴らし始める処理が動画の再生中に走っても、動画の音と重ねない */
+  if (bgm) bgm.addEventListener("play", function () { if (vidHeld && !vidHeld.paused && !vidHeld.muted) { vidHeld.muted = true; vidHeld.pause(); } });
+  /* 音ボタンで止めたら、動画の音も止める。出す側に押したら、再生中の動画の音を出す（BGMは動画が止まってから） */
+  if (toggle) toggle.addEventListener("click", function () { setTimeout(function () {
+    var v = vidHeld; if (!v || v.paused) return;
+    if (!soundWanted) { v.muted = true; vidBack = false; }
+    else { v.muted = false; if (bgm && !bgm.paused) { try { bgm.pause(); } catch (e) {} } vidBack = true; }
+    renderToggle();
+  }, 0); });
+  window.__hpVid = { held: function () { return vidHeld; }, back: function () { return vidBack; } };
   themeLabel();
   function gateOn() { return document.documentElement.classList.contains("gate-on"); }
   /* 第32版：入口の「参加」「やっぱり参加する」から呼ぶ（押した操作の中で曲を始める） */

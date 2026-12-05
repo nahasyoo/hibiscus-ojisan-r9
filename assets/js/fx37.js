@@ -172,16 +172,23 @@
 
   /* ---------- 空いている所を探す（文字・ボタン・吹き出し・おじさん・カウントダウンにかからない） ---------- */
   var AVOID = ".site-header, .brand, .catchphrase, .event-name, .meta-date, .meta-venue, .oji-ticker, .cards-strip, .countdown, .count-head, #ojisan, #bubble, .tap-tip, .tap-finger, .hero-toc, .sound-toggle, #st-cap, #sound-hint, .sea-zone .oj-window, .fx-emo, .fx-bud, .back-top, .sound-dock, header";
-  function freeBox(x, y, s) {
-    var pad = SP ? 3 : 10, L = x - s / 2 - pad, R = x + s / 2 + pad, T = y - s / 2 - pad, B = y + s / 2 + pad, ok = true;
+  /* 第41版（係長(d)：360幅で×が2〜5秒）：よける物の四角は1回だけ測って使い回す（以前は1点ごとに全部を測り直し、数千回になっていた） */
+  var avoidCache = null;
+  function avoidRects() {
+    if (avoidCache) return avoidCache;
+    var out = [];
     [].slice.call(document.querySelectorAll(AVOID)).forEach(function (e) {
-      if (!ok) return; var r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
+      var r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
       var cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return;
       /* 文字の行（見出し・日付・会場）は、文字そのものの四角だけをよける（行の右の空きは使える） */
-      var rs = [r];
-      if (/^(H1|H2|P)$/.test(e.tagName)) { var rg = document.createRange(); rg.selectNodeContents(e); rs = [].slice.call(rg.getClientRects()); }
-      rs.forEach(function (q) { if (q.width > 1 && L < q.right && R > q.left && T < q.bottom && B > q.top) ok = false; });
+      if (/^(H1|H2|P)$/.test(e.tagName)) { var rg = document.createRange(); rg.selectNodeContents(e); [].slice.call(rg.getClientRects()).forEach(function (q) { if (q.width > 1) out.push(q); }); }
+      else out.push(r);
     });
+    return out;
+  }
+  function freeBox(x, y, s) {
+    var pad = SP ? 3 : 10, L = x - s / 2 - pad, R = x + s / 2 + pad, T = y - s / 2 - pad, B = y + s / 2 + pad;
+    var ok = !avoidRects().some(function (q) { return L < q.right && R > q.left && T < q.bottom && B > q.top; });
     if (!ok) return false;
     var e = document.elementFromPoint(x, y); return !!e && !(e.closest && e.closest("a, button, .bubble"));
   }
@@ -214,6 +221,11 @@
   window.__fx37.popBud = function (i) { if (buds[i]) popBud(buds[i]); return !!buds[i]; };
   function place() {
     if (!hero || html.classList.contains("flat-mode")) return;
+    if (document.body.classList.contains("pop-open")) return;  /* ポップアップの下では置き直さない */
+    avoidCache = avoidRects();
+    try { placeIn(); } finally { avoidCache = null; }
+  }
+  function placeIn() {
     [].slice.call(hero.querySelectorAll(".fx-emo, .fx-bud")).forEach(function (e) { e.remove(); });
     buds = []; placed = [];
     if (scrollY > 40) return;
@@ -287,6 +299,7 @@
     var d = e.detail || {}, id = d.id, W = innerWidth, H = innerHeight;
     var first = !seen[id]; seen[id] = 1; try { sessionStorage.setItem("hp-seen37", JSON.stringify(seen)); } catch (x) {}
     log("open:" + id);
+    if (id === "quiz") return; /* 第41版：クイズは自分のおじさんがしゃべるので、あいさつの顔は出さない */
     /* 第1画面の大きな動き（のぞく・横切る・回る）は、ポップアップが開いたら片づける */
     [].slice.call(layer.querySelectorAll(".fx-flyer:not(.fx-greet):not(.fx-big)")).forEach(function (f) { f.getAnimations().forEach(function (a) { try { a.finish(); } catch (x) {} }); f.remove(); });
     [].slice.call(layer.querySelectorAll(".fx-greet")).forEach(function (f) { f.remove(); });
@@ -305,8 +318,8 @@
     /* 第40版（係長の第39版検算②・意見19）：あいさつは、飛んでくる全身ではなく、画面の端から顔だけチラッと（約2秒・下の文字は読める・押せる） */
     if (window.__fx40 && window.__fx40.peekFace) {
       var pl = pick(GREET[id] || ["ようこそ！"]);
-      setTimeout(function () { window.__fx40.peekFace({ text: (first ? "" : "また来たね！ ") + pl, dur: 2000, y: Math.round(H * (SP ? 0.62 : 0.55)) }); }, d.first ? 500 : 150);
-      var allP = ["info", "sea", "fukugi", "garden", "goal"].every(function (k) { return seen[k]; });
+      setTimeout(function () { window.__fx40.peekFace({ text: pl, dur: 2000, y: Math.round(H * (SP ? 0.62 : 0.55)) }); }, d.first ? 500 : 150);
+      var allP = ["info", "sea", "garden", "list"].every(function (k) { return seen[k]; });
       if (allP && first) setTimeout(celebrateAll, 1400);
       return;
     }
@@ -336,7 +349,7 @@
     }
     setTimeout(function () { var q = f.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + 20, SP ? 14 : 22, { up: true, far: 160 }); }, delay + 1100);
     a.onfinish = function () { f.remove(); };
-    var all = ["info", "sea", "fukugi", "garden", "goal"].every(function (k) { return seen[k]; });
+    var all = ["info", "sea", "garden", "list"].every(function (k) { return seen[k]; });
     if (all && first) setTimeout(celebrateAll, 1400);
   });
   /* ポップアップを閉じたら、演出の残りを片づける */
@@ -345,7 +358,7 @@
   /* ---------- B11：ポップアップの中に、写真・動画・おじさんの場面を足す ---------- */
   function album(chId, items) {
     var ch = document.getElementById(chId); if (!ch) return;
-    var bodyEl = ch.querySelector(".ch-body") || ch.querySelector(".pi-body"); if (!bodyEl || bodyEl.querySelector(".fx-album")) return;
+    var bodyEl = ch.querySelector(".ch-body") || ch.querySelector(".pi-body") || (chId === "deliveries" ? ch : null); if (!bodyEl || bodyEl.querySelector(".fx-album")) return;
     var box = el("div", "fx-album", bodyEl); box.setAttribute("aria-label", "おじさんのアルバム");
     var h = el("p", "fx-album-h", box); h.innerHTML = '<img src="assets/img/emoji/emo_hibiscus.webp" alt="" width="34" height="34">おじさんのアルバム';
     var ul = el("ul", "fx-album-list", box);
@@ -359,7 +372,7 @@
     });
   }
   /* 第40版 13)：アルバムは月替わり（日本時間の月。カウントダウン・台詞と同じ）。同じ月の中は同じ中身 */
-  var ALB = window.__ALBUM40 || {}, ALB_IDS = { info: "pop-info", sea: "ch-sea", fukugi: "ch-fukugi", garden: "garden", goal: "ch-goal" };
+  var ALB = window.__ALBUM40 || {}, ALB_IDS = { info: "pop-info", sea: "ch-sea", fukugi: "deliveries", garden: "garden" };
   function albMonth() { return new Date(Date.now() + 9 * 3600000).getUTCMonth() + 1; }
   function albRender(m) {
     var d = ALB[String(m)]; if (!d) return;
@@ -374,12 +387,17 @@
     });
   }
   albRender(albMonth());
+  /* 第41版（係長の第40版検算・注意）：開いたまま月をまたいでも、アルバムを今の月にかえる */
+  var albCur = albMonth();
+  function albCheck() { var m = albMonth(); if (m !== albCur) { albCur = m; albRender(m); } }
+  setInterval(albCheck, 5000);
+  window.addEventListener("oji:popopen", albCheck);
   window.__album40 = { month: albMonth, render: albRender, data: ALB };
   /* アルバムの動画は、ポップアップが開いている間だけ読みこんで流す（軽くするため） */
   function vids() {
     var open = body.classList.contains("pop-open");
     [].slice.call(document.querySelectorAll(".fx-album video")).forEach(function (v) {
-      var on = open && v.closest(".pop-on, #pop-info:not([hidden])");
+      var on = open && v.closest(".pop-on, #pop-info:not([hidden]), #pop-list:not([hidden])");
       if (on) { if (!v.src) v.src = v.getAttribute("data-src"); if (!reduce) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
       else if (!v.paused) v.pause();
     });

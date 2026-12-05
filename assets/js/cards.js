@@ -13,9 +13,8 @@
   var PANES = [
     { id: "info", name: "日時と会場", host: info },
     { id: "sea", name: "今月のお届け", host: story, ch: $("ch-sea") },
-    { id: "fukugi", name: "次のお届け", host: story, ch: $("ch-fukugi") },
-    { id: "garden", name: "毎月咲く花", host: story, ch: $("garden") },
-    { id: "goal", name: "旅のゴール", host: story, ch: $("ch-goal") }
+    /* 第41版 10)・17)：「次のお届け（フクギ並木）」はお届け一覧の上へ、「旅のゴール」は「日時と会場」へまとめた */
+    { id: "garden", name: "毎月咲く花", host: story, ch: $("garden") }
   ];
   /* 第40版 15)：「お届け一覧」も、ほかのカードと同じポップアップで開く（下へスクロールしない）。
      一覧（#deliveries）は開いている間だけポップアップの中へ移し、閉じたら元の場所へ戻す */
@@ -26,6 +25,7 @@
     info.parentNode.insertBefore(plist, info.nextSibling);
     dlHome = document.createComment("deliveries-home"); dlSec.parentNode.insertBefore(dlHome, dlSec);
     PANES.push({ id: "list", name: "お届け一覧", host: plist });
+    var pq = $("pop-quiz"); if (pq) PANES.push({ id: "quiz", name: "おじさんの沖縄クイズ", host: pq });
   }
   function listIn(on) {
     if (!dlSec || !plist) return;
@@ -67,6 +67,7 @@
       if (p.ch) { p.ch.classList.toggle("pop-on", k === i); if (k === i) p.ch.classList.add("is-in"); }
     });
     info.hidden = (PANES[i].id !== "info");
+    var pqz = $("pop-quiz"); if (pqz) pqz.hidden = (PANES[i].id !== "quiz");
     listIn(PANES[i].id === "list");
     var storyOn = !!PANES[i].ch;
     story.classList.toggle("is-pop", storyOn);
@@ -122,7 +123,7 @@
   }
   function finishClose() {
     cancelAll(); cur = -1; busy = false; closing = false;
-    story.classList.remove("is-pop"); info.hidden = true; listIn(false);
+    story.classList.remove("is-pop"); info.hidden = true; listIn(false); if ($("pop-quiz")) $("pop-quiz").hidden = true;
     PANES.forEach(function (p) { if (p.ch) p.ch.classList.remove("pop-on"); });
     bd.hidden = true; closeBtn.hidden = true; nav.hidden = true;
     root.classList.remove("pop-open"); body.classList.remove("pop-open"); body.removeAttribute("data-pop");
@@ -140,6 +141,10 @@
       return;
     }
     if (busy) { cancelAll(); busy = false; }  /* 第37版：開いている途中（450ms以内）でも × で閉じられる */
+    /* 第41版（係長の第40版検算(d)）：お届け一覧は動画が多く、閉じる動きの間に重い処理が重なって数秒かかることがあった。
+       中の動画をすぐ止め、一覧は動きなしで即座に閉じる */
+    try { [].slice.call(PANES[cur].host.querySelectorAll("video")).forEach(function (v) { if (!v.paused) v.pause(); }); } catch (e) {}
+    if (PANES[cur].id === "list" || innerWidth < 900) { finishClose(); return; }  /* スマホは全部、動きなしですぐ閉じる（360幅で2秒かかったため） */
     closing = true; closeAt = Date.now();
     var host = PANES[cur].host; busy = true;
     var r = opener && opener.isConnected ? opener.getBoundingClientRect() : null;
@@ -158,13 +163,14 @@
 
   document.addEventListener("click", function (e) {
     var dl = e.target.closest && e.target.closest('a[href="#deliveries"]');
-    if (dl && plist && !root.classList.contains("flat-mode")) { e.preventDefault(); e.stopPropagation(); if (cur < 0 || PANES[cur].id !== "list") open(PANES.length - 1, dl); return; }
+    if (dl && plist && !root.classList.contains("flat-mode")) { e.preventDefault(); e.stopPropagation(); if (cur < 0 || PANES[cur].id !== "list") open(PANES.map(function (p) { return p.id; }).indexOf("list"), dl); return; }
     var c = e.target.closest && e.target.closest("[data-pane]");
     if (c && !root.classList.contains("flat-mode")) { e.preventDefault(); open(PANES.map(function (p) { return p.id; }).indexOf(c.getAttribute("data-pane")), c); }
   });
   var trip = document.createElement("button"); trip.type = "button"; trip.className = "toc-trip card-trip"; trip.setAttribute("data-pane", "sea"); trip.innerHTML = '<span aria-hidden="true">🌺</span> 旅をひらく';
   var toc = $("hero-toc"); if (toc) toc.appendChild(trip);
   closeBtn.addEventListener("click", close);
+  closeBtn.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") close(); });
   bd.addEventListener("click", close);
   $("pn-prev").addEventListener("click", function () { open(cur - 1); });
   $("pn-next").addEventListener("click", function () { if (cur < PANES.length - 1) open(cur + 1); });
@@ -194,7 +200,7 @@
   });
   /* 外から開くための窓口：#ch-… へのリンクでも、カードのモードでは開く */
   window.addEventListener("hashchange", function () {
-    var h = location.hash.replace("#", ""), map = { "ch-sea": "sea", "ch-fukugi": "fukugi", "garden": "garden", "ch-goal": "goal" };
+    var h = location.hash.replace("#", ""), map = { "ch-sea": "sea", "ch-fukugi": "list", "garden": "garden", "ch-goal": "info" };
     if (map[h] && !root.classList.contains("flat-mode")) window.__ojiPop.open(map[h]);
   });
 })();

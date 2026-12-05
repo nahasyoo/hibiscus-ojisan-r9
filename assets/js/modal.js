@@ -237,7 +237,7 @@
     vid.addEventListener("ended", release);
     wrap.appendChild(vid);
     body.appendChild(wrap);
-    body.appendChild(el("p", "em-mute", "映像は音なしで流れます。テーマ曲は、そのまま流れ続けます。"));
+    body.appendChild(el("p", "em-mute", "再生すると動画の音が流れます（テーマ曲はいったん止まり、動画を止めると戻ります）。音ボタンで音を止めている時は、音なしで流れます。"));
     var now = el("p", "em-now", "いま：全編（" + (ep.videoDuration || "") + "）");
     now.setAttribute("aria-live", "polite");
     body.appendChild(now);
@@ -247,7 +247,7 @@
       var munis = el("p", "em-munis");
       function pick(btn, src, name, d) {
         [].forEach.call(chips.querySelectorAll("button"), function (x) { x.setAttribute("aria-current", x === btn ? "true" : "false"); });
-        vid.pause(); vid.src = src; vid.muted = true; vid.load();
+        vid.pause(); vid.src = src; vid.load();
         now.textContent = "いま：" + name;
         munis.textContent = d ? d.name + "の市町村：" + d.munis.join("、") : "";
         if (d) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); }

@@ -85,6 +85,7 @@
   var peeking = null;
   function peekFace(opt) {
     opt = opt || {};
+    if (document.body.getAttribute("data-pop") === "quiz") return null; /* 第41版：クイズ中は顔を出さない */
     if (peeking || reduce || document.documentElement.classList.contains("gate-on")) return null;
     var M = mob(), W = innerWidth, H = innerHeight, s = M ? 78 : 112;
     var side = opt.side || (Math.random() < 0.5 ? "l" : "r");
@@ -141,7 +142,7 @@
     var pad = shapePad(b);
     var br = b.getBoundingClientRect(), sr = sp.getBoundingClientRect();
     /* 5) おじさんに重なっていたら、横へずらす（.oj-bub だけ。第1画面の #bubble は並べ方で離してある） */
-    if (b.classList.contains("oj-bub")) {
+    if (b.classList.contains("oj-bub") && !b.closest("#pi-stand, .g-oji41, #oj-sea")) {
       var vr = { left: br.left - pad[0], right: br.right + pad[0], top: br.top - pad[1], bottom: br.bottom + pad[1] };
       var core = { left: sr.left + sr.width * 0.12, right: sr.right - sr.width * 0.12, top: sr.top, bottom: sr.bottom };
       var sx = parseFloat(b.style.getPropertyValue("--sx")) || 0;
