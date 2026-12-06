@@ -65,9 +65,21 @@
     /* 第42版：絵日記へのリンク。日記帳の表紙（金の縁・ステッチ・ハイビスカス）が少し開き、中の絵がのぞく。言葉は「こちらをタップ」 */
     var bk = el("span", "dl-book", win); bk.setAttribute("aria-hidden", "true");
     var pg = el("span", "dl-pg", bk);
-    if (big) { var im = el("img", "", pg); im.src = big.src; im.alt = ""; im.decoding = "async"; im.style.objectPosition = "50% 0%"; }
     var cov = el("span", "dl-cov", bk);
     cov.innerHTML = '<span class="dl-cray" aria-hidden="true">✎</span><img class="dl-cov-hb" src="assets/img/emoji/emo_hibiscus.webp" alt="" width="28" height="28"><i>絵日記</i>';
+    /* 第42m版：イラストは茶色い表紙の内側（「12月」と「絵日記」のあいだ）に収め、白い頁は罫線だけの本来の見た目に戻す */
+    if (big) {
+      var art = el("span", "dl-cov-art", cov);
+      art.setAttribute("aria-hidden", "true");
+      art.style.cssText = "position:absolute;left:7px;right:6px;top:21%;bottom:25%;overflow:hidden;border-radius:4px;border:1.5px solid #8a3208;box-shadow:inset 0 0 0 1px rgba(255,243,196,.7);background:#fffaf0;pointer-events:none;z-index:1;box-sizing:border-box;";
+      var im = el("img", "", art);
+      im.src = big.src;
+      im.alt = "";
+      im.decoding = "async";
+      im.style.cssText = "width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;";
+      var covTitle = cov.querySelector("i");
+      if (covTitle) { covTitle.style.position = "relative"; covTitle.style.zIndex = "2"; }
+    }
     if (m) { var dt = el("span", "dl-date", pg); dt.textContent = m + "月"; }
     el("span", "dl-ruled", pg);
     var tx = el("span", "dl-tx", win);
