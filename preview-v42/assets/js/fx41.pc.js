@@ -50,7 +50,8 @@
   /* ---------- 4) LINEで送る（スマホ版だけ。送り先はLINEの「送信先を選択」画面で選ぶ） ---------- */
   function lineBtn() {
     var toc = document.getElementById("hero-toc"); if (!toc || toc.querySelector(".toc-line")) return;
-    var txt = "沖縄で会いましょう！ 研修会まであと何日？ ハイビスカスおじさんのカウントダウン " + PUBLIC_URL;
+    var shareUrl = PUBLIC_URL + (PUBLIC_URL.indexOf("?") >= 0 ? "&" : "?") + "entry=gate";
+    var txt = "沖縄で会いましょう！ 研修会まであと何日？ ハイビスカスおじさんのカウントダウン " + shareUrl;
     var a = document.createElement("a"); a.className = "toc-line"; a.href = "https://line.me/R/share?text=" + encodeURIComponent(txt);
     a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "LINEで送る（送り先を選ぶ画面が開きます）");
     a.innerHTML = '<span class="tl-ico" aria-hidden="true">LINE</span><span class="tl-t">で送る</span>';

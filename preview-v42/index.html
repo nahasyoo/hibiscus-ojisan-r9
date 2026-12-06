@@ -50,7 +50,7 @@
   } catch (e) { dev = "sp"; }
   window.__DEV = dev;
   document.documentElement.className += " dev-" + dev;
-  window.__ld = function (n) { document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=42i"><\/script>'); };
+  window.__ld = function (n) { document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=' + (n === "fx41" ? "42j" : "42i") + '"><\/script>'); };
   document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=42i">');
 })();
 </script>
@@ -61,10 +61,29 @@
     .reveal { opacity: 1 !important; transform: none !important; }
   </style></noscript>
   <script>
-  /* 第32版：入口（前段ページ）を先に出す。同じタブで「参加」を押したあと（第1回ページから戻ったとき等）や ?entry=skip のときは出さない */
+  /* 第32版：入口（前段ページ）を先に出す。同じタブで「参加」を押したあと（第1回ページから戻ったとき等）や ?entry=skip のときは出さない。
+     第42j版：?entry=gate のときは hp-joined があっても入口を出す。読み込み時に hp-joined を消し、history.replaceState で entry=gate を URL から外す（参加後に第1回などから戻っても入口が再表示されない）。
+     LINE内の付け替え（openExternalBrowser）がまだのときは、付け替え先に entry=gate が残るよう、ここでは外さない。entry=skip やそのほかの既存の動きは変えない。 */
   (function () {
+    var force = /[?&]entry=gate\b/.test(location.search);
     var skip = /[?&]entry=skip\b/.test(location.search);
-    try { if (sessionStorage.getItem("hp-joined") === "1") skip = true; } catch (e) {}
+    if (force) {
+      skip = false;
+      try { sessionStorage.removeItem("hp-joined"); } catch (e) {}
+      var ua = navigator.userAgent || "";
+      var linePending = /\bLine\//i.test(ua) && !/[?&]openExternalBrowser=/.test(location.search);
+      if (!linePending) {
+        try {
+          var u = new URL(location.href);
+          if (u.searchParams.get("entry") === "gate") {
+            u.searchParams.delete("entry");
+            history.replaceState(null, "", u.pathname + u.search + u.hash);
+          }
+        } catch (e2) {}
+      }
+    } else {
+      try { if (sessionStorage.getItem("hp-joined") === "1") skip = true; } catch (e) {}
+    }
     if (!skip) document.documentElement.classList.add("gate-on");
   })();
   </script>
