@@ -50,8 +50,8 @@
   } catch (e) { dev = "sp"; }
   window.__DEV = dev;
   document.documentElement.className += " dev-" + dev;
-  window.__ld = function (n) { document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js"><\/script>'); };
-  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css">');
+  window.__ld = function (n) { document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=42g"><\/script>'); };
+  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=42g">');
 })();
 </script>
   <!-- 第35版：最初の3秒に出すおじさんの絵を先に読み込む -->
@@ -145,7 +145,7 @@
 
   <main>
     <section class="hero" id="hero" aria-label="開催案内">
-      <video class="hero-bg" id="slot-hero" muted loop playsinline preload="auto" poster="assets/slots/hero_poster.webp" aria-hidden="true"></video>
+      <video class="hero-bg" id="slot-hero" muted loop playsinline preload="auto" poster="assets/slots/hero_poster_v42g.webp?v=42g" aria-hidden="true"></video>
       <canvas class="petals" id="petals" aria-hidden="true"></canvas>
 
       <div class="hero-grid">
@@ -338,11 +338,11 @@
 
   <script>__ld("quiet41")</script>
   <script>__ld("line42")</script>
-  <script src="episodes-data.js"></script>
-  <script src="hp-config.js"></script>
-  <script src="assets/js/clock.js"></script>
+  <script src="episodes-data.js?v=42g"></script>
+  <script src="hp-config.js?v=42g"></script>
+  <script src="assets/js/clock.js?v=42g"></script>
   <script>__ld("deco")</script>
-  <script src="assets/js/oji-lines.js"></script>
+  <script src="assets/js/oji-lines.js?v=42g"></script>
   <script>__ld("fun")</script>
   <script>__ld("modal")</script>
   <script>__ld("gate")</script>
@@ -359,8 +359,8 @@
   <script>__ld("fx41")</script>
   <script>__ld("fx42")</script>
   <script>__ld("album41")</script>
-  <script src="assets/js/quiz-data.js"></script>
-  <script src="assets/js/quiz-img.js"></script>
+  <script src="assets/js/quiz-data.js?v=42g"></script>
+  <script src="assets/js/quiz-img.js?v=42g"></script>
   <script>__ld("qzsnd41")</script>
   <script>__ld("quiz41")</script>
 </body>

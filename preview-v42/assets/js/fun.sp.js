@@ -433,6 +433,24 @@
     function armUnlock() {
       if (vid.getAttribute("data-arm-play") === "1") return;
       vid.setAttribute("data-arm-play", "1");
+      /* ヒーローで自動再生が止められたときだけ：最初の1回のタップを再開専用にする（カードやボタンは動かさない） */
+      if (vid.id === "slot-hero") {
+        var hero = vid.closest(".hero") || vid.parentNode;
+        if (!hero) return;
+        var ov = document.createElement("div");
+        ov.setAttribute("data-hero-play-catch", "1");
+        ov.setAttribute("aria-hidden", "true");
+        ov.style.cssText = "position:absolute;inset:0;z-index:40;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;";
+        function once(e) {
+          if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); }
+          tryPlay();
+          if (ov.parentNode) ov.parentNode.removeChild(ov);
+        }
+        ov.addEventListener("touchstart", once, { capture: true, passive: false });
+        ov.addEventListener("click", once, { capture: true });
+        hero.appendChild(ov);
+        return;
+      }
       function once() {
         tryPlay();
         document.removeEventListener("touchstart", once, true);
@@ -443,7 +461,7 @@
     }
     function go() { if (!vid.getAttribute("src")) vid.src = src; tryPlay(); }
     if (vid.id === "slot-hero") {
-      if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster.webp");
+      if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster_v42g.webp?v=42g");
       vid.setAttribute("preload", "auto");
     }
     if ("IntersectionObserver" in window) {
