@@ -45,11 +45,76 @@
 
   /* ---------- 窓 ---------- */
   var win = null, curKey = "";
+
+  function layoutDiaryCover() {
+    if (!win) return;
+    var book = win.querySelector(".dl-book");
+    var cov = book && book.querySelector(".dl-cov");
+    var pg = book && book.querySelector(".dl-pg");
+    var art = cov && cov.querySelector(".dl-cov-art");
+    if (!book || !cov || !pg || !art) return;
+    var im = art.querySelector("img");
+    var date = pg.querySelector(".dl-date");
+    var title = cov.querySelector("i");
+    var hb = cov.querySelector(".dl-cov-hb");
+    var bw = book.clientWidth, bh = book.clientHeight;
+    var small = bh <= 84 || bw <= 70;
+    var tight = bh <= 64 || bw <= 54;
+    if (tight) { cov.style.setProperty("padding", "3px 2px 4px 8px", "important"); }
+    else if (small) { cov.style.setProperty("padding", "4px 2px 5px 8px", "important"); }
+    else { cov.style.removeProperty("padding"); }
+    if (date) {
+      if (tight) { date.style.setProperty("font-size", "8px", "important"); date.style.top = "1px"; date.style.left = "4px"; }
+      else if (small) { date.style.setProperty("font-size", "9px", "important"); date.style.top = "2px"; date.style.left = "4px"; }
+      else { date.style.removeProperty("font-size"); date.style.top = ""; date.style.left = ""; }
+      date.style.lineHeight = "1.05";
+      date.style.zIndex = "3";
+    }
+    if (title) {
+      if (tight) { title.style.setProperty("font-size", "8px", "important"); }
+      else if (small) { title.style.setProperty("font-size", "9px", "important"); }
+      else { title.style.removeProperty("font-size"); }
+      title.style.setProperty("margin", "0", "important");
+      title.style.lineHeight = "1.05";
+      title.style.position = "relative";
+      title.style.zIndex = "3";
+      title.style.whiteSpace = "nowrap";
+    }
+    if (hb) {
+      hb.style.setProperty("position", "absolute", "important");
+      hb.style.setProperty("z-index", "0", "important");
+      hb.style.setProperty("left", "50%", "important");
+      hb.style.setProperty("top", "50%", "important");
+      hb.style.setProperty("transform", "translate(-50%,-50%)", "important");
+      hb.style.setProperty("margin", "0", "important");
+      hb.style.setProperty("pointer-events", "none", "important");
+      hb.style.setProperty("width", "10px", "important");
+      hb.style.setProperty("height", "10px", "important");
+    }
+    if (im) { im.style.objectPosition = tight ? "62% 2%" : "50% 6%"; }
+    void book.offsetHeight;
+    var dateBottom = date ? (pg.offsetTop + date.offsetTop + date.offsetHeight) : 16;
+    var titleTop = title ? (cov.offsetTop + title.offsetTop) : (bh - 20);
+    var covTop = cov.offsetTop;
+    var covH = cov.clientHeight;
+    var gap = 3;
+    var topPx = Math.round(dateBottom - covTop + gap);
+    var bottomPx = Math.round((covTop + covH) - titleTop + gap);
+    if (covH - topPx - bottomPx < (tight ? 20 : 22)) {
+      topPx = Math.round(dateBottom - covTop + 2);
+      bottomPx = Math.round((covTop + covH) - titleTop + 2);
+    }
+    art.style.top = Math.max(0, topPx) + "px";
+    art.style.bottom = Math.max(0, bottomPx) + "px";
+    if (bw <= 70) { art.style.left = "3px"; art.style.right = "2px"; }
+    else { art.style.left = "6px"; art.style.right = "5px"; }
+  }
+
   function build() {
     var a = src(), g = document.getElementById("garden"); if (!a || !g) return;
     var m = a.getAttribute("data-month") || "", word = (a.querySelector(".fx-album-word") || {}).textContent || "";
     var its = items(), key = m + "|" + its.length + "|" + word;
-    if (win && win.isConnected && key === curKey) return;
+    if (win && win.isConnected && key === curKey) { layoutDiaryCover(); return; }
     curKey = key;
     if (!win) { win = el("button", "alb-link42"); win.type = "button"; win.addEventListener("click", function (e) { open(0, win); }); }
     /* 第42l版：のぞき窓は写真ではなく、絵日記の手描きの挿絵（12月の頁のおじさん）を使う */
@@ -68,10 +133,11 @@
     var cov = el("span", "dl-cov", bk);
     cov.innerHTML = '<span class="dl-cray" aria-hidden="true">✎</span><img class="dl-cov-hb" src="assets/img/emoji/emo_hibiscus.webp" alt="" width="28" height="28"><i>絵日記</i>';
     /* 第42m版：イラストは茶色い表紙の内側（「12月」と「絵日記」のあいだ）に収め、白い頁は罫線だけの本来の見た目に戻す */
+    /* 第42n版：どの幅でも絵を「12月」と「絵日記」のあいだに収め、表紙のハイビスカスは絵の下に完全に隠す。小さい幅では文字を少し小さくする */
     if (big) {
       var art = el("span", "dl-cov-art", cov);
       art.setAttribute("aria-hidden", "true");
-      art.style.cssText = "position:absolute;left:7px;right:6px;top:21%;bottom:25%;overflow:hidden;border-radius:4px;border:1.5px solid #8a3208;box-shadow:inset 0 0 0 1px rgba(255,243,196,.7);background:#fffaf0;pointer-events:none;z-index:1;box-sizing:border-box;";
+      art.style.cssText = "position:absolute;left:6px;right:5px;top:24px;bottom:22px;overflow:hidden;border-radius:4px;border:1.5px solid #8a3208;box-shadow:inset 0 0 0 1px rgba(255,243,196,.7);background:#fffaf0;pointer-events:none;z-index:1;box-sizing:border-box;";
       var im = el("img", "", art);
       im.src = big.src;
       im.alt = "";
@@ -93,9 +159,11 @@
     if (row && win.parentNode !== row) row.insertBefore(win, row.firstChild);
     else if (!row && days && days.parentNode && days.previousSibling !== win) days.parentNode.insertBefore(win, days);
     document.documentElement.classList.add("alb41");
+    layoutDiaryCover();
   }
   setInterval(build, 1500);
   window.addEventListener("oji:popopen", function () { setTimeout(build, 60); });
+  window.addEventListener("resize", function () { layoutDiaryCover(); });
   document.addEventListener("DOMContentLoaded", build); build();
 
   /* ---------- 大きく見る：表紙つきの本が出てきて開き、1ページに1枚。紙をめくる（CSS 3D・外部ライブラリなし） ----------
