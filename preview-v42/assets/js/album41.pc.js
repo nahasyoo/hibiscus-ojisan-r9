@@ -129,43 +129,76 @@
     art.style.bottom = (Math.round(Math.max(0, bottomPx) * 10) / 10) + "px";
     if (bw <= 70) { art.style.left = "3px"; art.style.right = "2px"; }
     else { art.style.left = "7px"; art.style.right = "6px"; }
-    /* 小さい幅：clip-pathは使わない。字画も縁取りも欠かさず、左へ寄せるか小さくして表紙に収める */
+    /* 小さい幅：clip-pathは使わない。.dl-pg の overflow:hidden でも縁取りが欠けないよう、
+       「12月」は頁の左端より内側に置き、右は表紙から白い頁へ出さない。 */
     if ((tight || small) && (date || title)) {
       var cr = cov.getBoundingClientRect();
-      var strokePad = 2.0;
+      var pr = pg.getBoundingClientRect();
       var minFont = tight ? 7 : 8;
-      function fitInCover(el, isDate) {
+      function fitDate(el) {
         if (!el) return;
         var fs = parseFloat(el.style.fontSize) || (tight ? 8 : 9);
+        var padL = 2.0; /* 縁取りが頁の左で切れないように */
+        var padR = 1.2; /* 実インクが表紙右端（白い頁側）へ出ないように */
+        for (var step = 0; step < 6; step++) {
+          var er = el.getBoundingClientRect();
+          var cur = parseFloat(el.style.left || "0") || 0;
+          var needRight = (pr.left + padL) - er.left;
+          var needLeft = (er.right + padR) - cr.right;
+          if (needRight <= 0.05 && needLeft <= 0.05) return;
+          if (needRight > 0.05 && needLeft > 0.05) {
+            if (fs <= minFont) {
+              /* 欠けを優先し、出せるだけ右へ */
+              el.style.left = (Math.round((cur + needRight) * 10) / 10) + "px";
+              return;
+            }
+            fs = Math.max(minFont, fs - 1);
+            el.style.setProperty("font-size", fs + "px", "important");
+            void el.offsetHeight;
+            continue;
+          }
+          if (needRight > 0.05) {
+            el.style.left = (Math.round((cur + needRight) * 10) / 10) + "px";
+            void el.offsetHeight;
+            continue;
+          }
+          if (needLeft > 0.05) {
+            var minStyle = cur + ((pr.left + padL) - er.left);
+            var nxt = cur - needLeft;
+            if (nxt < minStyle - 0.05) {
+              /* 左を欠かさず右にも収まらないので、文字を小さくする */
+              if (fs <= minFont) {
+                el.style.left = (Math.round(Math.max(minStyle, nxt) * 10) / 10) + "px";
+                return;
+              }
+              fs = Math.max(minFont, fs - 1);
+              el.style.setProperty("font-size", fs + "px", "important");
+              void el.offsetHeight;
+              continue;
+            }
+            el.style.left = (Math.round(nxt * 10) / 10) + "px";
+            void el.offsetHeight;
+            continue;
+          }
+        }
+      }
+      function fitTitle(el) {
+        if (!el) return;
+        var fs = parseFloat(el.style.fontSize) || (tight ? 8 : 9);
+        var strokePad = 2.0;
         for (var step = 0; step < 5; step++) {
           var er = el.getBoundingClientRect();
           var overflow = er.right + strokePad - cr.right;
           if (overflow <= 0.05) return;
-          if (isDate) {
-            var cur = parseFloat(el.style.left || "3") || 3;
-            var nxt = cur - overflow;
-            if (nxt >= 0) {
-              el.style.left = (Math.round(nxt * 10) / 10) + "px";
-              void el.offsetHeight;
-              continue;
-            }
-            el.style.left = "0px";
+          var m = parseFloat(el.style.marginLeft || "2") || 0;
+          el.style.setProperty("margin-left", (Math.round((m - overflow) * 10) / 10) + "px", "important");
+          void el.offsetHeight;
+          er = el.getBoundingClientRect();
+          overflow = er.right + strokePad - cr.right;
+          if (overflow <= 0.05) return;
+          if (er.left < cr.left - 2) {
+            el.style.setProperty("margin-left", "0px", "important");
             void el.offsetHeight;
-            er = el.getBoundingClientRect();
-            overflow = er.right + strokePad - cr.right;
-            if (overflow <= 0.05) return;
-          } else {
-            var m = parseFloat(el.style.marginLeft || "2") || 0;
-            el.style.setProperty("margin-left", (Math.round((m - overflow) * 10) / 10) + "px", "important");
-            void el.offsetHeight;
-            er = el.getBoundingClientRect();
-            overflow = er.right + strokePad - cr.right;
-            if (overflow <= 0.05) return;
-            /* 左に出しすぎたら戻して文字を小さくする */
-            if (er.left < cr.left - 2) {
-              el.style.setProperty("margin-left", "0px", "important");
-              void el.offsetHeight;
-            }
           }
           if (fs <= minFont) return;
           fs = Math.max(minFont, fs - 1);
@@ -173,8 +206,8 @@
           void el.offsetHeight;
         }
       }
-      fitInCover(date, true);
-      fitInCover(title, false);
+      fitDate(date);
+      fitTitle(title);
     }
   }
 
