@@ -46,6 +46,7 @@
   /* ---------- 窓 ---------- */
   var win = null, curKey = "";
 
+
   function layoutDiaryCover() {
     if (!win) return;
     var book = win.querySelector(".dl-book");
@@ -60,25 +61,45 @@
     var bw = book.clientWidth, bh = book.clientHeight;
     var small = bh <= 84 || bw <= 70;
     var tight = bh <= 64 || bw <= 54;
-    if (tight) { cov.style.setProperty("padding", "3px 2px 4px 8px", "important"); }
-    else if (small) { cov.style.setProperty("padding", "4px 2px 5px 8px", "important"); }
-    else { cov.style.removeProperty("padding"); }
+    function clr(el, names) {
+      if (!el) return;
+      names.forEach(function (n) { el.style.removeProperty(n); });
+    }
+    /* 390幅以上・PCは、文字の位置を第42m版（253eae4）のままにする。絵だけを動かす／縮める */
+    if (tight) {
+      cov.style.setProperty("padding", "3px 2px 4px 8px", "important");
+    } else if (small) {
+      cov.style.setProperty("padding", "4px 2px 5px 8px", "important");
+    } else {
+      cov.style.removeProperty("padding");
+    }
     if (date) {
-      if (tight) { date.style.setProperty("font-size", "8px", "important"); date.style.top = "1px"; date.style.left = "4px"; }
-      else if (small) { date.style.setProperty("font-size", "9px", "important"); date.style.top = "2px"; date.style.left = "4px"; }
-      else { date.style.removeProperty("font-size"); date.style.top = ""; date.style.left = ""; }
-      date.style.lineHeight = "1.05";
-      date.style.zIndex = "3";
+      if (tight || small) {
+        date.style.setProperty("font-size", tight ? "8px" : "9px", "important");
+        date.style.top = "2px";
+        date.style.left = "3px";
+        date.style.lineHeight = "1.05";
+        date.style.zIndex = "3";
+        date.style.setProperty("-webkit-text-stroke-width", "2px", "important");
+        date.style.whiteSpace = "nowrap";
+      } else {
+        clr(date, ["font-size", "top", "left", "line-height", "z-index", "-webkit-text-stroke-width", "clip-path", "max-width", "overflow", "white-space"]);
+      }
     }
     if (title) {
-      if (tight) { title.style.setProperty("font-size", "8px", "important"); }
-      else if (small) { title.style.setProperty("font-size", "9px", "important"); }
-      else { title.style.removeProperty("font-size"); }
-      title.style.setProperty("margin", "0", "important");
-      title.style.lineHeight = "1.05";
-      title.style.position = "relative";
-      title.style.zIndex = "3";
-      title.style.whiteSpace = "nowrap";
+      if (tight || small) {
+        title.style.setProperty("font-size", tight ? "8px" : "9px", "important");
+        title.style.setProperty("margin", "0 0 0 2px", "important");
+        title.style.lineHeight = "1.05";
+        title.style.setProperty("-webkit-text-stroke-width", "2px", "important");
+        title.style.position = "relative";
+        title.style.zIndex = "3";
+        title.style.whiteSpace = "nowrap";
+      } else {
+        clr(title, ["font-size", "margin", "line-height", "white-space", "-webkit-text-stroke-width", "clip-path", "max-width"]);
+        title.style.position = "relative";
+        title.style.zIndex = "2";
+      }
     }
     if (hb) {
       hb.style.setProperty("position", "absolute", "important");
@@ -88,26 +109,52 @@
       hb.style.setProperty("transform", "translate(-50%,-50%)", "important");
       hb.style.setProperty("margin", "0", "important");
       hb.style.setProperty("pointer-events", "none", "important");
-      hb.style.setProperty("width", "10px", "important");
-      hb.style.setProperty("height", "10px", "important");
+      hb.style.setProperty("width", "8px", "important");
+      hb.style.setProperty("height", "8px", "important");
     }
     if (im) { im.style.objectPosition = tight ? "62% 2%" : "50% 6%"; }
     void book.offsetHeight;
+    /* 縁取り（text-stroke）はレイアウト箱の外へ約3〜4pxはみ出す。すき間2pxを足して、絵の外形との距離を2px以上にする */
+    var inkExtra = (tight || small) ? 3 : 4;
+    var need = 2 + inkExtra;
     var dateBottom = date ? (pg.offsetTop + date.offsetTop + date.offsetHeight) : 16;
     var titleTop = title ? (cov.offsetTop + title.offsetTop) : (bh - 20);
     var covTop = cov.offsetTop;
     var covH = cov.clientHeight;
-    var gap = 3;
-    var topPx = Math.round(dateBottom - covTop + gap);
-    var bottomPx = Math.round((covTop + covH) - titleTop + gap);
-    if (covH - topPx - bottomPx < (tight ? 20 : 22)) {
-      topPx = Math.round(dateBottom - covTop + 2);
-      bottomPx = Math.round((covTop + covH) - titleTop + 2);
-    }
+    var topPx = Math.round(dateBottom - covTop + need);
+    var bottomPx = Math.round((covTop + covH) - titleTop + need);
     art.style.top = Math.max(0, topPx) + "px";
     art.style.bottom = Math.max(0, bottomPx) + "px";
     if (bw <= 70) { art.style.left = "3px"; art.style.right = "2px"; }
-    else { art.style.left = "6px"; art.style.right = "5px"; }
+    else { art.style.left = "7px"; art.style.right = "6px"; }
+    /* 小さい幅：文字の縁取りが白い頁側へ出ないよう、表紙の外形より右は切る */
+    if ((tight || small) && date) {
+      var cr = cov.getBoundingClientRect();
+      function keepLeftOfCover(el) {
+        if (!el) return;
+        var er = el.getBoundingClientRect();
+        var overflow = er.right - cr.right + 2;
+        if (overflow > 0) {
+          if (el.classList.contains("dl-date")) {
+            var cur = parseFloat(el.style.left || "3") || 3;
+            el.style.left = Math.max(0, cur - overflow) + "px";
+          } else {
+            var m = parseFloat(el.style.marginLeft || "2") || 0;
+            el.style.setProperty("margin-left", (m - overflow) + "px", "important");
+          }
+          void el.offsetHeight;
+          er = el.getBoundingClientRect();
+          overflow = er.right - cr.right + 2;
+        }
+        var rightClip = Math.max(0, Math.min(0.8, overflow));
+        el.style.setProperty("clip-path", "inset(-8px " + rightClip.toFixed(1) + "px -8px -8px)");
+      }
+      keepLeftOfCover(date);
+      keepLeftOfCover(title);
+    } else {
+      if (date) date.style.removeProperty("clip-path");
+      if (title) title.style.removeProperty("clip-path");
+    }
   }
 
   function build() {
@@ -134,6 +181,7 @@
     cov.innerHTML = '<span class="dl-cray" aria-hidden="true">✎</span><img class="dl-cov-hb" src="assets/img/emoji/emo_hibiscus.webp" alt="" width="28" height="28"><i>絵日記</i>';
     /* 第42m版：イラストは茶色い表紙の内側（「12月」と「絵日記」のあいだ）に収め、白い頁は罫線だけの本来の見た目に戻す */
     /* 第42n版：どの幅でも絵を「12月」と「絵日記」のあいだに収め、表紙のハイビスカスは絵の下に完全に隠す。小さい幅では文字を少し小さくする */
+    /* 第42o版：縁取りを含む文字と、枠・影を含む絵の外形のあいだを2px以上あける。390幅以上は文字位置を253eae4に戻し、絵を縮める。小さい幅では縁取りが白い頁に出ないようにする */
     if (big) {
       var art = el("span", "dl-cov-art", cov);
       art.setAttribute("aria-hidden", "true");
