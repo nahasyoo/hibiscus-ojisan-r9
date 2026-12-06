@@ -4773,3 +4773,43 @@ html body #garden .g-oji41 { display: none !important; }
   html body #garden .g-foot { display: flex !important; margin-top: 0 !important; padding-bottom: 0 !important; }
   html body #garden .g-what { font-size: 13px !important; line-height: 1.3 !important; }
 }
+
+/* 第42版r：やすさん 2026-12-07「スマホで横画面で見た時に、がめんが固定されて、スクロールできなくなりますね」
+   原因：max-width:899px のホーム一画面固定（body と #hero の height:100svh / overflow:hidden）と、
+   max-height:600px で .stage（おじさん）と .run-lane（走る通り道）を消すルールが、横向きの低い高さに当たる。
+   横向きだけ一画面固定を外し、はみ出した分を縦スクロールできるようにする。縦向きとPCは変えない。
+   body の overflow を hidden や clip にして飾りを消す直し方はしない。 */
+@media (max-width: 899px) and (orientation: landscape) {
+  html:not(.flat-mode):not(.gate-on):not(.modal-open) body:not(.pop-open):not(.page-episode):not(.ep-open) {
+    height: auto !important;
+    min-height: 100svh;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  html:not(.flat-mode) #hero,
+  html:not(.flat-mode) #hero .hero-grid,
+  html body .hero,
+  html body .hero .hero-grid {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  html body .hero .stage {
+    display: grid !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 12px !important;
+  }
+  html body .hero .stage #ojisan {
+    position: relative !important;
+    inset: auto !important;
+  }
+  html body .hero .run-lane {
+    display: block !important;
+    flex: 0 0 auto !important;
+    height: 60px !important;
+    min-height: 48px !important;
+  }
+}
