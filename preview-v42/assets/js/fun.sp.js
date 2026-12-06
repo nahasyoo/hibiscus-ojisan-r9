@@ -461,7 +461,7 @@
     }
     function go() { if (!vid.getAttribute("src")) vid.src = src; tryPlay(); }
     if (vid.id === "slot-hero") {
-      if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster_v42g.webp?v=42g");
+      if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster_v42h.webp?v=42h");
       vid.setAttribute("preload", "auto");
     }
     if ("IntersectionObserver" in window) {
