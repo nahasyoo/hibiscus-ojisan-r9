@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#2b0840">
   <meta id="hp-description" name="description" content="2027年11月17日（水）〜18日（木）沖縄ハーバービューホテル。開催までの日数と、ハイビスカスおじさんの沖縄の旅を毎月お届けします。">
-  <title>【スマホ版】かき回せ、悩みなんて。｜令和9年度 九州・沖縄ブロック農業委員会女性委員研修会（沖縄県開催）</title>
+  <title>かき回せ、悩みなんて。｜令和9年度 九州・沖縄ブロック農業委員会女性委員研修会（沖縄県開催）</title>
   <script>
   /* 第1画面・title・説明文の文言は、このオブジェクトだけを書き換える。 */
   window.HP_COPY = {
@@ -38,7 +38,31 @@
   </script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch.png">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+/* 第42版 boot：①LINEのアプリ内ブラウザ(UAに Line/)なら、同じURLに openExternalBrowser=1 を付けて開き直し、外部ブラウザ(Chrome/Safari)へ。
+   既に付いているのにLINE内なら飛ばさない(無限ループ防止)。飛べなかった時は軽いLINE版(html.line-inapp)のまま。
+   ②UAでスマホブラウザ版(sp)とPC版(pc)を自動判定し、別のCSS/JSを読む。判定に失敗したらスマホ版。?ui=pc / ?ui=sp で手動指定も可。
+   出典：LINE Developers「LINE URLスキームでLINEの機能を使う」→「URLを外部ブラウザで開く」(openExternalBrowser=1) */
+(function () {
+  var B = "", dev = "sp";
+  try {
+    var ua = navigator.userAgent || "";
+    if (/\bLine\//i.test(ua) && !/[?&]openExternalBrowser=/.test(location.search)) {
+      var base = location.href.replace(/#.*$/, ""), hash = location.hash || "";
+      location.replace(base + (base.indexOf("?") < 0 ? "?" : "&") + "openExternalBrowser=1" + hash);
+    }
+    var forced = /[?&]ui=(pc|sp)\b/.exec(location.search);
+    var touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    var mob = /Android|iPhone|iPad|iPod|Mobile|Silk|webOS|BlackBerry|IEMobile|Opera Mini|\bLine\//i.test(ua) || touchMac;
+    var desk = /Windows NT|Macintosh|X11|CrOS/i.test(ua) && !mob;
+    dev = forced ? forced[1] : (desk ? "pc" : "sp");
+  } catch (e) { dev = "sp"; }
+  window.__DEV = dev;
+  document.documentElement.className += " dev-" + dev;
+  window.__ld = function (n) { var ver = (n === "fun" || n === "gate") ? "42k" : (n === "fx41" ? "42j" : "42i"); document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=' + ver + '"><\/script>'); };
+  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=42i">');
+})();
+</script>
   <!-- 第35版：最初の3秒に出すおじさんの絵を先に読み込む -->
   <link rel="preload" as="image" href="assets/img/oji_illust_upper_anim.webp" media="(max-width: 899px)">
   <link rel="preload" as="image" href="assets/img/oji_illust_anim.webp" media="(min-width: 900px)">
@@ -46,10 +70,29 @@
     .reveal { opacity: 1 !important; transform: none !important; }
   </style></noscript>
   <script>
-  /* 第32版：入口（前段ページ）を先に出す。同じタブで「参加」を押したあと（第1回ページから戻ったとき等）や ?entry=skip のときは出さない */
+  /* 第32版：入口（前段ページ）を先に出す。同じタブで「参加」を押したあと（第1回ページから戻ったとき等）や ?entry=skip のときは出さない。
+     第42j版：?entry=gate のときは hp-joined があっても入口を出す。読み込み時に hp-joined を消し、history.replaceState で entry=gate を URL から外す（参加後に第1回などから戻っても入口が再表示されない）。
+     LINE内の付け替え（openExternalBrowser）がまだのときは、付け替え先に entry=gate が残るよう、ここでは外さない。entry=skip やそのほかの既存の動きは変えない。 */
   (function () {
+    var force = /[?&]entry=gate\b/.test(location.search);
     var skip = /[?&]entry=skip\b/.test(location.search);
-    try { if (sessionStorage.getItem("hp-joined") === "1") skip = true; } catch (e) {}
+    if (force) {
+      skip = false;
+      try { sessionStorage.removeItem("hp-joined"); } catch (e) {}
+      var ua = navigator.userAgent || "";
+      var linePending = /\bLine\//i.test(ua) && !/[?&]openExternalBrowser=/.test(location.search);
+      if (!linePending) {
+        try {
+          var u = new URL(location.href);
+          if (u.searchParams.get("entry") === "gate") {
+            u.searchParams.delete("entry");
+            history.replaceState(null, "", u.pathname + u.search + u.hash);
+          }
+        } catch (e2) {}
+      }
+    } else {
+      try { if (sessionStorage.getItem("hp-joined") === "1") skip = true; } catch (e) {}
+    }
     if (!skip) document.documentElement.classList.add("gate-on");
   })();
   </script>
@@ -130,7 +173,7 @@
 
   <main>
     <section class="hero" id="hero" aria-label="開催案内">
-      <video class="hero-bg" id="slot-hero" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <video class="hero-bg" id="slot-hero" muted loop playsinline preload="auto" poster="assets/slots/hero_poster_v42i.webp?v=42i" aria-hidden="true"></video>
       <canvas class="petals" id="petals" aria-hidden="true"></canvas>
 
       <div class="hero-grid">
@@ -321,30 +364,32 @@
          data-src="assets/audio/theme.mp3"
          data-file="ハイビスカスおじさん_テーマ_軽量版.mp3"></audio>
 
-    <script src="assets/js/quiet41.js"></script>
-<script src="episodes-data.js"></script>
-  <script src="hp-config.js"></script>
-  <script src="assets/js/clock.js"></script>
-  <script src="assets/js/deco.js"></script>
-  <script src="assets/js/oji-lines.js"></script>
-  <script src="assets/js/fun.js"></script>
-  <script src="assets/js/modal.js"></script>
-  <script src="assets/js/gate.js"></script>
-  <script src="assets/js/main.js"></script>
-  <script src="assets/js/story.js"></script>
-  <script src="assets/js/talk.js"></script>
-  <script src="assets/js/v35.js"></script>
-  <script src="assets/js/motion.js"></script>
-  <script src="assets/js/cards.js"></script>
-  <script src="assets/js/album40.js"></script>
-  <script src="assets/js/fx37.js"></script>
-  <script src="assets/js/fx40.js"></script>
-  <script src="assets/js/smile41.js"></script>
-  <script src="assets/js/fx41.js"></script>
-  <script src="assets/js/album41.js"></script>
-  <script src="assets/js/quiz-data.js"></script>
-  <script src="assets/js/quiz-img.js"></script>
-  <script src="assets/js/qzsnd41.js"></script>
-  <script src="assets/js/quiz41.js"></script>
+  <script>__ld("quiet41")</script>
+  <script>__ld("line42")</script>
+  <script src="episodes-data.js?v=42i"></script>
+  <script src="hp-config.js?v=42i"></script>
+  <script src="assets/js/clock.js?v=42i"></script>
+  <script>__ld("deco")</script>
+  <script src="assets/js/oji-lines.js?v=42i"></script>
+  <script>__ld("fun")</script>
+  <script>__ld("modal")</script>
+  <script>__ld("gate")</script>
+  <script>__ld("main")</script>
+  <script>__ld("story")</script>
+  <script>__ld("talk")</script>
+  <script>__ld("v35")</script>
+  <script>__ld("motion")</script>
+  <script>__ld("cards")</script>
+  <script>__ld("album40")</script>
+  <script>__ld("fx37")</script>
+  <script>__ld("fx40")</script>
+  <script>__ld("smile41")</script>
+  <script>__ld("fx41")</script>
+  <script>__ld("fx42")</script>
+  <script>__ld("album41")</script>
+  <script src="assets/js/quiz-data.js?v=42i"></script>
+  <script src="assets/js/quiz-img.js?v=42i"></script>
+  <script>__ld("qzsnd41")</script>
+  <script>__ld("quiz41")</script>
 </body>
 </html>

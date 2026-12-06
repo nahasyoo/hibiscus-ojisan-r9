@@ -15,13 +15,38 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#2b0840">
   <meta name="description" content="第1回。プロモーション映像の全編と圏域の短い抜粋です。">
-  <title>【スマホ版】第1回｜かき回せ、悩みなんて。</title>
+  <title>第1回｜かき回せ、悩みなんて。</title>
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="../../assets/img/apple-touch.png">
-  <link rel="stylesheet" href="../../assets/css/style.css">
-    <script src="../../assets/js/quiet41.js"></script>
-<script src="../../episodes-data.js"></script>
-  <script src="../../hp-config.js"></script>
+  <script>
+/* 第42版 boot：①LINEのアプリ内ブラウザ(UAに Line/)なら、同じURLに openExternalBrowser=1 を付けて開き直し、外部ブラウザ(Chrome/Safari)へ。
+   既に付いているのにLINE内なら飛ばさない(無限ループ防止)。飛べなかった時は軽いLINE版(html.line-inapp)のまま。
+   ②UAでスマホブラウザ版(sp)とPC版(pc)を自動判定し、別のCSS/JSを読む。判定に失敗したらスマホ版。?ui=pc / ?ui=sp で手動指定も可。
+   出典：LINE Developers「LINE URLスキームでLINEの機能を使う」→「URLを外部ブラウザで開く」(openExternalBrowser=1) */
+(function () {
+  var B = "../../", dev = "sp";
+  try {
+    var ua = navigator.userAgent || "";
+    if (/\bLine\//i.test(ua) && !/[?&]openExternalBrowser=/.test(location.search)) {
+      var base = location.href.replace(/#.*$/, ""), hash = location.hash || "";
+      location.replace(base + (base.indexOf("?") < 0 ? "?" : "&") + "openExternalBrowser=1" + hash);
+    }
+    var forced = /[?&]ui=(pc|sp)\b/.exec(location.search);
+    var touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    var mob = /Android|iPhone|iPad|iPod|Mobile|Silk|webOS|BlackBerry|IEMobile|Opera Mini|\bLine\//i.test(ua) || touchMac;
+    var desk = /Windows NT|Macintosh|X11|CrOS/i.test(ua) && !mob;
+    dev = forced ? forced[1] : (desk ? "pc" : "sp");
+  } catch (e) { dev = "sp"; }
+  window.__DEV = dev;
+  document.documentElement.className += " dev-" + dev;
+  window.__ld = function (n) { document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=42i"><\/script>'); };
+  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=42i">');
+})();
+</script>
+  <script>__ld("quiet41")</script>
+  <script>__ld("line42")</script>
+  <script src="../../episodes-data.js?v=42i"></script>
+  <script src="../../hp-config.js?v=42i"></script>
   <noscript><style>
     .reveal { opacity: 1 !important; transform: none !important; }
     .sound-hint { display: none !important; }
@@ -88,10 +113,11 @@
          data-src="../../assets/audio/theme.mp3"
          data-file="../../ハイビスカスおじさん_テーマ_軽量版.mp3"></audio>
 
-  <script src="../../assets/js/deco.js"></script>
-  <script src="../../assets/js/main.js"></script>
-  <script src="../../assets/js/oji-lines.js"></script>
-  <script src="../../assets/js/talk.js"></script>
-  <script src="../../assets/js/motion.js"></script>
+  <script>__ld("deco")</script>
+  <script>__ld("main")</script>
+  <script src="../../assets/js/oji-lines.js?v=42i"></script>
+  <script>__ld("talk")</script>
+  <script>__ld("fx42")</script>
+  <script>__ld("motion")</script>
 </body>
 </html>
