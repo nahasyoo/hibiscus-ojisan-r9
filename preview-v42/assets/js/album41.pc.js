@@ -52,13 +52,20 @@
     if (win && win.isConnected && key === curKey) return;
     curKey = key;
     if (!win) { win = el("button", "alb-link42"); win.type = "button"; win.addEventListener("click", function (e) { open(0, win); }); }
-    var big = its.filter(function (x) { return x.t === "photo"; })[0] || its.filter(function (x) { return x.t === "oji"; })[0] || its[0];
+    /* 第42l版：のぞき窓は写真ではなく、絵日記の手描きの挿絵（12月の頁のおじさん）を使う */
+    var big = its.filter(function (x) { return x.t === "oji"; })[0] || its.filter(function (x) { return x.t === "emo"; })[0];
+    if (!big) {
+      var miPeek = monthItems(displayMonth());
+      big = (miPeek.items || []).filter(function (x) { return x.t === "oji"; })[0]
+        || (miPeek.items || []).filter(function (x) { return x.t === "emo"; })[0]
+        || { t: "oji", src: "assets/img/quiz/oji_q09_perfect.webp" };
+    }
     var pc = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
     win.innerHTML = "";
     /* 第42版：絵日記へのリンク。日記帳の表紙（金の縁・ステッチ・ハイビスカス）が少し開き、中の絵がのぞく。言葉は「こちらをタップ」 */
     var bk = el("span", "dl-book", win); bk.setAttribute("aria-hidden", "true");
     var pg = el("span", "dl-pg", bk);
-    if (big) { var im = el("img", "", pg); im.src = big.src; im.alt = ""; im.decoding = "async"; }
+    if (big) { var im = el("img", "", pg); im.src = big.src; im.alt = ""; im.decoding = "async"; im.style.objectPosition = "50% 0%"; }
     var cov = el("span", "dl-cov", bk);
     cov.innerHTML = '<span class="dl-cray" aria-hidden="true">✎</span><img class="dl-cov-hb" src="assets/img/emoji/emo_hibiscus.webp" alt="" width="28" height="28"><i>絵日記</i>';
     if (m) { var dt = el("span", "dl-date", pg); dt.textContent = m + "月"; }
