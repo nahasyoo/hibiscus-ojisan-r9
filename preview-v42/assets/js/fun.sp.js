@@ -424,8 +424,27 @@
     if (!vid || !src || document.documentElement.getAttribute("data-local") === "1") return;
     if (box) box.hidden = false;
     vid.muted = true;
+    function heroGated() {
+      return vid.id === "slot-hero" && document.documentElement.classList.contains("gate-on");
+    }
+    /* 第42k版：HP本体が見え始めるとき（参加・入口なし・初回タップ再開）は走り1の頭（currentTime=0）から再生する。入口表示中は再生しない。 */
+    function startHeroFromTop() {
+      if (reduce) return;
+      if (heroGated()) {
+        try { vid.pause(); } catch (e) {}
+        return;
+      }
+      try { if (vid.readyState >= 1) vid.currentTime = 0; } catch (e) {}
+      var p = vid.play();
+      if (p && p.catch) p.catch(function () { armUnlock(); });
+      else if (vid.paused) armUnlock();
+    }
     function tryPlay() {
       if (reduce) return;
+      if (heroGated()) {
+        try { vid.pause(); } catch (e) {}
+        return;
+      }
       var p = vid.play();
       if (p && p.catch) p.catch(function () { armUnlock(); });
       else if (vid.paused) armUnlock();
@@ -443,7 +462,7 @@
         ov.style.cssText = "position:absolute;inset:0;z-index:40;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;";
         function once(e) {
           if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); }
-          tryPlay();
+          startHeroFromTop();
           if (ov.parentNode) ov.parentNode.removeChild(ov);
         }
         ov.addEventListener("touchstart", once, { capture: true, passive: false });
@@ -459,10 +478,25 @@
       document.addEventListener("touchstart", once, { capture: true, passive: true });
       document.addEventListener("click", once, { capture: true });
     }
-    function go() { if (!vid.getAttribute("src")) vid.src = src; tryPlay(); }
+    function go() {
+      if (!vid.getAttribute("src")) vid.src = src;
+      if (vid.id === "slot-hero") {
+        if (heroGated()) {
+          try { vid.pause(); } catch (e) {}
+          function pin() { try { vid.currentTime = 0; } catch (e2) {} }
+          if (vid.readyState >= 1) pin();
+          else vid.addEventListener("loadedmetadata", pin, { once: true });
+          return;
+        }
+        startHeroFromTop();
+        return;
+      }
+      tryPlay();
+    }
     if (vid.id === "slot-hero") {
       if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster_v42i.webp?v=42i");
       vid.setAttribute("preload", "auto");
+      window.__hpStartHeroFromTop = startHeroFromTop;
     }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (es) {

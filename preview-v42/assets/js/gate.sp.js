@@ -1,7 +1,8 @@
 /* 第32版：入口（前段ページ）。
    ・「参加」：押した操作の中でテーマ曲を始め、入口を消してHPを出す（同じページなので曲は途切れない）。
    ・「不参加」：「またお会いできる日を楽しみにしています」の画面。ここでは曲を流さない。「やっぱり参加する」でHPへ（曲を始める）。
-   ・同じタブで一度「参加」したら（sessionStorage）、第1回ページから戻ったときなどは入口を出さない。 */
+   ・同じタブで一度「参加」したら（sessionStorage）、第1回ページから戻ったときなどは入口を出さない。
+   ・第42k版：「参加」「やっぱり参加する」・Esc のときに、透けるhero動画を currentTime=0（走り1の頭）から再生する。 */
 (function () {
   "use strict";
   var html = document.documentElement;
@@ -29,6 +30,7 @@
     if (window.__hpStartBgm) window.__hpStartBgm();
     gate.classList.add("is-leaving");
     html.classList.remove("gate-on");
+    if (window.__hpStartHeroFromTop) window.__hpStartHeroFromTop();
     inert(false);
     window.scrollTo(0, 0);
     window.setTimeout(function () {
