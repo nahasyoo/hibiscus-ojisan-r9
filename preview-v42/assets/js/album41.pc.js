@@ -65,7 +65,7 @@
       if (!el) return;
       names.forEach(function (n) { el.style.removeProperty(n); });
     }
-    /* 390幅以上・PCは、文字の位置を第42m版（253eae4）のままにする。絵だけを動かす／縮める */
+    /* 390幅以上・PCは、文字の位置を第42m版（253eae4）のままにする。絵だけを動かす */
     if (tight) {
       cov.style.setProperty("padding", "3px 2px 4px 8px", "important");
     } else if (small) {
@@ -85,6 +85,7 @@
       } else {
         clr(date, ["font-size", "top", "left", "line-height", "z-index", "-webkit-text-stroke-width", "clip-path", "max-width", "overflow", "white-space"]);
       }
+      date.style.removeProperty("clip-path");
     }
     if (title) {
       if (tight || small) {
@@ -100,6 +101,7 @@
         title.style.position = "relative";
         title.style.zIndex = "2";
       }
+      title.style.removeProperty("clip-path");
     }
     if (hb) {
       hb.style.setProperty("position", "absolute", "important");
@@ -114,46 +116,65 @@
     }
     if (im) { im.style.objectPosition = tight ? "62% 2%" : "50% 6%"; }
     void book.offsetHeight;
-    /* 縁取り（text-stroke）はレイアウト箱の外へ約3〜4pxはみ出す。すき間2pxを足して、絵の外形との距離を2px以上にする */
-    var inkExtra = (tight || small) ? 3 : 4;
-    var need = 2 + inkExtra;
+    /* すき間は2px以上、上下とも下限に近づけて絵をできるだけ大きくする（390幅で画像高さ45px以上） */
+    var needTop = (tight || small) ? 1.6 : 2.5;
+    var needBottom = (tight || small) ? 3.2 : 3.6;
     var dateBottom = date ? (pg.offsetTop + date.offsetTop + date.offsetHeight) : 16;
     var titleTop = title ? (cov.offsetTop + title.offsetTop) : (bh - 20);
     var covTop = cov.offsetTop;
     var covH = cov.clientHeight;
-    var topPx = Math.round(dateBottom - covTop + need);
-    var bottomPx = Math.round((covTop + covH) - titleTop + need);
-    art.style.top = Math.max(0, topPx) + "px";
-    art.style.bottom = Math.max(0, bottomPx) + "px";
+    var topPx = dateBottom - covTop + needTop;
+    var bottomPx = (covTop + covH) - titleTop + needBottom;
+    art.style.top = (Math.round(Math.max(0, topPx) * 10) / 10) + "px";
+    art.style.bottom = (Math.round(Math.max(0, bottomPx) * 10) / 10) + "px";
     if (bw <= 70) { art.style.left = "3px"; art.style.right = "2px"; }
     else { art.style.left = "7px"; art.style.right = "6px"; }
-    /* 小さい幅：文字の縁取りが白い頁側へ出ないよう、表紙の外形より右は切る */
-    if ((tight || small) && date) {
+    /* 小さい幅：clip-pathは使わない。字画も縁取りも欠かさず、左へ寄せるか小さくして表紙に収める */
+    if ((tight || small) && (date || title)) {
       var cr = cov.getBoundingClientRect();
-      function keepLeftOfCover(el) {
+      var strokePad = 2.0;
+      var minFont = tight ? 7 : 8;
+      function fitInCover(el, isDate) {
         if (!el) return;
-        var er = el.getBoundingClientRect();
-        var overflow = er.right - cr.right + 2;
-        if (overflow > 0) {
-          if (el.classList.contains("dl-date")) {
+        var fs = parseFloat(el.style.fontSize) || (tight ? 8 : 9);
+        for (var step = 0; step < 5; step++) {
+          var er = el.getBoundingClientRect();
+          var overflow = er.right + strokePad - cr.right;
+          if (overflow <= 0.05) return;
+          if (isDate) {
             var cur = parseFloat(el.style.left || "3") || 3;
-            el.style.left = Math.max(0, cur - overflow) + "px";
+            var nxt = cur - overflow;
+            if (nxt >= 0) {
+              el.style.left = (Math.round(nxt * 10) / 10) + "px";
+              void el.offsetHeight;
+              continue;
+            }
+            el.style.left = "0px";
+            void el.offsetHeight;
+            er = el.getBoundingClientRect();
+            overflow = er.right + strokePad - cr.right;
+            if (overflow <= 0.05) return;
           } else {
             var m = parseFloat(el.style.marginLeft || "2") || 0;
-            el.style.setProperty("margin-left", (m - overflow) + "px", "important");
+            el.style.setProperty("margin-left", (Math.round((m - overflow) * 10) / 10) + "px", "important");
+            void el.offsetHeight;
+            er = el.getBoundingClientRect();
+            overflow = er.right + strokePad - cr.right;
+            if (overflow <= 0.05) return;
+            /* 左に出しすぎたら戻して文字を小さくする */
+            if (er.left < cr.left - 2) {
+              el.style.setProperty("margin-left", "0px", "important");
+              void el.offsetHeight;
+            }
           }
+          if (fs <= minFont) return;
+          fs = Math.max(minFont, fs - 1);
+          el.style.setProperty("font-size", fs + "px", "important");
           void el.offsetHeight;
-          er = el.getBoundingClientRect();
-          overflow = er.right - cr.right + 2;
         }
-        var rightClip = Math.max(0, Math.min(0.8, overflow));
-        el.style.setProperty("clip-path", "inset(-8px " + rightClip.toFixed(1) + "px -8px -8px)");
       }
-      keepLeftOfCover(date);
-      keepLeftOfCover(title);
-    } else {
-      if (date) date.style.removeProperty("clip-path");
-      if (title) title.style.removeProperty("clip-path");
+      fitInCover(date, true);
+      fitInCover(title, false);
     }
   }
 
