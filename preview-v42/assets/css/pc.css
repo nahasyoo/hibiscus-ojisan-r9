@@ -4768,3 +4768,53 @@ html body .lane-runner { gap: 0 !important; align-items: flex-start !important; 
   html body .hero .stage::after { width: 66%; }
   html body .hero .stage::before { width: 120%; }
 }
+
+/* ===== 第42版n（42z）PC：ポップアップを広い画面の配置にする（PCだけ。スマホ・LINEのファイルは触らない） =====
+   中身の枠＝幅 min(1120px, 窓の幅−96px)。「前へ・次へ」と頁の点はこの枠に沿わせる。おじさんは大きく、吹き出しとセット（吹き出しは正式デザインのまま、位置だけ）。 */
+@media (min-width: 900px) {
+  html body .pop-nav { padding-left: max(48px, calc((100% - 1200px) / 2)) !important; padding-right: max(48px, calc((100% - 1200px) / 2)) !important; }
+  /* ごあんない（日時と会場）：左に文字、右に大きなおじさん */
+  html body #pop-info .pi-body {
+    display: grid !important; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); grid-template-rows: auto auto auto auto 1fr;
+    column-gap: clamp(24px, 4vw, 72px); align-items: start;
+    width: min(1200px, calc(100% - 96px)); max-width: none !important; margin: 0 auto !important; padding: 64px 0 calc(var(--pop-nav-h) + 24px) !important;
+    min-height: calc(100svh - 2 * var(--pi-t) - var(--pop-nav-h) - 6px);
+  }
+  html body #pop-info .pi-body > .ch-step, html body #pop-info .pi-body > .pi-title, html body #pop-info .pi-body > .pi-sign, html body #pop-info .pi-body > .pi-count { grid-column: 1; }
+  html body #pop-info .pi-body .ch-step { font-size: 17px !important; }
+  html body #pop-info .pi-title { font-size: clamp(28px, 2.5vw, 36px) !important; line-height: 1.3 !important; margin: .25em 0 .7em !important; }
+  html body #pop-info .pi-sign { max-width: 560px !important; padding: 20px 26px !important; }
+  html body #pop-info .pi-sign .gs-year { font-size: 18px !important; }
+  html body #pop-info .pi-count { font-size: clamp(24px, 2.2vw, 30px) !important; margin-top: 22px !important; }
+  html body #pop-info .pi-stand {
+    grid-column: 2; grid-row: 1 / -1; align-self: end; justify-self: center; margin: 0 !important; padding-top: 0 !important;
+    height: clamp(260px, calc(100svh - 2 * var(--pi-t) - var(--pop-nav-h) - 64px - 200px), 580px) !important; width: auto !important; aspect-ratio: 247 / 520; max-width: 100%;
+  }
+  html body #pop-info .pi-stand img { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
+  html body #pi-stand .oj-bub { top: auto !important; bottom: calc(100% + 12px) !important; left: 50% !important; right: auto !important; margin-left: -120px !important; max-width: 240px !important; transform-origin: 50% 100% !important; }
+}
+@media (min-width: 900px) {
+  /* 各章：中身の枠は幅 min(1200px, 窓−96px)。ごあんない・お届け一覧・前へ次への位置とそろえる */
+  html body #ch-sea .ch-body, html body #garden .ch-body { width: min(1200px, calc(100% - 96px)); justify-self: center; margin-left: auto; margin-right: auto; }
+  html body #ch-sea .ch-step, html body #garden .ch-step { font-size: 20px; }
+  html body #ch-sea .ch-lead, html body #garden .ch-lead { font-size: 20px; line-height: 1.7; }
+}
+@media (min-width: 900px) {
+  /* おじさんと遊ぶ（クイズ）：枠を広げ、おじさんと吹き出し・選択肢を大きく（中身・動きは同じ） */
+  html body #pop-quiz .pq-body { width: min(1100px, calc(100% - 96px)) !important; max-width: none !important; margin: 0 auto !important; }
+  html body #pop-quiz .qz-top .qz-title { font-size: clamp(24px, 2.2vw, 32px) !important; }
+  html body #pop-quiz .qz-stage { align-items: flex-start; gap: clamp(12px, 1.6vw, 28px); }
+  html body #pop-quiz .qz-stage img.qz-oji { height: clamp(170px, 31svh, 310px) !important; width: auto !important; }
+  html body #pop-quiz .qz-stage .qz-bub { margin-top: calc(clamp(170px, 31svh, 310px) * 0.14) !important; }
+  html body #pop-quiz .qz-bub .qz-lead { font-size: clamp(20px, 1.8vw, 26px) !important; }
+  html body #pop-quiz .qz-bub .qz-q { font-size: clamp(19px, 1.7vw, 24px) !important; line-height: 1.5 !important; }
+  html body #pop-quiz .qz-choices { gap: clamp(8px, 1.4svh, 16px) clamp(12px, 1.6vw, 24px); }
+  html body #pop-quiz .qz-choices .qz-c { min-height: clamp(48px, 7.5svh, 68px); font-size: clamp(18px, 1.6vw, 22px) !important; }
+}
+@media (min-width: 900px) {
+  /* 絵日記：題・閉じる・前へ・次へ・点を、ほかの頁と同じ中身の枠（幅 min(1200px, 窓−96px)）に沿わせる。本は中央のまま */
+  html body .alb-view .av-top, html body .alb-view .av-nav { padding-left: max(12px, calc((100% - 1200px) / 2)); padding-right: max(12px, calc((100% - 1200px) / 2)); }
+  html body .alb-view .av-top { padding-right: max(60px, calc((100% - 1200px) / 2 + 60px)); }
+  html body .alb-view .av-close { right: max(10px, calc((100% - 1200px) / 2)); }
+  html body .alb-view .av-title { font-size: 20px; }
+}
