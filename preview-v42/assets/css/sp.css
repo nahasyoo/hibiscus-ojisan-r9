@@ -4953,7 +4953,8 @@ html body #garden .g-oji41 { display: none !important; }
 }
 
 /* 第42版u：横向きの絵日記。本の縦横比は保ち、表紙の絵を枠に収める。3D変換を今の頁だけ外し、頁の中を指とホイールで下端まで動かす。頁数・絵は減らさない。 */
-@media (orientation: landscape) {
+/* 第43版：この横向きの絵日記（3Dを外して頁の中を動かす）は「低い横向きスマホ（高さ560px以下）」だけ。タブレット横（1024×768・1180×820など）は第42版より前どおり、3Dのめくりのまま */
+@media (orientation: landscape) and (max-height: 560px) {
   html body .alb-view {
     overflow: hidden !important;
     touch-action: pan-y !important;
@@ -4967,8 +4968,8 @@ html body #garden .g-oji41 { display: none !important; }
   }
   html body .alb-view .av-book {
     touch-action: pan-y !important;
-    width: min(70vw, calc((100svh - 72px) * 0.74), 420px) !important;
-    max-height: calc(100svh - 72px) !important;
+    width: min(70vw, calc((100svh - 100px) * 0.74), 420px) !important;
+    max-height: calc(100svh - 100px) !important;
     height: auto !important;
     aspect-ratio: 3 / 4 !important;
   }
@@ -4988,6 +4989,18 @@ html body #garden .g-oji41 { display: none !important; }
     touch-action: pan-y !important;
     justify-content: flex-start !important;
   }
+  /* 本の高さを取るため、前へ・次へ・点を本の下の段にしない（左右の下すみ・下の中央に重ねる。本は中央で幅が狭いので重ならない） */
+  html body .alb-view .av-nav {
+    position: absolute !important;
+    left: 12px !important; right: 12px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    padding-top: 0 !important;
+    align-items: flex-end !important;
+    pointer-events: none !important;
+  }
+  html body .alb-view .av-nav > * { pointer-events: auto !important; }
+  html body .alb-view .av-dots { position: absolute !important; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: none !important; }
+  html body .alb-view .av-prev, html body .alb-view .av-next { min-height: 44px !important; }
 }
 
 /* 第42版u：狭い画面用の小さめのぞき吹き出し（顔は残す、吹き出しだけ少し詰める） */

@@ -182,6 +182,20 @@
     if (hint) hint.hidden = !showHint;
   }
 
+  function afterHeroPlaying(cb) {
+    var v = document.getElementById("slot-hero"), done = false;
+    function go() { if (done) return; done = true; try { cb(); } catch (e) {} }
+    if (!v || reduceMotionBgm() || (!v.paused && v.currentTime > 0.02 && v.readyState >= 3)) { go(); return; }
+    v.addEventListener("playing", function () { setTimeout(go, 60); }, { once: true });
+    /* 「playing」を取り逃がしたときのため、動画が実際に進んだかを50msごとにも見る */
+    var n = 0, iv = setInterval(function () {
+      n++;
+      if (done || n > 30) { clearInterval(iv); return; }
+      if (!v.paused && v.currentTime > 0.02) { clearInterval(iv); setTimeout(go, 60); }
+    }, 50);
+    setTimeout(go, 1500);
+  }
+  function reduceMotionBgm() { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
   var qzHold = false, qzSavedT = 0; /* 第41版 5)：クイズのページだけ別のBGM（qzsnd41.js）。開いているあいだはテーマ曲を止めておく */
   function startBgm() {
     if (pageQuiet) return; /* 画面が隠れているあいだは始めない（LINEの中ブラウザを閉じたあと鳴り続けない） */
@@ -196,9 +210,10 @@
     if (p && p.then) {
       p.then(function () {
         autoplayBlocked = false;
-        fadeTo(bgm, BGM_HOME_VOL, 800);
         setBgmState("playing");
         renderToggle();
+        /* 第43版：曲の再生はタップの操作のまま始める（音量0）。音が聞こえ始めるのは、背景動画が実際に進み始めてから（動画が先・曲があと）。動画が進まないときは1.5秒で曲だけ始める */
+        afterHeroPlaying(function () { if (!bgm.paused) fadeTo(bgm, BGM_HOME_VOL, 800); });
       }).catch(function () {
         autoplayBlocked = true;
         bgmStarted = false;

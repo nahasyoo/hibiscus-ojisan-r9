@@ -189,6 +189,31 @@
         }
         var tx0 = parseFloat(trn[0]) || 0, ty0 = parseFloat(trn[1]) || 0;
         /* 第42版v：しっぽの先はおじさんの口元へ。のぞきは顔の真ん中・口の高さ、走るおじさんは頭（口元）。出入りの途中も位置は枠の中で決まるので、しっぽは動かない */
+        /* 第43版：のぞきおじさん。しっぽの先は、顔の画像の口の座標（MOUTH＝画像の幅51%・高さ84%）へ。位置は入れ物の中のレイアウト（offset）だけで決めるので、出入り・傾きで動かない。
+           付け根は「吹き出しの中心→口」の線が縁と交わる所に置く（先も同じ線の上）。しっぽの長さは口の手前10pxまで */
+        if (isPeek) {
+          var pbl = b.offsetLeft, pbt = b.offsetTop, pbw = b.offsetWidth, pbh = b.offsetHeight;
+          var pmx = lim.offsetLeft + 0.51 * lim.offsetWidth, pmy = lim.offsetTop + 0.84 * lim.offsetHeight;
+          var pcx = pbl + pbw / 2, pcy = pbt + pbh / 2;
+          var pgx = pmx < pbl ? pbl - pmx : (pmx > pbl + pbw ? pmx - (pbl + pbw) : 0);
+          var pgy = pmy < pbt ? pbt - pmy : (pmy > pbt + pbh ? pmy - (pbt + pbh) : 0);
+          var pdir = (pgx >= pgy && pgx > 0) ? (pmx < pbl ? "l" : "r") : (pmy < pbt ? "t" : "b");
+          var pax, pay, ptt;
+          if (pdir === "l" || pdir === "r") {
+            var pex = pdir === "l" ? pbl : pbl + pbw; ptt = Math.abs(pmx - pcx) < 1 ? 0 : (pex - pcx) / (pmx - pcx);
+            pax = pex; pay = pcy + (pmy - pcy) * ptt;
+          } else {
+            var pey = pdir === "t" ? pbt : pbt + pbh; ptt = Math.abs(pmy - pcy) < 1 ? 0 : (pey - pcy) / (pmy - pcy);
+            pay = pey; pax = pcx + (pmx - pcx) * ptt;
+          }
+          var pdist = Math.sqrt((pmx - pax) * (pmx - pax) + (pmy - pay) * (pmy - pay));
+          var ptp = (pdir === "l" || pdir === "r") ? ((pay - pbt) / Math.max(1, pbh)) * 100 : ((pax - pbl) / Math.max(1, pbw)) * 100;
+          b.setAttribute("data-tail", pdir);
+          b.setAttribute("data-lean", String((pdir === "l" || pdir === "r") ? (pmy >= pcy ? 1 : -1) : (pmx >= pcx ? 1 : -1)));
+          b.style.setProperty("--tp", Math.max(6, Math.min(94, ptp)) + "%");
+          b._aim42 = { x: pmx - pbl, y: pmy - pbt, L: Math.max(14, Math.min(56, pdist - 10)), free: true };
+          return;
+        }
         var mx = lim.offsetLeft + lim.offsetWidth * (isLane ? 0.68 : 0.5), my = lim.offsetTop + lim.offsetHeight * (isLane ? 0.25 : 0.76);
         var bl = b.offsetLeft + tx0, bt = b.offsetTop + ty0, bw = b.offsetWidth, bh = b.offsetHeight;
         var ldir;
@@ -287,7 +312,7 @@
       tx = dtx; ty = dty;
       if (aim) {
         var dx = aim.x - cx, dy = aim.y - cy, dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        var L = Math.max(len * 0.9, Math.min(len * 1.35, dist * 0.55));
+        var L = aim.L != null ? aim.L : Math.max(len * 0.9, Math.min(len * 1.35, dist * 0.55));
         if (dir === "r") dx = Math.max(6, dx);
         if (dir === "l") dx = Math.min(-6, dx);
         if (dir === "b") dy = Math.max(6, dy);
@@ -333,6 +358,7 @@
     var x0 = o, y0 = o, x1 = W - o, y1 = H - o;
     R = Math.max(0, Math.min(R - o, (x1 - x0) / 2, (y1 - y0) / 2));
     var margin = R + 10;
+    if (aim && aim.free) margin = Math.max(8, Math.min(margin, ((dir === "l" || dir === "r") ? (y1 - y0) : (x1 - x0)) * 0.3));
     if (dir === "l" || dir === "r") tp = Math.max(y0 + margin, Math.min(y1 - margin, tp));
     else tp = Math.max(x0 + margin, Math.min(x1 - margin, tp));
     var d = [];
@@ -435,7 +461,7 @@
       if (path) path.setAttribute("d", shapePath(W, H, rad, 3, dir, tp, lean, len, b._aim42));
       var dash = svg.querySelector(".bs-dash");
       if (dash) dash.setAttribute("d", dashPath(W, H, rad, 8));
-      var pad = Math.max(36, Math.ceil(len + 12));
+      var pad = Math.max(36, Math.ceil(len + 12), (b._aim42 && b._aim42.L) ? Math.ceil(b._aim42.L + 14) : 0);
       /* 吹き出しの外側の余白(しっぽ用)が画面の右端を越えると横にはみ出すので、越える分だけこのSVGの右の余白を詰める（body側では止めない） */
       var padR = pad;
       try { var bq = b.getBoundingClientRect(), vwid = document.documentElement.clientWidth; if (bq.width && bq.right + pad > vwid) padR = Math.max(2, Math.floor(vwid - bq.right)); } catch (eR) {}

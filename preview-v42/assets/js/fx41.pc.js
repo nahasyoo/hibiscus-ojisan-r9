@@ -136,6 +136,8 @@
   function clampSay() {
     /* 第41版：毎回いったん元の位置で測ってから、画面の中へ寄せる（動きの途中で寄せたまま残らない） */
     [].slice.call(document.querySelectorAll(".peek-say")).forEach(function (b) {
+      /* 第43版：のぞきの吹き出し（.pk43）は、置く前に画面に収まる位置を計算して決めてあるので、あとから動かさない（顔と一緒に動く） */
+      if (b.closest && b.closest(".pk43")) return;
       b.style.translate = ""; var r = b.getBoundingClientRect(); if (!r.width) return;
       var nx = 0;
       if (r.right > innerWidth - 4) nx = -(r.right - (innerWidth - 4));
