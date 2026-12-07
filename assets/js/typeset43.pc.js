@@ -128,77 +128,14 @@
       }
       var sp = document.createElement("span"); sp.className = "bk";
       /* 第43版d：かたまりが行に入りきらず途中で折れるときも、「！」「。」だけが次の行へ落ちないよう、終わりの2字と記号はくっつけておく */
-      fill(sp, p);
+      var mk = p.length > 3 && /^(.+?)([^、。！？!?」』）]{1,2}[、。！？!?」』）ー〜]+)$/.exec(p);
+      if (mk) { sp.appendChild(document.createTextNode(mk[1])); var kn = document.createElement("span"); kn.className = "kin41"; kn.textContent = mk[2]; sp.appendChild(kn); }
+      else sp.textContent = p;
       node.appendChild(sp);
       first = false; pendingSpace = false; forced = false;
     });
     node.setAttribute("data-ts43", "1");
-    node.__ts43src = text; node.__ts43opt = opt || null;
-    fixLater(node);
   }
-  function fill(sp, p) {
-    sp.textContent = "";
-    var mk = p.length > 3 && /^(.+?)([^、。！？!?」』）]{1,2}[、。！？!?」』）ー〜]+)$/.exec(p);
-    if (mk) { sp.appendChild(document.createTextNode(mk[1])); var kn = document.createElement("span"); kn.className = "kin41"; kn.textContent = mk[2]; sp.appendChild(kn); }
-    else sp.textContent = p;
-  }
-  /* 第43版e：2字だけの行（「夏の／ハイビスカスは、」など）を減らす。
-     実際に並べたあと、2字以下の行があれば、次の行の最初のかたまりを細かい文節に分け、前半をその行へ上げる（入りきらなければ元に戻す） */
-  function lines(node) {
-    var L = [], last = null;
-    [].forEach.call(node.children, function (c) {
-      if (!c.classList || !c.classList.contains("bk")) return;
-      var t = c.offsetTop;
-      if (!last || Math.abs(t - last.top) > 3) { last = { top: t, sp: [] }; L.push(last); }
-      last.sp.push(c);
-    });
-    return L;
-  }
-  function len(L) { return L.sp.reduce(function (a, c) { return a + c.textContent.replace(/[\s、。！？!?」』）]/g, "").length; }, 0); }
-  function fix2(node) {
-    if (!node.isConnected || !node.offsetParent) return false;
-    var done = false;
-    for (var guard = 0; guard < 6; guard++) {
-      var L = lines(node), hit = -1;
-      for (var i = 0; i < L.length - 1; i++) if (len(L[i]) <= 2 && !L[i].sp[L[i].sp.length - 1].__t2) { hit = i; break; }
-      if (hit < 0) break;
-      var a = L[hit].sp[L[hit].sp.length - 1], b = L[hit + 1].sp[0], bt = b.textContent, at = a.textContent;
-      var sub = subs(bt);
-      var ok = false;
-      for (var k = 1; k < sub.length && !ok; k++) {
-        var head = sub.slice(0, k).join(""), rest = sub.slice(k).join("");
-        if (head.replace(/[、。！？!?」』）]/g, "").length < 2 || rest.replace(/[、。！？!?」』）ー〜]/g, "").length < 2) continue;
-        var top0 = a.offsetTop, n0 = L.length;
-        fill(a, at + head); fill(b, rest);
-        var L2 = lines(node);
-        if (a.offsetTop === top0 && L2.length <= n0) ok = true;
-        else { fill(a, at); fill(b, bt); }
-        if (!ok) break;  /* 前半だけでも入らないなら、もっと長くしても入らない */
-      }
-      if (ok) done = true; else a.__t2 = 1;
-    }
-    return done;
-  }
-  /* 次の行の最初のかたまりを、BudouXの文節の切れ目だけで分ける（語の途中では分けない） */
-  function subs(t) {
-    if (!P) return [t];
-    var ph = P.parse(t), r = [];
-    ph.forEach(function (c) { if (r.length && (NOSTART.indexOf(c.charAt(0)) >= 0 || NOEND.indexOf(r[r.length - 1].slice(-1)) >= 0)) r[r.length - 1] += c; else r.push(c); });
-    /* 1つにまとまったひらがなの多い文節（「旅じゃないから、」）は、「ない・から・けど・ので」の手前で分ける */
-    if (r.length === 1) { var m = /^(.{2,}?)((?:ない|から|けど|ので).{0,6})$/.exec(t); if (m && HIRA.test(m[1].slice(-1))) r = [m[1], m[2]]; }
-    return r;
-  }
-  function fixLater(node) {
-    var tries = [0, 120, 400, 1000];
-    tries.forEach(function (ms) { setTimeout(function () { try { fix2(node); } catch (e) {} }, ms); });
-  }
-  /* 画面の幅が変わったら、2字だけの行をもう一度見る（中身は作り直さない） */
-  var rsT = null;
-  window.addEventListener("resize", function () {
-    clearTimeout(rsT); rsT = setTimeout(function () {
-      [].forEach.call(document.querySelectorAll("[data-ts43]"), function (n) { [].forEach.call(n.children, function (c) { c.__t2 = 0; }); try { fix2(n); } catch (e) {} });
-    }, 250);
-  });
   /* ふつうの文章：文字のかたまり（テキストノード）を文節ごとに <wbr> でつなぐ。親の段落に ts43 クラスを付ける */
   var SKIP = /^(SCRIPT|STYLE|NOSCRIPT|SVG|TEXTAREA|CODE|PRE|OPTION)$/;
   function wrapText(tn) {

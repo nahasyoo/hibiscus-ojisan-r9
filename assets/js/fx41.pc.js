@@ -161,15 +161,6 @@
     if (!b || !sg) return;
     if (b.style.getPropertyValue("--sy")) b.style.removeProperty("--sy");
     if (b.style.getPropertyValue("--sx")) b.style.removeProperty("--sx");
-    /* 第43版e（PCだけ）：PCは文字が左・おじさんが右の並び。吹き出しが日時の枠と「開催まで」の文字に重ならないなら、顔の横（CSSの位置）のままにする */
-    if (document.documentElement.classList.contains("dev-pc")) {
-      var keep = b.style.getPropertyValue("top"); if (keep) b.style.removeProperty("top");
-      var r0 = b.getBoundingClientRect(), hit = false;
-      [sg, ct].forEach(function (el) { if (!el || !el.offsetParent) return; var rg = document.createRange(); rg.selectNodeContents(el); var q = el === sg ? el.getBoundingClientRect() : rg.getBoundingClientRect();
-        if (q.right > r0.left - 8 && q.left < r0.right + 8 && q.bottom > r0.top - 8 && q.top < r0.bottom + 8) hit = true; });
-      if (!hit) return;
-      if (keep) b.style.setProperty("top", keep, "important");
-    }
     var low = Math.max(sg.getBoundingClientRect().bottom, ct && ct.offsetParent ? ct.getBoundingClientRect().bottom : 0) + 12;
     var sr = st.getBoundingClientRect(), br = b.getBoundingClientRect();
     if (br.top < low - 1 || br.top > low + 40) { var cur = br.top - sr.top; b.style.setProperty("top", Math.round(cur + (low - br.top)) + "px", "important"); }
