@@ -4553,3 +4553,77 @@ html.dev-pc body #hero > .deco.d-sway[style*="top: 70%"] { top: 44% !important; 
 
 /* 第43版d1（係長43d検算╤5）：PCでマウスホイールが効かなかった。iframeの中の html/body に overscroll-behavior:none が付き、ホイールのスクロールが止まっていた */
 html.dev-pc, html.dev-pc body { overscroll-behavior: auto !important; }
+
+/* ===== 第43版e（PCだけ）=====
+   1) ごあんないのおじさん：43dでは足もとが下の「前へ／次へ」の暗い帯の下に入り、暗く・切れて見えていた。
+      PCでは文字を左、おじさんと吹き出しを右に並べ、帯より上に全身を出す（大きさも画面に合わせて拡大）。
+   2) ポップアップの本文：1920×1080で実寸18〜22pxに入るよう、拡大率(--k43i)で割り戻す。 */
+html.dev-pc body #pop-info .pi-body {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto 1fr;
+  column-gap: 2vw; width: min(90vw, 1160px) !important; max-width: none !important; margin: 0 auto !important;
+  min-height: calc(100% - 60px) !important; height: auto !important; padding-bottom: 64px !important; box-sizing: border-box; align-items: start;
+}
+html.dev-pc body #pop-info .pi-body > .ch-step,
+html.dev-pc body #pop-info .pi-body > .pi-title,
+html.dev-pc body #pop-info .pi-body > .pi-sign,
+html.dev-pc body #pop-info .pi-body > .pi-count { grid-column: 1; }
+html.dev-pc body #pop-info .pi-body > #pi-stand {
+  grid-column: 2; grid-row: 1 / span 5; align-self: end; justify-self: end;
+  position: relative !important; right: auto !important; bottom: auto !important; left: auto !important; top: auto !important;
+  width: clamp(110px, calc((100vh - 214px) * 247 / 520), 300px) !important;
+  aspect-ratio: 247 / 520; height: auto !important; padding-top: 0 !important; margin: 80px 0 0 !important;
+}
+html.dev-pc body #pop-info #pi-stand > img { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain; }
+html.dev-pc body #pop-info #pi-stand .oj-bub { top: 3% !important; bottom: auto !important; right: calc(90% + 4px) !important; left: auto !important; max-width: min(26vw, 330px) !important; }
+
+/* 本文の大きさ（実寸＝論理px×拡大率）。1.1→18.2px、1.5→20.5px、1.6→20.8px */
+html.dev-pc body .oj-bub .bk, html.dev-pc body .oj-bub .bs-txt, html.dev-pc body .qz-bub,
+html.dev-pc body .ch-lead, html.dev-pc body .g-what, html.dev-pc body .phrase-keep,
+html.dev-pc body .qz-q, html.dev-pc body .qz-ct {
+  font-size: clamp(13px, calc(20.5px / var(--k43i, 1.3)), 16.5px) !important;
+}
+
+/* 3) 海のページ・クイズのおじさんを大きく（PCだけ）。海はタイトルの右の空いたところ、クイズは問題の左の余白に立たせる */
+html.dev-pc body #ch-sea.pop-on > #oj-sea {
+  position: absolute !important; left: 60% !important; top: 70px !important; right: auto !important; bottom: auto !important;
+  width: clamp(90px, calc((100vh - 330px) * 0.4), 140px) !important; transform-origin: 50% 50% !important; height: auto !important; margin: 0 !important; z-index: 3;
+}
+html.dev-pc body #ch-sea.pop-on > #oj-sea > img { width: 100% !important; height: auto !important; transform-origin: 50% 50% !important; }
+html.dev-pc body #pop-quiz .qz-stage > .qz-oji {
+  position: absolute !important; right: calc(100% + 1.5vw) !important; top: -8px !important; left: auto !important;
+  width: clamp(96px, calc((100vh - 300px) * 0.4), 160px) !important; height: auto !important; max-height: none !important; margin: 0 !important;
+}
+
+/* 中の幅が1000px未満（1024×487など）は左の余白が足りないので、クイズのおじさんは43dと同じ並びに戻す */
+@media (max-width: 1000px) {
+  html.dev-pc body #pop-quiz .qz-stage > .qz-oji { position: static !important; width: 90px !important; top: auto !important; right: auto !important; }
+}
+
+/* 4) 係長43d検算╤4：PCの小さい文字（ホテルボタン・LINEの印・会の名前・カードの場所・章の場所の説明・クイズの番号）を、どの幅でも実寸16px以上に */
+html.dev-pc body .brand-name { font-size: max(12px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body #hero #event-venue .mv-btn .mv-btn-in, html.dev-pc body #hero #event-venue .mv-btn .mv-btn-in * { font-size: max(11px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body .tl-ico { font-size: max(11px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body #hero .card .cd-place { font-size: max(11.8px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body #hero .card-sea .cd-big-place { font-size: max(13px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body .ch-place { font-size: max(12.45px, calc(16.5px / var(--k43i, 1.3))) !important; }
+html.dev-pc body .qz-n, html.dev-pc body .qz-k { font-size: max(12px, calc(16px / var(--k43i, 1.3))) !important; }
+/* ホームの吹き出しも、ポップアップと同じ本文の大きさ（1366で18.2px、1920で20.5px） */
+html.dev-pc body #bubble .bk, html.dev-pc body #bubble .bm-next { font-size: clamp(13px, calc(20.5px / var(--k43i, 1.3)), 16.5px) !important; }
+
+/* 5) 係長43d検算╤8：42nのPCにあって43dのPCで消えていたもの（下のエンドロール・テーマ曲・会の名前、カードの番号、「見たいところを押してください」と指、NEW）を戻す */
+html.dev-pc body:not(.page-episode) .endroll, html.dev-pc body:not(.page-episode) .site-footer { display: block !important; }
+html.dev-pc body #hero .cards-strip .cs-lead { display: flex !important; margin: 0 0 6px !important; }
+html.dev-pc body #hero .card:not(.card-sea):not(.card-list) .cd-no { display: block !important; }
+html.dev-pc body #hero .card-sea .cd-badge { display: inline-block !important; }
+/* 6) 係長43d検算╤5後半：最初の画面で入口5枚が全部見え、その下に次の項目（走る通り道）がのぞくよう、縦を少しつめる（高さの低い窓ほど小さく） */
+html.dev-pc body #hero { min-height: 0 !important; }
+html.dev-pc body #hero .hero-grid { padding-top: 36px !important; }
+html.dev-pc body #hero .sea-zone, html.dev-pc body main #hero div.sea-zone { margin-top: 12px !important; }
+html.dev-pc body #hero .card.card-sea, html.dev-pc body #hero .card.card-list { height: clamp(96px, min(10.5vw, 16vh), 150px) !important; }
+html.dev-pc body #hero .cs-list .card:not(.card-sea):not(.card-list) { height: clamp(54px, min(5.6vw, 9vh), 80px) !important; }
+html.dev-pc body #hero .stage .oji-pic { height: clamp(170px, 29vh, 330px) !important; }
+/* PCで大きくしたおじさんは、くるっと回る動きの軸を体の真ん中に（足もと軸だと、回る途中で体が下の帯・入口の写真にかかるため） */
+html.dev-pc body #pop-info .pi-body > #pi-stand, html.dev-pc body #pop-info #pi-stand > img { transform-origin: 50% 50% !important; }
+/* 第43版e（係長43d検算╤8）：PCは画面の中で縮めて表示するため、高さの低い画面向けの「隠す」設定が効いてしまっていた。42nのPCと同じく、海のカードのおじさん絵と各カードの場所の文字を出す */
+html.dev-pc body #hero .card-sea .cd-emo { display: block !important; }
+html.dev-pc body #hero .cs-list .card:not(.card-sea):not(.card-list) .cd-place { display: block !important; }
