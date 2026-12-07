@@ -5001,6 +5001,8 @@ html body #garden .g-oji41 { display: none !important; }
   html body .alb-view .av-nav > * { pointer-events: auto !important; }
   html body .alb-view .av-dots { position: absolute !important; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: none !important; }
   html body .alb-view .av-prev, html body .alb-view .av-next { min-height: 44px !important; }
+  /* 「◀ めくる ▶」の案内が本の下のほうに重なり、指でなぞっても頁の中が動かなかった（844×340）。案内は見せたまま、触れた指は下の頁に通す */
+  html body .alb-view .av-hint, html body .alb-view .av-hint * { pointer-events: none !important; }
 }
 
 /* 第42版u：狭い画面用の小さめのぞき吹き出し（顔は残す、吹き出しだけ少し詰める） */
