@@ -31,6 +31,8 @@
     s.setAttribute("data-tail", "r");
     /* 吹き出しは走るおじさんの左に置き、右端の音ボタンへ先に重ならない */
     r.appendChild(s); r.appendChild(im);
+    /* 第42版v：吹き出しは走るおじさんの頭の高さで、体のすぐ左（絵の左端の透明な余白ぶん重ねて詰める）。おじさんと吹き出しは一つの枠で一緒に走る */
+    s.style.marginRight = (-Math.round(h * 313 / 440 * 0.12)) + "px";
     /* 絵文字が台詞の「沖」などに重ならないよう、通り道の吹き出しより後ろへ */
     [].slice.call((lane && lane.querySelectorAll(".fx-emo")) || []).forEach(function (em) { em.style.zIndex = "0"; });
     s.style.zIndex = "2"; r.style.zIndex = "3";
@@ -135,12 +137,17 @@
     var side = opt.side || (Math.random() < 0.5 ? "l" : "r");
     var y = opt.y != null ? opt.y : Math.round(H * (0.25 + Math.random() * 0.45));
     function peekHits(yy, sd) {
+      /* 第42版v：顔だけでなく、顔のすぐ上に付く吹き出し（幅およそ180・高さおよそ90）まで含めて、メイン項目と常駐おじさんに重ならない位置を探す */
       var pw = s, ph = Math.round(s * 185 / 220), left = sd === "l" ? 0 : W - pw * 0.62;
       var right = sd === "l" ? pw * 0.62 : W, top = yy, bottom = yy + ph + 36;
-      var mains = document.querySelectorAll(".card, .meta-venue, .mv-btn, .mv-big, .countdown, .count-grid, .event-name, .catchphrase, .hero-toc, .sound-toggle, .alb-link42, .hotel, a.mv-btn, .btn-hotel");
+      var bl = sd === "l" ? 0 : W - 190, br = sd === "l" ? 190 : W, bt = yy - 92;
+      left = Math.min(left, bl); right = Math.max(right, br); top = Math.min(top, bt);
+      var mains = document.querySelectorAll(".card, .meta-venue, .mv-btn, .mv-big, .countdown, .count-grid, .event-name, .catchphrase, .hero-toc, .sound-toggle, .alb-link42, .hotel, a.mv-btn, .btn-hotel, #bubble, #ojisan");
       for (var i = 0; i < mains.length; i++) {
         var r = mains[i].getBoundingClientRect(); if (r.width < 2) continue;
-        if (left < r.right && right > r.left && top < r.bottom && bottom > r.top) return true;
+        var rl = r.left, rr = r.right;
+        if (mains[i].id === "ojisan") { rl = r.left + r.width * 0.14; rr = r.right - r.width * 0.14; }
+        if (left < rr && right > rl && top < r.bottom && bottom > r.top) return true;
       }
       return false;
     }
