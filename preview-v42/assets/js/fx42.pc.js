@@ -143,8 +143,10 @@
     for (k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
     return e;
   }
-  function mouthOf(r) {
-    return { x: (r.left + r.right) / 2, y: r.top + r.height * 0.32 };
+  function mouthOf(r, el) {
+    /* 第43版f3：海のポップアップのおじさん（#oj-sea）は、絵の上から17%あたりが口。ほかは従来の32% */
+    var f = (el && el.closest && el.closest("#oj-sea")) ? 0.17 : 0.32;
+    return { x: (r.left + r.right) / 2, y: r.top + r.height * f };
   }
   function pickLocalSpeaker(b) {
     /* 走るおじさん／顔出しは、同じ枠の画像だけ。ホームの大きいおじさんやデコに取り違えない */
@@ -259,7 +261,7 @@
       }
       cs = getComputedStyle(imgs[i]);
       if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
-      m = mouthOf(r);
+      m = mouthOf(r, imgs[i]);
       var dx = m.x - (br.left + br.right) / 2;
       var dy = m.y - (br.top + br.bottom) / 2;
       area = Math.max(1, r.width * r.height);
@@ -293,7 +295,9 @@
     } else {
       /* 横ふちは下寄り（およそ 58〜84%）に付け、口の高さへ寄せる */
       var py = ((sp.m.y - br.top) / Math.max(1, br.height)) * 100;
-      tp = Math.max(58, Math.min(84, py));
+      /* 第43版f3：海のポップアップ（#oj-sea）の吹き出しは、おじさんの口が上にあるので、しっぽの付け根も上寄り（16%〜）にして口へまっすぐ向ける。ほかは従来どおり58〜84% */
+      var lo42 = (b.closest && b.closest("#oj-sea")) ? 16 : 58;
+      tp = Math.max(lo42, Math.min(84, py));
     }
     b.style.setProperty("--tp", Math.max(16, Math.min(84, tp)) + "%");
     b._aim42 = { x: sp.m.x - br.left, y: sp.m.y - br.top };
