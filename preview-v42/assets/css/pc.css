@@ -4633,3 +4633,84 @@ html.dev-pc body #hero .cards-strip .cs-lead, html.dev-pc body #hero .cards-stri
 html.dev-pc body #hero .card-sea .cd-badge { font-size: max(13.7px, calc(16px / var(--k43i, 1.3))) !important; }
 html.dev-pc body .endroll .er-label, html.dev-pc body .endroll .er-sub { font-size: max(15.4px, calc(16px / var(--k43i, 1.3))) !important; }
 html.dev-pc body .oj-bub .bm-next, html.dev-pc body .oj-bub .bm-next * { font-size: max(15.4px, calc(16px / var(--k43i, 1.3))) !important; }
+/* 第43版f（係長43e検算）：PCのみ。夜の減光とSPの日時行の字間は触らない */
+
+/* 6：画面上16px未満だった文字を16px以上に（字間は変えない） */
+html.dev-pc body #hero .count-label,
+html.dev-pc body #hero .count-unit { font-size: max(13px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body .dv41 .dv-h,
+html.dev-pc body .dv41 .dv-y,
+html.dev-pc body .dv41 .dv-m,
+html.dev-pc body .dv41 .dv-d,
+html.dev-pc body .dv41 .dv-w,
+html.dev-pc body .dv41 .dv-t,
+html.dev-pc body .dv41 .dv-s,
+html.dev-pc body .dv41 .dv-vn { font-size: max(14px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body #garden .mo-label { font-size: max(12px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body .av-count,
+html.dev-pc body .ac-w,
+html.dev-pc body .em-mute,
+html.dev-pc body .district-note { font-size: max(14px, calc(16px / var(--k43i, 1.3))) !important; }
+
+/* 8：海の吹き出しは閉じるボタン（右上）に届かない位置へ。しっぽはおじさん向きのまま（右に出す） */
+html.dev-pc body #ch-sea.pop-on #oj-sea .oj-bub,
+html.dev-pc body #ch-sea.pop-on #oj-sea .bubble {
+  top: 8px !important;
+  right: 58px !important;
+  left: auto !important;
+  bottom: auto !important;
+  max-width: min(24vw, 280px) !important;
+}
+
+/* 8：ごあんないのおじさんの足が「次へ」に届かないよう、帯と右端から隙間を空ける */
+html.dev-pc body #pop-info .pi-body > #pi-stand {
+  margin-bottom: 22px !important;
+  margin-right: 18px !important;
+  justify-self: end !important;
+}
+
+/* 12：第1画面の下に、次の項目（エンドロール）が30〜60pxほどのぞく。矢印は付けない */
+html.dev-pc body #hero { min-height: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
+html.dev-pc body #hero .hero-grid { padding-top: 24px !important; }
+html.dev-pc body #hero .sea-zone, html.dev-pc body main #hero div.sea-zone { margin-top: 8px !important; }
+html.dev-pc body #hero .cards-strip { margin: 8px 0 0 !important; }
+html.dev-pc body #hero .run-lane { margin: 4px -7vw 0  !important; }
+html.dev-pc body #hero .stage .oji-pic { height: clamp(160px, 26vh, 300px) !important; }
+
+/* 6 続き：残っていた16px未満（会場リンクの inherit、カード題、庭の本文） */
+html.dev-pc body #hero #event-venue a.dv-vn,
+html.dev-pc body #hero #event-venue .dv-vn,
+html.dev-pc body #hero a.dv-vn { font-size: max(14px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body #hero .card .cd-t,
+html.dev-pc body #hero .card .cd-ep { font-size: max(14px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body .ch-step,
+html.dev-pc body .ch-say,
+html.dev-pc body .dl-l1,
+html.dev-pc body .dl-l2,
+html.dev-pc body .g-what,
+html.dev-pc body .g-days,
+html.dev-pc body .ch-lead,
+html.dev-pc body .ch-title,
+html.dev-pc body .ch-place { font-size: max(13px, calc(16px / var(--k43i, 1.3))) !important; }
+
+/* 12：1280（論理の高さ655）では目次が16pxしかのぞかないので、もう少し詰めて30〜60pxにする。1366以上はこの指定を使わない */
+@media (max-height: 670px) {
+  html.dev-pc body #hero .hero-grid { padding-top: 16px !important; }
+  html.dev-pc body #hero .stage .oji-pic { height: clamp(150px, 24vh, 260px) !important; }
+  html.dev-pc body #hero .sea-zone, html.dev-pc body main #hero div.sea-zone { margin-top: 2px !important; }
+  html.dev-pc body #hero .cards-strip { margin: 4px 0 0 !important; }
+}
+
+/* 6：短い画面（1024×487など）向けに13〜15pxへ下げていた庭の文字も、PCでは16px以上に */
+@media (max-height: 560px) {
+  html.dev-pc body #garden .ch-step,
+  html.dev-pc body #garden .ch-say,
+  html.dev-pc body #garden .alb-link42 .dl-l1,
+  html.dev-pc body #garden .alb-link42 .dl-l2,
+  html.dev-pc body #garden .alb-link42 .dl-l3,
+  html.dev-pc body #garden .g-what,
+  html.dev-pc body #garden .g-days .gd-pre,
+  html.dev-pc body #garden .g-days .gd-unit,
+  html.dev-pc body #garden .gd-pre,
+  html.dev-pc body #garden .gd-unit { font-size: max(13px, calc(16px / var(--k43i, 1.3))) !important; }
+}
