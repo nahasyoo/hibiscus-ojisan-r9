@@ -4480,10 +4480,10 @@ html body .peek-say .bk { white-space: normal !important; word-break: keep-all; 
 
 /* ===== 第43版d（PC：スマホの並びのまま、横幅を広く使って大きく見せる。やすさん t4803u） =====
    外枠（shell43）は窓いっぱい。iframe の中の幅は 窓幅÷k（k=窓幅÷1280、1.15〜1.6）。
-   中身の幅は画面の約9割（上限 1400px：iframe 内の px）。おじさん（全身・太陽）は案内の右の空きに置く。 */
+   中身の幅は画面の約86%（上限 1400px：iframe 内の px）。おじさん（全身・太陽）は案内の右の空きに置く。 */
 html.dev-pc body #hero { height: auto !important; min-height: 100vh !important; max-height: none !important; overflow: visible !important; }
 html.dev-pc body #hero .hero-grid {
-  display: grid !important; flex: none !important; height: auto !important; max-height: none !important; width: min(90vw, 1400px) !important; margin: 0 auto !important; box-sizing: border-box !important;
+  display: grid !important; flex: none !important; height: auto !important; max-height: none !important; width: min(86vw, 1400px) !important; margin: 0 auto !important; box-sizing: border-box !important;
   padding: 58px 0 0 !important; grid-template-columns: minmax(0, 1fr) auto !important; column-gap: 2vw !important;
   grid-template-areas: "name stage" "date stage" "venue stage" "sea sea" "cards cards" "run run" !important;
   grid-template-rows: auto auto 1fr auto auto auto !important; align-items: start !important;
@@ -4495,7 +4495,7 @@ html.dev-pc body #hero .sea-zone, html.dev-pc body main #hero div.sea-zone { gri
 html.dev-pc body #hero .cards-strip { grid-area: cards !important; margin: 12px 0 0 !important; }
 /* 少しのスクロールは可（下の中身がのぞく） */
 html.dev-pc, html.dev-pc body { overflow-y: auto !important; height: auto !important; }
-html.dev-pc body #hero .run-lane { grid-area: run !important; margin: 4px calc(-5vw) 0 !important; }
+html.dev-pc body #hero .run-lane { grid-area: run !important; margin: 4px -7vw 0 !important; }
 /* 案内の文字を大きく */
 html.dev-pc body #hero .en-l1 { font-size: clamp(20px, 2.1vw, 30px) !important; }
 html.dev-pc body #hero .en-l2 { font-size: clamp(28px, 3.3vw, 46px) !important; line-height: 1.25 !important; }
@@ -4538,3 +4538,10 @@ html.dev-pc body #hero .stage .oji-pic::before {
   box-shadow: 0 0 60px 14px rgba(255, 214, 90, 0.45) !important; pointer-events: none !important;
 }
 html.dev-pc body #hero .stage #ojisan { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain !important; }
+/* 飾り：第42版nのPCにあった、ヒーローの左右の端で揺れるハイビスカスと葉（4つ＋2つ）を戻す（スマホでは消している）。メイン項目に重なるときは deco の見張りで隠れる */
+html.dev-pc body #hero > .deco.d-sway { display: block !important; }
+/* おじさんが走る通り道：PCでは画面の高さに関係なく出す（スクロールできるため）。台詞の「タップで次へ」も常に出す */
+html.dev-pc body #hero .run-lane { display: block !important; flex: none !important; height: clamp(60px, 6vw, 90px) !important; min-height: 0 !important; }
+html.dev-pc body #hero .stage .bubble .bub-meta { display: block !important; }
+/* 上に浮く粒：第42版nのPCと同じ数に戻す（形は花びらのまま） */
+html.dev-pc body .fx37-sky .fx-spark:nth-child(n+6) { display: block !important; }
