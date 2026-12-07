@@ -4634,7 +4634,7 @@ html.dev-pc body #hero .card-sea .cd-badge { font-size: max(13.7px, calc(16px / 
 html.dev-pc body .endroll .er-label, html.dev-pc body .endroll .er-sub { font-size: max(15.4px, calc(16px / var(--k43i, 1.3))) !important; }
 html.dev-pc body .oj-bub .bm-next, html.dev-pc body .oj-bub .bm-next * { font-size: max(15.4px, calc(16px / var(--k43i, 1.3))) !important; }
 /* 第43版f（係長43e検算）：PCのみ。夜の減光とSPの日時行の字間は触らない */
-/* 第43版f2：字の大きさの指定は pc43f2.css へ移した（見出しを縮めていたため） */
+/* 字の大きさの指定は、この続きの「第43版f2」「第43版f3」のブロックで行う。ここには書かない。 */
 
 /* 8：海の吹き出しは閉じるボタン（右上）に届かない位置へ。しっぽはおじさん向きのまま（右に出す） */
 /* 第43版f2で位置をやり直す（本文にかかっていたため）。ここはごあんないの足の隙間だけ残す。 */
@@ -4732,22 +4732,6 @@ html.dev-pc body #hero a.dv-vn {
   font-size: max(1em, calc(16px / var(--k43i, 1))) !important;
 }
 
-/* 8：海の吹き出しは、おじさんの胸あたり（閉じるボタンより下、本文より右、次へより上）。しっぽはおじさん向き */
-html.dev-pc body #ch-sea.pop-on #oj-sea .oj-bub,
-html.dev-pc body #ch-sea.pop-on #oj-sea .bubble {
-  top: 28% !important;
-  right: 4px !important;
-  left: auto !important;
-  bottom: auto !important;
-  max-width: min(200px, 36%) !important;
-}
-/* 本文・題は吹き出しとおじさんにかからないよう、左に収める（字の大きさは変えない） */
-html.dev-pc body #ch-sea .ch-step,
-html.dev-pc body #ch-sea .ch-title,
-html.dev-pc body #ch-sea .ch-lead {
-  max-width: 52% !important;
-}
-
 /* 12：1440（論理の高さ800）で目次ののぞきが86pxまで広がらないよう、少しだけ高さを戻す。
    1280（655）・1366（698）には効かない */
 @media (min-height: 760px) {
@@ -4756,3 +4740,16 @@ html.dev-pc body #ch-sea .ch-lead {
   html.dev-pc body #hero .sea-zone, html.dev-pc body main #hero div.sea-zone { margin-top: 12px !important; }
   html.dev-pc body #hero .cards-strip { margin: 12px 0 0 !important; }
 }
+/* 第43版f3（係長43f2検算）：PCのみ。夜の減光は外したまま。夕方・夜空の色は触らない。 */
+
+/* 1：海の吹き出しは43e1の形・幅（240px）・字の大きさのまま、✕に動きの途中でもかからないよう、
+   上の位置だけ6px→14pxへ下げる。幅・max-width・min-widthは指定しない。
+   しっぽは fx42.pc.js が描く（第43版f3で、海のおじさんは口＝絵の上から17%に向ける） */
+html.dev-pc body #ch-sea.pop-on #oj-sea .oj-bub { top: 14px !important; }
+
+/* 2：43e1で16px未満だった4種類だけ、画面上16pxを下限にする（max()。43e1の値以上を保つ） */
+html.dev-pc body .district-note { font-size: max(14px, calc(16px / var(--k43i, 1))) !important; }
+html.dev-pc body .em-mute { font-size: max(14px, calc(16px / var(--k43i, 1))) !important; }
+html.dev-pc body .alb-view .av-count { font-size: max(14px, calc(16px / var(--k43i, 1))) !important; }
+html.dev-pc body .alb-view .ac-w,
+html.dev-pc body .alb-view .av-page.is-cover .ac-w { font-size: max(14px, calc(16px / var(--k43i, 1))) !important; }
