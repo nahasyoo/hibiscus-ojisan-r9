@@ -208,11 +208,12 @@
     }
     var MP = 4;
     var mainsBase = collectMains(MP);
-    var stageOji = document.getElementById("ojisan"), ojiFull = null, ojiMid = null, ojiCore = null;
+    var stageOji = document.getElementById("ojisan"), ojiFull = null, ojiMid = null, ojiNow = null, ojiCore = null;
     if (stageOji) {
       var sq = stageOji.getBoundingClientRect();
       if (sq.width > 4 && sq.height > 4) {
         ojiFull = { left: sq.left - MP, top: sq.top - MP, right: sq.right + MP, bottom: sq.bottom + MP };
+        ojiNow = { left: ojiFull.left, top: ojiFull.top, right: ojiFull.right, bottom: ojiFull.bottom };
         ojiMid = { left: ojiFull.left, top: ojiFull.top, right: ojiFull.right, bottom: ojiFull.bottom };
         ojiEnv.forEach(function (e) {
           ojiFull.left = Math.min(ojiFull.left, e.l - MP - 10); ojiFull.top = Math.min(ojiFull.top, e.tp - MP - 10); ojiFull.right = Math.max(ojiFull.right, e.r + MP + 10); ojiFull.bottom = Math.max(ojiFull.bottom, e.b + MP + 10);
@@ -228,8 +229,8 @@
     }
     function minesFor(tier) {
       var m = mainsBase.slice();
-      if (tier === 0 && ojiFull) m.push(ojiFull); else if (tier === 1 && ojiMid) m.push(ojiMid); else if (ojiCore) m.push(ojiCore);
-      if (tier <= 2 && stageBubBox) m.push(stageBubBox);
+      if (tier === 0 && ojiFull) m.push(ojiFull); else if (tier === 1 && ojiMid) m.push(ojiMid); else if (tier === 2 && ojiNow) m.push(ojiNow); else if (ojiCore) m.push(ojiCore);
+      if (tier <= 3 && stageBubBox) m.push(stageBubBox);
       return m;
     }
     /* ---- 吹き出しの大きさ（台詞×文字サイズ）を測る ---- */
@@ -307,7 +308,7 @@
     var fixedS = opt.s, fixedSide = opt.side;
     function search(fixedY) {
       var tier, si2, ti;
-      for (tier = 0; tier < 4; tier++) {
+      for (tier = 0; tier < 5; tier++) {
         for (si2 = 0; si2 < steps.length; si2++) {
           var s = Math.max(40, Math.round(s0 * steps[si2]));
           if (fixedS) s = fixedS;
@@ -322,7 +323,7 @@
             cs = cs.filter(function (c) { return c.pri === best; });
             var ch = cs[Math.floor(Math.random() * cs.length)];
             ch.text = texts[ti]; ch.bs = bs; ch.vr = vr; ch.tier = tier; ch.s = s;
-            ignoreStage = tier === 3;
+            ignoreStage = tier === 4;
             return ch;
           }
           if (fixedS) break;
