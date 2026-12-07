@@ -132,7 +132,7 @@
     if (document.body.getAttribute("data-pop") === "quiz") return null; /* 第41版：クイズ中は顔を出さない */
     if (peeking && peeking.box && !peeking.box.isConnected) peeking = null;
     if (peeking || reduce || document.documentElement.classList.contains("gate-on")) return null;
-    var M = mob(), W = innerWidth, H = innerHeight, s = M ? 78 : 112;
+    var M = mob(), W = innerWidth, H = innerHeight, s = M ? ((W <= 360 || H <= 620) ? 64 : 78) : 112;
     var side = opt.side || (Math.random() < 0.5 ? "l" : "r");
     var y = opt.y != null ? opt.y : Math.round(H * (0.25 + Math.random() * 0.45));
     /* 第42版t：メイン項目の「文字やボタンの実寸」（フル幅の箱ではない）と、顔＋吹き出しの大きさで当たるか見る。
@@ -236,12 +236,12 @@
     var ptx = document.createElement("span"); ptx.className = "bs-txt"; ptx.textContent = peekText; say.appendChild(ptx);
     box.appendChild(say);
     document.body.appendChild(box);
-    if (window.__fx42 && window.__fx42.paint) { try { window.__fx42.paint(); } catch (eP) {} }
     void box.offsetWidth;
     /* 第42版t：描画した顔と吹き出しの実寸で、メイン項目（文字・数字・ボタンの実体）に重ならない位置を全部試す */
     (function placeMeasured() {
+      var measurePad = 6;
       function textBoxes(root) {
-        var out = [], w, n, range, rs, i, q, pad = 6;
+        var out = [], w, n, range, rs, i, q, pad = measurePad;
         if (!root) return out;
         w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
         while ((n = w.nextNode())) {
@@ -252,6 +252,7 @@
             rs = range.getClientRects();
             for (i = 0; i < rs.length; i++) {
               q = rs[i]; if (q.width < 2 || q.height < 2) continue;
+              if (q.right < -200 || q.left > W + 200 || q.bottom < -200 || q.top > H + 200) continue;
               out.push({ left: q.left - pad, top: q.top - pad, right: q.right + pad, bottom: q.bottom + pad });
             }
           } catch (eT) {}
@@ -262,7 +263,7 @@
         if (!el) return null;
         var q = el.getBoundingClientRect();
         if (q.width < 2 || q.height < 2) return null;
-        pad = pad == null ? 6 : pad;
+        pad = pad == null ? measurePad : pad;
         return { left: q.left - pad, top: q.top - pad, right: q.right + pad, bottom: q.bottom + pad };
       }
       function mainsNow() {
@@ -270,7 +271,7 @@
         [".event-name", ".meta-date", ".meta-venue", ".brand-name", ".catchphrase"].forEach(function (sel) {
           document.querySelectorAll(sel).forEach(function (el) { boxes = boxes.concat(textBoxes(el)); });
         });
-        document.querySelectorAll("#countdown, .count-grid, .count-num, .count-unit, .count-label, .cards-strip .card, .cs-lead, .hero-toc, .hero-toc a, #sound-toggle, .sound-toggle, a[href*='line.me'], .btn-line, #share-line, .mv-btn, .btn-hotel, .brand img, .brand .logo").forEach(function (el) {
+        document.querySelectorAll(".count-num, .count-unit, .count-label, .cards-strip .card, .cs-lead, .hero-toc a, #sound-toggle, .sound-toggle, a[href*='line.me'], .btn-line, #share-line, .mv-btn, .btn-hotel, .brand img, .brand .logo, .oji-ticker, #oji-ticker, #ot-track, .ot-track").forEach(function (el) {
           b = elBox(el, 6); if (b) boxes.push(b);
         });
         return boxes;
@@ -278,56 +279,101 @@
       function overlapped() {
         var ir = im.getBoundingClientRect(), sr = say.getBoundingClientRect(), mains = mainsNow();
         var boxes = [ir, sr], i, j, a, r;
-        /* 吹き出しはほとんど画面内（1〜2pxの縁のずれは許容。顔は縁から半分出してよい） */
+        /* 吹き出しの本文はほとんど画面内。画面内へ戻す動き（clamp）をしたあとも、メイン項目に重ならないこと。 */
+        var cdx = 0, cdy = 0, cpad = 2;
         if (sr && sr.width > 2) {
           var visW = Math.min(sr.right, W) - Math.max(sr.left, 0);
           var visH = Math.min(sr.bottom, H) - Math.max(sr.top, 0);
           if (visW < sr.width - 8 || visH < sr.height - 8 || visW < 24 || visH < 16) return true;
+          if (sr.left < cpad) cdx = cpad - sr.left;
+          if (sr.right + cdx > W - cpad) cdx = (W - cpad) - sr.right;
+          if (sr.top < cpad) cdy = cpad - sr.top;
+          if (sr.bottom + cdy > H - cpad) cdy = (H - cpad) - sr.bottom;
         }
         for (i = 0; i < boxes.length; i++) {
           a = boxes[i]; if (!a || a.width < 2 || a.height < 2) continue;
+          var al = a.left, atp = a.top, ar = a.right, ab = a.bottom;
+          if (a === sr || (say && a === sr)) { al += cdx; ar += cdx; atp += cdy; ab += cdy; }
+          /* say だけ clamp 分ずらして判定（顔は端から出てよい） */
+          if (say && Math.abs((a.left - sr.left)) < 0.5 && Math.abs((a.top - sr.top)) < 0.5) {
+            al = sr.left + cdx; ar = sr.right + cdx; atp = sr.top + cdy; ab = sr.bottom + cdy;
+          }
           for (j = 0; j < mains.length; j++) {
             r = mains[j];
-            if (a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top) return true;
+            if (al < r.right && ar > r.left && atp < r.bottom && ab > r.top) return true;
           }
         }
         return false;
       }
-      function pose(sd, yy) {
-        box.className = "face-peek fp-" + sd;
+      var poseMode = "above";
+      function pose(sd, yy, tiltK) {
+        box.className = "face-peek fp-" + sd + (s <= 56 || poseMode === "side" ? " peek-compact" : "") + (poseMode === "side" ? " peek-side" : "");
         box.style.top = yy + "px";
         box.style.width = s + "px";
         box.style.height = Math.round(s * 185 / 220) + "px";
-        /* 計測中は left で置く（transform だと計測前に位置が戻ることがある） */
-        box.style.left = (sd === "l" ? (-s * 0.38) : (W - s * 0.62)) + "px";
+        /* 計測は本番のアニメと同じ left:0 + translateX + rotate で行う（left で置くと回転の中心がずれて、停止時にカードへ重なることがあった） */
+        box.style.left = "0px";
         box.style.right = "auto";
-        /* 出て止まっているときの傾き（tilt*0.6）で測る。傾きなしだと、回り込みで吹き出しが内側に出る分を見落とす */
+        var k = tiltK == null ? 0.6 : tiltK;
         var tilt = sd === "l" ? 16 : -16;
-        box.style.transform = "rotate(" + (tilt * 0.6) + "deg)";
+        var inn = sd === "l" ? (-s * 0.38) : (W - s * 0.62);
+        box.style.transform = "translateX(" + inn + "px) rotate(" + (tilt * k) + "deg)";
         void box.offsetWidth;
+        if (window.__fx42 && window.__fx42.paint) { try { window.__fx42.paint(); } catch (eP) {} }
       }
       var ph = Math.round(s * 185 / 220);
       var sides = [side, side === "l" ? "r" : "l"];
       var cands = [], si, yy, y0 = 8, y1 = Math.max(8, H - ph - 8), found = null;
       function collect() {
         cands = [];
-        if (opt.y != null) { pose(side, y); if (!overlapped()) cands.push({ side: side, y: y }); return; }
+        var ks = [0.3, 0.6];
+        function clearAt(sd, yy) {
+          var ki;
+          for (ki = 0; ki < ks.length; ki++) {
+            pose(sd, yy, ks[ki]);
+            if (overlapped()) return false;
+          }
+          return true;
+        }
+        if (opt.y != null) { if (clearAt(side, y)) cands.push({ side: side, y: y }); return; }
         for (si = 0; si < sides.length; si++) {
           for (yy = y0; yy <= y1; yy += 8) {
-            pose(sides[si], yy);
-            if (!overlapped()) cands.push({ side: sides[si], y: yy });
+            if (clearAt(sides[si], yy)) cands.push({ side: sides[si], y: yy });
           }
         }
       }
       collect();
       if (!cands.length) collect();
       if (!cands.length) {
-        s = Math.max(56, Math.round(s * 0.75));
+        s = Math.max(48, Math.round(s * 0.7));
         ph = Math.round(s * 185 / 220);
-        y1 = Math.max(8, H - ph - 8);
+        y1 = Math.max(0, H - Math.round(ph * 0.55));
+        box.classList.add("peek-compact");
         collect();
       }
-      try { window.__peekN = cands.length; } catch (eN) {}
+      if (!cands.length) {
+        s = Math.max(42, Math.round(s * 0.75));
+        ph = Math.round(s * 185 / 220);
+        y1 = Math.max(0, H - Math.round(ph * 0.5));
+        box.classList.add("peek-compact");
+        collect();
+      }
+      /* 縦の空きが足りないときは吹き出しを顔の横へ。それでも無理ならさらに小さくする。重ねて出さない。 */
+      if (!cands.length) {
+        poseMode = "side";
+        measurePad = 2;
+        ph = Math.round(s * 185 / 220);
+        y1 = Math.max(0, H - Math.round(ph * 0.45));
+        collect();
+      }
+      if (!cands.length) {
+        s = Math.max(36, Math.round(s * 0.85));
+        ph = Math.round(s * 185 / 220);
+        y1 = Math.max(0, H - Math.round(ph * 0.4));
+        poseMode = "side";
+        measurePad = 2;
+        collect();
+      }
       if (!cands.length) {
         /* 空きが無いときは重ねて出さない。次の周期でまた試す */
         box.remove();
@@ -347,9 +393,31 @@
        見えている幅の割合(_vx)を毎コマ測り、変わったらしっぽを描き直す */
     (function sayTick() {
       if (!box.isConnected) return;
-      var ir = im.getBoundingClientRect(), vw = Math.max(0, Math.min(ir.right, innerWidth) - Math.max(ir.left, 0));
-      var vx = ir.width ? Math.max(0.08, Math.min(1, vw / ir.width)) : 1;
-      if (say._vx == null || Math.abs(vx - say._vx) > 0.04) { say._vx = vx; if (window.__fx42 && window.__fx42.paint) window.__fx42.paint(); }
+      /* しっぽを先に描き、そのあとに吹き出し全体（しっぽ含む）を画面内へ。描いたあとにしっぽが外へ伸びないようにする。 */
+      var ir0 = im.getBoundingClientRect(), vw0 = Math.max(0, Math.min(ir0.right, innerWidth) - Math.max(ir0.left, 0));
+      say._vx = ir0.width ? Math.max(0.08, Math.min(1, vw0 / ir0.width)) : 1;
+      if (window.__fx42 && window.__fx42.paint) window.__fx42.paint();
+      var pad = 2, W2 = innerWidth, H2 = innerHeight;
+      say.style.transform = "";
+      say.style.translate = "";
+      var sr = say.getBoundingClientRect();
+      var tail = say.querySelector(".bub-shape42, svg, .bub-tail42");
+      var tr = tail ? tail.getBoundingClientRect() : null;
+      var L = sr.left, T = sr.top, R = sr.right, B = sr.bottom;
+      if (tr && tr.width > 2) {
+        L = Math.min(L, tr.left); T = Math.min(T, tr.top); R = Math.max(R, tr.right); B = Math.max(B, tr.bottom);
+      }
+      if (sr && sr.width > 2) {
+        var dx = 0, dy = 0;
+        if (L < pad) dx = pad - L;
+        if (R + dx > W2 - pad) dx = (W2 - pad) - R;
+        if (T < pad) dy = pad - T;
+        if (B + dy > H2 - pad) dy = (H2 - pad) - B;
+        if (dx || dy) {
+          say.style.transform = "translate(" + dx + "px," + dy + "px)";
+          say.style.translate = dx + "px " + dy + "px";
+        }
+      }
       requestAnimationFrame(sayTick);
     })();
     var out = side === "l" ? -s - 10 : W + 10, inn = side === "l" ? -s * 0.38 : W - s * 0.62;

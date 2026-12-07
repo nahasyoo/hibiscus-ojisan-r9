@@ -182,7 +182,11 @@
       if (lim && b.offsetParent && lim.offsetParent === b.offsetParent) {
         /* 動く・回る・画面の外から出てくるおじさんの吹き出し：画面の座標ではなく、同じ枠の中の位置（レイアウト）だけで向きと口元を決める。
            枠ごと動くので、出てくる途中・止まった所・戻る途中のどこでも、しっぽの先はおじさんの顔の中心へ向く */
-        var trn = (b.style.translate || "").match(/-?[\d.]+/g) || [];
+        var trn = (b.style.translate || "").match(/-?[\d.]+/g);
+        if (!trn || !trn.length) {
+          var tm = (b.style.transform || "").match(/translate\(([^)]+)\)/);
+          trn = tm ? (tm[1].match(/-?[\d.]+/g) || []) : [];
+        }
         var tx0 = parseFloat(trn[0]) || 0, ty0 = parseFloat(trn[1]) || 0;
         var mx = lim.offsetLeft + lim.offsetWidth * 0.5, my = lim.offsetTop + lim.offsetHeight * (isLane ? 0.32 : 0.45);
         if (isPeek && b._vx != null && b._vx < 0.98) {

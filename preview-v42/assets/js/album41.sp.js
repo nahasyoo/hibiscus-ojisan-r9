@@ -443,6 +443,32 @@
     var d = view.querySelector(".av-dots"); d.innerHTML = ""; if (n <= 12) { for (var i = 0; i < n; i++) el("i", i === at ? "on" : "", d); } else { var pr = el("span", "av-prog", d); pr.style.setProperty("--p", (at / (n - 1)).toFixed(3)); }
     view.querySelector(".av-prev").disabled = at === 0; view.querySelector(".av-next").disabled = at === n - 1;
     var last = view.querySelector(".av-leaf.is-cur .al-bub"); if (last) setTimeout(aimLast, 30);
+    fitLandScroll();
+  }
+  function fitLandScroll() {
+    /* 横向き：今の頁の 3D 変換を外し、頁の中を指とホイールで下端まで動かす。本の縦横比は CSS で保つ。 */
+    var land = false;
+    try { land = !!(window.matchMedia && window.matchMedia("(orientation: landscape)").matches); } catch (eL) {}
+    var leaves = view.querySelectorAll(".av-leaf");
+    [].forEach.call(leaves, function (lf) {
+      var page = lf.querySelector(":scope > .av-page");
+      var cur = land && lf.classList.contains("is-cur") && !lf.classList.contains("is-turning");
+      if (cur) {
+        lf.style.setProperty("transform", "none", "important");
+        if (page) {
+          page.style.setProperty("overflow-y", "auto", "important");
+          page.style.setProperty("overflow-x", "hidden", "important");
+          page.style.setProperty("touch-action", "pan-y", "important");
+        }
+      } else {
+        lf.style.removeProperty("transform");
+        if (page) {
+          page.style.removeProperty("overflow-y");
+          page.style.removeProperty("overflow-x");
+          page.style.removeProperty("touch-action");
+        }
+      }
+    });
   }
   function aimLast() {
     var b = view.querySelector(".av-leaf.is-cur .al-bub"), o = view.querySelector(".av-leaf.is-cur .al-oji"); if (!b || !o) return;
