@@ -130,32 +130,104 @@
   function peekFace(opt) {
     opt = opt || {};
     if (document.body.getAttribute("data-pop") === "quiz") return null; /* 第41版：クイズ中は顔を出さない */
+    if (peeking && peeking.box && !peeking.box.isConnected) peeking = null;
     if (peeking || reduce || document.documentElement.classList.contains("gate-on")) return null;
     var M = mob(), W = innerWidth, H = innerHeight, s = M ? 78 : 112;
     var side = opt.side || (Math.random() < 0.5 ? "l" : "r");
     var y = opt.y != null ? opt.y : Math.round(H * (0.25 + Math.random() * 0.45));
+    /* 第42版t：メイン項目の「文字やボタンの実寸」（フル幅の箱ではない）と、顔＋吹き出しの大きさで当たるか見る。
+       空いている候補をすべて集め、重なる位置からは出さない。見つからなくても数は減らさず、空いている側の縁から出す。 */
+    function inkBox(el) {
+      if (!el) return null;
+      var l = 1e9, t = 1e9, rgt = -1e9, b = -1e9, i, q, rects, range, hit = false;
+      function acc(rr) {
+        if (!rr || rr.width < 2 || rr.height < 2) return;
+        hit = true; l = Math.min(l, rr.left); t = Math.min(t, rr.top); rgt = Math.max(rgt, rr.right); b = Math.max(b, rr.bottom);
+      }
+      try {
+        range = document.createRange(); range.selectNodeContents(el);
+        rects = range.getClientRects();
+        for (i = 0; i < rects.length; i++) acc(rects[i]);
+      } catch (eInk) {}
+      if (!hit) {
+        q = el.getBoundingClientRect();
+        if (q.width >= 2 && q.height >= 2) { l = q.left; t = q.top; rgt = q.right; b = q.bottom; hit = true; }
+      }
+      return hit ? { left: l, top: t, right: rgt, bottom: b } : null;
+    }
+    function mainBoxes() {
+      var sels = [
+        ".event-name .en-l1", ".event-name .en-l2", ".event-name-vis", ".event-name",
+        ".meta-date .md-small", ".meta-date .md-big", ".meta-date .nw", ".meta-date",
+        ".meta-venue .mv-small", ".meta-venue .mv-big", ".meta-venue a", ".meta-venue",
+        ".mv-btn", ".btn-hotel", "a.mv-btn", ".hotel",
+        "#countdown", ".countdown", ".count-label", ".count-num", ".count-unit", ".count-grid", ".count-head", ".count-cell",
+        ".cards-strip .card", ".cards-strip .cs-lead", ".cards-strip",
+        ".hero-toc a", ".hero-toc",
+        "#sound-toggle", ".sound-toggle", ".sound-dock",
+        ".btn-line", "#share-line", "a[href*='line.me']", ".line-share",
+        ".brand-name", ".brand", ".catchphrase"
+      ];
+      var seen = [], boxes = [], i, el, box, pad = 6;
+      document.querySelectorAll(sels.join(",")).forEach(function (el) {
+        if (seen.indexOf(el) >= 0) return; seen.push(el);
+        box = inkBox(el); if (!box) return;
+        boxes.push({ left: box.left - pad, top: box.top - pad, right: box.right + pad, bottom: box.bottom + pad });
+      });
+      return boxes;
+    }
+    function peekBoxes(yy, sd) {
+      var ph = Math.round(s * 185 / 220), vis = s * 0.62;
+      var face = { left: sd === "l" ? 0 : W - vis, top: yy, right: sd === "l" ? vis : W, bottom: yy + ph };
+      var bubW = Math.min(10.5 * 14, W * 0.42), bubH = 14 * 1.35 * 3 + 16;
+      var bubBottom = yy - 14, bubTop = bubBottom - bubH;
+      var bub = sd === "l"
+        ? { left: 0, top: bubTop, right: bubW, bottom: bubBottom }
+        : { left: W - bubW, top: bubTop, right: W, bottom: bubBottom };
+      return [face, bub];
+    }
     function peekHits(yy, sd) {
-      var pw = s, ph = Math.round(s * 185 / 220), left = sd === "l" ? 0 : W - pw * 0.62;
-      var right = sd === "l" ? pw * 0.62 : W, top = yy, bottom = yy + ph + 36;
-      var mains = document.querySelectorAll(".card, .meta-venue, .mv-btn, .mv-big, .countdown, .count-grid, .event-name, .catchphrase, .hero-toc, .sound-toggle, .alb-link42, .hotel, a.mv-btn, .btn-hotel");
-      for (var i = 0; i < mains.length; i++) {
-        var r = mains[i].getBoundingClientRect(); if (r.width < 2) continue;
-        if (left < r.right && right > r.left && top < r.bottom && bottom > r.top) return true;
+      var pb = peekBoxes(yy, sd), mains = mainBoxes(), i, j, a, r;
+      for (i = 0; i < pb.length; i++) {
+        a = pb[i];
+        if (a.top < 0 || a.bottom > H + 8) return true;
+        for (j = 0; j < mains.length; j++) {
+          r = mains[j];
+          if (a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top) return true;
+        }
       }
       return false;
     }
+    function findPeekSlot(prefer) {
+      var ph = Math.round(s * 185 / 220);
+      var sides = prefer ? [prefer, prefer === "l" ? "r" : "l"] : (Math.random() < 0.5 ? ["l", "r"] : ["r", "l"]);
+      var cands = [], si, sd, yy, y0 = 8, y1 = Math.max(8, H - ph - 8), step = 8;
+      for (si = 0; si < sides.length; si++) {
+        sd = sides[si];
+        for (yy = y0; yy <= y1; yy += step) {
+          if (!peekHits(yy, sd)) cands.push({ y: yy, side: sd });
+        }
+      }
+      if (cands.length) return cands[Math.floor(Math.random() * cands.length)];
+      return null;
+    }
     if (opt.y == null) {
-      var tries = 0, ok = false;
-      while (tries < 10) {
-        y = Math.round(H * (0.18 + Math.random() * 0.55));
-        if (!peekHits(y, side)) { ok = true; break; }
-        tries++;
+      var slot = findPeekSlot(opt.side || side);
+      if (slot) { y = slot.y; side = slot.side; }
+      else if (opt.side == null) {
+        /* 短い画面でも、片方の縁に空きがあればそこから出す（重ねて出さない） */
+        slot = findPeekSlot(side === "l" ? "r" : "l");
+        if (slot) { y = slot.y; side = slot.side; }
       }
-      if (!ok) {
-        side = side === "l" ? "r" : "l";
-        for (tries = 0; tries < 8; tries++) { y = Math.round(H * (0.18 + Math.random() * 0.55)); if (!peekHits(y, side)) { ok = true; break; } }
+      /* 空きが一つも無いときだけ、顔を少し小さくして再検索。出さないで回数を減らすことはしない */
+      if (!slot) {
+        s = Math.max(56, Math.round(s * 0.75));
+        slot = findPeekSlot(side);
+        if (slot) { y = slot.y; side = slot.side; }
       }
-      /* 第42版：重ならない場所がなくても、顔のぞきは出す（第41版どおり。数を減らさない）。縁から少し覗くだけなので、最後の候補のまま出す */
+    } else if (opt.y != null && peekHits(y, side)) {
+      var slotY = findPeekSlot(side);
+      if (slotY) { y = slotY.y; side = slotY.side; }
     }
     var box = document.createElement("div"); box.className = "face-peek fp-" + side; box.setAttribute("aria-hidden", "true");
     box.style.top = y + "px"; box.style.width = s + "px"; box.style.height = Math.round(s * 185 / 220) + "px";
@@ -164,6 +236,113 @@
     var ptx = document.createElement("span"); ptx.className = "bs-txt"; ptx.textContent = peekText; say.appendChild(ptx);
     box.appendChild(say);
     document.body.appendChild(box);
+    if (window.__fx42 && window.__fx42.paint) { try { window.__fx42.paint(); } catch (eP) {} }
+    void box.offsetWidth;
+    /* 第42版t：描画した顔と吹き出しの実寸で、メイン項目（文字・数字・ボタンの実体）に重ならない位置を全部試す */
+    (function placeMeasured() {
+      function textBoxes(root) {
+        var out = [], w, n, range, rs, i, q, pad = 6;
+        if (!root) return out;
+        w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        while ((n = w.nextNode())) {
+          if (!n.nodeValue || !String(n.nodeValue).trim()) continue;
+          if (n.parentElement && n.parentElement.closest && n.parentElement.closest(".sr-only, [hidden]")) continue;
+          try {
+            range = document.createRange(); range.selectNodeContents(n);
+            rs = range.getClientRects();
+            for (i = 0; i < rs.length; i++) {
+              q = rs[i]; if (q.width < 2 || q.height < 2) continue;
+              out.push({ left: q.left - pad, top: q.top - pad, right: q.right + pad, bottom: q.bottom + pad });
+            }
+          } catch (eT) {}
+        }
+        return out;
+      }
+      function elBox(el, pad) {
+        if (!el) return null;
+        var q = el.getBoundingClientRect();
+        if (q.width < 2 || q.height < 2) return null;
+        pad = pad == null ? 6 : pad;
+        return { left: q.left - pad, top: q.top - pad, right: q.right + pad, bottom: q.bottom + pad };
+      }
+      function mainsNow() {
+        var boxes = [], i, el, b;
+        [".event-name", ".meta-date", ".meta-venue", ".brand-name", ".catchphrase"].forEach(function (sel) {
+          document.querySelectorAll(sel).forEach(function (el) { boxes = boxes.concat(textBoxes(el)); });
+        });
+        document.querySelectorAll("#countdown, .count-grid, .count-num, .count-unit, .count-label, .cards-strip .card, .cs-lead, .hero-toc, .hero-toc a, #sound-toggle, .sound-toggle, a[href*='line.me'], .btn-line, #share-line, .mv-btn, .btn-hotel, .brand img, .brand .logo").forEach(function (el) {
+          b = elBox(el, 6); if (b) boxes.push(b);
+        });
+        return boxes;
+      }
+      function overlapped() {
+        var ir = im.getBoundingClientRect(), sr = say.getBoundingClientRect(), mains = mainsNow();
+        var boxes = [ir, sr], i, j, a, r;
+        /* 吹き出しはほとんど画面内（1〜2pxの縁のずれは許容。顔は縁から半分出してよい） */
+        if (sr && sr.width > 2) {
+          var visW = Math.min(sr.right, W) - Math.max(sr.left, 0);
+          var visH = Math.min(sr.bottom, H) - Math.max(sr.top, 0);
+          if (visW < sr.width - 8 || visH < sr.height - 8 || visW < 24 || visH < 16) return true;
+        }
+        for (i = 0; i < boxes.length; i++) {
+          a = boxes[i]; if (!a || a.width < 2 || a.height < 2) continue;
+          for (j = 0; j < mains.length; j++) {
+            r = mains[j];
+            if (a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top) return true;
+          }
+        }
+        return false;
+      }
+      function pose(sd, yy) {
+        box.className = "face-peek fp-" + sd;
+        box.style.top = yy + "px";
+        box.style.width = s + "px";
+        box.style.height = Math.round(s * 185 / 220) + "px";
+        /* 計測中は left で置く（transform だと計測前に位置が戻ることがある） */
+        box.style.left = (sd === "l" ? (-s * 0.38) : (W - s * 0.62)) + "px";
+        box.style.right = "auto";
+        /* 出て止まっているときの傾き（tilt*0.6）で測る。傾きなしだと、回り込みで吹き出しが内側に出る分を見落とす */
+        var tilt = sd === "l" ? 16 : -16;
+        box.style.transform = "rotate(" + (tilt * 0.6) + "deg)";
+        void box.offsetWidth;
+      }
+      var ph = Math.round(s * 185 / 220);
+      var sides = [side, side === "l" ? "r" : "l"];
+      var cands = [], si, yy, y0 = 8, y1 = Math.max(8, H - ph - 8), found = null;
+      function collect() {
+        cands = [];
+        if (opt.y != null) { pose(side, y); if (!overlapped()) cands.push({ side: side, y: y }); return; }
+        for (si = 0; si < sides.length; si++) {
+          for (yy = y0; yy <= y1; yy += 8) {
+            pose(sides[si], yy);
+            if (!overlapped()) cands.push({ side: sides[si], y: yy });
+          }
+        }
+      }
+      collect();
+      if (!cands.length) collect();
+      if (!cands.length) {
+        s = Math.max(56, Math.round(s * 0.75));
+        ph = Math.round(s * 185 / 220);
+        y1 = Math.max(8, H - ph - 8);
+        collect();
+      }
+      try { window.__peekN = cands.length; } catch (eN) {}
+      if (!cands.length) {
+        /* 空きが無いときは重ねて出さない。次の周期でまた試す */
+        box.remove();
+        peeking = null;
+        return;
+      }
+      found = cands[Math.floor(Math.random() * cands.length)];
+      side = found.side; y = found.y; pose(side, y);
+      /* アニメーションは left:0 + translateX が前提なので、計測用の left を戻す */
+      box.style.left = "0px";
+      box.style.right = "";
+      box.style.transform = "";
+    })();
+    if (!box.isConnected) return null;
+
     /* 第42版：吹き出しは第41版どおり出し続ける（回数・時間は減らさない）。しっぽの先だけ、画面に見えている顔の部分へ向ける。
        見えている幅の割合(_vx)を毎コマ測り、変わったらしっぽを描き直す */
     (function sayTick() {
