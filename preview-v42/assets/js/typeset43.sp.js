@@ -32,9 +32,9 @@
   var PART = "てでにをはがとのへやもか";
   function splitLong(p) {
     if (p.length <= 5) return [p];
-    var best = -1, bs = 1e9, mid = p.length / 2, i;
+    var best = -1, bs = 1e9, mid = p.length / 2, i, a, b;
     for (i = 3; i <= p.length - 3; i++) {
-      var a = p.charAt(i - 1), b = p.charAt(i), ok = false;
+      a = p.charAt(i - 1); b = p.charAt(i); var ok = false;
       if (NOSTART.indexOf(b) >= 0 || SMALL.indexOf(b) >= 0 || NOEND.indexOf(a) >= 0) continue;
       if ("）」』】〕・".indexOf(a) >= 0 || NOEND.indexOf(b) >= 0) ok = true;
       else if (a === "ー" && KATA.test(b)) ok = true;
@@ -44,6 +44,20 @@
       else if (KANJI.test(a) && HIRA.test(b) && i >= 3 && p.length - i >= 3) ok = true;
       else if (KATA.test(a) && (HIRA.test(b) || KANJI.test(b))) ok = true;
       if (ok) { var sc = Math.abs(i - mid); if (sc < bs) { bs = sc; best = i; } }
+    }
+    if (best < 0 && p.length > 8) {
+      /* きまりに合う切れ目がない長い文節：「ない」「んだ」「ます」などの手前、なければ真ん中の近くで分ける */
+      var FW = ["ない", "んだ", "だよ", "ます", "です", "ので", "から", "けど", "って", "った", "てい", "てる", "より", "まで", "なる", "たい", "ね", "よ"], pass, k;
+      for (pass = 0; pass < 2 && best < 0; pass++) {
+        bs = 1e9;
+        for (i = 3; i <= p.length - 3; i++) {
+          a = p.charAt(i - 1); b = p.charAt(i);
+          if (NOSTART.indexOf(b) >= 0 || SMALL.indexOf(b) >= 0 || NOEND.indexOf(a) >= 0) continue;
+          var hit = pass === 1;
+          for (k = 0; k < FW.length && !hit; k++) if (p.substr(i, FW[k].length) === FW[k] && FW[k].length > 1) hit = true;
+          if (hit) { var sc2 = Math.abs(i - mid); if (sc2 < bs) { bs = sc2; best = i; } }
+        }
+      }
     }
     if (best < 0) return [p];
     return splitLong(p.slice(0, best)).concat(splitLong(p.slice(best)));
@@ -67,11 +81,14 @@
       }
       /* 長い文節（7字以上）は、吹き出しの幅に入るよう、細かい切れ目（ー・助詞・ひらがなと漢字の境目）でさらに分ける */
       res = [].concat.apply([], res.map(splitLong));
-      /* 2文字以下の文節は前へ（先頭なら次へ） */
-      for (i = 0; i < res.length; i++) {
+      /* 2文字以下の文節は、右（後ろ）から順に、長くなりすぎない（8字まで）側へつなげる。最後の行に1〜2文字だけ残る「泣き別れ」を作らない */
+      for (i = res.length - 1; i >= 0; i--) {
         if (res[i].length <= 2 && res.length > 1) {
-          if (i > 0) { res[i - 1] += res[i]; res.splice(i, 1); i--; }
-          else { res[1] = res[0] + res[1]; res.splice(0, 1); i--; }
+          var hasN = i < res.length - 1, hasP = i > 0, L = res[i].length, comma = /[、。！？]$/.test(res[i]);
+          if (comma && hasP && res[i - 1].length + L <= 8) { res[i - 1] += res[i]; res.splice(i, 1); }
+          else if (hasN && L + res[i + 1].length <= 8) { res[i + 1] = res[i] + res[i + 1]; res.splice(i, 1); }
+          else if (hasP && res[i - 1].length + L <= 8) { res[i - 1] += res[i]; res.splice(i, 1); }
+          else if (!hasN && hasP) { res[i - 1] += res[i]; res.splice(i, 1); }
         }
       }
       res.forEach(function (r) { out.push(r); });
