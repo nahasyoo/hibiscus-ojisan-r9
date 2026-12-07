@@ -4590,7 +4590,7 @@ html.dev-pc body #ch-sea.pop-on > #oj-sea {
 }
 html.dev-pc body #ch-sea.pop-on > #oj-sea > img { width: 100% !important; height: auto !important; transform-origin: 50% 50% !important; }
 html.dev-pc body #pop-quiz .qz-stage > .qz-oji {
-  position: absolute !important; right: calc(100% + 1.5vw) !important; top: -8px !important; left: auto !important;
+  position: absolute !important; right: calc(100% + 3vw) !important; top: 6px !important; left: auto !important;
   width: clamp(96px, calc((100vh - 300px) * 0.4), 160px) !important; height: auto !important; max-height: none !important; margin: 0 !important;
 }
 

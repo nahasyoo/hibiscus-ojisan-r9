@@ -74,6 +74,19 @@
         return g;
       });
     }
+    /* 第43版e（PC・やすさん「メイン項目に重ねない」）：PCで大きくした、ポップアップの中のおじさん（日時と会場・海・クイズ）は、
+       動いても題・本文・ボタンに重ならないよう、横の移動・上への跳ね・回転・拡大の幅を小さくする（動きの種類は減らさない） */
+    var inPop = document.documentElement.classList.contains("dev-pc") && el.closest && el.closest("#pop-info,#pop-quiz,#ch-sea,#pop-sea");
+    if (inPop) {
+      var xm = 8, ym = -26, rm = 7, sm = 1.05; if (el.closest("#pop-quiz")) { xm = 4; ym = -3; rm = 4; sm = 1.0; } else if (el.closest("#ch-sea,#pop-sea")) { ym = -14; rm = 4; sm = 1.0; }
+      frames = frames.map(function (f) {
+        var g = {}; for (var q in f) g[q] = f[q];
+        if (g.translate) { var v = String(g.translate).split(/\s+/), x = parseFloat(v[0] || 0) || 0, y = parseFloat(v[1] || 0) || 0; g.translate = Math.max(-xm, Math.min(xm, x)) + "px " + Math.max(ym, Math.min(6, y)) + "px"; }
+        if (g.scale) { var s2 = String(g.scale).split(/\s+/).map(function (n) { var t = parseFloat(n) || 1; return Math.max(0.94, Math.min(sm, t)); }); g.scale = s2.join(" "); }
+        if (g.rotate) { var r2 = parseFloat(g.rotate) || 0; g.rotate = (Math.abs(r2) >= 300 ? 0 : Math.max(-rm, Math.min(rm, r2))) + "deg"; }
+        return g;
+      });
+    }
     var a = el.animate(frames, { duration: k.d, easing: "cubic-bezier(.35,0,.3,1)", composite: "replace" });
     a.id = "oji-m-" + name;
     el.setAttribute("data-move", name);
