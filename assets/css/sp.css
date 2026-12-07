@@ -5021,3 +5021,5 @@ html body .face-peek.peek-side .peek-say { top: 38% !important; bottom: auto !im
 html body .face-peek.peek-side.fp-l .peek-say { left: 92% !important; right: auto !important; margin-left: 0 !important; margin-right: 0 !important; }
 html body .face-peek.peek-side.fp-r .peek-say { right: 92% !important; left: auto !important; margin-left: 0 !important; margin-right: 0 !important; }
 html body .lane-runner { gap: 0 !important; align-items: flex-start !important; }
+/* 第42版v：顔の大きさを変えずに吹き出しを横に置くときは、文字を縮めすぎない（13px）。上の位置は顔の高さに収まるよう少し上げる */
+html body .face-peek.peek-side.peek-lg .peek-say { top: 18% !important; font-size: 13px !important; line-height: 1.3 !important; padding: 7px 12px !important; max-width: 9.6em !important; }
