@@ -5046,3 +5046,7 @@ html body .bubble p, html body .bubble .bub-text { line-break: strict; }
 html body .ts43 { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; text-wrap: pretty; }
 html body .peek-say [data-ts43], html body .peek-say[data-ts43], html body [data-ts43] { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
 html body .peek-say .bk { white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere; }
+/* 第43版c：縦が短い画面（PCの小さい窓＝列の高さが430px以下）で、入口カードの2段目が下端から少しのぞくように、日時と開催まで表示の間を詰める */
+@media (max-width: 440px) and (max-height: 430px) {
+  html body #hero .sea-zone { margin-top: 4px !important; }
+}
