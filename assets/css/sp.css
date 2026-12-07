@@ -4774,17 +4774,29 @@ html body #garden .g-oji41 { display: none !important; }
   html body #garden .g-what { font-size: 13px !important; line-height: 1.3 !important; }
 }
 
-/* 第42版r：やすさん 2026-12-07「スマホで横画面で見た時に、がめんが固定されて、スクロールできなくなりますね」
-   原因：max-width:899px のホーム一画面固定（body と #hero の height:100svh / overflow:hidden）と、
-   max-height:600px で .stage（おじさん）と .run-lane（走る通り道）を消すルールが、横向きの低い高さに当たる。
-   横向きだけ一画面固定を外し、はみ出した分を縦スクロールできるようにする。縦向きとPCは変えない。
-   body の overflow を hidden や clip にして飾りを消す直し方はしない。 */
+/* 第42版s：係長検算（本番1776f3e）横向きNGへの直し
+   1) 幅899px以下の横向きトップ：body に overflow-y:auto を付けたまま、3633行の
+      overscroll-behavior-y:none がスクロールの連鎖を止めて、指とホイールでは 0px のままだった。
+      横向きだけ overscroll-behavior-y:auto にし、html をスクロールさせる（body は overflow-y:visible）。
+      縦向き・タブレット・PCのメディアクエリには入れない。
+   2) 横向きホームの吹き出ししっぽは、fx42 が画面外のおじさんを無視して下向きのままになる。向きは fx42.sp.js で直す。
+   3) 915・932幅（900〜999px かつ低い横向き）：ステージがカウントダウンに重ならないよう配置だけ直す。要素は消さない。 */
 @media (max-width: 899px) and (orientation: landscape) {
+  html:not(.flat-mode):not(.gate-on):not(.modal-open):not(.ep-page):not(.pop-open) {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto !important;
+    height: auto !important;
+    touch-action: pan-y;
+  }
   html:not(.flat-mode):not(.gate-on):not(.modal-open) body:not(.pop-open):not(.page-episode):not(.ep-open) {
     height: auto !important;
     min-height: 100svh;
+    max-height: none !important;
     overflow-x: hidden !important;
-    overflow-y: auto !important;
+    overflow-y: visible !important;
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y;
   }
   html:not(.flat-mode) #hero,
   html:not(.flat-mode) #hero .hero-grid,
@@ -4811,5 +4823,84 @@ html body #garden .g-oji41 { display: none !important; }
     flex: 0 0 auto !important;
     height: 60px !important;
     min-height: 48px !important;
+  }
+}
+/* スマホの幅だけ少し広い横向き（915×412、932×430）。タブレット(1024×768等)やPCには当たらない */
+@media (min-width: 900px) and (max-width: 999px) and (max-height: 520px) and (orientation: landscape) {
+  html body .hero { height: auto !important; min-height: 0 !important; }
+  html body .hero .hero-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto !important;
+    grid-template-areas: "theme" "catch" "event" "sea" "stage" !important;
+    height: auto !important;
+    min-height: 0 !important;
+    column-gap: 0 !important;
+  }
+  html body .hero .sea-zone {
+    grid-area: sea !important;
+    z-index: 2;
+    margin-top: 8px !important;
+  }
+  html body .hero .stage {
+    grid-area: stage !important;
+    margin-bottom: 0 !important;
+    margin-top: 12px !important;
+    align-self: start !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto !important;
+    align-items: center !important;
+    column-gap: 16px !important;
+    position: relative !important;
+  }
+  html body .hero .stage::before,
+  html body .hero .stage::after {
+    /* 大きな太陽はおじさんの絵の枠の中だけ（899幅のホームと同じ）。カウントダウンへはみ出さない */
+    display: none !important;
+  }
+  html body .hero .stage .bubble,
+  html body .hero .stage #bubble {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: 100% !important;
+    justify-self: stretch !important;
+    align-self: center !important;
+  }
+  html body .hero .stage .oji-pic {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    position: relative !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 240px !important;
+    max-height: 220px !important;
+    aspect-ratio: 292 / 302;
+    background: radial-gradient(circle at 50% 55%, rgba(255, 233, 120, 0.95) 0 38%, rgba(255, 196, 60, 0.75) 52%, rgba(255, 160, 40, 0) 70%);
+  }
+  html body .hero .stage #ojisan,
+  html body .hero .stage .oji-pic img,
+  html body #hero #ojisan {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    position: relative !important;
+    inset: auto !important;
+    width: auto !important;
+    height: 200px !important;
+    max-height: 220px !important;
+    max-width: 240px !important;
+    min-height: 160px !important;
+    object-fit: contain !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
   }
 }

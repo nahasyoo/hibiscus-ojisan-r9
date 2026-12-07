@@ -242,7 +242,12 @@
       if (pop && !pop.contains(imgs[i]) && imgs[i] !== local) continue;
       r = imgs[i].getBoundingClientRect();
       if (r.width < 16 || r.height < 16) continue;
-      if (r.bottom < 0 || r.top > (window.innerHeight || 0) || r.right < 0 || r.left > (window.innerWidth || 0)) continue;
+      if (r.bottom < 0 || r.top > (window.innerHeight || 0) || r.right < 0 || r.left > (window.innerWidth || 0)) {
+        /* 第42版s：横向きホームでは、画面下にいるおじさんも拾ってしっぽを向ける */
+        var landHome = home && b.id === "bubble" && imgs[i].id === "ojisan";
+        try { landHome = landHome && window.matchMedia && window.matchMedia("(orientation: landscape)").matches; } catch (eL) {}
+        if (!landHome) continue;
+      }
       cs = getComputedStyle(imgs[i]);
       if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
       m = mouthOf(r);
@@ -262,6 +267,12 @@
     else if (sp.m.x >= br.right - 8 && sp.m.y < br.bottom - 4) dir = "r";
     else if (sp.m.x <= br.left + 8 && sp.m.y < br.bottom - 4) dir = "l";
     else dir = "b";
+    /* 第42版s：横向きホームの #bubble は、おじさんが明らかに横にいれば左右のふちに付ける */
+    try {
+      if (home && b.id === "bubble" && window.matchMedia && window.matchMedia("(orientation: landscape)").matches && Math.abs(sp.dx) >= Math.abs(sp.dy)) {
+        dir = sp.dx > 0 ? "r" : "l";
+      }
+    } catch (eD) {}
     b.setAttribute("data-tail", dir);
     var lean = (dir === "l" || dir === "r")
       ? (sp.m.y >= (br.top + br.bottom) / 2 ? 1 : -1)
