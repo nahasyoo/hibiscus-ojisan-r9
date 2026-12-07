@@ -268,8 +268,15 @@
     });
     avoidCache = null; avoidCache = avoidRects();
     var spots = keepE.length < nE ? findSpots(hero, nE - keepE.length, es, taken) : [];
+    /* 第43版e（PC・係長43d検算╤8）：絵が42nのPC（4つ）より少ないときは、少し小さい大きさで空きを探して足す */
+    spots = spots.map(function (p) { return [p[0], p[1], es]; });
+    if (keepE.length + spots.length < 4) {
+      var es2 = Math.round(es * 0.7), tk2 = taken.concat(spots.map(function (p) { return [p[0] + hr.left, p[1] + hr.top]; }));
+      findSpots(hero, 4 - keepE.length - spots.length, es2, tk2).forEach(function (p) { spots.push([p[0], p[1], es2]); });
+    }
     var keys = EMO_KEYS.slice().sort(function () { return Math.random() - 0.5; });
     spots.forEach(function (p, k) {
+      var es = p[2];
       var m = el("img", "fx-emo", hero); m.src = EMO[keys[k % keys.length]][0]; m.alt = ""; m.setAttribute("aria-hidden", "true");
       m.style.left = (p[0] - es / 2) + "px"; m.style.top = (p[1] - es / 2) + "px"; m.style.width = es + "px"; m.style.height = es + "px";
       m.style.animationDelay = (-rnd(0, 3)).toFixed(2) + "s"; m.setAttribute("data-emo", keys[k % keys.length]);

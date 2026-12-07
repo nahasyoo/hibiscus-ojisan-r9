@@ -367,3 +367,8 @@
     if (t.classList.contains("d-bud")) openBud(t); else wave(t);
   }, { passive: true });
 })();
+/* 第43版e：外枠の拡大率をiframeの中でも使えるようにする（本文の実寸を18〜22pxにそろえるため） */
+(function () {
+  function k() { try { var v = parseFloat(parent.getComputedStyle(parent.document.documentElement).getPropertyValue("--k43")); if (v > 0) document.documentElement.style.setProperty("--k43i", v.toFixed(4)); } catch (e) {} }
+  k(); window.addEventListener("resize", k); try { parent.addEventListener("resize", function () { setTimeout(k, 50); }); } catch (e) {}
+})();

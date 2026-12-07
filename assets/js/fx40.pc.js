@@ -113,11 +113,13 @@
       }
       b.style.left = Math.max(4, bl) + "px"; b.style.top = ((H - bw) / 2) + "px";
     });
+    /* 第43版e（PC・係長43d検算╤8）：PCは通り道が広いので、絵は42nのPCと同じ4つ */
+    var PCW = document.documentElement.classList.contains("dev-pc"), NE = PCW ? 4 : 2, XS = PCW ? [0.24, 0.42, 0.6, 0.76] : [0.33, 0.6];
     emos.forEach(function (m, i) {
-      if (i >= 2) { m.remove(); return; }
+      if (i >= NE) { m.remove(); return; }
       if (m.parentNode !== lane) lane.appendChild(m);
       var mw = 34; m.style.width = mw + "px"; m.style.height = mw + "px";
-      m.style.left = (W * (i === 0 ? 0.33 : 0.6)) + "px"; m.style.top = ((H - mw) / 2) + "px";
+      m.style.left = (W * XS[i]) + "px"; m.style.top = ((H - mw) / 2) + "px";
     });
   }
   if (hero && window.MutationObserver) new MutationObserver(function (ms) {
@@ -204,6 +206,19 @@
           boxes = boxes.concat(textBoxes(el, pad));
         });
       });
+      /* 第43版e（PCだけ・係長43d検算╤7）：ポップアップの中の見出し・本文・ボタン・おじさんにも顔を重ねない（庭の「絵日記」ボタン、海の見出しなど） */
+      var pr = document.querySelector(".chapter.pop-on") || document.querySelector(".pop-pane:not([hidden])");
+      if (pr) {
+        [".ch-title", ".ch-step", ".ch-lead", ".ch-say", ".ch-place", ".g-what", ".gd-pre", ".pi-count", ".dl-title", ".qz-q", ".qz-title"].forEach(function (sel) {
+          [].forEach.call(pr.querySelectorAll(sel), function (el) { boxes = boxes.concat(textBoxes(el, pad)); });
+        });
+        [".alb-link42", ".goal-sign", ".g-days", ".months", ".qz-c", ".dl-card", ".ep-card", ".feature-link", ".ep-more", ".oj-stand img", ".oj-bub", ".qz-oji", ".qz-bub", "video"].forEach(function (sel) {
+          [].forEach.call(pr.querySelectorAll(sel), function (el) {
+            var cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") return;
+            b = elBox(el, pad); if (b && b.bottom > 0 && b.top < H) boxes.push(b);
+          });
+        });
+      }
       return boxes;
     }
     var MP = 4;
