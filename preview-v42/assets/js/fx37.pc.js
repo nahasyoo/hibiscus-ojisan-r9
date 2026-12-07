@@ -13,7 +13,7 @@
   var html = document.documentElement, body = document.body;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   try { if (sessionStorage.getItem("hp-calm") === "1") reduce = true; } catch (e) {}
-  var SP = html.classList.contains("sp") || window.innerWidth < 600;
+  var SP = html.classList.contains("sp") || true;
   var IMG = {
     wave: "assets/img/oji_wave_anim.webp", jump: "assets/img/oji_jump_anim.webp", scatter: "assets/img/oji_scatter_anim.webp",
     face: "assets/img/oji_face_illust.webp"

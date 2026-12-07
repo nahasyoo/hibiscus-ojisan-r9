@@ -65,7 +65,7 @@
     /* 第40版 3)：第1画面のおじさん（#ojisan）は、自分の枠の中で動く（横へ飛び出さない・カード／吹き出し／下のボタンに入らない）。
        横の移動はなし、上下は少しだけ、大きさは 1.04 倍まで。回転はそのまま */
     if (el.id === "ojisan") {
-      var mobi = window.innerWidth < 900, upMax = mobi ? -4 : -40, scMax = mobi ? 1.02 : 1.04;
+      var mobi = true, upMax = mobi ? -4 : -40, scMax = mobi ? 1.02 : 1.04;
       frames = k.f.map(function (f) {
         var g = {}; for (var q in f) g[q] = f[q];
         if (g.translate) { var v = String(g.translate).split(/\s+/), y = parseFloat(v[1] || 0) || 0; g.translate = "0px " + Math.min(0, Math.max(upMax, y)) + "px"; }

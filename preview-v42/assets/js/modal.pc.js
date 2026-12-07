@@ -40,7 +40,7 @@
     var oj = document.getElementById("ojisan"), t = toc && toc.querySelector(".toc-smile, .toc-line"), bub = document.getElementById("bubble");
     if (!oj) return;
     oj.style.maxHeight = "";
-    var cells = document.querySelectorAll(".count-cell"), n = 0, mob = window.innerWidth < 900;
+    var cells = document.querySelectorAll(".count-cell"), n = 0, mob = true;
     function rest(r) { /* アニメの途中でも、止まった形の矩形で測る */
       var cs = getComputedStyle(oj), m = cs.transform; if (!m || m === "none") return r;
       var mm = new DOMMatrix(m); return { top: r.top - mm.m42, bottom: r.bottom - mm.m42, left: r.left - mm.m41, right: r.right - mm.m41, height: r.height };
@@ -70,7 +70,7 @@
   function placeBubble() {
     var oj = document.getElementById("ojisan"), bub = document.getElementById("bubble"), st = document.getElementById("stage");
     if (!oj || !bub || !st) return;
-    if (window.innerWidth < 900) { bub.classList.remove("bubble-side"); bub.style.left = bub.style.top = bub.style.maxWidth = bub.style.width = ""; return; }
+    if (true) { bub.classList.remove("bubble-side"); bub.style.left = bub.style.top = bub.style.maxWidth = bub.style.width = ""; return; }
     var sr = st.getBoundingClientRect(), r = oj.getBoundingClientRect();
     var m = getComputedStyle(oj).transform, dy = 0, dx = 0;
     if (m && m !== "none") { var mm = new DOMMatrix(m); dx = mm.m41; dy = mm.m42; }

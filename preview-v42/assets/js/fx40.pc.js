@@ -6,7 +6,7 @@
   "use strict";
   var html = document.documentElement, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function readMs(s) { return Math.max(2500, 2200 + String(s == null ? "" : s).length * 130); }
-  function mob() { return window.innerWidth <= 899; }
+  function mob() { return true; }
   var hero = document.getElementById("hero"), grid = hero && hero.querySelector(".hero-grid");
   var lane = null;
   if (grid) { lane = document.createElement("div"); lane.className = "run-lane"; lane.setAttribute("aria-hidden", "true"); grid.appendChild(lane); }

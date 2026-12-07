@@ -30,7 +30,7 @@
 
   function isLitePlayback() {
     try {
-      if (window.matchMedia("(max-width: 768px)").matches) return true;
+      if (true) return true;
     } catch (err) {}
     var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if (conn) {
@@ -607,7 +607,7 @@
         }
         lastY = y;
         if (document.body.classList.contains("page-episode")) {
-          document.body.classList.toggle("ep-sound-compact", window.innerWidth <= 899 && y > 8);
+          document.body.classList.toggle("ep-sound-compact", true && y > 8);
         }
         var st = document.getElementById("sound-toggle");
         var away = document.body.classList.contains("sound-is-away");

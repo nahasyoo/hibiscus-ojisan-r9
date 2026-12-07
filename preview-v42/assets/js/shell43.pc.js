@@ -1,16 +1,17 @@
-/* 第43版a PC専用の外枠。PCではスマホ版と同じ縦長の列（幅430px基準）を画面の中央に置き、窓の高さに合わせて拡大・縮小する。
+/* 第43版d：外枠は窓いっぱいのiframe（拡大のためだけに使う）。以下は第43版aの説明。
+   第43版a PC専用の外枠。PCではスマホ版と同じ縦長の列（幅430px基準）を画面の中央に置き、窓の高さに合わせて拡大・縮小する。
    列の中身は iframe の中の同じページ（PC用ファイルはスマホ版の配置の写し）。左右は背景をぼかして薄く広げるだけで、文字やボタンは置かない。
    拡大率：高さ÷760。小さすぎて読めない（本文15px・タップ44px以上）・大きすぎて間延びしないよう 1.2〜1.6 に制限する（幅が足りないときだけ幅に合わせる）。 */
 (function () {
   function build() {
   var root = document.documentElement;
   var BASE = (window.__B || "");
+  /* 第43版d：列をやめ、窓いっぱいに中身を出す。拡大率は 幅÷1280（1.1〜1.6、中の幅は900px以上）。中身の幅は pc.css 側で画面の約9割に広げる */
   function kk() {
-    var q = /[?&]k43=([\d.]+)/.exec(location.search), lo = 1.2, hi = 1.6;
-    var k = q ? parseFloat(q[1]) : Math.max(lo, Math.min(hi, (window.innerHeight || 900) / 760));
+    var q = /[?&]k43=([\d.]+)/.exec(location.search), lo = 1.1, hi = 1.6;
     var w = window.innerWidth || 1280;
-    if (430 * k > w) k = w / 430;
-    return k;
+    /* 中の幅が 900px を切らないようにする（全身のおじさんの絵は幅900px以上で出るため） */
+    return q ? parseFloat(q[1]) : Math.min(hi, w / 900, Math.max(lo, w / 1280));
   }
   function setK() { root.style.setProperty("--k43", kk().toFixed(4)); }
   setK();

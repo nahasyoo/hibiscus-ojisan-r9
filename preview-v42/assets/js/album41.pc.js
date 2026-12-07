@@ -448,7 +448,7 @@
   function fitLandScroll() {
     /* 横向き：今の頁の 3D 変換を外し、頁の中を指とホイールで下端まで動かす。本の縦横比は CSS で保つ。 */
     var land = false;
-    try { land = !!(window.matchMedia && window.matchMedia("(orientation: landscape) and (max-height: 560px)").matches); } catch (eL) {}
+    try { land = !!(window.matchMedia && false); } catch (eL) {}
     var leaves = view.querySelectorAll(".av-leaf");
     [].forEach.call(leaves, function (lf) {
       var page = lf.querySelector(":scope > .av-page");
