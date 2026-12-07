@@ -427,47 +427,90 @@
     function heroGated() {
       return vid.id === "slot-hero" && document.documentElement.classList.contains("gate-on");
     }
-    /* 第42k版：HP本体が見え始めるとき（参加・入口なし・初回タップ再開）は走り1の頭（currentTime=0）から再生する。入口表示中は再生しない。 */
-    function startHeroFromTop() {
-      if (reduce) return;
-      if (heroGated()) {
-        try { vid.pause(); } catch (e) {}
-        return;
-      }
-      try { if (vid.readyState >= 1) vid.currentTime = 0; } catch (e) {}
-      var p = vid.play();
-      if (p && p.catch) p.catch(function () { armUnlock(); });
-      else if (vid.paused) armUnlock();
+    function prepHero() {
+      if (vid.id !== "slot-hero") return;
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.setAttribute("muted", "");
+      vid.playsInline = true;
+      vid.setAttribute("playsinline", "");
+      vid.setAttribute("webkit-playsinline", "");
+      vid.loop = true;
+      vid.setAttribute("loop", "");
+      if (!vid.getAttribute("src")) vid.src = src;
+      try { vid.preload = "auto"; } catch (eP) {}
     }
+    function heroOnScreen() {
+      if (vid.id !== "slot-hero") return true;
+      try {
+        var r = vid.getBoundingClientRect(), vh = window.innerHeight || 0;
+        return r.bottom > 8 && r.top < vh - 8 && r.width > 2 && r.height > 2;
+      } catch (eR) { return true; }
+    }
+    /* 第42u版：参加／不参加のあとに止まっていたら、シークを待たずに再生し、canplay・次の操作・visibility・短い間隔で再試行する。 */
     function tryPlay() {
       if (reduce) return;
       if (heroGated()) {
         try { vid.pause(); } catch (e) {}
         return;
       }
+      if (document.hidden || document.visibilityState === "hidden") return;
+      if (vid.id === "slot-hero") {
+        prepHero();
+        if (!heroOnScreen()) return;
+      }
+      if (vid.readyState < 1) {
+        vid.addEventListener("loadedmetadata", function () { tryPlay(); }, { once: true });
+        vid.addEventListener("canplay", function () { tryPlay(); }, { once: true });
+        return;
+      }
+      if (!vid.paused && !vid.ended) return;
       var p = vid.play();
-      if (p && p.catch) p.catch(function () { armUnlock(); });
-      else if (vid.paused) armUnlock();
+      if (p && p.catch) p.catch(function () { armUnlock(); keepHeroPlaying(); });
+      else if (vid.paused) { armUnlock(); keepHeroPlaying(); }
+    }
+    function startHeroFromTop() {
+      if (reduce) return;
+      if (heroGated()) {
+        try { vid.pause(); } catch (e) {}
+        return;
+      }
+      prepHero();
+      /* 操作の直後にまず再生する（currentTime=0 のシークで play の許可を失わない）。頭に戻すのは再生が始まってから。 */
+      tryPlay();
+      function rewind() {
+        if (heroGated() || reduce) return;
+        try {
+          if (vid.readyState >= 1 && vid.currentTime > 0.08) vid.currentTime = 0;
+        } catch (eS) {}
+      }
+      if (vid.readyState >= 1) rewind();
+      else vid.addEventListener("loadedmetadata", rewind, { once: true });
+      keepHeroPlaying();
+    }
+    function keepHeroPlaying() {
+      if (vid.id !== "slot-hero") return;
+      if (vid.getAttribute("data-keep-hero") === "1") return;
+      vid.setAttribute("data-keep-hero", "1");
+      var tries = 0;
+      var tick = setInterval(function () {
+        tries += 1;
+        if (!heroGated() && vid.paused) tryPlay();
+        if (tries >= 24) clearInterval(tick); /* 約7秒 */
+      }, 300);
+      function onVis() { if (!document.hidden && !heroGated() && vid.paused) tryPlay(); }
+      document.addEventListener("visibilitychange", onVis);
+      window.addEventListener("pageshow", onVis);
+      document.addEventListener("pointerdown", function () { if (!heroGated() && vid.paused) tryPlay(); }, { capture: true, passive: true });
+      vid.addEventListener("canplay", function () { if (!heroGated() && vid.paused) tryPlay(); });
+      vid.addEventListener("canplaythrough", function () { if (!heroGated() && vid.paused) tryPlay(); });
     }
     function armUnlock() {
       if (vid.getAttribute("data-arm-play") === "1") return;
       vid.setAttribute("data-arm-play", "1");
-      /* ヒーローで自動再生が止められたときだけ：最初の1回のタップを再開専用にする（カードやボタンは動かさない） */
+      /* ヒーローは画面全体を覆う透明の捕捉を置かない（カードやメニューが押せなくなるため）。次のタップは capture で再生だけ再開する。 */
       if (vid.id === "slot-hero") {
-        var hero = vid.closest(".hero") || vid.parentNode;
-        if (!hero) return;
-        var ov = document.createElement("div");
-        ov.setAttribute("data-hero-play-catch", "1");
-        ov.setAttribute("aria-hidden", "true");
-        ov.style.cssText = "position:absolute;inset:0;z-index:40;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;";
-        function once(e) {
-          if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); }
-          startHeroFromTop();
-          if (ov.parentNode) ov.parentNode.removeChild(ov);
-        }
-        ov.addEventListener("touchstart", once, { capture: true, passive: false });
-        ov.addEventListener("click", once, { capture: true });
-        hero.appendChild(ov);
+        keepHeroPlaying();
         return;
       }
       function once() {
@@ -481,6 +524,7 @@
     function go() {
       if (!vid.getAttribute("src")) vid.src = src;
       if (vid.id === "slot-hero") {
+        prepHero();
         if (heroGated()) {
           try { vid.pause(); } catch (e) {}
           function pin() { try { vid.currentTime = 0; } catch (e2) {} }
@@ -496,15 +540,25 @@
     if (vid.id === "slot-hero") {
       if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster_v42i.webp?v=42i");
       vid.setAttribute("preload", "auto");
+      prepHero();
       window.__hpStartHeroFromTop = startHeroFromTop;
+      window.__hpEnsureHeroPlaying = function () { if (!heroGated()) tryPlay(); };
+      keepHeroPlaying();
     }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           if (e.isIntersecting) { if (!vid.getAttribute("src")) go(); else tryPlay(); }
-          else vid.pause();
+          else if (vid.id === "slot-hero") {
+            /* 入口が閉じた直後や、先頭にいるのに交差判定が0になる一瞬では止めない */
+            if (heroGated()) { try { vid.pause(); } catch (eH) {} return; }
+            if ((window.scrollY || 0) < 40) { tryPlay(); return; }
+            if ((e.intersectionRatio || 0) === 0) { try { vid.pause(); } catch (eP) {} }
+          } else {
+            vid.pause();
+          }
         });
-      }, { threshold: 0.1 }).observe(box || vid);
+      }, { threshold: vid.id === "slot-hero" ? [0, 0.01, 0.1] : 0.1 }).observe(box || vid);
     }
     if (vid.id === "slot-hero" || !("IntersectionObserver" in window)) go();
     vid.addEventListener("error", function () { if (box) box.hidden = true; });
