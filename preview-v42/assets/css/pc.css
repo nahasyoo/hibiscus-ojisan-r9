@@ -4545,3 +4545,8 @@ html.dev-pc body #hero .run-lane { display: block !important; flex: none !import
 html.dev-pc body #hero .stage .bubble .bub-meta { display: block !important; }
 /* 上に浮く粒：第42版nのPCと同じ数に戻す（形は花びらのまま） */
 html.dev-pc body .fx37-sky .fx-spark:nth-child(n+6) { display: block !important; }
+/* 飾りは左右の余白（画面の端から約7%）の中だけ。メイン項目（数字・カード・音のボタン）に重ねない */
+html.dev-pc body #hero > .deco.d-sway { width: min(5.6vw, 76px) !important; height: auto !important; }
+html.dev-pc body #hero > .deco.d-sway[style*="right"] { right: -1.2vw !important; left: auto !important; }
+html.dev-pc body #hero > .deco.d-sway[style*="left"] { left: -1.2vw !important; right: auto !important; }
+html.dev-pc body #hero > .deco.d-sway[style*="top: 70%"] { top: 44% !important; }
