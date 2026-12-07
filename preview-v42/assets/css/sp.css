@@ -1128,7 +1128,7 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 html[data-tod="morning"] .oj-stand { --dim: 1; --warm: 0.08; --shadow-a: 0.36; }
 html[data-tod="day"]     .oj-stand { --dim: 1; --warm: 0;    --shadow-a: 0.40; }
 html[data-tod="evening"] .oj-stand { --dim: 0.84; --warm: 0.2; --shadow-a: 0.4; }
-html[data-tod="night"]   .oj-stand { --dim: 0.62; --warm: 0;  --shadow-a: 0.48; }
+html[data-tod="night"]   .oj-stand { --dim: 1; --warm: 0;  --shadow-a: 0.48; }
 /* 色かぶりは soft-light のまま、少しだけ分かりやすく（0.65以下） */
 .oj-s2 { --ti: 0.46; }
 .oj-s3 { --ti: 0.44; }
@@ -1161,8 +1161,8 @@ html[data-tod="night"]   .oj-s4 { --tint: rgb(70, 70, 140); --ti: 0.4; }
 #ch-fukugi .guide, .oj-stand.oj-in { overflow: visible; }
 
 /* ===== 第17版 ===== */
-/* (3) 夜は、顔と服が画像で見て分かるほど暗くなる（明るさ0.5前後）。絵のファイルは触らない。 */
-html[data-tod="night"] .oj-stand { --dim: 0.5; --warm: 0; --shadow-a: 0.52; }
+/* (3) 第43版f1：夜の減光（--dim:0.5）を外し、昼と同じ明るさ（--dim:1）にする。星・月・空の色と影の濃さはそのまま。絵のファイルは触らない。 */
+html[data-tod="night"] .oj-stand { --dim: 1; --warm: 0; --shadow-a: 0.52; }
 
 /* (1) 場面4：背丈はそのまま、足元を画面下の石畳の手前へ。正殿の屋根・柱と日程文字にできるだけ重ならない */
 .oj-s4 { bottom: 60px; }
