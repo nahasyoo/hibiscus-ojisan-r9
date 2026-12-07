@@ -157,7 +157,7 @@
       return null;
     }
     var M = mob(), W = innerWidth, H = innerHeight;
-    var s0 = M ? 78 : 112;
+    var s0 = M ? ((W <= 360 || H <= 620) ? 64 : 78) : 112;
     var TR = PK_TILT * Math.PI / 180;
     var pickText = opt.text || pick(PEEK);
     var texts = [pickText];
