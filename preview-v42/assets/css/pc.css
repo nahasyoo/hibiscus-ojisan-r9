@@ -4627,3 +4627,9 @@ html.dev-pc body #pop-info .pi-body > #pi-stand, html.dev-pc body #pop-info #pi-
 /* 第43版e（係長43d検算╤8）：PCは画面の中で縮めて表示するため、高さの低い画面向けの「隠す」設定が効いてしまっていた。42nのPCと同じく、海のカードのおじさん絵と各カードの場所の文字を出す */
 html.dev-pc body #hero .card-sea .cd-emo { display: block !important; }
 html.dev-pc body #hero .cs-list .card:not(.card-sea):not(.card-list) .cd-place { display: block !important; }
+/* 第43版e（係長43d検算╤4）：1366以下で16px未満だった小さな文字（ごあんない・見たいところを押してください・👇・NEW・テーマ曲・タップで次へ）を、見える大きさで16px以上に */
+html.dev-pc body #hero .card:not(.card-sea):not(.card-list) .cd-no { font-size: max(11px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body #hero .cards-strip .cs-lead, html.dev-pc body #hero .cards-strip .cs-finger { font-size: max(14.3px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body #hero .card-sea .cd-badge { font-size: max(13.7px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body .endroll .er-label, html.dev-pc body .endroll .er-sub { font-size: max(15.4px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body .oj-bub .bm-next, html.dev-pc body .oj-bub .bm-next * { font-size: max(15.4px, calc(16px / var(--k43i, 1.3))) !important; }
