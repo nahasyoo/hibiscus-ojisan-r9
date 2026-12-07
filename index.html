@@ -59,8 +59,8 @@
   } catch (e) { dev = "sp"; }
   window.__DEV = dev;
   document.documentElement.className += " dev-" + dev;
-  window.__ld = function (n) { var ver = (n === "album41") ? "42u" : (n === "fun" || n === "gate") ? "42u" : (n === "fx41" ? "42j" : n === "fx40" ? "42x" : n === "fx42" ? "42v" : "42i"); document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=' + ver + '"><\/script>'); };
-  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=42x' + '">');
+  window.__ld = function (n) { var ver = (n === "album41" || n === "fx41" || n === "fx40" || n === "fx42" || n === "main") ? "42y" : (n === "fun" || n === "gate") ? "42u" : "42i"; document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=' + ver + '"><\/script>'); };
+  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=42y' + '">');
 })();
 </script>
   <!-- 第35版：最初の3秒に出すおじさんの絵を先に読み込む -->
