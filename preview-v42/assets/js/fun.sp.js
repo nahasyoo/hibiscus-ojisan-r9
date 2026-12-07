@@ -52,6 +52,7 @@
   }
   /* 「、」「。」「！」「？」と空白のところだけで折り返す（言葉の途中で折れない） */
   function chunked(node, text) {
+    if (window.TS43) { window.TS43.chunk(node, text); return; }
     node.textContent = "";
     /* 第33版：長いまとまりは、台詞の中の「|」（文節の切れ目）でも折り返せる。「|」は表示しない（空白も入れず <wbr> にする） */
     text.replace(/([、。！？])/g, "$1\u0001").split(/\u0001| /).forEach(function (c) {

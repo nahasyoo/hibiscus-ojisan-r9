@@ -59,8 +59,8 @@
     return;
   }
   document.documentElement.className += " dev-" + dev;
-  window.__ld = function (n) { var ver = dev === "pc" ? "43a" : n === "fx40" ? "42y2" : n === "fx41" ? "42zz" : (n === "album41" || n === "fx42" || n === "main") ? "42y" : (n === "fun" || n === "gate") ? "42u" : "42i"; document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=' + ver + '"><\/script>'); };
-  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=' + (dev === "pc" ? "43a" : "42zz") + '">');
+  window.__ld = function (n) { var ver = "43a"; document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=' + ver + '"><\/script>'); };
+  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=' + "43a" + '">');
 })();
 </script>
   <!-- 第35版：最初の3秒に出すおじさんの絵を先に読み込む -->
@@ -366,6 +366,7 @@
 
   <script>__ld("quiet41")</script>
   <script>__ld("line42")</script>
+  <script>__ld("typeset43")</script>
   <script src="episodes-data.js?v=42i"></script>
   <script src="hp-config.js?v=42i"></script>
   <script src="assets/js/clock.js?v=42i"></script>

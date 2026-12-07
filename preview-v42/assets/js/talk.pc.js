@@ -83,6 +83,7 @@
   }
   /* 「、」「。」「！」「？」・空白、それに「ひらがな＋漢字などの境目」だけで折り返す */
   function chunked(node, text) {
+    if (window.TS43) { window.TS43.chunk(node, text); return; }
     node.textContent = "";
     String(text).replace(/([、。！？])/g, "$1\u0001").split(/\u0001| /).forEach(function (c) {
       if (!c) return;
