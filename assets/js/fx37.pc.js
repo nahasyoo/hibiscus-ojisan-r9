@@ -13,7 +13,7 @@
   var html = document.documentElement, body = document.body;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   try { if (sessionStorage.getItem("hp-calm") === "1") reduce = true; } catch (e) {}
-  var SP = html.classList.contains("sp") || window.innerWidth < 600;
+  var SP = html.classList.contains("sp") || true;
   var IMG = {
     wave: "assets/img/oji_wave_anim.webp", jump: "assets/img/oji_jump_anim.webp", scatter: "assets/img/oji_scatter_anim.webp",
     face: "assets/img/oji_face_illust.webp"
@@ -240,7 +240,7 @@
     /* 第42版：place() のたびに全部消して置き直すと、絵（シーサー等）が消えては別の場所に出る＝ちらつく。
        今も空きにいるものは動かさず残し、かぶってしまったものだけ消して、足りない分だけ足す（個数は第41版と同じ上限） */
     if (scrollY > 40) return;
-    var es = SP ? 40 : 70, bs = SP ? 44 : 48, nB = SP ? 2 : 4, nE = SP ? 4 : 6;
+    var es = SP ? 40 : 70, bs = SP ? 44 : 48, nB = 4, nE = 6; /* 第43版d PC：つぼみ・絵の数は第42版nのPCと同じ（4・6） */
     var keepB = [], keepE = [], taken = [];
     avoidCacheNo = null; avoidCacheNo = avoidRects(true);
     [].slice.call(hero.querySelectorAll(".fx-emo, .fx-bud")).forEach(function (e) {

@@ -3,7 +3,7 @@
   "use strict";
   var C = window.HP_COPY || {};
   var PUBLIC_URL = "https://nahasyoo.github.io/hibiscus-ojisan-r9/";
-  function mob() { return innerWidth <= 899; }
+  function mob() { return true; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   /* ---------- 7) 日時・会場：「日時：」「会場：」の見出し、3行同じ大きさ、日・曜日・時刻が縦一直線 ---------- */
   function parts() {
@@ -124,7 +124,7 @@
   /* ---------- 吹き出しの書き出し：「？」「！」だけが次の行へ落ちないように（禁則） ---------- */
   function kinsoku() {
     [].slice.call(document.querySelectorAll(".bl-lead")).forEach(function (l) {
-      if (l.getAttribute("data-k41")) return; l.setAttribute("data-k41", "1");
+      if (l.getAttribute("data-k41") || l.getAttribute("data-ts43")) return; l.setAttribute("data-k41", "1");  /* 第43版d：文節で区切った見出し（data-ts43）は作り直さない */
       var t = l.textContent, m = t.match(/^(.*?)([^？！?!。、]{1,2}[？！?!。、]+)$/);
       if (m && m[1]) { l.textContent = ""; l.appendChild(document.createTextNode(m[1])); var s = document.createElement("span"); s.className = "kin41"; s.textContent = m[2]; l.appendChild(s); }
     });

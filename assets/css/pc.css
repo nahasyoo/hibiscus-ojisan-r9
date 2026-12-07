@@ -264,7 +264,7 @@ html:not([data-local]) .local-notice { display: none; }
 .all-days summary::-webkit-details-marker { display: none; }
 .all-days summary::before { content: "▸ "; }
 .all-days[open] summary::before { content: "▾ "; }
-@media (max-width: 599px) { .months { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 0.5rem; } .mo svg { max-width: 44px; } }
+/*@media (max-width: 599px) → 常に*/ .months { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 0.5rem; } .mo svg { max-width: 44px; } 
 .field {
   --cell: 34px;
   margin: 1.6rem auto 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr)); gap: 4px;
@@ -406,44 +406,16 @@ html:not([data-local]) .local-notice { display: none; }
 .js .reveal.is-in { opacity: 1; transform: none; }
 
 /* ================= PC ================= */
-@media (min-width: 900px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    grid-template-rows: auto auto auto 1fr auto;
-    grid-template-areas: "theme stage" "catch stage" "event stage" ". stage" "sea sea";
-    padding-top: 4.2rem;
-    column-gap: 2rem;
-  }
-  .catchphrase { font-size: min(6.4vw, 7rem); }
-  .event { margin-top: 1.4rem; }
-  .event-name { font-size: min(2.1vw, 2rem); }
-  .meta-date, .meta-venue { font-size: min(1.8vw, 1.6rem); }
-  .stage { width: min(100%, 660px); align-self: end; margin-bottom: -3rem; justify-self: end; padding-top: 0; }
-  .sea-zone { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 1.4rem var(--pad) 2rem; }
-  .oj-window { top: -5rem; right: calc(var(--pad) + 14rem); width: 9rem; }
-  .sea-zone .countdown { grid-column: 1; grid-row: 1; max-width: none; }
-  .count-num { font-size: min(5.6vw, 5.6rem); }
-  .count-label { text-align: left; }
-  .bubble { max-width: 56%; font-size: 1.35rem; left: -6%; top: 6%; }
-  .field { --cell: 52px; gap: 6px; }
-  .monthly .deliver { grid-template-columns: 1.25fr 1fr; align-items: start; }
-  .monthly .feature { grid-column: 1; grid-row: 1 / span 2; }
-  .monthly .peek { grid-column: 2; grid-row: 1; }
-  .monthly .wait-list { grid-column: 1 / -1; }
-  .ojisan-c { width: 360px; }
-  .ojisan-b { width: 380px; }
-}
-@media (min-width: 1500px) {
-  .hero-grid { padding-left: max(var(--pad), calc((100vw - 1400px) / 2)); padding-right: max(var(--pad), calc((100vw - 1400px) / 2)); }
-}
-@media (max-width: 899px) {
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 1500px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/
   .count-cell { border-width: 2px; }
   .field { --cell: 31px; gap: 3px; }
-}
-@media (max-width: 768px) {
+
+/*@media (max-width: 768px) → 常に*/
   .pv-sound { font-size: 0.95rem; min-height: 2.5rem; padding: 0.4rem 0.9rem; right: 0.6rem; bottom: 0.6rem; }
   .main-player.is-unmuted .pv-sound { bottom: 2.8rem; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; transform: none; }
@@ -492,7 +464,7 @@ html:not([data-local]) .local-notice { display: none; }
 
 /* ===== 第7版 ===== */
 :root { --face: 150px; }
-@media (min-width: 900px) { :root { --face: 250px; } }
+/*@media (min-width: 900px) → 使わない*/
 .deco.is-guarded { display: none !important; }
 .deco.d-small { z-index: 8; }
 /* スクロールに合わせて、花がゆっくり回る */
@@ -506,13 +478,13 @@ html:not([data-local]) .local-notice { display: none; }
 .bubble p { text-wrap: balance; line-break: strict; }
 .bubble .bk { display: inline-block; white-space: nowrap; }
 .bubble { width: max-content; }
-@media (min-width: 900px) { .bubble { max-width: 78%; } }
+/*@media (min-width: 900px) → 使わない*/
 .event-venue[hidden], #event-venue[hidden] { display: none; }
 .wait-contact { font-size: 1rem; line-height: 1.7; margin-top: 0.4rem; }
 .wait-contact a { color: var(--yellow); text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .hd-flower { transform: none; animation: none; transition: none; } .deco.d-flower svg, .deco.d-leaf svg { transform: none; } }
 
-@media (min-width: 900px) { .bubble { left: -22%; top: -2%; } }
+/*@media (min-width: 900px) → 使わない*/
 .count-cell { overflow: visible; }
 
 /* 日程・会場 */
@@ -535,11 +507,11 @@ html:not([data-local]) .local-notice { display: none; }
 .event .meta-date { margin-top: 0.7rem; font-family: var(--display); font-weight: 400; font-size: clamp(1.15rem, 5.4vw, 2.4rem); line-height: 1.35; text-shadow: 0 3px 0 var(--wine); }
 .event .meta-venue { margin-top: 0.15rem; font-family: var(--display); font-weight: 400; font-size: clamp(1.4rem, 7vw, 3rem); line-height: 1.25; color: var(--yellow); text-shadow: 0 3px 0 var(--wine); }
 .event .meta-venue[hidden] { display: none; }
-@media (max-width: 899px) { .stage { width: min(80%, 460px); padding-top: 4.4rem; } }
-@media (min-width: 900px) { .event { margin-top: 1.1rem; } }
+/*@media (max-width: 899px) → 常に*/ .stage { width: min(80%, 460px); padding-top: 4.4rem; } 
+/*@media (min-width: 900px) → 使わない*/
 
 .event-lettering { max-width: 560px; }
-@media (max-width: 899px) { .bubble { max-width: 94%; font-size: 1rem; } .stage { padding-top: 5.4rem; } }
+/*@media (max-width: 899px) → 常に*/ .bubble { max-width: 94%; font-size: 1rem; } .stage { padding-top: 5.4rem; } 
 
 
 /* ===== 第8版：書体の役割分け、第1画面の収まり、スクロール登場 ===== */
@@ -585,11 +557,11 @@ html:not([data-local]) .local-notice { display: none; }
 
 /* 顔は第7版の約6割。開いているあいだ、重なった赤い花は隠す */
 :root { --face: 68px; }
-@media (min-width: 900px) { :root { --face: 150px; } }
+/*@media (min-width: 900px) → 使わない*/
 .deco.is-tucked, .deco.is-under-ui { visibility: hidden !important; pointer-events: none; }
 
 /* 第1画面：カウントダウンが切れないよう、舞台を小さく、海ゾーンを1行に */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .hero-grid { padding-top: 2.7rem; }
   .stage {
     width: min(86%, 400px); padding-top: 0.2rem; margin-bottom: -3.2rem; margin-top: 0;
@@ -609,17 +581,8 @@ html:not([data-local]) .local-notice { display: none; }
   .count-cell { padding: 0.35rem 0.18rem 0.25rem; border-width: 2px; }
   .count-unit { font-size: 0.8rem; }
   .oj-window { width: 4.6rem; top: -2.4rem; }
-}
-@media (min-width: 900px) {
-  .catchphrase { font-size: min(5.2vw, 5.4rem); }
-  .event { margin-top: 0.7rem; }
-  .event-name { font-size: clamp(1.05rem, 1.45vw, 1.35rem); line-height: 1.4; }
-  .event .meta-date { font-size: clamp(0.95rem, 1.25vw, 1.2rem); }
-  .event .meta-venue { font-size: clamp(1.05rem, 1.45vw, 1.4rem); }
-  .count-num { font-size: min(4.4vw, 4.4rem); }
-  .sea-zone { padding: 1.1rem var(--pad) 1.3rem; }
-  .stage { width: min(100%, 560px); margin-bottom: -2.4rem; }
-}
+
+/*@media (min-width: 900px) → 使わない*/
 
 .wait-card.is-later {
   background: var(--teal); color: var(--wine); --tilt: 0deg;
@@ -702,13 +665,9 @@ html:not([data-local]) .local-notice { display: none; }
 .ojisan-meet { width: min(40vw, 380px); }
 .meet-inner { min-height: clamp(10rem, 22vw, 15rem); }
 
-@media (min-width: 900px) {
-  .event .meta-date .md-big { font-size: min(3.1vw, 3.1rem); }
-  .event .meta-venue { font-size: min(3vw, 3rem); }
-  .event .meta-date .md-small { font-size: clamp(1rem, 1.3vw, 1.25rem); }
-}
+/*@media (min-width: 900px) → 使わない*/
 
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .theme-label { max-width: calc(100% - 3.6rem); }
   .stage { width: min(96%, 440px); padding-top: 0; margin-bottom: -2.6rem; }
   .stage .bubble {
@@ -726,39 +685,29 @@ html:not([data-local]) .local-notice { display: none; }
   .meet-inner { flex-direction: column; align-items: flex-end; justify-content: flex-start; gap: 0.2rem; padding-top: 1rem; min-height: 0; }
   .meet-line { align-self: flex-start; font-size: 4.3vw; }
   .ojisan-meet { width: min(58vw, 240px); }
-}
 
-@media (min-width: 900px) {
-  .stage { padding-top: 4.6rem; }
-  .bubble { left: 4%; top: 0; max-width: 62%; }
-  .theme-label { font-size: 14px; }
-}
+
+/*@media (min-width: 900px) → 使わない*/
 .event .meta-venue, .event .meta-date .md-small { margin-left: -0.42em; }
 .g-days .gd-pre, .g-days .gd-unit { font-family: var(--readable); font-weight: 700; text-shadow: none; color: #fff; }
 .meet-line { font-size: clamp(1.15rem, 2.6vw, 2.4rem); }
-@media (max-width: 899px) { .meet-line { font-size: 4.3vw; } }
-@media (max-width: 899px) { .oj-window { top: -4.9rem; } }
+/*@media (max-width: 899px) → 常に*/ .meet-line { font-size: 4.3vw; } 
+/*@media (max-width: 899px) → 常に*/ .oj-window { top: -4.9rem; } 
 
 /* ===== 第10版：第1画面の会場（県名つき）とカウントダウンの見出し行 ===== */
 .event .meta-venue .mv-small, .event .meta-venue .mv-big { display: block; white-space: nowrap; }
 .event .meta-venue .mv-small { font-size: clamp(12px, 3.4vw, 1.05rem); line-height: 1.5; color: var(--yellow); font-weight: 500; letter-spacing: 0.01em; text-shadow: 0 1px 6px rgba(43, 8, 64, 0.6); }
 .event .meta-venue { margin-left: 0; }
 .event .meta-venue .mv-small { margin-left: -0.42em; }
-@media (min-width: 900px) { .event .meta-venue .mv-small { font-size: clamp(1rem, 1.3vw, 1.25rem); } }
+/*@media (min-width: 900px) → 使わない*/
 .count-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .count-head .count-label { margin: 0; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .count-head { margin-bottom: 0.35rem; min-height: 2.5rem; }
   .count-label { min-height: 0; }
   .count-grid { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); }
-}
-@media (min-width: 900px) {
-  .sea-zone { grid-template-columns: minmax(0, 1fr); }
-  .sea-zone .countdown { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "grid"; align-items: center; }
-  .count-head { display: contents; }
-  .count-head .count-label { grid-area: label; margin-bottom: 0.4rem; }
-  .count-grid { grid-area: grid; }
-}
+
+/*@media (min-width: 900px) → 使わない*/
 
 /* ===== 第10版：細い進み具合の線と、第1画面へ戻る小さなボタン ===== */
 .progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 60; pointer-events: none; }
@@ -867,7 +816,7 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 .site-footer { border-top: 1px solid rgba(255, 255, 255, 0.22); }
 .site-footer .footer-copy p { font-size: 16px; }
 
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .chapter { align-items: end; padding-bottom: clamp(3rem, 8vh, 5rem); }
   .ch-body { width: 100%; }
   .ch-body-split { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
@@ -881,11 +830,8 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
   .back-top { font-size: 16px; padding: 0.3rem 0.8rem 0.3rem 0.65rem; }
   .gs-date { font-size: 6vw; }
   .gs-venue { font-size: 5vw; }
-}
-@media (min-width: 900px) {
-  .ch-scene { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
-  #garden .months { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-}
+
+/*@media (min-width: 900px) → 使わない*/
 @media (prefers-reduced-motion: reduce) {
   .runner { display: none; }
   .ch-bg { transform: none !important; will-change: auto; }
@@ -897,24 +843,19 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 .story .deco { display: none !important; }
 #garden .insert { display: none !important; }
 #garden .mo svg { max-width: 56px; }
-@media (max-width: 899px) { .chapter { padding-bottom: 5rem; } }
-@media (min-width: 900px) {
-  #ch-sea .ch-body { width: min(100%, 64rem); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 2rem; align-items: start; }
-  #ch-sea .ch-step, #ch-sea .ch-title { grid-column: 1; }
-  #ch-sea .deliver { grid-column: 2; grid-row: 1 / span 3; }
-  #ch-sea .ch-title { font-size: clamp(2rem, 3vw, 2.8rem); }
-}
+/*@media (max-width: 899px) → 常に*/ .chapter { padding-bottom: 5rem; } 
+/*@media (min-width: 900px) → 使わない*/
 .ch-lead { font-size: 17px; line-height: 1.8; margin: 0 0 0.6rem; }
-@media (min-width: 900px) { #ch-sea .ch-lead, #ch-sea .peek { grid-column: 1; } #ch-sea .deliver { grid-row: 1 / span 4; } }
-@media (min-width: 900px) { #ch-sea .ch-body { grid-template-rows: auto auto auto 1fr; } }
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
 .story .peek .bubble::after { display: none; }
 .chapter { grid-template-columns: minmax(0, 1fr); }
 .ch-body, .ch-text, .story .deliver, .story .feature, .story .feature-link { min-width: 0; max-width: 100%; }
-@media (max-width: 899px) { .gs-date { font-size: 5.4vw; } .gs-venue { font-size: 4.5vw; } }
+/*@media (max-width: 899px) → 常に*/ .gs-date { font-size: 5.4vw; } .gs-venue { font-size: 4.5vw; } 
 .goal-oji { position: absolute; left: 14%; bottom: 7vh; height: min(48vh, 420px); width: auto; z-index: 0; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35)); }
-@media (max-width: 899px) { .goal-oji { display: none; } }
+/*@media (max-width: 899px) → 常に*/ .goal-oji { display: none; } 
 /* スマホは文字の板が下にあるので、走るおじさんは画面の上側の風景を通る */
-@media (max-width: 899px) { .runner { bottom: auto; top: 12vh; } }
+/*@media (max-width: 899px) → 常に*/ .runner { bottom: auto; top: 12vh; } 
 .gs-year { font-size: 16px; font-weight: 500; color: #5a3c66; margin-left: -0.42em; }
 
 /* ===== 第13版：白いカードをなくし、文字を絵の中に直接置く（第2〜4章） ===== */
@@ -959,7 +900,7 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 #garden .all-days[open] { flex: 1 1 100%; }
 #garden .field-note { font-size: 16px; }
 .g-oji { position: absolute; right: 4%; bottom: 3vh; height: min(46vh, 400px); width: auto; z-index: 0; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35)); pointer-events: none; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #garden .ch-open { min-height: calc(100svh - 8rem); }
   #garden .months { height: 300px; }
   #garden .mo { left: var(--mx); bottom: calc(var(--mr) * 150px + var(--my) * 34px); }
@@ -969,7 +910,7 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
   #garden .mo-label { font-size: 16px; }
   .g-oji { height: 24vh; right: 1%; bottom: 7vh; }
   #garden .g-foot { padding-right: 0; }
-}
+
 /* 第4章：日程を首里城の空に大きく直接置く */
 .chapter-goal.chapter { align-items: stretch; }
 .chapter-goal .ch-open {
@@ -981,7 +922,7 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 .chapter-goal .gs-date { font-size: clamp(2.2rem, 6.6vw, 4.8rem); line-height: 1.2; font-weight: 700; white-space: nowrap; }
 .chapter-goal .gs-venue { font-size: clamp(1.1rem, 4.4vw, 1.5rem); color: #fff; }
 .chapter-goal .closing-list .wait-line, .chapter-goal .goal-days { font-size: 19px; color: #fff; }
-@media (max-width: 899px) { .chapter-goal .gs-date { font-size: 6.3vw; } .chapter-goal .gs-venue { font-size: 5vw; } .chapter-goal.chapter { padding-top: 5rem; } }
+/*@media (max-width: 899px) → 常に*/ .chapter-goal .gs-date { font-size: 6.3vw; } .chapter-goal .gs-venue { font-size: 5vw; } .chapter-goal.chapter { padding-top: 5rem; } 
 /* 第13版：花の弧は草地の上（画面下）に。咲いた花は光って大きく、つぼみは小さく */
 #garden .months { height: clamp(170px, 17vw, 240px); }
 #garden .mo { bottom: calc(var(--y) * clamp(36px, 5vw, 72px)); }
@@ -989,7 +930,7 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 #garden .mo.is-open svg { width: clamp(64px, 6.4vw, 92px); margin-bottom: 0.9rem; }
 #garden .mo.is-now svg { width: clamp(76px, 7.4vw, 108px); margin-bottom: 1.1rem; }
 #garden .garden-title::after, #garden .garden-title .emoji { display: none; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #garden .months { height: 250px; }
   #garden .mo { left: calc(var(--mx) + 6%); bottom: calc(var(--mr) * 112px + var(--my) * 30px); }
   #garden .mo svg { width: 34px; }
@@ -997,11 +938,11 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
   #garden .mo.is-now svg { width: 56px; margin-bottom: 0.9rem; }
   #garden .g-foot { padding-right: 26%; }
   #garden .g-foot .all-days { flex: 1 1 100%; }
-}
+
 #garden .hd-flower { display: none; }
 #garden .mo { bottom: calc(var(--y) * clamp(18px, 3vw, 42px)); }
 #garden .months { height: clamp(150px, 14vw, 200px); }
-@media (max-width: 899px) { #garden .mo { bottom: calc(var(--mr) * 96px + var(--my) * 20px); } #garden .months { height: 230px; } }
+/*@media (max-width: 899px) → 常に*/ #garden .mo { bottom: calc(var(--mr) * 96px + var(--my) * 20px); } #garden .months { height: 230px; } 
 
 .goal-oji { height: min(38vh, 340px); }
 #ch-fukugi .guide { align-self: end; }
@@ -1027,62 +968,55 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 #ch-sea .ep-index, #ch-sea .ep-title, #ch-sea .ep-month { font-family: var(--readable); font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0; color: #fff; }
 #ch-sea .ep-more { margin: 0; padding: 0.35rem 1.1rem; font-size: 16px; border-width: 2px; -webkit-text-stroke: 0; text-shadow: none; }
 #ch-sea .ep-more { -webkit-text-stroke: 0 !important; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #ch-sea .ch-body { display: flex; flex-direction: column; }
   #ch-sea .peek { order: 5; margin-top: 0.8rem; }
   #ch-sea .feature-preview { border-width: 8px; }
-}
+
 /* (2)① スマホ：フッターの顔の丸は、戻るボタンに重なるので出さない */
-@media (max-width: 899px) { .site-footer .deco.g-foot { display: none !important; } }
+/*@media (max-width: 899px) → 常に*/ .site-footer .deco.g-foot { display: none !important; } 
 /* (2)② スマホ第4章：おじさんを右下の砂利の広場に立たせる */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .goal-oji { display: block; left: auto; right: 3%; bottom: 10vh; height: min(30vh, 250px); }
-}
+
 /* (2)③ スマホ第2章：おじさんを道（画面下）に降ろし、吹き出しも下げる */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #ch-fukugi .ch-body-split { grid-template-rows: auto 1fr; min-height: calc(100svh - 8rem); align-content: stretch; }
   #ch-fukugi .ch-text { grid-row: 1; margin-top: 0; }
   #ch-fukugi .guide { grid-row: 2; align-self: end; justify-items: end; }
   #ch-fukugi .guide-oji { height: min(34vh, 280px); }
   #ch-fukugi .guide-bubble { margin-right: 18%; }
-}
+
 /* (2)④⑤ 第3章：背景を草地が広い切り出し（下側）にして、12輪を草地の上に載せる */
 #garden .ch-scene { transform: scale(1.32); transform-origin: 18% 100%; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #garden .ch-scene { transform: scale(1.75); transform-origin: 8% 100%; }
   #garden .ch-bg { object-position: 6% 50% !important; }
-}
+
 /* (6)(a) 第4章：日程は2行（PC）。年・会場は大きく濃く */
 .chapter-goal .gs-date .gd-b { display: block; }
-@media (max-width: 899px) { .chapter-goal .gs-date .gd-b { display: inline; } }
+/*@media (max-width: 899px) → 常に*/ .chapter-goal .gs-date .gd-b { display: inline; } 
 .chapter-goal .gs-year { font-size: clamp(20px, 2.3vw, 32px); font-weight: 700; margin: 0 0 0.1rem; -webkit-text-stroke: 7px #2b0840; }
 .chapter-goal .gs-venue { font-size: clamp(19px, 2.5vw, 36px); font-weight: 700; -webkit-text-stroke: 7px #2b0840; }
-@media (max-width: 899px) { .chapter-goal .gs-year { font-size: 5.2vw; } .chapter-goal .gs-venue { font-size: 5.2vw; } }
+/*@media (max-width: 899px) → 常に*/ .chapter-goal .gs-year { font-size: 5.2vw; } .chapter-goal .gs-venue { font-size: 5.2vw; } 
 .chapter-goal .ch-open :is(h2, p, span) { -webkit-text-stroke-width: 6px; }
 .chapter-goal .gs-date { -webkit-text-stroke-width: 9px; }
 /* (7) 戻るボタン：「↑ はじめに戻る」。あと○日は別の場所（第4章・第1画面）にあるので、ここでは出さない */
 .back-top .bt-days { display: none; }
 /* (8) PCの小さい文字を大きく、縁取りを太く */
-@media (min-width: 900px) {
-  #garden .ch-step, #ch-fukugi .ch-step, .chapter-goal .ch-step, #ch-sea .ch-step { font-size: 20px; }
-  #garden .g-what { font-size: 20px; }
-  #garden .all-days summary { font-size: 21px; }
-  #garden .mo-label { font-size: 18px; } #garden .mo.is-now .mo-label { font-size: 20px; }
-  .chapter-goal .closing-list .wait-line, .chapter-goal .goal-days { font-size: 22px; }
-  #ch-fukugi .wait-later, #ch-fukugi .wait-line { font-size: 22px; }
-}
+/*@media (min-width: 900px) → 使わない*/
 #garden .ch-open :is(h2, p, span, summary, li, .mo-label), #ch-fukugi .ch-text :is(h2, p, li, span) { -webkit-text-stroke-width: 6px; }
 #garden .ch-scene { transform: scale(1.7); transform-origin: 4% 100%; }
 #garden .ch-bg { object-position: 22% 50% !important; }
-@media (max-width: 899px) { #garden .mo { left: calc(var(--mx) + 3%); } #garden .ch-scene { transform: scale(1.75); transform-origin: 8% 100%; } #garden .ch-bg { object-position: 6% 50% !important; } }
-@media (min-width: 900px) { .goal-oji { left: 34%; bottom: 6vh; height: min(30vh, 270px); } }
-@media (max-width: 899px) { #ch-fukugi .guide { padding-bottom: 3.6rem; } }
+/*@media (max-width: 899px) → 常に*/ #garden .mo { left: calc(var(--mx) + 3%); } #garden .ch-scene { transform: scale(1.75); transform-origin: 8% 100%; } #garden .ch-bg { object-position: 6% 50% !important; } 
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/ #ch-fukugi .guide { padding-bottom: 3.6rem; } 
 
 /* ===== 第15版 ===== */
 /* (4)① 第4章の日程：PCは「11月17日（水）」「11月18日（木）」の2行、スマホは「・」でつないだ1行 */
 .chapter-goal .gs-date .gd-dot { display: none; }
 .chapter-goal .gs-date .gd-mo { display: inline; }
-@media (max-width: 899px) { .chapter-goal .gs-date .gd-dot { display: inline; } .chapter-goal .gs-date .gd-mo { display: none; } }
+/*@media (max-width: 899px) → 常に*/ .chapter-goal .gs-date .gd-dot { display: inline; } .chapter-goal .gs-date .gd-mo { display: none; } 
 /* (4)② 右下の顔の丸（フッターの飾り）は、PCでも物語の中に出さない */
 .site-footer .deco.g-foot { display: none !important; }
 /* (1) おじさんを景色になじませる：足元の接地の影＋場面の光の弱い色かぶり（絵のファイルは触らない） */
@@ -1100,16 +1034,16 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 .oj-s2 { --oh: min(56vh, 460px); --tint: rgb(150, 205, 80); --ti: 0.38; --sx: 2%; }
 .oj-s3 { --oh: min(46vh, 400px); --tint: rgb(40, 205, 200); --ti: 0.34; --sx: 9%; right: 12%; bottom: 7vh; }
 .oj-s4 { --oh: min(30vh, 270px); --tint: rgb(255, 105, 40); --ti: 0.4; --sx: 9%; left: 34%; bottom: 6vh; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .oj-s2 { --oh: min(34vh, 280px); }
   .oj-s3 { --oh: 24vh; right: 1%; bottom: 12.5vh; }
   .oj-s4 { --oh: min(30vh, 250px); left: auto; right: 3%; bottom: 10vh; }
-}
+
 /* (2) 第3章スマホ：縦長の背景（草地を細い葉で描き足した切り出し）。拡大せず、そのまま画面いっぱい */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #garden .ch-scene { transform: none; }
   #garden .ch-bg { object-position: 50% 50% !important; }
-}
+
 
 /* ===== 第16版 ===== */
 /* (1) 足元の影を、足の下（地面側）に背景より濃くはっきり見える楕円（不透明度30〜40%）にする。
@@ -1141,23 +1075,21 @@ html[data-tod="night"]   .oj-s4 { --tint: rgb(70, 70, 140); --ti: 0.4; }
 
 /* (3) 場面4：おじさんを他の場面より大きくし、日程の横（砂利の広場）に立たせる */
 .oj-s4 { --oh: min(62vh, 540px); left: 51%; bottom: 18vh; --sx: 8%; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .oj-s4 { --oh: min(40vh, 340px); left: auto; right: 3%; bottom: 16vh; }
-}
+
 
 /* (4) 場面3 PC：足を画面下端と「はじめに戻る」から少し上げる。スマホも画面下の暗い帯から出す */
 .oj-s3 { bottom: 18vh; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .oj-s3 { bottom: 18vh; }
-}
+
 
 /* (1)(5) 場面2：足と影が画面下の暗い帯に埋もれない位置へ */
-@media (min-width: 900px) {
-  #ch-fukugi .guide { padding-bottom: 7vh; }
-}
-@media (max-width: 899px) {
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/
   #ch-fukugi .guide { padding-bottom: 5.2rem; }
-}
+
 #ch-fukugi .guide, .oj-stand.oj-in { overflow: visible; }
 
 /* ===== 第17版 ===== */
@@ -1166,10 +1098,10 @@ html[data-tod="night"] .oj-stand { --dim: 0.5; --warm: 0; --shadow-a: 0.52; }
 
 /* (1) 場面4：背丈はそのまま、足元を画面下の石畳の手前へ。正殿の屋根・柱と日程文字にできるだけ重ならない */
 .oj-s4 { bottom: 60px; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   /* 戻るボタンに足と影が隠れない位置まで下げ、右下の広場の手前に立つ */
   .oj-s4 { bottom: 84px; }
-}
+
 
 /* (2) 場面4の足元の影を、やや濃く、横に広くする（昼の暗い石畳でも足元で見える） */
 .oj-s4 { --shadow-a: 0.52; }
@@ -1196,8 +1128,8 @@ html[data-tod="night"] .oj-s4 { --shadow-a: 0.58; }
 .count-label { color: #fff7b8; -webkit-text-stroke: 4px #0a4660; paint-order: stroke fill; font-weight: 700; text-shadow: 0 2px 0 rgba(6,50,74,.6); }
 .sea-zone .countdown { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "label" "grid" !important; column-gap: 0 !important; }
 .count-head { justify-content: flex-start; }
-@media (min-width: 900px) { .count-num { font-size: min(6.2vw, 6.2rem); } .count-unit { font-size: 1.15rem; } .count-grid { max-width: 980px; } }
-@media (max-width: 899px) { .count-num { font-size: min(8.4vw, 2.7rem); } .count-cell:first-child .count-num { font-size: min(11vw, 3.4rem); } .count-unit { font-size: 0.95rem; } .count-cell { overflow: visible; } }
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/ .count-num { font-size: min(8.4vw, 2.7rem); } .count-cell:first-child .count-num { font-size: min(11vw, 3.4rem); } .count-unit { font-size: 0.95rem; } .count-cell { overflow: visible; } 
 
 /* 音の丸：ひとつにまとめた。大きめ・文字つき・オフの間は光の輪 */
 .sound-toggle { width: 3.5rem; height: 3.5rem; overflow: visible; }
@@ -1217,15 +1149,15 @@ html[data-tod="night"] .oj-s4 { --shadow-a: 0.58; }
     url("../img/v10/s1_sea.webp") 14% 78% / 150% auto no-repeat;
   background-color: #14a9bd;
 }
-@media (max-width: 899px) { .sea-zone { background-size: 330% auto; background-position: 12% 80%; } }
+/*@media (max-width: 899px) → 常に*/ .sea-zone { background-size: 330% auto; background-position: 12% 80%; } 
 
 /* 4) 夜の場面3：足もとの影を昼よりはっきり濃く */
 html[data-tod="night"] .oj-stand { --shadow-a: 0.74; }
 html[data-tod="night"] .oj-s4 { --shadow-a: 0.58; }
 
 /* 5) 場面4 PC：高さ・画像はそのまま、横へ寄せて頭が1階屋根の軒（唐破風）の下端に触れないように */
-@media (min-width: 900px) { .oj-s4 { left: 65%; } }
-@media (max-width: 899px) { .count-grid { grid-template-columns: minmax(0, 1.9fr) repeat(3, minmax(0, 1fr)); } .count-cell:first-child .count-num { font-size: min(11vw, 3.4rem); } }
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/ .count-grid { grid-template-columns: minmax(0, 1.9fr) repeat(3, minmax(0, 1fr)); } .count-cell:first-child .count-num { font-size: min(11vw, 3.4rem); } 
 
 /* ===== 第19版 ===== */
 /* 小さい案内文字：白＋濃い紫の縁取り（色の違いでは目立たせない） */
@@ -1250,8 +1182,8 @@ html[data-tod="night"] .oj-s4 { --shadow-a: 0.58; }
   paint-order: stroke fill;
   text-shadow: 0 1px 0 #2b0840;
 }
-@media (min-width: 900px) { .count-unit { font-size: max(16px, 1.05rem); } }
-@media (max-width: 899px) { .count-unit { font-size: max(15px, 1rem); } }
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/ .count-unit { font-size: max(15px, 1rem); } 
 
 /* 音の丸：白地に紫の縁。オフはスピーカーに斜線のミュート。文字「♪ 音をオン」は全場面で出す。赤は文字だけ */
 .sound-toggle {
@@ -1265,7 +1197,7 @@ html[data-tod="night"] .oj-s4 { --shadow-a: 0.58; }
 .sound-toggle .icon-sound-off path:last-child { stroke-width: 2.4; }
 
 /* v19 s4 */
-@media (min-width: 900px) { .oj-s4 { left: 60%; } }
+/*@media (min-width: 900px) → 使わない*/
 
 /* ===== 第20版 ===== */
 /* 1) 音：白い細枠の1つのボタン（左に丸、右に文字）。文字は濃い紫・点滅なし。動かすのは丸の縁だけ */
@@ -1317,40 +1249,35 @@ body.in-hero .st-cap {
 }
 .sound-toggle.is-off .st-cap { display: inline; }
 .sound-toggle:not(.is-off) .st-cap { display: none; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .st-cap, .sound-toggle.is-off .st-cap {
     position: static; top: auto; right: auto; transform: none;
     font-size: 0.95rem; color: #2b0840;
   }
-}
+
 
 /* 2) 第1画面PCの小さい文字：1280px幅の実寸で14px以上 */
-@media (min-width: 900px) {
-  .theme-label { font-size: 15px; }
-  .event .meta-date .md-small,
-  .event .meta-venue .mv-small { font-size: max(15px, 1.05rem); }
-  .count-label { font-size: max(15px, 1rem); }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* 3) 場面4 PC：足元を2%（2vh）下げ、頭を軒から離す。横位置・高さは第19版のまま */
-@media (min-width: 900px) { .oj-s4 { bottom: calc(60px - 2vh); } }
+/*@media (min-width: 900px) → 使わない*/
 
 /* 4) 場面4 スマホ：会場と開催月の台詞の後ろに、ごく薄い暗いぼかし */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .chapter-goal .gs-venue,
   .chapter-goal .closing-list .wait-line {
     text-shadow: 0 0 10px rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.4);
   }
-}
+
 
 /* v20 mobile gutter */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .theme-label { max-width: calc(100% - 12rem); }
-}
+
 
 /* ===== 第21版 ===== */
 /* 1) スマホの音ボタン：丸約2.8rem、全体の高さ約56px。文字サイズは第20版のまま。PCは変えない */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .sound-toggle {
     height: 56px;
     min-height: 0;
@@ -1360,15 +1287,10 @@ body.in-hero .st-cap {
   .st-ico { width: 2.8rem; height: 2.8rem; }
   .sound-toggle svg,
   .sound-toggle .st-ico svg { width: 2.5rem; height: 2.5rem; }
-}
+
 
 /* 2) 場面2 PCの吹き出し：幅を広げ、1280px幅の実寸で14px以上 */
-@media (min-width: 900px) {
-  #ch-fukugi .guide-bubble {
-    width: min(26rem, 38vw);
-    font-size: 18px;
-  }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 
 /* ===== 第22版 ===== */
@@ -1380,20 +1302,14 @@ body.in-hero .st-cap {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, rgba(0,0,0,0.7) 68%, rgba(0,0,0,0.2) 86%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 40%, rgba(0,0,0,0.7) 68%, rgba(0,0,0,0.2) 86%, transparent 100%);
 }
-@media (min-width: 900px) {
-  .page-episode .ep-ojisan {
-    top: calc(0.8rem + 4.6rem + 0.35rem);
-    width: min(26vw, 200px);
-    right: var(--pad);
-  }
-}
-@media (max-width: 899px) {
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/
   .page-episode .ep-ojisan {
     top: calc(0.8rem + 56px + 0.65rem);
     width: min(36vw, 148px);
     right: var(--pad);
   }
-}
+
 
 /* 3) 映像の下の写真クレジット一覧（既存の41件） */
 .page-episode .full-pv { padding-bottom: 1.1rem; }
@@ -1401,20 +1317,18 @@ body.in-hero .st-cap {
 .ep-credits h2 { font-family: var(--display); font-weight: 400; font-size: clamp(1.5rem, 6vw, 2.4rem); }
 .ep-credits .section-lead { margin-top: 0.4rem; }
 .page-episode .credit-list { font-size: 15px; line-height: 1.8; }
-@media (min-width: 900px) {
-  .page-episode .credit-list { font-size: 16px; }
-}
-@media (max-width: 899px) {
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/
   /* 第25版：出典一覧への一律 padding-right 4.6rem は廃止（先頭の見出し・説明だけに限る） */
-}
+
 
 /* 5) スマホ390px第1画面：14px未満だった4つの見出しを14〜15pxへ */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .theme-label { font-size: 15px; line-height: 1.35; }
   .event .meta-date .md-small,
   .event .meta-venue .mv-small { font-size: 15px; line-height: 1.45; }
   .count-label { font-size: 15px; line-height: 1.3; }
-}
+
 
 
 /* ===== 第23版 ===== */
@@ -1426,7 +1340,7 @@ body.in-hero .st-cap {
 .district-silent { margin: 0.35rem 0 0; font-size: 15px; line-height: 1.5; }
 
 /* 6) スマホ第1画面：テーマ曲の右端と音ボタンの左端を8px以上空ける */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .theme-label {
     max-width: calc(100vw - 12.2rem);
     overflow-wrap: normal;
@@ -1436,7 +1350,7 @@ body.in-hero .st-cap {
   .theme-label .theme-keep { white-space: nowrap; }
   /* 3行になってもキャッチコピー「かき回せ、」と8px以上空ける */
   .catchphrase { margin-top: 0.7rem; }
-}
+
 #ep-credits { scroll-margin-top: 5rem; }
 
 /* ===== 第24版 ===== */
@@ -1444,7 +1358,7 @@ body.in-hero .st-cap {
 #districts.reveal.is-in { opacity: 1; transform: none; }
 
 /* 3) スマホ第1回：スクロールを始めたら音ボタンを丸だけに（先頭は「♪ 音をオン」）。動きは reduced-motion で切る */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .page-episode .sound-toggle {
     transition: padding 0.22s ease, gap 0.22s ease;
   }
@@ -1460,14 +1374,14 @@ body.in-hero .st-cap {
     display: none;
   }
   /* 第25版：動画・圏域・出典・ナビへの一律 padding-right 4.6rem は廃止 */
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   .page-episode .sound-toggle { transition: none; }
 }
 
 /* 4) 第1回スマホ：「風景」だけが2行目に残らないよう、字をわずかに小さくし、顔写真を右上へ寄せる（音ボタンとは重ねない） */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .page-episode .episode-hero h1 {
     max-width: calc(100% - 8.4rem);
     padding-right: 0.2rem;
@@ -1478,7 +1392,7 @@ body.in-hero .st-cap {
     width: min(28vw, 112px);
     right: 0.45rem;
   }
-}
+
 
 
 /* ===== 第25版 ===== */
@@ -1491,7 +1405,7 @@ body.in-hero .st-cap {
 }
 
 
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   /* 1) 文節の区切りは <wbr> を主に。word-break:auto-phrase は対応ブラウザの補助。長音「ー」が行頭に来ないよう line-break:strict も併用 */
   .page-episode .ep-credits-jump,
   .page-episode .section-lead,
@@ -1527,14 +1441,12 @@ body.in-hero .st-cap {
     background: #fff;
     opacity: 1;
   }
-}
+
 
 /* 4) PC（幅900px以上）：テーマ曲と「かき回せ、」の見た目の間隔を8px以上にする
       第24版は margin-top:0.15rem（ボックス間隔約2.4px）だったが、レタリングの行送りで見た目はそれより広い。
       文字の下端〜次の文字の上端が8pxを切らないよう、900px以上でも最低8px空ける。 */
-@media (min-width: 900px) {
-  .hero .catchphrase { margin-top: 0.6rem; }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 
 /* ===== 第26版 ===== */
@@ -1595,48 +1507,17 @@ body.sound-is-away #sound-toggle {
   padding: 0.05rem 0.6rem 0.1rem;
   z-index: 8;
 }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .hero-grid { padding-top: 2.5rem; }
   .stage .ojisan { width: auto; max-width: 100%; max-height: 32svh; margin-left: auto; margin-right: auto; }
   .sea-zone { padding-bottom: 2.7rem; }
-}
-@media (max-width: 360px) {
-  .theme-label,
-  .theme-label .theme-keep {
-    font-size: 14px;
-    letter-spacing: 0;
-  }
-  .theme-label { max-width: calc(100vw - 12rem); }
-  .brand { font-size: 14px; letter-spacing: 0; max-width: calc(100vw - 11.6rem); gap: 0.3rem; }
-  .hero-grid { padding-top: 2.2rem; }
-  .stage .ojisan { max-height: 30svh; }
-  .sea-zone { padding-bottom: 2.2rem; }
-}
-@media (max-width: 320px) {
-  .theme-label,
-  .theme-label .theme-keep {
-    font-size: 14px;
-    letter-spacing: -0.12em;
-  }
-  .stage .ojisan { max-height: 28svh; }
-}
-@media (min-width: 900px) {
-  .scroll-cue { font-size: 16px; bottom: 0.4rem; }
-  .sea-zone { padding-bottom: 2.4rem; }
-}
+
+/*@media (max-width: 360px) → 使わない*/
+/*@media (max-width: 320px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
 
 /* 4) 場面1 PC：「第1回を見る」を大きめの赤いボタンに（文字16px以上、押せる大きさが分かる） */
-@media (min-width: 900px) {
-  #ch-sea .ep-more {
-    margin-top: 0.15rem;
-    padding: 0.8rem 1.9rem;
-    font-size: 1.15rem;
-    line-height: 1.2;
-    min-height: 48px;
-    border-width: 3px;
-    box-shadow: 0 5px 0 rgba(43, 8, 64, 0.45);
-  }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 
 /* ===== 第27版 ===== */
@@ -1649,14 +1530,10 @@ body.sound-is-away #sound-toggle {
   padding: 0.1rem 0.6rem 0.15rem;
 }
 .sea-zone { padding-bottom: 5.4rem; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .sea-zone { padding-bottom: 5.6rem; }
-}
-@media (min-width: 900px) {
-  .scroll-cue { bottom: 48px; }
-  /* 案内分の下余白は取るが、舞台の高さを第26版に近いまま残す（つぼみが開く隙間） */
-  .sea-zone { padding-bottom: 5.8rem; margin-top: -3.4rem; }
-}
+
+/*@media (min-width: 900px) → 使わない*/
 
 /* 2) 場面1：立ち止まって手を振るおじさん（既存の oji_point.webp）。
       第1画面の立ち姿が見えている間は隠す（同時に2人出さない）。 */
@@ -1677,7 +1554,7 @@ body.sound-is-away #sound-toggle {
   pointer-events: none;
   animation: none;
 }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .oj-s1 {
     left: auto;
     right: 2%;
@@ -1686,12 +1563,8 @@ body.sound-is-away #sound-toggle {
   }
   /* 走るおじさんは文字・動画・ボタンのない上側の風景を通る（従来どおり） */
   .runner { bottom: auto; top: 10vh; }
-}
-@media (min-width: 900px) {
-  /* PC：浜辺の下端寄りを横切る（左の本文・右の動画・ボタンの上を避ける） */
-  .runner { bottom: 2.2vh; z-index: 3; }
-  .runner img { height: min(22vh, 200px); }
-}
+
+/*@media (min-width: 900px) → 使わない*/
 @media (prefers-reduced-motion: reduce) {
   .oj-s1 { animation: none; }
 }
@@ -1701,14 +1574,7 @@ body.sound-is-away #sound-toggle {
 }
 
 /* 3) 場面1 PC：「第1回」「41市町村の風景」を18px以上 */
-@media (min-width: 900px) {
-  #ch-sea .ep-index,
-  #ch-sea .ep-title,
-  #ch-sea .ep-month {
-    font-size: 18px;
-    line-height: 1.4;
-  }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* 4) 第1画面・場面1〜4の本文：文節で折り返す */
 .ch-lead, .g-what, .field-note, .event-name, .event-name-vis,
@@ -1728,13 +1594,13 @@ body.sound-is-away #sound-toggle {
 
 /* 第27版：短い画面でも第1画面の数字・単位・案内が途中切れしないよう縮める。
    案内は下端から48px。海ゾーンの下余白は案内の高さ＋隙間を確保したまま。 */
-@media (max-width: 899px) and (max-height: 930px) {
+@media (max-height: 930px) {
   .hero-grid { padding-top: 1.55rem; }
   .event { margin-top: 0.35rem; }
   .stage { padding-top: 0; margin-top: 0; margin-bottom: -2.6rem; }
   .stage .ojisan { max-height: 26svh; }
 }
-@media (max-width: 899px) and (max-height: 780px) {
+@media (max-height: 780px) {
   .hero-grid { padding-top: 1.1rem; }
   .catchphrase { font-size: min(12.2vw, 3.35rem); margin-top: 0.05rem; }
   .event { margin-top: 0.18rem; }
@@ -1746,7 +1612,7 @@ body.sound-is-away #sound-toggle {
   .stage { margin-bottom: -2.2rem; }
   .oj-window { width: 4rem; top: -2rem; }
 }
-@media (max-width: 899px) and (max-height: 680px) {
+@media (max-height: 680px) {
   .hero-grid { padding-top: 0.7rem; }
   .catchphrase { font-size: min(11vw, 2.85rem); }
   .stage .ojisan { max-height: 14.5svh; }
@@ -1755,16 +1621,10 @@ body.sound-is-away #sound-toggle {
   .count-num { font-size: min(6.2vw, 1.95rem); }
   .count-cell { padding: 0.25rem 0.08rem 0.18rem; }
 }
-@media (min-width: 900px) and (max-height: 760px) {
-  .hero-grid { padding-top: 2.2rem; }
-  .event { margin-top: 0.4rem; }
-  .stage { margin-bottom: -2.8rem; }
-  .count-num { font-size: min(3.6vw, 3.5rem); }
-  .sea-zone { padding-top: 0.7rem; }
-}
+/*@media (min-width: 900px) and (max-height: 760px) → 使わない*/
 
 /* 場面1 スマホ：右下の海の上（本文・動画・ボタンの下、戻るボタンの左） */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #ch-sea { padding-bottom: 13.4rem; }
   #ch-sea .deliver { margin-bottom: 0.8rem; }
   .oj-s1 {
@@ -1773,10 +1633,10 @@ body.sound-is-away #sound-toggle {
     --oh: min(15vh, 120px);
     z-index: 2;
   }
-}
 
 
-@media (max-width: 899px) and (max-height: 580px) {
+
+@media (max-height: 580px) {
   .hero-grid { padding-top: 0.7rem; }
   .catchphrase { font-size: min(10.4vw, 2.6rem); }
   .event { margin-top: 0.08rem; }
@@ -1795,17 +1655,14 @@ body.sound-is-away #sound-toggle {
 
 /* ===== 第28版 ===== */
 /* 1) 左上のロゴ行と「テーマ曲」行を縦に分け、16px以上空ける */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .hero-grid { padding-top: 3.75rem; }
-}
-@media (min-width: 900px) and (max-height: 760px) {
-  /* 1280×720 でロゴ下端とテーマ曲が重なっていた分を空ける（舞台の 1fr が縮む） */
-  .hero-grid { padding-top: 3.7rem; }
-}
+
+/*@media (min-width: 900px) and (max-height: 760px) → 使わない*/
 
 /* 2) 短い画面：数字を切らさず、おじさんの顔と肩を約120px以上出す。
       3) 会場名と吹き出しの間を12px以上。文言は変えず、余白と字の大きさだけ詰める。 */
-@media (max-width: 899px) and (max-height: 700px) {
+@media (max-height: 700px) {
   .hero-grid { padding-top: 3.75rem; }
   .theme-label { font-size: 13px; line-height: 1.25; }
   .catchphrase { font-size: min(8.6vw, 2.05rem); line-height: 1.06; margin-top: 0; }
@@ -1834,7 +1691,7 @@ body.sound-is-away #sound-toggle {
   .count-cell { padding: 0.14rem 0.06rem 0.1rem; }
   .sea-zone { padding-top: 0.12rem; }
 }
-@media (max-width: 899px) and (max-height: 640px) {
+@media (max-height: 640px) {
   .theme-label { font-size: 12px; line-height: 1.2; }
   .hero-grid { padding-top: 3.55rem; }
   .catchphrase { font-size: min(7.6vw, 1.72rem); line-height: 1.05; }
@@ -1844,60 +1701,37 @@ body.sound-is-away #sound-toggle {
   .stage .bubble { padding: 0.12rem 0.4rem; font-size: 0.7rem; }
   .stage .ojisan { max-height: 10.4rem; max-width: 70%; }
 }
-@media (max-width: 899px) and (max-height: 580px) {
+@media (max-height: 580px) {
   .catchphrase { font-size: min(7.2vw, 1.62rem); }
   .stage { margin-bottom: -3.4rem; }
   .stage .ojisan { max-height: 9.35rem; max-width: 72%; }
   .sea-zone { padding-bottom: 5.15rem; }
 }
 /* 会場名と吹き出しの間隔は、短い画面以外のスマホにも 12px */
-@media (max-width: 899px) and (min-height: 701px) {
+@media (min-height: 701px) {
   .stage .bubble { margin-top: 13px; }
 }
 
 /* 6) 場面1の立ち姿を左右反転し、動画と「第1回を見る」の方を向く */
 .oj-s1 > img { transform: scaleX(-1); transform-origin: 50% 50%; }
 /* 7) 場面1 PC：足元がサンゴと浅い海なので、足の下に影（波紋）だけ足す */
-@media (min-width: 900px) {
-  .oj-s1 { position: absolute; }
-  .oj-s1::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: 1.2%;
-    width: 62%;
-    height: 0.85rem;
-    transform: translateX(-50%);
-    background: radial-gradient(ellipse at center, rgba(12, 40, 58, 0.5) 0%, rgba(20, 90, 110, 0.22) 42%, transparent 72%);
-    pointer-events: none;
-    z-index: 0;
-  }
-  .oj-s1 > img { position: relative; z-index: 1; }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* 9) スマホ場面1の立ち姿を、幅360で約1.5倍。他と重ならないよう下余白も足す */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #ch-sea { padding-bottom: 16.8rem; }
   .oj-s1 {
     right: 11.6rem;
     bottom: 4.6rem;
     --oh: min(22.5vh, 180px);
   }
-}
+
 
 /* 8) PC1280×720：波の丸（街の写真）が秒の数字にかからないよう、おじさんの右肩の外へ */
-@media (min-width: 900px) {
-  .oj-window {
-    right: 2.2rem;
-    top: -10.8rem;
-    width: 8.5rem;
-  }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* 10) PC 案内は16px（1280×720の実測が16px未満なら16pxに揃える） */
-@media (min-width: 900px) {
-  .scroll-cue { font-size: 16px; }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* 第28版：ライセンス名は途中で割らない。見えない文字は使わない */
 a[rel~="license"], .license-keep { white-space: nowrap; }
@@ -1911,16 +1745,11 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
 }
 
 /* 第28版追加：短いPCで場面1の頭がリード文にかからない。幅360の立ち姿を約1.5倍に近づける */
-@media (min-width: 900px) and (max-height: 760px) {
-  #ch-sea { padding-bottom: 3.2rem; }
-  .oj-s1 { --oh: min(30vh, 220px); bottom: 1.2%; }
-}
-@media (max-width: 899px) {
+/*@media (min-width: 900px) and (max-height: 760px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/
   .oj-s1 { --oh: min(26vh, 190px); bottom: 3.2rem; }
-}
-@media (max-width: 340px) {
-  .oj-s1 { --oh: min(24vh, 175px); bottom: 3.4rem; }
-}
+
+/*@media (max-width: 340px) → 使わない*/
 
 
 /* ===== 第29版 ===== */
@@ -1936,10 +1765,10 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
 }
 
 /* ⑦ 320 の吹き出しは 14px 以上（可能なら 16px）。会場との間隔は維持 */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .stage .bubble { font-size: 16px; line-height: 1.25; }
-}
-@media (max-width: 899px) and (max-height: 700px) {
+
+@media (max-height: 700px) {
   .stage .bubble { font-size: 14px; line-height: 1.2; padding: 0.16rem 0.45rem; }
 }
 
@@ -1947,13 +1776,13 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
    第27–28版の height:auto と海ゾーン下余白（5.6rem）が画面より 32〜57px 高くしていた。 */
 .hero { height: 100svh !important; min-height: 100svh !important; overflow: hidden; }
 .hero-grid { height: 100svh !important; min-height: 100svh !important; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .scroll-cue { bottom: 8px; }
   /* 数字の下端と案内のあいだに 8px 以上空ける（案内は下端から 8px のまま） */
   .sea-zone { padding-bottom: 3.15rem; }
-}
+
 /* 短い画面は下余白を足すと 100svh からあふれて案内に重なる。数字をわずかに縮めて案内との隙間を取る */
-@media (max-width: 899px) and (max-height: 700px) {
+@media (max-height: 700px) {
   .sea-zone { padding-bottom: 2.4rem; }
   .event .meta-venue { margin-bottom: 2px; }
   .count-num { font-size: 0.9em; }
@@ -1992,15 +1821,12 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
   min-height: calc(var(--s1h) + 16px);
 }
 #ch-sea .ep-more { order: -1; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #ch-sea { padding-bottom: 4.6rem; --s1h: 190px; }
-}
-@media (max-width: 380px) { #ch-sea { --s1h: 170px; } }
-@media (max-width: 340px) { #ch-sea { --s1h: 150px; } }
-@media (min-width: 900px) {
-  #ch-sea { --s1h: min(28vh, 220px); padding-bottom: 3.2rem; }
-  #ch-sea .feature-body { padding-left: calc(var(--s1w) + 0.9rem); }
-}
+
+/*@media (max-width: 380px) → 使わない*/
+/*@media (max-width: 340px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
 
 /* 下の方でも音を止められる小さな丸ボタン（40×40）。
    位置は main.js が、画面に見えている文字のない場所を選んで style.left/top に入れる。 */
@@ -2041,7 +1867,7 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
    「第1回を見る」ボタンは次の行。立ち姿は見出し行の下の左に立ち、指がボタンを指す（位置は story.js が見出し行の下端から決める）。
    立ち姿の頭は、動画の枠の下端から見出し行の高さぶん（約 35px 以上）離れる。 */
 #ch-sea { --btnh: 40px; }
-@media (min-width: 900px) { #ch-sea { --btnh: 48px; } }
+/*@media (min-width: 900px) → 使わない*/
 #ch-sea .feature-body {
   display: flex;
   flex-direction: column;
@@ -2062,7 +1888,7 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
   max-width: 100%;
 }
 #ch-sea .ep-cap > * { white-space: nowrap; }
-@media (max-width: 340px) { #ch-sea .ep-cap .ep-index, #ch-sea .ep-cap .ep-title, #ch-sea .ep-cap .ep-month { font-size: 16px; } }
+/*@media (max-width: 340px) → 使わない*/
 #ch-sea .ep-more {
   order: 0;
   display: inline-flex;
@@ -2073,7 +1899,7 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
   margin: calc(var(--s1h) * 0.135 + 10px - var(--btnh) / 2) 0 calc(var(--s1h) * 0.865 - var(--btnh) / 2 + 16px) calc(var(--s1w) + 0.8rem);
   padding-top: 0; padding-bottom: 0;
 }
-@media (min-width: 900px) { #ch-sea .ep-more { margin-left: calc(var(--s1w) + 0.9rem); } }
+/*@media (min-width: 900px) → 使わない*/
 
 /* 主任④：動画の左上（地名）と右上（出典の小さい字）の背面に、薄く暗いぼかしを重ねる（帯ではなく、隅から消える丸いぼかし）。
    出典の文言そのものは変えない。 */
@@ -2103,12 +1929,7 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
   pointer-events: none;
 }
 .sound-dock { position: fixed; }
-@media (min-width: 900px) {
-  .sound-dock { width: auto; min-width: 40px; height: 44px; border-radius: 22px; padding: 0 14px; gap: 6px; font-size: 16px; }
-  .sound-dock .sd-cap { display: inline; font-size: 15px; font-weight: 700; }
-  .sound-dock.is-off::before { display: none; }
-  .sound-dock.is-off .sd-note { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: #ffd23c; }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* ===== 第32版 ===== */
 /* やすさん（12/4 9:36）：お届けを、スクロールしなくても見えるように。第1画面の下端に「▶ 第1回を見る」、すぐ下に「お届け一覧」。
@@ -2134,12 +1955,12 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
 }
 .hero-toc .toc-ep:focus-visible, .hero-toc .toc-more:focus-visible, .dl-card a:focus-visible, .em-close:focus-visible, .em-chip:focus-visible, .em-page:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .sea-zone { padding-bottom: 5.6rem; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .sea-zone { padding-bottom: 4.4rem; }
   .hero-toc .toc-more { display: none; }
   /* 低い画面では、第1画面のおじさんを少し小さくして、「▶ 第1回を見る」を1画面に入れる（衣装・顔は変えない。縮小だけ） */
-}
-@media (max-width: 340px) { .hero-toc .toc-ep { font-size: 15px; padding: 0.3rem 0.8rem 0.3rem 0.7rem; } }
+
+/*@media (max-width: 340px) → 使わない*/
 
 /* お届け一覧（カード）。帯や太い線は使わず、ページの地色の上にカードを並べる */
 .deliveries { position: relative; padding: 2rem var(--pad) 2.4rem; }
@@ -2167,11 +1988,7 @@ a[rel~="license"], .license-keep { white-space: nowrap; }
   padding: 0 1.2rem; border-radius: 999px; background: var(--red); color: #fff; font: 700 16px/1 var(--readable);
 }
 .dl-card.is-jump > a::after { content: "↓"; margin-top: auto; font-size: 16px; }
-@media (min-width: 900px) {
-  .deliveries { padding: 2.6rem var(--pad) 3rem; }
-  .dl-grid { grid-template-columns: 2fr 1fr 1fr 1fr; gap: 18px; align-items: stretch; }
-  .dl-card.is-live { grid-column: auto; }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* ポップアップ */
 html.modal-open, html.modal-open body { overflow: hidden; }
@@ -2200,12 +2017,12 @@ html.modal-open body { position: fixed; left: 0; right: 0; width: 100%; }
 .em-chip { min-height: 44px; min-width: 64px; padding: 0 14px; border: 2px solid var(--wine); border-radius: 999px; background: #fff; color: var(--wine); font: 700 16px/1 var(--readable); cursor: pointer; }
 .em-chip[aria-current="true"] { background: var(--wine); color: #fff; }
 .em-page { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--red); font: 700 16px/1.4 var(--readable); text-underline-offset: 4px; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .ep-modal { width: calc(100vw - 16px); max-height: calc(100svh - 16px); border-radius: 14px; }
   .em-inner { max-height: calc(100svh - 16px); }
   .em-head { padding: 10px 10px 8px 14px; }
   .em-body { padding: 12px 14px 16px; }
-}
+
 
 /* 主任④：トップの短い映像の地名と説明を、映像の下に HTML の文字で出す（スマホで読める大きさ） */
 #ch-sea .pv-place {
@@ -2214,7 +2031,7 @@ html.modal-open body { position: fixed; left: 0; right: 0; width: 100%; }
 }
 #ch-sea .pv-place .pv-spot { font-weight: 500; }
 #ch-sea .pv-place .pv-desc { flex-basis: 100%; font-weight: 500; font-size: 16px; }
-@media (min-width: 900px) { #ch-sea .pv-place { font-size: 17px; } #ch-sea .pv-place .pv-desc { font-size: 16px; } }
+/*@media (min-width: 900px) → 使わない*/
 
 /* 「はじめに戻る」：置く場所がないときは丸い「↑」（44×44）。それでも置けないときは隠す（本文に重ねない） */
 .back-top.bt-compact { width: 44px; min-width: 44px; height: 44px; padding: 0; justify-content: center; }
@@ -2235,32 +2052,24 @@ html.modal-open body { position: fixed; left: 0; right: 0; width: 100%; }
 .sound-dock.dock-compact { width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; }
 .sound-dock.dock-compact .sd-cap { display: none; }
 .sound-dock.dock-compact .sd-note { font-size: 16px; }
-@media (min-width: 900px) {
-  .sound-dock { width: auto; min-width: 40px; height: 44px; min-height: 44px; flex-direction: row; gap: 6px; padding: 0 14px; border-radius: 22px; }
-  .sound-dock .sd-cap { font-size: 15px; }
-  .sound-dock.dock-compact { width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 50%; }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* 主任（I）：PC では、場面1の立ち姿を見出し行から 30px 下げる（スマホは 10px のまま）。story.js も同じ値を読む */
 #ch-sea { --s1gap: 10px; }
-@media (min-width: 900px) { #ch-sea { --s1gap: 30px; } }
+/*@media (min-width: 900px) → 使わない*/
 #ch-sea .ep-more { margin-top: calc(var(--s1h) * 0.135 + var(--s1gap) - var(--btnh) / 2); }
-@media (min-width: 900px) { .dl-grid { align-items: start; } }
+/*@media (min-width: 900px) → 使わない*/
 
 /* お届け一覧の見出しの右に、指さしのおじさん（左のカードを指す）。立ち姿どうしは同時に出さない（story.js の .oj-stand の決まりに入る） */
 .dl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 0.6rem; }
 .dl-head .dl-title { margin: 0; }
 .dl-note { margin: 0.3rem 0 0; font: 500 16px/1.5 var(--readable); color: #fff; }
 .oj-stand.oj-dl { --oh: 120px; flex: 0 0 auto; margin-right: 6px; }
-@media (min-width: 900px) { .oj-stand.oj-dl { --oh: 170px; margin-right: 24px; } }
+/*@media (min-width: 900px) → 使わない*/
 .dl-card.is-oji { background: none; border: 0; display: flex; align-items: flex-end; justify-content: center; min-height: 170px; }
 .oj-stand.oj-dl2 { --oh: 170px; } /* 第32版：130 → 170（だれも見えない区間を減らす） */
 /* 第32版：PCでも、お届け一覧の右下（小さなタイルの下の空き）におじさんを立たせる（だれも見えない区間を減らす。文字には重ねない） */
-@media (min-width: 900px) {
-  .dl-grid { position: relative; }
-  .dl-card.is-oji { display: flex; position: absolute; right: 0; bottom: 0; min-height: 0; pointer-events: none; }
-  .oj-stand.oj-dl2 { --oh: min(220px, 26vh); }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* ===== 第32版：入口（前段ページ） =====
    書体と色は、動画のエンディング（tr/end/cards_v5.py）に合わせる：英字 Cinzel Bold（字間を広く）、日本語の小さな訳 Noto Serif CJK JP Bold。
@@ -2310,7 +2119,7 @@ html.gate-on .gate {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); pointer-events: none;
 }
 .sound-hint[hidden] { display: none; }
-@media (min-width: 900px) { .sound-hint { top: 88px; font-size: 16px; } }
+/*@media (min-width: 900px) → 使わない*/
 @keyframes oji-bob { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-6px); } }
 
 /* ===== 第32版：第1画面のおじさんは、写真の動く画像ではなく、イラスト（このHPの指さしのおじさん）を CSS で動かす =====
@@ -2332,22 +2141,19 @@ html.gate-on .gate {
 @keyframes oji-poke { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .stage .ojisan.oji-illust { animation: none !important; } }
 /* PC：吹き出しはおじさんの頭の左横。しっぽは右（おじさん）を向く */
-@media (min-width: 900px) {
-  .stage .bubble.bubble-side { right: auto; }
-  .stage .bubble.bubble-side::after { left: auto; right: -0.55rem; top: 1.1rem; bottom: auto; transform: skewY(-24deg) rotate(45deg); border-radius: 0 0.3rem 0 0; }
-}
-@media (max-width: 899px) {
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/
   /* スマホ：吹き出しとおじさんの間は 20px（弾む 7px と傾きを入れても重ならない） */
   .stage .bubble { margin-bottom: 1.25rem; }
   .sound-hint { top: 78px; max-width: 8.6em; padding: 5px 10px; line-height: 1.3; text-align: center; border-radius: 14px; }
-}
+
 .sound-hint .nw { display: inline-block; white-space: nowrap; }
 .oji-pic { display: contents; }
 /* 第32版：PCで吹き出しの横幅が足りないときだけ、文字を少し小さくする */
-@media (min-width: 900px) { .bubble.bubble-side.bubble-sm { font-size: 0.86em; } }
+/*@media (min-width: 900px) → 使わない*/
 .gq-date .nw { display: inline-block; white-space: nowrap; }
 /* 第32版：低いスマホ画面（高さ600px以下）では、「▶ 第1回を見る」を少し低くして、第1画面のおじさんの絵に高さを回す（押せる大きさは 24px 以上を保つ） */
-@media (max-width: 899px) and (max-height: 600px) {
+@media (max-height: 600px) {
   .hero-toc { bottom: 8px; }
   .hero-toc .toc-ep { min-height: 36px; padding-top: 0.1rem; padding-bottom: 0.1rem; }
 }
@@ -2357,7 +2163,7 @@ html.gate-on .gate {
 /* ===== 第33版（主任の第32版レビュー①⑥⑦⑧⑨⑩⑪、やすさん12/4 11:50の回答） ===== */
 /* ⑪ スマホの第1画面：おじさん（上半身・弾む絵）を吹き出しの右に置き、波に隠れないようにする。
    絵の下端だけ（ベルトの切れ目）を波に 14px 入れる。高さは画面の高さに合わせる（320×568 で約140px）。 */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero .stage {
     --ojh: clamp(120px, 25svh, 240px);
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px;
@@ -2377,14 +2183,14 @@ html.gate-on .gate {
     width: auto; max-width: 100%; margin: 0 0 14px; padding: 0.55rem 0.8rem; font-size: 15px; line-height: 1.5;
   }
   html body .hero .stage .bubble::after { left: auto; right: -0.5rem; bottom: auto; top: calc(50% - 0.6rem); width: 1.2rem; height: 1.2rem; transform: rotate(45deg); border-radius: 0 0.25rem 0 0; }
-}
-@media (max-width: 359px) { html body .hero .stage .bubble { font-size: 14px; padding: 0.5rem 0.65rem; } html body .hero .stage { column-gap: 12px; } }
+
+/*@media (max-width: 359px) → 使わない*/
 
 /* ① スマホの第1画面に「お届け一覧」の入口。「▶ 第1回を見る」の横に並べる（押すと一覧へ移る） */
 .hero-toc .toc-list { display: inline-block; width: 14px; height: 12px; margin-right: 0.4em; background:
   linear-gradient(#fff, #fff) 0 0 / 100% 2px no-repeat, linear-gradient(#fff, #fff) 0 5px / 100% 2px no-repeat, linear-gradient(#fff, #fff) 0 10px / 100% 2px no-repeat; }
-@media (min-width: 900px) { .hero-toc .toc-list { display: none; } }
-@media (max-width: 899px) {
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/
   .hero-toc { flex-wrap: nowrap; gap: 8px; }
   .hero-toc .toc-sub { display: none; }
   .hero-toc .toc-more {
@@ -2393,8 +2199,8 @@ html.gate-on .gate {
     box-shadow: 0 4px 0 rgba(43, 8, 64, 0.45), 0 6px 18px rgba(0, 0, 0, 0.25);
   }
   .hero-toc .toc-ep { white-space: nowrap; }
-}
-@media (max-width: 340px) { .hero-toc .toc-more { font-size: 15px; padding: 0.3rem 0.75rem; } }
+
+/*@media (max-width: 340px) → 使わない*/
 
 /* ⑥⑦ 入口：最初からうっすら見せ、真っ黒の時間をなくす。ボタンは 1.4 秒で出し終わる。参加ボタンは白い太字・濃い赤で、押せる見た目に */
 .gate-line { opacity: 0.32; animation: gate-in33 0.8s ease forwards; }
@@ -2430,46 +2236,36 @@ html.gate-on .gate {
   -webkit-mask: url(../img/oji_illust_point.webp) center / contain no-repeat; mask: url(../img/oji_illust_point.webp) center / contain no-repeat; }
 .dl-lock { position: absolute; left: calc(50% + 14px); bottom: 6px; width: 30px; height: 30px; color: var(--yellow); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
 .dl-q { position: absolute; left: calc(50% - 46px); top: 6px; font: 400 26px/1 var(--display); color: rgba(255, 255, 255, 0.7); }
-@media (max-width: 899px) { .dl-art { height: 64px; } .dl-sil { height: 64px; width: 31px; margin-left: -15px; } .dl-lock { width: 24px; height: 24px; left: calc(50% + 10px); } .dl-q { font-size: 20px; left: calc(50% - 36px); } }
+/*@media (max-width: 899px) → 常に*/ .dl-art { height: 64px; } .dl-sil { height: 64px; width: 31px; margin-left: -15px; } .dl-lock { width: 24px; height: 24px; left: calc(50% + 10px); } .dl-q { font-size: 20px; left: calc(50% - 36px); } 
 /* 第33版：日程の前の注記を外したので、かっこの分の左寄せ（-0.42em）を戻す */
 .event .meta-date .md-small, .event .meta-venue .mv-small, .gs-year { margin-left: 0; }
-@media (max-width: 899px) { html body .hero .stage .bubble { align-self: start; margin: 4px 0 0; } }
+/*@media (max-width: 899px) → 常に*/ html body .hero .stage .bubble { align-self: start; margin: 4px 0 0; } 
 /* 第33版：スマホは吹き出しが左・おじさんが右。吹き出しの言葉（.bk）が必ず入る幅を先に取り、おじさんの高さはその残りで決める。
    ポンと出る動き（is-pop）は左端を軸にして、右のおじさんへはみ出さない */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero .stage { --ojh: min(clamp(120px, 25svh, 240px), calc((100vw - 32px - 14px - 166px) * 1.03)); grid-template-columns: minmax(min-content, 1fr) auto; }
   html body .hero .stage .bubble { width: min-content; min-width: min-content; justify-self: start; transform-origin: 0 50%; }
-}
-@media (max-width: 359px) {
-  html body .hero .stage { --ojh: min(clamp(120px, 25svh, 240px), calc((100vw - 32px - 12px - 146px) * 1.03)); }
-}
-@media (max-width: 899px) and (max-height: 600px) { .hero-toc .toc-more { min-height: 36px; padding-top: 0.1rem; padding-bottom: 0.1rem; } }
+
+/*@media (max-width: 359px) → 使わない*/
+@media (max-height: 600px) { .hero-toc .toc-more { min-height: 36px; padding-top: 0.1rem; padding-bottom: 0.1rem; } }
 /* 第33版：スマホの吹き出しは、ポンと出るときに大きくはみ出さない（行き過ぎない動き）。右のおじさんにかからない */
-@media (max-width: 899px) { html body .hero .stage .bubble.is-pop { animation-timing-function: cubic-bezier(.2, 1, .4, 1); } }
+/*@media (max-width: 899px) → 常に*/ html body .hero .stage .bubble.is-pop { animation-timing-function: cubic-bezier(.2, 1, .4, 1); } 
 /* 第33版：スマホのタイルの合図・数字は折り返さない（320 で「↓ 下で見／る」「あ／と」と割れていた） */
 .dl-down, .dl-stat { white-space: nowrap; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .dl-down { padding: 0 0.6rem; font-size: 14px; min-height: 36px; }
   .dl-stat { font-size: 14px; flex-wrap: nowrap; }
   .dl-stat .ds-num { font-size: 26px; }
   /* 第33版：最後の空き枠のおじさんは枠の上にそろえ、少し大きく（一覧の途中で、だれも見えない区間を減らす） */
   .dl-card.is-oji { align-items: flex-start; }
   .oj-stand.oj-dl2 { --oh: 200px; }
-}
+
 /* 第33版（差し替え）：PCのお届け一覧。見出しの右の小さな立ち姿をやめて見出しの上の空きを詰め、
    おじさんを一覧の右横に大きく立たせる（第1画面と同じくらいの大きさ。タイルとは重ねない：一覧の右に専用の幅を取る） */
-@media (min-width: 900px) {
-  .dl-head .oj-stand.oj-dl { display: none; }
-  .dl-grid { padding-right: clamp(230px, 19vw, 280px); }
-  .dl-card.is-oji { top: 0; bottom: 0; right: 0; width: clamp(220px, 18vw, 270px); align-items: center; justify-content: center; }
-  .oj-stand.oj-dl2 { --oh: min(460px, calc(100vh - 140px)); }
-}
-@media (min-width: 900px) {
-  .dl-card.is-oji { overflow: visible; align-items: flex-end; }
-  .oj-stand.oj-dl2 { --oh: min(440px, calc(100vh - 200px)); overflow: visible; }
-}
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
 /* 第33版（差し替え）：吹き出しは、左の列の幅いっぱいまで使い（言葉が短い区切りでも細くしない）、列からははみ出さない */
-@media (max-width: 899px) { html body .hero .stage .bubble { width: fit-content; max-width: 100%; } }
+/*@media (max-width: 899px) → 常に*/ html body .hero .stage .bubble { width: fit-content; max-width: 100%; } 
 /* 第33版（係長の第32版検算）：「はじめに戻る」と音ボタンは折り返さない（縦長にしない） */
 .back-top, .sound-dock { white-space: nowrap; }
 
@@ -2481,62 +2277,48 @@ html.gate-on .gate {
 .pv-play { top: 79%; }
 /* ① 第1回ページ右上：新しいイラスト（上半身）。衣装・赤い鼻・赤い頬はそのまま */
 .page-episode .ep-ojisan { -webkit-mask-image: none; mask-image: none; }
-@media (min-width: 900px) { .page-episode .ep-ojisan { width: min(14vw, 150px); top: calc(0.8rem + 4.6rem + 0.2rem); } }
-@media (max-width: 899px) { .page-episode .ep-ojisan { width: min(24vw, 96px); top: 136px; } } /* 「♪ タップで音楽スタート」の札の下 */
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/ .page-episode .ep-ojisan { width: min(24vw, 96px); top: 136px; }  /* 「♪ タップで音楽スタート」の札の下 */
 /* ⑥ ポップアップの説明文：文節の中では折り返さない */
 .em-lead.phr { display: block; }
 .em-lead.phr .ph, .dl-note .ph { display: inline-block; white-space: nowrap; }
 /* 第34版（やすさん14:43：第2回以降などの下の余白）：PCでは3枚のタイルを第1回カードと同じ高さにそろえ、中身を上下にバランスよく置く。スマホは変えない */
-@media (min-width: 900px) {
-  .dl-grid { align-items: stretch; }
-  .dl-card:not(.is-live):not(.is-oji) { align-self: stretch; box-sizing: border-box; }
-  .dl-card.dl-later { justify-content: space-between; }
-  .dl-card.dl-later .dl-art { flex: 1 1 auto; height: auto; min-height: 150px; margin-top: 0.4rem; }
-  .dl-card.dl-later .dl-sil { height: 100%; max-height: 190px; width: 92px; margin-left: -46px; }
-  .dl-card.dl-later .dl-lock { width: 40px; height: 40px; left: calc(50% + 26px); bottom: 10px; }
-  .dl-card.dl-later .dl-q { font-size: 34px; left: calc(50% - 74px); top: 12%; }
-  .dl-card.is-jump > a { justify-content: flex-start; }
-  .dl-card.is-jump > a .dl-stat { margin-top: auto; }
-  .dl-card.is-jump > a .dl-down { margin-bottom: auto; margin-top: 0.6rem; }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* ===== 第34版（やすさん15:03〜15:06）：最初の画面の題は研修会名。日程は2行、会場は正式名称とリンク ===== */
 .event-name { margin: 0.2rem 0 0.35rem; font-family: var(--display) !important; font-weight: 400; color: #fff; text-shadow: 0 3px 0 var(--wine), 0 2px 14px rgba(43, 8, 64, 0.45); line-height: 1.22 !important; }
 .event-name .en-l1, .event-name .en-l2 { display: block; white-space: nowrap; letter-spacing: 0.01em; }
 .event-name .en-l1 { font-size: min(calc((100vw - 48px) / 15.6), 2.1rem); }
 .event-name .en-l2 { font-size: min(calc((100vw - 48px) / 12.4), 2.9rem); color: var(--yellow); }
-@media (min-width: 900px) {
-  .event-name .en-l1 { font-size: min(2.5vw, 2.5rem); }
-  .event-name .en-l2 { font-size: min(3.3vw, 3.4rem); }
-}
+/*@media (min-width: 900px) → 使わない*/
 /* 「かき回せ、悩みなんて。」とテーマ曲名は、題の上に小さく */
 .catchphrase, .hero .catchphrase { font-size: clamp(1.05rem, 5vw, 1.45rem) !important; line-height: 1.3 !important; margin: 0.1rem 0 0 !important; letter-spacing: 0.04em; }
-@media (min-width: 900px) { .catchphrase, .hero .catchphrase { font-size: min(1.9vw, 1.9rem) !important; } }
+/*@media (min-width: 900px) → 使わない*/
 /* 日程：2行（「11月17日（水）14:00〜」「18日（木）〜11:00」）。行の中では折り返さない */
 .event .meta-date .md-big .nw, .gate-q .gq-date .nw.dl1, .gate-q .gq-date .nw.dl2 { display: block; white-space: nowrap; }
 .event .meta-date .md-big { font-size: min(calc((100vw - 48px) / 11.2), 2.2rem); line-height: 1.22; }
-@media (min-width: 900px) { .event .meta-date .md-big { font-size: min(2.6vw, 2.7rem); } }
+/*@media (min-width: 900px) → 使わない*/
 .chapter-goal .gs-date { white-space: nowrap; }
 .chapter-goal .gs-date .gd-a, .chapter-goal .gs-date .gd-dot { display: inline !important; }
 .chapter-goal .gs-date .gd-b { display: block !important; }
-@media (max-width: 899px) { .chapter-goal .gs-date { font-size: min(6.3vw, 2rem); } }
+/*@media (max-width: 899px) → 常に*/ .chapter-goal .gs-date { font-size: min(6.3vw, 2rem); } 
 /* 会場：正式名称「沖縄ハーバービューホテル」。公式サイトへのリンク（別タブ）。押しやすい高さ44px */
 .event .meta-venue a.mv-link, .gs-venue a.gv-link { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .event .meta-venue a.mv-link::after, .gs-venue a.gv-link::after { content: "↗"; font-size: 0.6em; margin-left: 0.25em; }
 .event .meta-venue { font-size: min(calc((100vw - 48px) / 13.2), 2.1rem); }
-@media (min-width: 900px) { .event .meta-venue { font-size: min(2.6vw, 2.6rem); } }
+/*@media (min-width: 900px) → 使わない*/
 .event .meta-venue a.mv-link:focus-visible, .gs-venue a.gv-link:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 /* 第34版：スマホは題の上の2つ（テーマ曲名・「かき回せ、悩みなんて。」）を1行ずつにし、日程・会場を少し小さくして、おじさんを大きく残す */
 .theme-label { white-space: nowrap; }
 .theme-label .theme-keep { display: inline; }
 .catchphrase, .hero .catchphrase { white-space: nowrap; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .theme-label { font-size: min(3.3vw, 13px) !important; }
   .catchphrase, .hero .catchphrase { font-size: min(calc((100vw - 48px) / 11.5), 1.35rem) !important; }
   .event .meta-date .md-big { font-size: min(calc((100vw - 48px) / 13.4), 1.9rem); }
   .event .meta-venue { font-size: min(calc((100vw - 48px) / 14.5), 1.8rem); }
   .event .meta-date .md-small { font-size: 12px; line-height: 1.3; }
-}
+
 /* 第34版（やすさん15:07）：入口の研修会名・日程・会場を一回り大きく。会場はリンクにしない（参加ボタンを優先） */
 .gate-q { font-size: min(calc((100vw - 48px) / 14.5), 21px); line-height: 1.4; }
 .gate-q .gq-name .nw { white-space: nowrap; }
@@ -2544,7 +2326,7 @@ html.gate-on .gate {
 .gate-q .gq-date .nw:first-child { font-size: 0.78em; color: rgba(255, 255, 255, 0.85); }
 .gate-q .gq-venue { display: block; font-weight: 700; font-size: min(calc((100vw - 48px) / 13), 19px); color: var(--yellow); white-space: nowrap; }
 .catchphrase .line { display: inline !important; }
-@media (max-width: 899px) { .theme-label { max-width: calc(100% - 64px) !important; } }
+/*@media (max-width: 899px) → 常に*/ .theme-label { max-width: calc(100% - 64px) !important; } 
 /* ===== 第34版（やすさん15:09〜15:11）：入口は NEXT STAGE／OKINAWA 2027 の2段。OKINAWA 2027 を主役に大きく、金の光が1回走り、2027の右肩にハイビスカスがポンと咲く ===== */
 .gl1 .gl-en { font-size: clamp(16px, 4.6vw, 34px); }
 .gl2 .gl-en { position: relative; display: inline-block; font-size: clamp(24px, min(9.8vw, 15vh), 118px); }
@@ -2572,38 +2354,38 @@ html.gate-on .gate {
 /* 第34版（qa34）：会場名のリンクも第33版どおり白＋縁取り */
 .event .meta-venue a.mv-big.mv-link { color: #fff; }
 /* 第34版（qa34）：320×568でおじさんが波に隠れないよう少し上げる */
-@media (max-width: 340px) and (max-height: 600px) { #ojisan { top: -10px; } }
+/*@media (max-width: 340px) and (max-height: 600px) → 使わない*/
 /* 第34版（qa34）：1440幅のタイルは中身を少し下げて上下の余白をそろえる */
-@media (min-width: 1400px) { .dl-card.is-jump > a { padding-top: 4.5rem; } }
+/*@media (min-width: 1400px) → 使わない*/
 /* ===== 第34版（やすさん15:53）：FAIL30件の決定に合わせた仕上げ ===== */
 /* 3. 研修会名は本文用ゴシック（Zen Maru Gothic）の太字。Dela Gothic One は使わない */
 .event-name, .event-name .en-l1, .event-name .en-l2 { font-family: var(--body) !important; font-weight: 700 !important; }
 /* 1・4. 音ボタンは動かさない。テーマ曲名（14px以上）と「かき回せ、」を動かして重ならないようにする */
 .theme-label { font-size: max(14px, 0.875rem) !important; }
 .catchphrase, .hero .catchphrase { margin-top: 10px !important; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .theme-label { white-space: normal !important; max-width: 11em !important; line-height: 1.3; }
   .theme-label .theme-keep { display: inline-block; white-space: nowrap; }
   .event .meta-date .md-small { font-size: 14px; }
-}
+
 /* 5. 首里の場面（PC）：日程は画面幅の48%以内 */
-@media (min-width: 900px) { .chapter-goal .gs-date .gd-time::before { content: "\A"; white-space: pre; } }
-@media (min-width: 1200px) { .chapter-goal .gs-date { font-size: clamp(60px, 4.4vw, 64px) !important; } }
-@media (max-width: 899px) { .theme-label { width: fit-content; margin-top: 16px !important; } }
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 1200px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/ .theme-label { width: fit-content; margin-top: 16px !important; } 
 /* 第34版：スマホのテーマ曲名は1行（14px）で、音ボタンの下端より8px以上下から始める（3行にすると第1画面が高くなり、小さい画面でおじさんが小さくなるため） */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .theme-label { white-space: nowrap !important; max-width: none !important; width: auto; margin-top: 20px !important; line-height: 1.25; }
   .theme-label .theme-keep { display: inline; }
   .catchphrase, .hero .catchphrase { margin-top: 8px !important; }
-}
+
 /* 第34版：低い画面（高さ700px以下のスマホ）は、小さな見出しと題の行間を詰めて、おじさんと「▶ 第1回を見る」の場所を残す */
-@media (max-width: 899px) and (max-height: 700px) {
+@media (max-height: 700px) {
   .event .meta-date .md-small, .event .meta-venue .mv-small { line-height: 1.1; }
   .event-name { line-height: 1.12 !important; }
   .event .meta-date .md-big { line-height: 1.12; }
 }
-@media (max-width: 899px) { .catchphrase, .hero .catchphrase { margin-top: 10px !important; } }
-@media (max-width: 899px) and (max-height: 600px) { .hero .count-grid, .hero .count-cell { position: relative; top: -2px; } }
+/*@media (max-width: 899px) → 常に*/ .catchphrase, .hero .catchphrase { margin-top: 10px !important; } 
+@media (max-height: 600px) { .hero .count-grid, .hero .count-cell { position: relative; top: -2px; } }
 
 /* ===================== 第35版 ===================== */
 /* 第1画面：テーマ曲名のかわりに、おじさんの台詞が流れる行（文字だけ。帯の色・太い線は使わない） */
@@ -2644,9 +2426,9 @@ html.gate-on .gate {
 .runner .oj-bub { bottom: calc(100% + 12px); left: 20%; font-size: 14px; max-width: min(14rem, 60vw); }
 .runner .oj-bub::after { left: 1rem; }
 .guide:has(.oj-stand.is-away) .guide-bubble { opacity: 0; visibility: hidden; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .oj-bub { font-size: 14px; max-width: min(13.5rem, 66vw); }
-}
+
 /* 第1回ページ：説明文の下・右寄せで、右上のおじさんがしゃべる */
 .ep-bubble { position: relative; display: block; width: max-content; max-width: min(22rem, 72vw); margin: 0.6rem 0 0 auto; bottom: auto; right: auto; left: auto; z-index: 3; }
 .ep-bubble::after { left: auto; right: 1.4rem; top: -0.6rem; bottom: auto; transform: skewX(24deg) rotate(-135deg); }
@@ -2671,42 +2453,35 @@ html.gate-on .gate {
 .er-sound { min-height: 44px; padding: 0 1.2rem; border-radius: 999px; border: 2px solid #fff; background: #fff; color: var(--wine); font: 700 15px/1 var(--readable, sans-serif); cursor: pointer; }
 .em-mute { margin: 0.4rem 0 0; font-size: 14px; color: #5b3a6b; }
 .oji-ticker { min-height: 22px; height: 22px; }
-@media (max-width: 899px) { .oji-ticker { margin-top: 12px; font-size: 13px; } }
+/*@media (max-width: 899px) → 常に*/ .oji-ticker { margin-top: 12px; font-size: 13px; } 
 /* 第35版（係長）：320×568では、最初の画面の下に「お届け一覧」の見出しが少し見えるように詰める */
-@media (max-width: 340px) and (max-height: 600px) {
-  .oji-ticker { display: none; }
-  #hero, #hero .hero-grid { min-height: 0 !important; height: calc(100svh - 34px) !important; }
-  #deliveries { padding-top: 4px !important; }
-  #deliveries .dl-head { align-items: flex-start !important; }
-  #hero .count-head { margin-bottom: 0 !important; height: 28px; overflow: visible; }
-  #hero .sea-zone { padding-bottom: 50px !important; }
-}
+/*@media (max-width: 340px) and (max-height: 600px) → 使わない*/
 
 /* スマホ：立ち姿の吹き出しの置き場所（文字・ボタンにかけない） */
 #episode-feature { position: relative; }
 .oj-bub.oj-bub-over { position: absolute; top: 8px; right: 8px; left: auto; bottom: auto; max-width: min(12.5rem, 56vw); font-size: 14px; translate: none; z-index: 4; }
 .oj-bub.oj-bub-over::after { left: auto; right: auto; left: 1.2rem; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #oj-dl .oj-bub, .oj-goal .oj-bub { bottom: auto; top: 0; right: calc(100% + 8px); left: auto; max-width: min(11.5rem, 52vw); translate: none; }
   #oj-dl .oj-bub::after, .oj-goal .oj-bub::after { left: auto; right: -0.45rem; bottom: auto; top: 0.9rem; transform: skewY(-20deg) rotate(45deg); width: 1rem; height: 1rem; }
-}
 
-@media (max-width: 899px) {
+
+/*@media (max-width: 899px) → 常に*/
   #oj-dl .oj-bub { top: -8px; max-width: min(9.5rem, 40vw); }
   .oj-goal .oj-bub { top: 14%; }
-}
+
 
 /* 第35版：第1章の吹き出しは、おじさんの右どなり（「第1回を見る」の下）。キャプションにかからず、おじさんと一緒に見える */
 #oj-sea .oj-bub { bottom: auto; top: 40%; left: calc(100% + 8px); right: auto; max-width: min(12rem, 58vw); translate: none; }
 #oj-sea .oj-bub::after { left: -0.45rem; right: auto; bottom: auto; top: 0.9rem; transform: skewY(20deg) rotate(45deg); width: 1rem; height: 1rem; }
 /* 第35版：台詞が数秒ごとに変わるので、ポンと出る瞬間も第2章のおじさんにかからないよう、少しだけ間をあける */
-@media (min-width: 900px) { #ch-fukugi .guide-bubble { margin-bottom: 1rem; } }
+/*@media (min-width: 900px) → 使わない*/
 /* 第35版：物語の中の文字は16px以上（第29版からの決まり）。おじさんの吹き出しと章のひとことも16px */
 .oj-bub, .runner .oj-bub, .oj-bub.oj-bub-over { font-size: 16px; }
-@media (max-width: 899px) { .oj-bub { font-size: 16px; } }
+/*@media (max-width: 899px) → 常に*/ .oj-bub { font-size: 16px; } 
 .ch-say { font-size: 16px; }
 /* 第35版：320px幅の一覧のおじさんの吹き出しは細いので、文節の中でも折り返せるようにする（はみ出さないため） */
-@media (max-width: 340px) { #oj-dl .oj-bub .bk { white-space: normal; } }
+/*@media (max-width: 340px) → 使わない*/
 
 /* ===== 第36版 ===== */
 /* ①（やすさん）第1画面の「かき回せ、悩みなんて。」は出さない。ページの見出し（h1）としては、読み上げ用に画面の外へ残す */
@@ -2717,26 +2492,24 @@ html.gate-on .gate {
 @media (prefers-reduced-motion: reduce) { .stage.v35-enter #ojisan.ojisan.oji-illust { animation: none !important; } }
 /* 第36版：台詞の流れる行は会場の下。大きめの字で、第1画面の真ん中を埋める */
 .oji-ticker { grid-area: auto; margin-top: 16px; height: 32px; min-height: 32px; font-size: 18px; line-height: 32px; }
-@media (max-width: 899px) { .oji-ticker { margin-top: 16px; font-size: 17px; } }
-@media (max-width: 899px) and (max-height: 699px) { .oji-ticker { display: none; } }
+/*@media (max-width: 899px) → 常に*/ .oji-ticker { margin-top: 16px; font-size: 17px; } 
+@media (max-height: 699px) { .oji-ticker { display: none; } }
 /* 第36版：研修会名が右上の音ボタン（と「タップで音楽スタート」の案内）の下に入るよう、スマホでは少し下げる */
-@media (max-width: 899px) and (min-height: 700px) { .hero .event { margin-top: calc(0.7rem + 22px) !important; } }
+@media (min-height: 700px) { .hero .event { margin-top: calc(0.7rem + 22px) !important; } }
 /* 第36版（係長⑦）320×568：「お届け一覧」の見出しの下端が画面の高さ（568px）を超えていた（569.2px）。第1画面を3px低くして収める */
-@media (max-width: 340px) and (max-height: 600px) {
-  #hero, #hero .hero-grid { height: calc(100svh - 37px) !important; }
-}
-@media (max-width: 340px) and (max-height: 600px) { .hero .event { margin-top: 20px !important; } }
+/*@media (max-width: 340px) and (max-height: 600px) → 使わない*/
+/*@media (max-width: 340px) and (max-height: 600px) → 使わない*/
 /* 第36版：見出し（h1）を消して研修会名が上へ詰まったので、右上の音ボタンと、その下の「タップで音楽スタート」に文字が重ならないようにする。
    ひとこと（音を出すまで出る）は左上（ロゴの下）の小さな2行にして、研修会の日程・名前は必ずその下から始める */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .sound-hint { top: 44px; left: max(16px, env(safe-area-inset-left)); right: auto; max-width: 8.6em; font-size: 13px; line-height: 1.25; padding: 3px 9px; border-radius: 12px; text-align: center; }
-}
-@media (max-width: 899px) and (max-height: 699px) and (min-height: 601px) { .hero .event { margin-top: calc(0.7rem + 28px) !important; } }
-@media (max-width: 340px) and (max-height: 600px) { .hero .event { margin-top: 26px !important; } }
+
+@media (max-height: 699px) and (min-height: 601px) { .hero .event { margin-top: calc(0.7rem + 28px) !important; } }
+/*@media (max-width: 340px) and (max-height: 600px) → 使わない*/
 
 /* ===== 第36版：入口カード → 大きく開くポップアップ（縦スクロールは最低限）===== */
 :root { --pi-t: 0px; --pi-l: 0px; --pop-nav-h: 54px; }
-@media (min-width: 900px) { :root { --pi-t: 3.5vh; --pi-l: 5vw; } }
+/*@media (min-width: 900px) → 使わない*/
 /* カードのモード（初期）：章は開いたときだけ出る。ならべて見るモード（html.flat-mode）は従来どおり縦に長いページ */
 html:not(.flat-mode) .story { display: none; }
 html:not(.flat-mode) .runner { display: none !important; }
@@ -2745,7 +2518,7 @@ html:not(.flat-mode) #story.is-pop {
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   border-radius: 0; background: #1b0f33; padding-bottom: calc(var(--pop-nav-h) + 6px); transform-origin: 50% 50%;
 }
-@media (min-width: 900px) { html:not(.flat-mode) #story.is-pop, .pop-info { border-radius: 22px; box-shadow: 0 24px 80px rgba(0,0,0,.55); } }
+/*@media (min-width: 900px) → 使わない*/
 html:not(.flat-mode) #story .chapter { display: none; }
 html:not(.flat-mode) #story.is-pop .chapter.pop-on { display: block; min-height: calc(100svh - 2 * var(--pi-t) - var(--pop-nav-h)); }
 html.flat-mode .cards-strip, html.flat-mode .toc-trip, html.flat-mode .pop-bd, html.flat-mode .pop-pane, html.flat-mode .pop-close, html.flat-mode .pop-nav { display: none !important; }
@@ -2766,11 +2539,11 @@ html.pop-open, html.pop-open body { overflow: hidden; }
 .pop-close { position: fixed; z-index: 420; top: calc(var(--pi-t) + 10px); right: calc(var(--pi-l) + 10px); width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff; background: rgba(27,15,51,.9); color: #fff; font: 700 28px/1 var(--readable); cursor: pointer; display: grid; place-items: center; padding: 0 0 3px; }
 .pop-close:focus-visible, .pop-nav button:focus-visible, .card:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
 .pop-nav { position: fixed; z-index: 420; left: var(--pi-l); right: var(--pi-l); bottom: var(--pi-t); height: var(--pop-nav-h); display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; box-sizing: border-box; background: rgba(27,15,51,.94); color: #fff; border-top: 1px solid rgba(255,255,255,.25); }
-@media (min-width: 900px) { .pop-nav { border-radius: 0 0 22px 22px; } }
+/*@media (min-width: 900px) → 使わない*/
 .pop-nav button { min-height: 44px; min-width: 44px; border: 2px solid rgba(255,255,255,.85); border-radius: 22px; background: rgba(255,255,255,.12); color: #fff; font: 700 15px/1.1 var(--readable); padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .pop-nav button:disabled { opacity: .35; cursor: default; }
 .pn-name { font-size: 12px; opacity: .85; margin: 0 2px; }
-@media (max-width: 480px) { .pn-name { display: none; } .pop-nav button { padding: 0 10px; font-size: 14px; } }
+/*@media (max-width: 480px) → 常に*/ .pn-name { display: none; } .pop-nav button { padding: 0 10px; font-size: 14px; } 
 .pn-dots { display: inline-flex; gap: 7px; } .pn-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.4); display: block; } .pn-dot.is-here { background: #ffe08a; transform: scale(1.35); }
 /* 第1画面の入口カード */
 .cards-strip { margin-top: 14px; max-width: 760px; }
@@ -2789,15 +2562,15 @@ html.pop-open, html.pop-open body { overflow: hidden; }
 .card-info { --cbg: linear-gradient(135deg, #ff8a5c, #c2306b 55%, #3b1262); } .card-info .cd-s { font-size: 15px; color: #fff3b0; }
 .card-sea { --cbg: url(../img/v10/s1_sea.webp); } .card-fukugi { --cbg: url(../img/v10/s2_fukugi.webp); } .card-garden { --cbg: url(../img/v10/s3_bridge.webp); } .card-goal { --cbg: url(../img/v10/s4_shuri.webp); }
 .toc-trip { display: none; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html:not(.flat-mode) .oji-ticker { display: none !important; }
   .cards-strip { margin-top: 12px; }
   .cs-list { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
   .cs-list::-webkit-scrollbar { display: none; }
   .cs-list li { flex: 0 0 112px; scroll-snap-align: start; }
   .card { height: 92px; padding: 6px 8px; } .card .cd-t { font-size: 15px; } .card .cd-s { font-size: 11px; }
-}
-@media (max-width: 899px) and (max-height: 699px) {
+
+@media (max-height: 699px) {
   .cards-strip { display: none; }
   html:not(.flat-mode) .hero-toc .toc-more { display: none; }
   .hero-toc .toc-trip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; border: 2px solid #fff; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font: 700 16px/1 var(--readable); padding: 0 14px; pointer-events: auto; cursor: pointer; white-space: nowrap; }
@@ -2810,13 +2583,13 @@ html.pop-open, html.pop-open body { overflow: hidden; }
 .pi-body .ch-step { margin: 0; font: 700 15px/1.4 var(--readable); letter-spacing: .04em; opacity: .95; }
 .pi-stand { position: relative !important; right: auto !important; bottom: auto !important; margin: auto 0 0 auto; width: min(42%, 210px); flex: none; padding-top: 70px; }
 .pi-stand .oj-bub { left: auto !important; right: 62% !important; bottom: auto !important; top: 0 !important; transform: none; max-width: 70vw; }
-@media (max-width: 899px) { .pi-stand { width: min(44%, 170px); } .pi-stand .oj-bub { right: 48% !important; } }
-@media (max-width: 899px) and (max-height: 640px) {
+/*@media (max-width: 899px) → 常に*/ .pi-stand { width: min(44%, 170px); } .pi-stand .oj-bub { right: 48% !important; } 
+@media (max-height: 640px) {
   .pi-body { padding: 54px 18px 12px; } .pi-title { font-size: 19px; margin: .1em 0 .4em; } .pi-sign { padding: 8px 14px; } .pi-sign .gs-date { font-size: 21px; } .pi-sign .gs-venue { font-size: 16px; }
   .pi-count { font-size: 15px; margin-top: 8px; } .pi-stand { width: 34%; padding-top: 52px; }
 }
 .pi-stand .oj-bub { right: 88% !important; }
-@media (max-width: 899px) { .pi-stand .oj-bub { right: 86% !important; max-width: 62vw; } }
+/*@media (max-width: 899px) → 常に*/ .pi-stand .oj-bub { right: 86% !important; max-width: 62vw; } 
 
 /* ===== 第36版：吹き出しの「3／151」と「タップで次へ ▶」・初回の指 ===== */
 .bubble .bub-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 8px; margin-top: 4px; padding-top: 3px; border-top: 1px dashed rgba(122, 28, 70, .28); font: 700 16px/1.3 var(--readable); letter-spacing: -.02em; color: #8a2a5c; }
@@ -2831,16 +2604,16 @@ html.pop-open, html.pop-open body { overflow: hidden; }
 
 /* 第36版（磨き）：ごあんないの吹き出しが390幅で左に4px はみ出した → 少し右・少し細く */
 .pi-stand .oj-bub { right: 80% !important; }
-@media (max-width: 899px) { .pi-stand .oj-bub { right: 80% !important; max-width: 58vw; } }
+/*@media (max-width: 899px) → 常に*/ .pi-stand .oj-bub { right: 80% !important; max-width: 58vw; } 
 /* 低い画面（320×568など）のポップアップ章：おじさんは、画面の右下（操作バーの上）に固定。スクロールしなくても見える */
-@media (max-width: 899px) and (max-height: 700px) {
+@media (max-height: 700px) {
   html:not(.flat-mode) #story.is-pop .chapter.pop-on .oj-stand {
     position: fixed !important; top: auto !important; left: auto !important;
     right: 6px !important; bottom: calc(var(--pop-nav-h) + 4px) !important; --oh: 120px; z-index: 30;
   }
   html:not(.flat-mode) #story.is-pop .chapter.pop-on { padding-bottom: 140px; }
 }
-@media (max-width: 899px) and (max-height: 700px) {
+@media (max-height: 700px) {
   html:not(.flat-mode) #story.is-pop .chapter.pop-on .oj-stand .oj-bub {
     left: auto !important; right: calc(100% + 4px) !important; top: auto !important; bottom: 4% !important; max-width: min(15rem, calc(100vw - 90px)) !important; translate: none;
   }
@@ -2854,7 +2627,7 @@ html.pop-open, html.pop-open body { overflow: hidden; }
 .chapter .oj-stand > img { pointer-events: none; }
 .hero .stage { position: relative; z-index: 6; }
 /* スマホのポップアップ：おじさんと吹き出しは本文の上（流れの中）に置く。開いた直後に見え、操作バーにも本文にも重ならない */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html:not(.flat-mode) #story.is-pop .chapter.pop-on .oj-stand.oj-abs {
     position: relative !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important;
     --oh: 150px; margin: 60px 0 -40px 14px; z-index: 12; display: block;
@@ -2866,15 +2639,15 @@ html.pop-open, html.pop-open body { overflow: hidden; }
   html:not(.flat-mode) #story.is-pop .chapter.pop-on .oj-stand.oj-abs .oj-bub::after { left: -8px; right: auto; }
   html:not(.flat-mode) #story.is-pop .chapter.pop-on { padding-bottom: 20px; }
   html:not(.flat-mode) #story.is-pop .chapter.pop-on .ch-body { padding-top: 56px; }
-}
+
 /* A3 390幅：入口カード5枚が横スクロールなしで全部見える（3枚＋2枚の2段） */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .cs-list { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 0; margin: 0; }
   .cs-list li { grid-column: span 2; flex: none; }
   .cs-list li:nth-child(4) { grid-column: 2 / span 2; } .cs-list li:nth-child(5) { grid-column: 4 / span 2; }
   .card { height: 60px; padding: 4px 7px; border-radius: 12px; }
   .card .cd-no { font-size: 11px; } .card .cd-t { font-size: 14px; } .card .cd-s { display: none; }
-}
+
 /* A3「👆押してみて」は初回だけ（2回目からは出さない） */
 html.seen-cards .cs-lead { display: none; }
 /* A3 縦長表示の切り替えボタンは出さない（スクロール最低限の方針。検査用の内部の切り替えだけ残す） */
@@ -2892,7 +2665,7 @@ html.seen-cards .cs-lead { display: none; }
 .bubble p { font-weight: 700; }
 .bubble { font-size: clamp(1.05rem, 4.6vw, 1.4rem); }
 .oj-bub { font-size: 16px; }
-@media (max-width: 899px) { .oj-bub { font-size: 15px; } }
+/*@media (max-width: 899px) → 常に*/ .oj-bub { font-size: 15px; } 
 /* 吹き出しが「ぽんっ」と弾む */
 .bubble.is-pop { animation: pop37 .62s cubic-bezier(.2,1.9,.35,1); }
 @keyframes pop37 { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 55% { transform: scale(1.12) rotate(3deg); opacity: 1; } 78% { transform: scale(.96) rotate(-1deg); } 100% { transform: none; } }
@@ -2920,7 +2693,7 @@ html.seen-cards .cs-lead { display: none; }
 .bubble .bub-meta, .bubble .bl-lead { position: relative; z-index: 1; }
 .oj-bub { translate: var(--bx, 0px) var(--by, 0px) !important; }
 @media (prefers-reduced-motion: reduce) { .bubble .bl-lead, .bubble.bs-heart p::before, .bubble.bs-heart p::after { animation: none; } }
-@media (min-width: 900px) { .oj-bub { font-size: 19px; max-width: min(19rem, 40vw); padding: .7rem 1.05rem; } }
+/*@media (min-width: 900px) → 使わない*/
 
 /* ===== 第37版 B1・B3・B7〜B9・B11：演出（fx37.js） ===== */
 .fx37-layer { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; overflow: hidden; }
@@ -2947,7 +2720,7 @@ html.seen-cards .cs-lead { display: none; }
 .fx-banner b { display: block; font-size: 1.25em; color: #d81b60; font-weight: 400; }
 .fx-banner.is-out { transition: opacity .5s, transform .5s; opacity: 0; transform: translateX(-50%) scale(.7); }
 @keyframes fx-ban { 0% { transform: translateX(-50%) scale(.2) rotate(-10deg); opacity: 0; } 100% { transform: translateX(-50%) scale(1) rotate(0); opacity: 1; } }
-@media (max-width: 480px) { .fx-banner { font-size: 16px; padding: 10px 14px; gap: 8px; } .fx-banner img { width: 44px; height: 44px; } .fx-say { font-size: 14px; max-width: 11rem; } }
+/*@media (max-width: 480px) → 常に*/ .fx-banner { font-size: 16px; padding: 10px 14px; gap: 8px; } .fx-banner img { width: 44px; height: 44px; } .fx-say { font-size: 14px; max-width: 11rem; } 
 
 /* 第1画面に浮かぶ絵文字（押せない飾り）と、つぼみ（押すとおじさんが飛び出す） */
 .fx-emo { position: absolute; z-index: 4; pointer-events: none; animation: fx-bob 3.4s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(43,8,64,.35)); }
@@ -3010,7 +2783,7 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
 .card-sea .cd-ep { font: 700 17px/1.3 var(--readable); color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
 .card-sea .cd-play { position: absolute; right: 16px; bottom: 16px; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #e0195e; font-size: 22px; box-shadow: 0 0 0 4px rgba(255,224,138,.8), 0 0 22px rgba(255,210,60,.8); animation: fx-tick 1.4s ease-in-out infinite; }
 .card-sea .cd-emo { position: absolute; right: 80px; top: 8px; width: 58px; height: 58px; animation: fx-bob 3s ease-in-out infinite; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .card { height: 52px !important; padding: 4px 6px !important; border-radius: 12px !important; }
   .card .cd-no { font-size: 10px !important; } .card .cd-t { font-size: 13px !important; }
   .card.card-sea { height: 112px !important; padding: 8px 12px !important; }
@@ -3018,21 +2791,21 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
   .card-sea .cd-play { width: 46px; height: 46px; right: 10px; bottom: 10px; font-size: 18px; }
   .card-sea .cd-emo { width: 44px; height: 44px; right: 62px; top: 6px; }
   .card-sea .cd-badge { font-size: 11px; left: 10px; top: 7px; }
-}
-@media (max-width: 899px) and (max-height: 699px) {
+
+@media (max-height: 699px) {
   .card.card-sea { height: 84px !important; } .card-sea .cd-big { font-size: 19px; } .card-sea .cd-ep { font-size: 12px; }
   .card-sea .cd-emo { display: none; } .card-sea .cd-play { width: 40px; height: 40px; }
   .card { height: 46px !important; }
 }
-@media (max-width: 359px) { .card .cd-t { font-size: 12px !important; } .card .cd-no { display: none; } }
+/*@media (max-width: 359px) → 使わない*/
 
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   .cs-list .card:not(.card-sea) .cd-no { display: none !important; }
   .cs-list .card:not(.card-sea) { align-items: center; padding: 3px 3px !important; }
   .cs-list .card:not(.card-sea) .cd-t { font-size: 12.5px !important; white-space: nowrap; letter-spacing: -.04em; text-align: center; }
-}
+
 /* 第37版 B4：低い画面（320×568 など）でも「今月のお届け」の大きなカード＋小さな4枚を出す。下の「第1回を見る／旅をひらく」は、カードと同じ役わりなので出さない */
-@media (max-width: 899px) and (max-height: 699px) {
+@media (max-height: 699px) {
   html:not(.flat-mode) .cards-strip { display: block !important; margin-top: 8px; }
   html:not(.flat-mode) .hero-toc { display: none !important; }
   .card.card-sea { height: 66px !important; padding: 5px 10px !important; }
@@ -3043,32 +2816,32 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
   .cs-list { gap: 5px !important; }
 }
 #story.is-pop, .pop-pane { overflow-x: hidden !important; }
-@media (max-width: 899px) and (max-height: 699px) {
+@media (max-height: 699px) {
   html:not(.flat-mode) .cs-lead { display: none !important; }
   .card.card-sea { height: 58px !important; }
 }
-@media (max-width: 899px) and (max-height: 600px) {
+@media (max-height: 600px) {
   html:not(.flat-mode) #hero, html:not(.flat-mode) #hero .hero-grid { height: 100svh !important; }
 }
 /* 第37版：昔のつぼみ（deco.js）は、新しいつぼみ（fx37.js）に置きかえたので出さない */
 .hero .deco.d-bud, .stage .deco.d-bud { display: none !important; }
-@media (max-width: 899px) and (max-height: 699px) { .tap-tip { display: none !important; } }
-@media (max-width: 359px) { .cs-list .card:not(.card-sea) .cd-t { font-size: 11px !important; letter-spacing: -.07em !important; } }
-@media (max-width: 599px) { .fx-bud { width: 44px; height: 44px; } .fx-budpop { width: 80px; } .fx-budpop > img { width: 80px; } }
+@media (max-height: 699px) { .tap-tip { display: none !important; } }
+/*@media (max-width: 359px) → 使わない*/
+/*@media (max-width: 599px) → 常に*/ .fx-bud { width: 44px; height: 44px; } .fx-budpop { width: 80px; } .fx-budpop > img { width: 80px; } 
 /* 第37版：320×568など背の低いスマホで、吹き出しが「開催まで」にかぶらないよう、カウントダウンを少し下げる */
-@media (max-width: 599px) and (max-height: 699px) { .countdown { margin-top: 16px !important; } #bubble .bub-meta { margin-top: 2px; } }
-@media (max-width: 359px) { .cs-list .card:not(.card-sea) { padding-left: 2px !important; padding-right: 2px !important; } }
+@media (max-height: 699px) { .countdown { margin-top: 16px !important; } #bubble .bub-meta { margin-top: 2px; } }
+/*@media (max-width: 359px) → 使わない*/
 /* 第37版：第1画面のおじさんの舞台（.stage）の空いた所が、カード（第3章・第4章）の上にかぶって押せなかったのを直す。押せるのはおじさんと吹き出しだけ */
 .hero .stage { pointer-events: none; }
 .hero .stage .bubble, .hero .stage .bubble *, .hero .stage #ojisan, .hero .stage #ojisan *, .hero .stage button, .hero .stage a { pointer-events: auto; }
 /* 背の低いスマホ：長い台詞（3行）でも吹き出しが「開催まで」にかからないよう、カードと吹き出しを少し詰める */
-@media (max-width: 599px) and (max-height: 699px) {
+@media (max-height: 699px) {
   .cs-list .card.card-sea { min-height: 50px !important; height: 50px !important; }
   html body .hero .stage #bubble { font-size: 14px; line-height: 1.3; padding-top: .4rem; padding-bottom: .4rem; }
   #bubble .bl-lead { font-size: 1.2em; }
 }
 /* 第37版：章の中の文字は16px以上（第10版からの決まり）。章の吹き出しと「タップで次へ」も16pxにする */
-@media (max-width: 899px) { .oj-bub { font-size: 16px; } }
+/*@media (max-width: 899px) → 常に*/ .oj-bub { font-size: 16px; } 
 #story .bubble .bub-meta, #story .oj-bub .bub-meta { font-size: 16px; }
 
 /* 第38版：係長の第37版検算への直し */
@@ -3079,36 +2852,18 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
 #oj-dl2 .oj-bub *, #oj-dl .oj-bub *, .oj-stand .oj-bub * { pointer-events: auto; }
 .dl-grid { overflow: visible; }
 /* 3) 320で見出しの吹き出しが5行でも、一覧のカードに隠れないよう、見出しの下に空きを取る */
-@media (max-width: 399px) {
-  .dl-head { align-items: flex-start; margin-bottom: 0.4rem; padding-bottom: 4px; min-height: 148px; }
-  #oj-dl .oj-bub { max-width: min(11rem, 58vw); }
-}
+/*@media (max-width: 399px) → 使わない*/
 /* 4) 320でゴールを開いた直後、ホテルのリンクが下のナビの下に隠れない */
-@media (max-width: 399px) {
-  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on {
-    padding-top: 2.4rem;
-    padding-bottom: calc(var(--pop-nav-h) + 28px + env(safe-area-inset-bottom, 0px));
-    box-sizing: border-box;
-  }
-  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .ch-open {
-    padding-bottom: calc(var(--pop-nav-h) + 12px);
-  }
-  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .ch-title { margin: 0.1rem 0 0.35rem; }
-  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .gs-venue,
-  html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .gv-link {
-    scroll-margin-bottom: calc(var(--pop-nav-h) + 20px);
-    margin-bottom: 0.2rem;
-  }
-}
+/*@media (max-width: 399px) → 使わない*/
 /* 6) 320で「ハイビスカスおじさんのテーマ」が「テー／マ」と1文字だけ落ちないようにする */
 .er-title { white-space: nowrap; }
-@media (max-width: 359px) { .er-title { font-size: 18px; letter-spacing: 0; } }
-@media (min-width: 360px) and (max-width: 399px) { .er-title { font-size: 20px; letter-spacing: 0.01em; } }
+/*@media (max-width: 359px) → 使わない*/
+/*@media (min-width: 360px) and (max-width: 399px) → 使わない*/
 
 
 /* ===== 第39版（係長の第38版検算への直し） ===== */
 /* A) スマホ：一覧のおじさん（#oj-dl2）はカードの上に重ねず、グリッドの最後の行に置く。吹き出しは同じ行の左に収め、カード本文にも押せる所にもかからない */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #dl-grid > .dl-card.is-oji {
     position: relative !important;
     grid-column: 1 / -1;
@@ -3139,10 +2894,10 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
     left: auto;
     max-width: min(16rem, calc(100vw - 8.8rem));
   }
-}
+
 
 /* 5) 見出しのおじさん（#oj-dl）：見出し・案内は全文幅、おじさんはその下の行。吹き出しは見出し・案内・カウントの単位にかからない */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   #deliveries .dl-head,
   .dl-head {
     display: flex;
@@ -3169,29 +2924,20 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
     left: auto;
     max-width: min(16rem, calc(100vw - 8.8rem));
   }
-}
+
 
 /* A) PC：右の専用の幅の中に吹き出しを収め、左のカードにかからない */
-@media (min-width: 900px) {
-  #oj-dl2 .oj-bub {
-    right: 8px;
-    left: 8px;
-    width: auto;
-    max-width: none;
-    top: 8px;
-    bottom: auto;
-  }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* 6) ゴールを開いたあとナビが下がっても、ホテルのリンクとのすき間を8px以上残す */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on {
     padding-bottom: calc(var(--pop-nav-h) + 40px + env(safe-area-inset-bottom, 0px));
   }
   html:not(.flat-mode) #story.is-pop .chapter-goal.pop-on .ch-open {
     padding-bottom: calc(var(--pop-nav-h) + 28px);
   }
-}
+
 
 /* 7) 固定の音ボタンと題の重なりは、少しスクロールしたら音ボタンを隠して避ける（題を細くしてカードを押し上げない） */
 
@@ -3203,39 +2949,12 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
 }
 
 /* 第39版：PCではおじさんを一覧の右の専用幅に絶対配置する（第38版の position:relative が上書きしていた） */
-@media (min-width: 900px) {
-  #dl-grid { position: relative; }
-  #dl-grid > .dl-card.is-oji {
-    position: absolute !important;
-    grid-column: auto;
-    top: 0 !important;
-    bottom: 0 !important;
-    right: 0 !important;
-    left: auto !important;
-    width: clamp(220px, 18vw, 270px) !important;
-    min-height: 0;
-    margin-top: 0;
-    padding-top: 0;
-    align-items: flex-end;
-    justify-content: center;
-    pointer-events: none;
-    z-index: 4;
-    overflow: visible;
-  }
-  #oj-dl2 .oj-bub {
-    left: 8px;
-    right: 8px;
-    width: auto;
-    max-width: none;
-    top: 8px;
-    bottom: auto;
-  }
-}
+/*@media (min-width: 900px) → 使わない*/
 
 /* ===== 第40版：スマホの第1画面を作り直し（やすさんの意見1〜11） =====
    上から：題・日時・会場 → 開催までの数字 → 旅の入口カード → おじさんと吹き出し → おじさんが走る通り道。
    どれも重ねない。太陽はおじさんの絵の枠の中だけ。 */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero { min-height: 100svh; }
   html body .hero .hero-grid {
     display: flex !important; flex-direction: column !important; align-items: stretch !important;
@@ -3326,8 +3045,8 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
   /* 11) 上に浮く丸い粒は、少なく・花びらの形に */
   html body .fx37-sky .fx-spark { width: 9px !important; height: 13px !important; border-radius: 80% 0 80% 0 !important; background: rgba(255, 150, 190, 0.75) !important; box-shadow: none !important; }
   html body .fx37-sky .fx-spark:nth-child(n+6) { display: none !important; }
-}
-@media (max-width: 899px) {
+
+/*@media (max-width: 899px) → 常に*/
   html body .hero .hero-grid > *, html body .hero .event > * { flex-shrink: 0 !important; }
   html body .hero .stage #ojisan { position: absolute !important; inset: 0 !important; }
   html body .hero .sea-zone { margin-top: 16px !important; }
@@ -3336,8 +3055,8 @@ html.flat-mode .fx-album, html.flat-mode .fx-bud, html.flat-mode .fx-emo { displ
   html body .hero { height: auto !important; min-height: 0 !important; }
   html body .hero .hero-grid { padding-bottom: 4px !important; }
   html body .hero .hero-toc { position: relative !important; inset: auto !important; bottom: auto !important; left: auto !important; right: auto !important; transform: none !important; margin: 4px auto 14px !important; display: flex !important; justify-content: center; }
-}
-@media (max-width: 899px) and (max-height: 699px) {
+
+@media (max-height: 699px) {
   html body .hero .hero-grid { padding-bottom: 16px !important; }
   html body .hero .card.card-sea { min-height: 64px !important; }
   html body .hero .stage .oji-pic { width: min(38vw, 150px); }
@@ -3367,7 +3086,7 @@ html body .bubble.bs-cloud[data-tail]::after { border-radius: 50% !important; wi
 .run-lane .fx-budpop { bottom: auto !important; top: -4px !important; width: 60px !important; }
 .run-lane .fx-budpop > img { width: 52px !important; }
 .run-lane .fx-budpop .fx-say { display: none !important; }
-@media (min-width: 900px) { .run-lane { display: none !important; } }
+/*@media (min-width: 900px) → 使わない*/
 /* 12) テーマ曲ボタン */
 .er-title[role="button"] { cursor: pointer; }
 body.theme-on .er-sound { background: #fff3b0; color: #2b0840; }
@@ -3377,7 +3096,7 @@ body.theme-on .er-sound { background: #fff3b0; color: #2b0840; }
 
 /* ===== 第40版 14)15)：スマホのメイン画面は1画面に収める。「お届け一覧」もメイン項目（ポップアップで開く） ===== */
 .card.card-list { background: linear-gradient(rgba(30,6,44,.25), rgba(30,6,44,.55)), url("../../episodes/001/media/poster_nc.webp") center / cover no-repeat; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero { display: flex !important; flex-direction: column !important; height: 100svh !important; min-height: 0 !important; max-height: none !important; overflow: hidden !important; padding: 0 !important; }
   html body .hero .hero-grid { flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; padding: 58px 14px 0 !important; gap: 0 !important; overflow: visible !important; }
   html body .hero .hero-toc { flex: 0 0 auto !important; margin: 6px auto 10px !important; }
@@ -3398,75 +3117,54 @@ body.theme-on .er-sound { background: #fff3b0; color: #2b0840; }
   html body .hero .stage .oji-pic { width: auto !important; height: 100% !important; max-width: 44vw !important; max-height: 210px !important; aspect-ratio: 292 / 302; align-self: center !important; }
   html body .hero .stage .bubble { align-self: center !important; max-height: 100% !important; }
   html body .hero .run-lane { flex: 0 1 60px !important; height: auto !important; min-height: 0 !important; margin: 2px -14px 0 !important; }
-}
-@media (max-width: 899px) and (max-height: 699px) {
+
+@media (max-height: 699px) {
   html body .hero .hero-grid { padding-top: 54px !important; }
   html body .hero .cards-strip .cs-lead { display: none !important; }
   html body .hero .count-label { font-size: 12px !important; }
   html body .hero .run-lane { flex-basis: 40px !important; }
 }
-@media (max-width: 899px) and (min-height: 800px) { html body .hero .hero-grid { padding-top: 76px !important; } }
-@media (max-width: 899px) {
+@media (min-height: 800px) { html body .hero .hero-grid { padding-top: 76px !important; } }
+/*@media (max-width: 899px) → 常に*/
   /* 8)14) 音ボタンは右上に小さく。題名と重ならない高さ */
   html body #sound-toggle { top: 8px !important; right: 8px !important; height: 40px !important; min-height: 0 !important; width: auto !important; padding: 0 12px 0 6px !important; font-size: 14px !important; }
   html body #sound-toggle svg, html body #sound-toggle .st-icon { width: 26px !important; height: 26px !important; }
   html body .hero .sea-zone { margin-top: 14px !important; }
   html body .hero .card-list::after { display: none !important; }
   html body .hero .card-list .cd-t { font-size: 11px !important; letter-spacing: -0.02em; white-space: nowrap !important; padding: 1px 4px !important; }
-}
-@media (max-width: 359px) {
-  html body #sound-toggle .st-cap { display: none !important; }
-  html body #sound-toggle { padding: 0 7px !important; }
-  html body .hero .cs-list .card .cd-t { font-size: 10.5px !important; letter-spacing: -0.04em; }
-}
+
+/*@media (max-width: 359px) → 使わない*/
 /* 16) 会場名の横の「ホテルを見る」ボタン（見た目は小さく、押せる範囲は44px以上） */
 .event .meta-venue a.mv-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 2px; margin-left: 8px; text-decoration: none; color: #2b0840; vertical-align: middle; }
 .event .meta-venue .mv-btn-in { display: inline-block; padding: 5px 11px; border-radius: 999px; background: #fff3c4; border: 1.5px solid #ffd36b; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 6px rgba(43,8,64,.25); }
 .event .meta-venue a.mv-btn:hover .mv-btn-in, .event .meta-venue a.mv-btn:focus-visible .mv-btn-in { background: #fff; }
 .event .meta-venue a.mv-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; border-radius: 999px; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero .meta-venue { flex-wrap: nowrap !important; gap: 0 6px !important; min-height: 44px; }
   html body .hero .meta-venue a.mv-link { min-height: 0 !important; font-size: clamp(13px, 4.3vw, 19px) !important; }
   html body .hero .meta-venue a.mv-link::after { display: none !important; }
   html body .hero .meta-venue a.mv-btn { margin-left: auto !important; flex: 0 0 auto; }
   html body .hero .meta-venue .mv-btn-in { font-size: 12px; padding: 5px 9px; }
-}
-@media (max-width: 899px) {
+
+/*@media (max-width: 899px) → 常に*/
   /* 15) 下のボタンは、どの幅でも「第1回を見る」「お届け一覧」の2つ（お届け一覧はポップアップで開く） */
   html body .hero-toc .toc-trip { display: none !important; }
   html body .hero-toc a.toc-more { display: inline-flex !important; }
-}
+
 /* 17) カードの名前は中身の名前、景色の名前は小さな添え字 */
 .card .cd-place { display: block; font-size: 0.72em; font-weight: 600; line-height: 1.2; opacity: 0.95; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.75); margin-top: 2px; }
 .card-sea .cd-place { display: none !important; }
 .card-sea .cd-big-place { display: inline-block; margin-left: .5em; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.75); vertical-align: middle; }
 .ch-step .ch-place { font-size: 0.78em; font-weight: 600; opacity: .85; margin-left: .2em; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero .cs-list .card:not(.card-sea):not(.card-list) { display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important; padding: 3px 3px 4px !important; }
   html body .hero .cs-list .card:not(.card-sea):not(.card-list) .cd-place { display: block !important; font-size: 9.5px !important; margin-top: 1px !important; white-space: nowrap; }
   html body .hero .card-list .cd-place { display: none !important; }
   html body .hero .card-sea .cd-big-place { font-size: 11px; }
-}
-@media (min-width: 900px) {
-  /* 15) PCも「お届け一覧」は今月のお届けの横（1行ふえない） */
-  html body .hero .cs-list li:has(.card-sea) { grid-column: 1 / span 3 !important; grid-row: 1 !important; }
-  html body .hero .cs-list li:has(.card-list) { grid-column: 4 !important; grid-row: 1 !important; }
-  html body .hero .cs-list li:has(.card-list) .card { height: 100% !important; display: flex !important; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; }
-  html body .hero .card-list .cd-no, html body .hero .card-list .cd-place { display: none !important; }
-  html body .hero .card-list::before { content: "☰"; display: block; color: #fff; font-size: 28px; line-height: 1; margin: 10px 0 auto; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-  html body .hero .card-list::after { display: none !important; }
-}
-@media (min-width: 900px) {
-  /* 7) PC：下の「第1回を見る／お届け一覧」をカウントダウンに重ねない（カウントダウンの下に並べる）。カードは重ならない */
-  html body .hero { height: auto !important; min-height: 100vh !important; }
-  html body .hero .hero-grid { height: auto !important; min-height: 0 !important; }
-  html body .hero .sea-zone { margin-top: 10px !important; padding-bottom: 0 !important; }
-  html body .hero .hero-toc { position: relative !important; inset: auto !important; top: auto !important; bottom: auto !important; margin: 6px auto 18px !important; justify-content: center; }
-}
-@media (min-width: 900px) and (max-height: 820px) {
-  html body .hero .card.card-sea { min-height: 112px !important; height: 112px !important; }
-  html body .hero .cards-strip { margin-top: 8px !important; }
-}
+
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 900px) and (max-height: 820px) → 使わない*/
 
 /* ===== 第40版 18)：吹き出しを全部かわいらしく統一（形の種類は残す。白一色・黄色い縁だけの淡白な形をなくす） ===== */
 html body .bubble:not(.bs-jag):not(.bs-cloud):not(.bs-flower):not(.bs-heart),
@@ -3500,36 +3198,33 @@ html body .bubble.bs-jag > p::before { content: "\2605"; color: #ff9f1a; }
 html body .bubble.bs-cloud > p::before { content: "\266A"; color: #3d8bfd; }
 html body .bubble.bs-flower > p::before { content: "\273F"; color: #ff5f95; }
 /* 14) スマホ：吹き出しの書き出しの一言は、途中で折り返さない大きさに */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .stage .bubble .bl-lead { font-size: clamp(15px, 4.6vw, 19px) !important; word-break: keep-all; overflow-wrap: anywhere; }
   html body .sound-hint { display: none !important; }
   html body #sound-toggle.is-off { animation: st-nudge 2.4s ease-in-out 3; }
-}
+
 @keyframes st-nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { html body .fx-say::before { animation: none; } }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   /* 5) 吹き出しの形（ギザギザ・雲）のはみ出しと、おじさんの弾み（7px）を見こして、すき間を広く */
   html body .hero .stage { column-gap: 30px !important; margin-top: 16px !important; }
   html body .hero .stage .oji-pic { max-height: calc(100% - 8px) !important; }
-}
-@media (max-width: 899px) {
+
+/*@media (max-width: 899px) → 常に*/
   /* 14) 長い台詞でも、おじさんの場所（.stage）は広がらない。吹き出しの文字が小さくなって収まる */
   html body .hero .stage { grid-template-rows: 100% !important; }
   html body .hero .stage .bubble { max-height: 100% !important; overflow: hidden !important; }
   html body .hero .stage .oji-pic { max-height: 100% !important; }
-}
+
 .oj-bub { translate: calc(var(--bx, 0px) + var(--sx, 0px)) calc(var(--by, 0px) + var(--sy, 0px)) !important; }
-@media (max-width: 899px) { html body .hero .count-num { line-height: 1 !important; } html body .hero .count-unit { display: block; margin-top: 3px !important; line-height: 1.1 !important; } }
+/*@media (max-width: 899px) → 常に*/ html body .hero .count-num { line-height: 1 !important; } html body .hero .count-unit { display: block; margin-top: 3px !important; line-height: 1.1 !important; } 
 /* 3) 第1画面のおじさんの登場は、自分の枠の中で（ふわっと大きくなる）。カウントダウン・カードに飛びこまない */
 @keyframes oji-in40 { 0% { opacity: 0; transform: scale(.82); } 60% { opacity: 1; transform: scale(1.0); } 80% { transform: scale(.98); } 100% { opacity: 1; transform: scale(1); } }
 html body .stage.v35-enter #ojisan.ojisan.oji-illust { animation: oji-in40 0.9s cubic-bezier(.2, 1.2, .4, 1) both !important; transform-origin: 50% 100%; }
 @media (prefers-reduced-motion: reduce) { html body .stage.v35-enter #ojisan.ojisan.oji-illust { animation: none !important; } }
-@media (min-width: 900px) {
-  /* 5) PC：吹き出しは題名から少し離し、おじさんの体には重ねない */
-  html body .hero .stage .bubble { translate: 22px 0; }
-}
-@media (max-width: 899px) { html body .hero .stage { margin-top: 24px !important; } }
-@media (max-width: 899px) and (max-height: 699px) {
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 899px) → 常に*/ html body .hero .stage { margin-top: 24px !important; } 
+@media (max-height: 699px) {
   /* 14) 低い画面（320×640など）：通り道は出さず、おじさんと吹き出しの場所を広く。「タップで次へ」は省く（タップで次へは同じく動く） */
   html body .hero .run-lane { display: none !important; }
   html body .hero .stage .bubble .bub-meta { display: none !important; }
@@ -3548,32 +3243,24 @@ html body .stage.v35-enter #ojisan.ojisan.oji-illust { animation: oji-in40 0.9s 
 /* 第40版（意見20）：作り手の表示は「沖縄県農業委員会女性協議会」。リンクにしない（文字だけ）。長い名前でも、せまい画面で折り返して、音ボタンにかからない */
 html body .brand { cursor: default; }
 html body .brand .brand-name { overflow-wrap: anywhere; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .brand { max-width: calc(100vw - 150px) !important; line-height: 1.2 !important; align-items: center !important; }
-}
-@media (max-width: 359px) {
-  html body .brand { max-width: calc(100vw - 80px) !important; font-size: 12px !important; }
-}
-@media (min-width: 900px) {
-  /* 5) PC：長い台詞でも、吹き出しは題名の側へ広がらない（幅を決めて、行を増やす） */
-  html body .hero .stage .bubble { max-width: 170px !important; translate: 22px 0 !important; }
-}
-@media (min-width: 900px) {
-  /* 係長① PC：第1画面のつぼみは吹き出しにかかるので出さない */
-  /* 第42版：PCでもつぼみを出す（置き場所は吹き出し・ボタンをよける findSpots）。ホバーで開く・自動で開く */
-}
+
+/*@media (max-width: 359px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
 /* 第40版 21)：日時2行の「日」を縦にそろえる（かたまりは中央のまま、中は左揃え） */
 html body .dpair { display: inline-flex !important; flex-direction: column !important; align-items: flex-start !important; text-align: left !important; vertical-align: top; }
 html body .dpair > .dl1, html body .dpair > .dl2 { display: block !important; margin-left: 0 !important; padding-left: 0 !important; text-indent: 0 !important; }
 html body .dpad { visibility: hidden; }
 html body .dpad { display: inline-block; white-space: nowrap; overflow: hidden; vertical-align: top; }
 /* 意見20：長い作り手名が、音ボタン（「♪ 音を止める」表示のときも）にかからない */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .brand { max-width: calc(100vw - 185px) !important; font-size: 12px !important; white-space: nowrap !important; overflow: hidden; }
   html body .brand .brand-name { overflow-wrap: normal; }
-}
-@media (max-width: 389px) { html body .brand { font-size: 11px !important; } }
-@media (max-width: 359px) { html body .brand { max-width: calc(100vw - 72px) !important; } }
+
+/*@media (max-width: 389px) → 使わない*/
+/*@media (max-width: 359px) → 使わない*/
 
 /* ======================= 第41版 ======================= */
 /* 7) 日時・会場：見出し「日時：」「会場：」＋中身は見出しの右で行頭をそろえる。3行同じ大きさ、日・曜日・時刻が縦一直線 */
@@ -3597,16 +3284,12 @@ html body .hero #event-date .md-small, html body .hero #event-date .md-big { dis
 html body .hero #event-venue { margin-top: 2px !important; } /* 9) 会場は日時のすぐ下 */
 html body .hero #event-venue .dv-vn { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 html body .hero #event-venue .mv-btn { margin: 0 !important; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero .event-name .en-l1 { font-size: clamp(16px, 4.9vw, 21px) !important; line-height: 1.2 !important; }
   html body .hero .event-name .en-l2 { font-size: clamp(22px, 7.1vw, 30px) !important; line-height: 1.15 !important; }
   html body .hero #event-date, html body .hero #event-venue { font-size: clamp(12px, 3.5vw, 14.5px) !important; }
-}
-@media (min-width: 900px) {
-  html body .hero .event-name .en-l1 { font-size: 30px !important; }
-  html body .hero .event-name .en-l2 { font-size: 46px !important; line-height: 1.15 !important; }
-  html body .hero #event-date, html body .hero #event-venue { font-size: 18px !important; }
-}
+
+/*@media (min-width: 900px) → 使わない*/
 /* 入口ゲート：参加・不参加の上に、ホームと同じ日時・会場のかたまり */
 html body .gate-q .gq-date, html body .gate-q .gq-venue { display: flex !important; justify-content: center; margin-top: .35em; font-size: clamp(13px, 3.8vw, 18px) !important; }
 html body .gate-q .gq-date .dv41, html body .gate-q .gq-venue .dv41 { width: 15.8em; }
@@ -3625,7 +3308,7 @@ html body .sound-hint { display: none !important; }
 /* 12) ホームの下の「お届け一覧」（ページ内）はなくす（お届け一覧はポップアップだけ） */
 html body main > .deliveries { display: none !important; }
 html body .pop-list .deliveries { display: block !important; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   /* スマホのホームは一画面。下へスクロールしても何も出ない */
   /* 第41版 9:34 やすさん「第一回のページがスクロールできない」：この固定はホームだけ（第1回ページ body.page-episode には効かせない） */
   html:not(.flat-mode) body:not(.page-episode) main > .story:not(.is-pop) { display: none !important; }
@@ -3633,7 +3316,7 @@ html body .pop-list .deliveries { display: block !important; }
   html:not(.flat-mode):not(.ep-page), html:not(.flat-mode) body:not(.page-episode) { overscroll-behavior-y: none; }
   html:not(.flat-mode) body:not(.pop-open):not(.page-episode):not(.ep-open) { height: 100svh; overflow: hidden !important; }
   html body .hero { height: 100svh !important; min-height: 0 !important; max-height: 100svh !important; overflow: hidden !important; }
-}
+
 
 /* 17) ホームのカード：今月のお届け・お届け一覧／小：日時と会場・毎月咲く花・おじさんの沖縄クイズ */
 html body .hero .cs-list { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
@@ -3647,11 +3330,11 @@ html body .hero .card-quiz .cd-t { white-space: normal !important; line-height: 
 
 /* 4) LINEで送る（スマホだけ） */
 html body .toc-line { display: none; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero-toc .toc-line { display: inline-flex !important; align-items: center; justify-content: center; gap: 2px; min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 999px; background: #06c755; color: #fff; font: 800 13px/1 var(--readable, sans-serif); text-decoration: none; box-shadow: 0 3px 8px rgba(0,0,0,.25); white-space: nowrap; flex: none; }
   html body .hero-toc .toc-line .tl-ico { font-size: 11px; letter-spacing: .02em; background: #fff; color: #06c755; border-radius: 6px; padding: 3px 4px; }
-}
-@media (max-width: 379px) { html body .hero-toc .toc-line .tl-t { display: none; } html body .hero-toc .toc-line { padding: 0 8px; } }
+
+/*@media (max-width: 379px) → 使わない*/
 
 /* 16) アルバムの入口（どのポップアップでも、最初の表示の下に） */
 html body .alb-go { position: fixed; left: 50%; transform: translateX(-50%); z-index: 9500; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #ff9ec4; background: linear-gradient(180deg, #fff6fa, #ffe3ef); color: #b0124f; font: 800 14px/1 var(--readable, sans-serif); box-shadow: 0 4px 12px rgba(80,10,50,.3); white-space: nowrap; cursor: pointer; }
@@ -3703,16 +3386,16 @@ html body #garden .g-row41 { display: flex; align-items: flex-end; justify-conte
 html body #garden .g-row41 .g-days { flex: 1 1 auto; margin: 0; }
 html body #garden .g-oji41 { position: relative !important; inset: auto !important; transform: none !important; flex: none; width: auto !important; height: auto !important; margin: 0 !important; }
 html body #garden .g-oji41 img { height: 120px !important; width: auto !important; position: static !important; }
-@media (min-width: 900px) { html body #garden .g-oji41 img { height: 170px !important; } }
+/*@media (min-width: 900px) → 使わない*/
 /* 第41版：会場の行は1行（会場名＋ホテルを見る） */
 html body .dv41 .dv-vn { font-size: 1em !important; }
 html body .hero .dv41 .dv-v { flex-wrap: nowrap !important; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero #event-venue .mv-btn { font-size: 11px !important; padding: 0 8px !important; min-height: 44px !important; margin: -10px 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; }
   html body .hero #event-venue .mv-btn .mv-btn-in { display: inline-block; padding: 4px 9px; border-radius: 999px; background: #fff3c4; color: #7a1c46; box-shadow: 0 2px 5px rgba(0,0,0,.25); }
-}
+
 /* 12) 実際に見える高さが低い時（320×500 など）：おじさんの場所を外し、数字と余白を詰めて一画面に */
-@media (max-width: 899px) and (max-height: 600px) {
+@media (max-height: 600px) {
   html body .hero .stage, html body .hero .run-lane { display: none !important; }
   html body .hero .count-num { font-size: 30px !important; }
   html body .hero .count-label { font-size: 11px !important; margin: 0 !important; }
@@ -3720,48 +3403,43 @@ html body .hero .dv41 .dv-v { flex-wrap: nowrap !important; }
   html body .hero .cs-lead { display: none !important; }
   html body .hero .event-name .en-l2 { font-size: clamp(20px, 6.6vw, 26px) !important; }
 }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero-toc { gap: 6px !important; }
   html body .hero-toc .toc-ep, html body .hero-toc .toc-more { flex: 1 1 0 !important; min-width: 0 !important; }
-}
-@media (max-width: 899px) and (max-height: 600px) {
+
+@media (max-height: 600px) {
   html body .hero .sea-zone { flex: none !important; height: auto !important; min-height: 0 !important; padding-top: 2px !important; padding-bottom: 2px !important; }
   html body .hero .countdown { padding-top: 2px !important; padding-bottom: 2px !important; min-height: 0 !important; height: auto !important; }
   html body .hero .count-num { font-size: 26px !important; }
   html body .hero .count-unit { font-size: 10px !important; }
   html body .hero .count-head { margin: 0 !important; }
 }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero-toc { box-sizing: border-box !important; max-width: 100vw !important; width: 100% !important; left: 0 !important; right: 0 !important; padding-left: 10px !important; padding-right: 10px !important; }
   html body .hero-toc .toc-ep, html body .hero-toc .toc-more { padding-left: 8px !important; padding-right: 8px !important; font-size: 14px !important; white-space: nowrap; overflow: hidden; }
-}
-@media (max-width: 899px) and (max-height: 600px) {
+
+@media (max-height: 600px) {
   html body .hero .countdown .count-grid .count-cell .count-num { font-size: 26px !important; line-height: 1 !important; }
   html body .hero .countdown .count-grid { margin: 0 !important; padding: 0 !important; }
   html body .hero .card.card-sea { min-height: 50px !important; height: 50px !important; }
   html body .hero .cs-list .card:not(.card-sea):not(.card-list) { min-height: 38px !important; height: 38px !important; }
   html body .hero .cs-list .card:not(.card-sea):not(.card-list) .cd-place { display: none !important; }
 }
-@media (max-width: 899px) and (max-height: 600px) {
+@media (max-height: 600px) {
   html body .hero .card.card-sea { min-height: 60px !important; height: 60px !important; }
 }
-@media (max-width: 359px) {
-  html body .hero #event-venue { font-size: 11.5px !important; }
-  html body .hero #event-venue .mv-btn { padding: 0 2px !important; font-size: 10px !important; }
-  html body .hero #event-venue .mv-btn .mv-btn-in { padding: 4px 6px !important; }
-  html body .hero #event-venue .dv-h { width: 3em !important; }
-}
-@media (max-width: 899px) and (max-height: 600px) {
+/*@media (max-width: 359px) → 使わない*/
+@media (max-height: 600px) {
   html body .hero .sea-zone { padding-bottom: 4px !important; margin-top: 6px !important; }
 }
-@media (max-width: 899px) and (max-height: 600px) {
+@media (max-height: 600px) {
   html body main .hero .hero-grid > .sea-zone, html body .hero div.sea-zone { padding-bottom: 4px !important; }
 }
-@media (max-width: 899px) and (max-height: 600px) { html body #hero .sea-zone { padding-bottom: 4px !important; } }
-@media (max-width: 899px) and (max-height: 600px) { html body #hero .sea-zone { margin-top: 26px !important; } }
+@media (max-height: 600px) { html body #hero .sea-zone { padding-bottom: 4px !important; } }
+@media (max-height: 600px) { html body #hero .sea-zone { margin-top: 26px !important; } }
 html body #hero #event-venue a.dv-vn, html body #hero #event-venue .dv-vn { font-size: inherit !important; letter-spacing: 0 !important; }
-@media (max-width: 899px) { html body #hero #event-venue .mv-btn .mv-btn-in { font-size: 11px !important; } }
-@media (max-width: 359px) { html body #hero #event-venue .mv-btn .mv-btn-in { font-size: 10px !important; padding: 4px 6px !important; } }
+/*@media (max-width: 899px) → 常に*/ html body #hero #event-venue .mv-btn .mv-btn-in { font-size: 11px !important; } 
+/*@media (max-width: 359px) → 使わない*/
 /* 係長の第40版検算 (a)：「ホテルを見る」を海の帯（sea-zone）の上に出して、押せるように */
 html body #hero .event, html body #hero #event-venue, html body #hero #event-venue .mv-btn { position: relative; z-index: 30 !important; }
 html body #hero .sea-zone { z-index: 1; }
@@ -3787,17 +3465,8 @@ html body .fx-banner { top: auto !important; bottom: 120px !important; }
 html body .pop-quiz .pq-stand, html body .pop-quiz .pq-stand img { opacity: 1 !important; visibility: visible !important; transform: none !important; translate: none !important; display: block !important; }
 html body .fx-banner { display: none !important; }
 /* 係長の第40版検算（注意）・第40版のPC NG：PC1366×768 でカウントを第1画面に入れ、「開催まで」と数字を重ねない。数字は左の列だけ（おじさんにかけない） */
-@media (min-width: 900px) {
-  html body #hero .sea-zone { margin-top: 6px !important; padding-top: 4px !important; padding-bottom: 8px !important; }
-  html body #hero .sea-zone .countdown { max-width: 650px !important; margin-left: 48px !important; margin-right: auto !important; padding-top: 2px !important; }
-  html body #hero .countdown .count-head { position: static !important; margin: 0 0 4px !important; transform: none !important; }
-  html body #hero .countdown .count-label { position: static !important; display: block !important; line-height: 1.2 !important; margin: 0 !important; }
-  html body #hero .countdown .count-grid .count-cell .count-num { font-size: 64px !important; line-height: 1 !important; }
-  html body #hero .countdown .count-grid { justify-content: start !important; }
-}
-@media (min-width: 900px) {
-  html body #hero #ojisan, html body #hero .oji-pic img { max-height: min(470px, calc(100vh - 300px)) !important; height: auto !important; width: auto !important; }
-}
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
 /* 会場名のリンクも押せる高さ44px（見た目の行の高さは変えない） */
 html body .dv41 a.dv-vn { display: inline-flex !important; align-items: center; min-height: 44px; margin-top: -12px !important; margin-bottom: -12px !important; }
 html body #pop-info .goal-sign, html body #pop-info .goal-sign .gs-venue, html body #pop-info .goal-sign .mv-btn { position: relative; z-index: 12 !important; }
@@ -3867,50 +3536,35 @@ html body .qz-gift img { width: 56px; height: 56px; animation: qz-spin 2.4s line
 html body .qz-petal { position: fixed; z-index: 9800; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 60% 0 60% 0; background: #ff5f95; pointer-events: none; }
 /* クイズ中は「前へ・次へ」をしまって、問題と選択肢の場所をあける（× はそのまま） */
 html body[data-pop="quiz"] #pop-nav, html body[data-pop="quiz"] .alb-go { display: none !important; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .qz-choices { grid-template-columns: 1fr; gap: 6px; }
   html body .qz-c { min-height: 44px; padding: 4px 10px; }
   html body .qz-stage { gap: 16px; }
-}
-@media (max-width: 899px) and (max-height: 600px) {
+
+@media (max-height: 600px) {
   html body .pop-quiz.qz-on .pq-body { padding-top: 54px !important; gap: 6px; }
   html body .qz-oji { height: 92px; }
   html body .qz-oji.is-ng { height: 64px; }
   html body .qz-genre { display: none; }
   html body .qz-bub { padding: 7px 11px 8px; font-size: 13.5px; line-height: 1.42; }
 }
-@media (min-width: 900px) {
-  html body .pop-quiz.qz-on .pq-body { padding-top: 70px !important; gap: 14px; }
-  html body .qz-bub { font-size: 18px; }
-  html body .qz-choices { font-size: 17px; }
-}
-@media (max-width: 379px) {
-  html body .qz-top { flex-wrap: wrap; gap: 4px; padding-right: 46px; }
-  html body .qz-title { font-size: 16px; }
-  html body .qz-bud { width: 22px; height: 22px; }
-}
+/*@media (min-width: 900px) → 使わない*/
+/*@media (max-width: 379px) → 使わない*/
 /* 第41版：低い画面（320×500など）でもカードと下のボタンは44px以上 */
-@media (max-width: 899px) and (max-height: 600px) {
+@media (max-height: 600px) {
   html body #hero .cs-list .card { min-height: 44px !important; }
   html body #hero .hero-toc .toc-ep, html body #hero .hero-toc .toc-more { min-height: 44px; }
 }
 /* 第41版（係長：第1章のしっぽ・PCで吹き出しがおじさんにかかる／下で切れる）：第1章の吹き出しはおじさんの右、口の高さに固定 */
 html body #oj-sea .oj-bub { --sx: 0px !important; --sy: 0px !important; bottom: auto !important; top: -8px !important; left: calc(100% + 18px) !important; right: auto !important; max-width: min(15rem, 62vw) !important; }
-@media (min-width: 900px) { html body #oj-sea .oj-bub { top: -64px !important; max-width: 19rem !important; font-size: 17px; } }
-@media (min-width: 900px) {
-  /* PC：「第1回を見る」とその文字の上に吹き出しを重ねないよう、第1章のおじさんを右の空いた海の上へ */
-  html body #oj-sea { translate: 300px 0; }
-  html body #oj-sea .oj-bub { top: -8px !important; max-width: min(19rem, calc(100vw - 1080px + 19rem)) !important; }
-}
-@media (min-width: 900px) {
-  html body #oj-sea { translate: 250px 0; }
-  html body #oj-sea .oj-bub { top: -40px !important; max-width: 16rem !important; font-size: 16px; }
-}
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
 /* クイズ：跳ねてもタイトル・つぼみに重ならない */
 @keyframes qz-hop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -6px; } }
 html body .qz-stage { margin-top: 8px; }
 /* PC：研修会名の枠を文字の幅にして、右の吹き出しとかぶらない */
-@media (min-width: 900px) { html body #hero .event-name { width: fit-content; max-width: 100%; } }
+/*@media (min-width: 900px) → 使わない*/
 html body .pop-pane.pop-quiz.qz-on { padding-bottom: 0 !important; }
 /* クイズ中は、開く前から出ていたのぞき顔もしまう */
 html body[data-pop="quiz"] .face-peek { display: none !important; }
@@ -3936,7 +3590,7 @@ html body .qz-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content:
 html body .qz-reset { min-height: 50px; padding: 0 20px; border-radius: 999px; border: 2px solid #fff; background: rgba(255,255,255,.9); color: #c2185b; font: 900 16px/1 var(--readable, sans-serif); box-shadow: 0 4px 0 #c2185b; cursor: pointer; }
 html body .qz-gift { flex-direction: column; border-radius: 24px; padding: 10px 22px; }
 html body .qz-gift img { width: 96px; height: 96px; }
-@media (max-width: 899px) and (max-height: 600px) {
+@media (max-height: 600px) {
   html body .qz-sc { font-size: 38px; }
   html body .qz-gift { padding: 6px 14px; flex-direction: row; }
   html body .qz-gift img { width: 56px; height: 56px; }
@@ -3947,7 +3601,7 @@ html body .qz-gift img { width: 96px; height: 96px; }
 /* ズコッ：画面の左へはみ出さないよう、左下を軸に少しだけ傾けて沈む */
 html body .qz-oji.is-ng { transform-origin: 0% 100%; animation-name: qz-zukko2; }
 @keyframes qz-zukko2 { 0% { translate: 0 0; rotate: 0deg; scale: 1 1; } 25% { translate: 0 16px; rotate: 6deg; scale: 1.04 .9; } 55% { translate: 0 12px; rotate: 4deg; scale: 1 .94; } 100% { translate: 0 0; rotate: 0deg; scale: 1 1; } }
-@media (max-width: 899px) and (max-height: 700px) {
+@media (max-height: 700px) {
   html body .qz-sc { font-size: 42px; }
   html body .qz-gift img { width: 72px; height: 72px; }
   html body .qz-flower { width: 32px; height: 32px; }
@@ -3961,7 +3615,7 @@ html.gate-on, html.gate-on body { overflow: hidden !important; }
 /* ===== 第41版 クイズ用おじさん12種（9:17 やすさん）：絵ごとに動きを変える。動きは小さく（吹き出し・選択肢・問題文に重ねない） ===== */
 html body .qz-oji { height: clamp(120px, 25svh, 240px) !important; transform-origin: 50% 100%; will-change: translate, rotate, scale; }
 html body .qz-oji.is-ng { height: clamp(120px, 25svh, 240px) !important; }
-@media (max-width: 899px) and (max-height: 600px) { html body .qz-oji, html body .qz-oji.is-ng { height: 104px !important; } }
+@media (max-height: 600px) { html body .qz-oji, html body .qz-oji.is-ng { height: 104px !important; } }
 html body .qz-oji.is-ask      { animation: qz-a-ask 2.4s ease-in-out infinite; }
 html body .qz-oji.is-think    { animation: qz-a-think 3s ease-in-out infinite; }
 html body .qz-oji.is-ok       { animation: qz-a-hop .55s cubic-bezier(.3,1.6,.5,1) 2; }
@@ -3991,17 +3645,17 @@ html body .qz-genre { display: none !important; }
 html body .qz-top { padding-right: 60px !important; flex-wrap: nowrap; }
 html body .qz-title { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: clamp(14px, 4.4vw, 26px); }
 html body .qz-prog { flex: none; }
-@media (max-width: 379px) { html body .qz-top { flex-wrap: wrap; } }
-@media (max-width: 430px) {
+/*@media (max-width: 379px) → 使わない*/
+/*@media (max-width: 430px) → 常に*/
   html body .qz-title { font-size: clamp(14px, 4vw, 17px); overflow: visible; }
   html body .qz-bud { width: 22px; height: 22px; }
-}
+
 /* 9:35 3枚を外したあと（スマホ）：見出しの下の見えないおじさん（#oj-dl・288px の空き）をなくし、一覧の下のおじさん（#oj-dl2）は見せる */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body #pop-list #oj-dl { display: none !important; }
   html body #pop-list #oj-dl2 { visibility: visible !important; opacity: 1 !important; }
   html body #pop-list #dl-grid > .dl-card.is-oji { min-height: 0 !important; margin-top: .5rem; }
-}
+
 /* ===== 第41版 9:37/9:40 毎月咲く花：アルバムの窓（白地・不透明・細い罫線）と、押すと大きく開くアルバム ===== */
 html.alb41 body #garden .fx-album { display: none !important; }
 html body .alb-win { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; max-width: 520px; margin: 10px 0 14px; padding: 10px 12px 12px; box-sizing: border-box; background: #fff; color: #3a1030; border: 1px solid #e3c9d6; border-radius: 14px; box-shadow: 0 6px 18px rgba(40,0,30,.22); text-align: left; font: 700 15px/1.35 var(--readable, sans-serif); cursor: pointer; position: relative; z-index: 6; }
@@ -4018,7 +3672,7 @@ html body .alb-win .aw-hint::before { content: "🔍 "; }
 html body .alb-win .aw-thumbs { display: flex; gap: 6px; }
 html body .alb-win .aw-thumbs img { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid #e3c9d6; }
 html body .alb-win .aw-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 999px; background: linear-gradient(180deg, #ff6f9f, #e0195e); color: #fff; font-weight: 900; font-size: 15px; box-shadow: 0 3px 0 #9c0d40; }
-@media (min-width: 900px) { html body .alb-win { max-width: 440px; } }
+/*@media (min-width: 900px) → 使わない*/
 /* 大きく見る */
 html body .alb-view { position: fixed; inset: 0; z-index: 12000; display: flex; flex-direction: column; background: rgba(24,6,30,.96); color: #fff; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; touch-action: pan-y; overscroll-behavior: contain; }
 html body .alb-view[hidden] { display: none !important; }
@@ -4157,11 +3811,7 @@ html body .hero-toc .toc-line { display: inline-flex !important; align-items: ce
 html body .hero-toc .toc-line .tl-ico { font-size: 11px; background: #fff; color: #06c755; border-radius: 6px; padding: 3px 4px; }
 html body .hero-toc { display: flex !important; align-items: center; gap: 8px !important; flex-wrap: nowrap !important; }
 @media (prefers-reduced-motion: reduce) { html body .hero-toc .toc-smile * { animation: none !important; } }
-@media (min-width: 900px) {
-  html body .hero .hero-toc { justify-content: center !important; margin: 0 auto 4px !important; }
-  html body .hero-toc .toc-smile { flex: 0 1 auto; }
-  html body .hero-toc .toc-smile .sm-svg { width: 480px; max-height: 50px; }
-}
+/*@media (min-width: 900px) → 使わない*/
 /* 10:28 絵日記：月の境の中扉 */
 html body .alb-view .av-page.is-month { gap: 10px; background: radial-gradient(circle at 50% 40%, #fff6e8, #fde3ea 70%, #f7cfdc); }
 html body .alb-view .am-y { font: 700 16px/1 var(--readable, sans-serif); color: #9a5a6a; }
@@ -4175,7 +3825,7 @@ html body .alb-view .av-prog::after { content: ""; position: absolute; left: 0; 
 /* ===== 第37版 スマホ版（html.sp）：縦向き 320〜480px を中心に作り直し ===== */
 html.sp, html.sp body { overflow-x: hidden; max-width: 100%; }
 html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   /* ポップアップ＝全画面のシート（上に「つまみ」、下は端末の安全域を空ける） */
   html.sp .pop-pane, html.sp #story.is-pop { top: 0 !important; bottom: 0 !important; left: 0 !important; right: 0 !important; border-radius: 0 !important;
     padding-bottom: calc(var(--pop-nav-h) + 10px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -4198,15 +3848,15 @@ html.sp { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html.sp .fx-al img, html.sp .fx-al video { height: 96px; }
   /* 文字は少し大きく（スマホで読みやすく） */
   html.sp .ch-lead, html.sp .g-what, html.sp .wait-list li { font-size: 17px; line-height: 1.7; }
-}
-@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+
+@media (prefers-reduced-motion: no-preference) {
   /* ホバーの代わり：押した瞬間に弾む */
   html.sp .card:active { transform: scale(.95); }
   html.sp .fx-bud:active { transform: scale(.9); }
 }
 /* 第37版 スマホ版：左上の作り手表示も押せる高さ44px以上（見た目の位置は変えない） */
 html.sp .brand { padding-top: 9px !important; padding-bottom: 9px !important; margin-top: -9px !important; margin-bottom: -9px !important; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
-@media (max-width: 599px) and (max-height: 699px) { html.sp .countdown { margin-top: 12px !important; } }
+@media (max-height: 699px) { html.sp .countdown { margin-top: 12px !important; } }
 /* ===== 第42版 件A：絵日記へのリンク（日記帳の表紙・金の縁・流れる光・きらめき・ハイビスカス）===== */
 html body #garden .g-row41 { min-height: 0; justify-content: stretch; gap: 8px; }
 /* 第41版どおり花ページのおじさんは出す（件Aの「コメント0」は吹き出しだけ消す） */
@@ -4254,19 +3904,14 @@ html body .alb-link42 .dl-shine::after { content: ""; position: absolute; top: -
 @keyframes dl42tw { 0%, 100% { opacity: .15; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1.25) rotate(35deg); } }
 @keyframes dl42sway { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg) translateY(-2px); } }
 @keyframes dl42shine { 0% { left: -60px; } 55%, 100% { left: calc(100% + 30px); } }
-@media (max-width: 359px) {
-  html body .alb-link42 { gap: 8px; padding: 8px 10px 8px 8px; min-height: 96px; }
-  html body .alb-link42 .dl-book { width: 60px; height: 70px; }
-  html body .alb-link42 .dl-cov { font-size: 11px; } html body .alb-link42 .dl-cov img { width: 22px; height: 22px; }
-  html body .alb-link42 .dl-l1, html body .alb-link42 .dl-l2 { font-size: 16px; } html body .alb-link42 .dl-l3 { font-size: 17px; } html body .alb-link42 .dl-l3 b { font-size: 20px; }
-}
-@media (min-width: 900px) { html body .alb-link42 { max-width: 560px; min-height: 120px; gap: 16px; } html body .alb-link42 .dl-l1, html body .alb-link42 .dl-l2 { font-size: 22px; } html body .alb-link42 .dl-l3 { font-size: 24px; } html body .alb-link42 .dl-l3 b { font-size: 30px; } html body .alb-link42 .dl-book { width: 88px; height: 100px; } }
+/*@media (max-width: 359px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
 @media (prefers-reduced-motion: reduce) { html body .alb-link42, html body .alb-link42 * { animation: none !important; } }
 
 /* ===== 第42版 件D：会場（ホテルを見る）が海の波にかからない。波は低く、上へ出る分を 15px までにする ===== */
 .sea-zone::before { top: -15px !important; height: 16px !important; }
 .sea-zone::after { top: -9px !important; height: 12px !important; }
-@media (max-width: 899px) and (min-height: 640px) { html body .hero .sea-zone { margin-top: 20px !important; } }
+@media (min-height: 640px) { html body .hero .sea-zone { margin-top: 20px !important; } }
 
 /* ===== 第42版 件C：「NEW」はおじさんのgif（cd-emo）と重ならない左上に ===== */
 html body .card-sea .cd-badge { left: 10px !important; right: auto !important; top: 3px !important; padding: 0 8px !important; font-size: 11px !important; line-height: 1.3 !important; }
@@ -4384,12 +4029,8 @@ html body .alb-link42 .dl-pg img { position: relative; z-index: 1; height: 70%; 
 html body .alb-link42 .dl-cov { inset: 0 10px 0 0; background: none; border: 0; box-shadow: 3px 4px 0 #7a3a00, 4px 5px 8px rgba(0,0,0,.35); transform: rotateY(-58deg); animation-name: dl42cover2; }
 html body .alb-link42 .dl-cov .dl-paper { width: 100%; height: 100%; display: block; overflow: visible; }
 @keyframes dl42cover2 { 0%, 100% { transform: rotateY(-58deg); } 50% { transform: rotateY(-76deg); } }
-@media (max-width: 359px) {
-  html body .alb-link42 .dl-book { width: 70px; height: 84px; }
-}
-@media (min-width: 900px) {
-  html body .alb-link42 .dl-book { width: 100px; height: 116px; }
-}
+/*@media (max-width: 359px) → 使わない*/
+/*@media (min-width: 900px) → 使わない*/
 
 /* 件E：日時ページの吹き出しが「開催まであと」に重ならない。ポップの回転はしっぽ側を軸に、上へはみ出さない */
 html body #pi-stand .oj-bub, html body #pop-info .oj-bub {
@@ -4426,7 +4067,7 @@ html body .alb-link42 .dl-cov i {
 html body .alb-link42 .dl-cov-hb { width: 30px !important; height: 30px !important; margin-bottom: 2px; filter: contrast(1.1); }
 html body .alb-link42 .dl-cray { position: absolute; top: 3px; right: 3px; font-size: 11px; color: #8a3208; opacity: .8; }
 @keyframes dl42cover3 { 0%, 100% { transform: rotateY(-36deg); } 50% { transform: rotateY(-50deg); } }
-@media (max-width: 359px), (max-height: 560px) {
+@media (max-height: 560px) {
   html body .alb-link42 { min-height: 80px !important; padding: 6px 8px 6px 6px !important; gap: 6px !important; margin: 4px 0 2px !important; }
   html body .alb-link42 .dl-book { width: 64px !important; height: 76px !important; }
   html body .alb-link42 .dl-l1, html body .alb-link42 .dl-l2 { font-size: 15px !important; }
@@ -4489,12 +4130,7 @@ html body .bubble p, html body .oj-bub p, html body .ep-bubble p, html body .qz-
   overflow-wrap: anywhere !important;
   word-break: break-word !important;
 }
-@media (max-width: 359px) {
-  html body .bubble, html body .oj-bub, html body .qz-bub, html body .ep-bubble {
-    font-size: 0.92rem !important;
-    padding: 12px 14px !important;
-  }
-}
+/*@media (max-width: 359px) → 使わない*/
 
 /* v42 H: 高さ 100% でつぶれて文字が下にはみ出さない */
 html body .bubble,
@@ -4513,7 +4149,7 @@ html body #pop-info .oj-bub {
 
 
 /* v42 H 追加：ホームの .hero .stage .bubble の max-height:100% / overflow:hidden より詳細度を上げる */
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body .hero .stage .bubble,
   html body .hero .stage #bubble,
   html body .hero .stage .bubble#bubble {
@@ -4526,7 +4162,7 @@ html body #pop-info .oj-bub {
     box-sizing: border-box !important;
     flex-shrink: 0 !important;
   }
-}
+
 html body .hero .stage .bubble .bub-meta,
 html body .bubble .bub-meta,
 html body .oj-bub .bub-meta {
@@ -4654,12 +4290,12 @@ html.line-inapp .av-leaf.is-turning,
 html.hp-lite .av-leaf.is-turning { filter: none !important; box-shadow: 0 6px 14px rgba(0,0,0,.25) !important; }
 html.line-inapp .bubble.is-pop,
 html.hp-lite .bubble.is-pop { animation-duration: .18s !important; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html.line-inapp .oj-stand.oj-dl2,
   html.hp-lite .oj-stand.oj-dl2 { --oh: min(460px, calc(var(--app-vh, 100dvh) - 140px)); }
   html.line-inapp #hero #ojisan,
   html.line-inapp #hero .oji-pic img { max-height: min(470px, calc(var(--app-vh, 100dvh) - 300px)) !important; }
-}
+
 
 /* v42 H 続き：クイズの吹き出しが画面幅を超えない。日時ページは短い画面でも吹き出しを画面内・おじさん左へ */
 html body .qz-bub,
@@ -4678,7 +4314,7 @@ html body .pop-quiz .qz-head {
   min-width: 0;
   box-sizing: border-box;
 }
-@media (max-width: 399px), (max-height: 680px) {
+@media (max-height: 680px) {
   html body #pi-stand .oj-bub,
   html body #pop-info .oj-bub {
     top: 14% !important;
@@ -4705,7 +4341,7 @@ html body #bubble.lane-hide42 { opacity: 0 !important; visibility: hidden !impor
 
 /* v42 低い画面（高さ700〜740）：通り道が場所を取って、おじさん＋吹き出しの場所が49pxに潰れ、吹き出しがカード下端にかかっていた。
    通り道は場所を取らず、おじさんの場所の下に重ねて走る（メイン吹き出しは重なるあいだだけ引っ込む） */
-@media (max-width: 899px) and (min-height: 690px) and (max-height: 745px) {
+@media (min-height: 690px) and (max-height: 745px) {
   html body .hero .run-lane { margin-top: -56px !important; z-index: 3; }
 }
 
@@ -4733,16 +4369,16 @@ html body.pop-open .lane-runner, html.alb-view-on .lane-runner { visibility: hid
 
 /* ===== 第42版 preview（やすさん 12/5 21:13）：スマホ版の第3章「毎月咲く花」だけ。絵日記カードと「12輪のうち…」の間に立っていたおじさん1体を外し（やすさんの指示による意図的な削除）、文と12輪の列を上に詰めて、12輪が前へ・次へのボタンやドットに重ならず一画面に収まるようにする。PC版・他の頁は触らない ===== */
 html body #garden .g-oji41 { display: none !important; }
-@media (max-width: 899px) {
+/*@media (max-width: 899px) → 常に*/
   html body #garden .g-row41 .g-days { margin-top: 0 !important; }
   html body #garden .g-days .gd-num { font-size: 50px !important; -webkit-text-stroke-width: 6px !important; line-height: 1 !important; }
   html body #garden .months { height: 176px !important; margin-top: 6px !important; }
   html body #garden .mo { bottom: calc(var(--mr) * 80px + var(--my) * 16px) !important; }
   html body #garden .g-foot { padding-right: 0 !important; margin-top: 0 !important; padding-bottom: 0 !important; }
   html body #garden .g-what { font-size: 15px !important; white-space: normal; }
-}
+
 /* 画面の見える高さが低い端末（360×650 など）は、さらに詰める */
-@media (max-width: 899px) and (max-height: 700px) {
+@media (max-height: 700px) {
   html body #garden .garden-title { font-size: 26px !important; margin: 0.1rem 0 0.2rem !important; }
   html body #garden .alb-link42 { min-height: 0 !important; padding: 5px 8px 5px 6px !important; }
   html body #garden .alb-link42 .dl-book { width: 58px !important; height: 70px !important; }
@@ -4752,7 +4388,7 @@ html body #garden .g-oji41 { display: none !important; }
 }
 
 /* 第42版（係長検算）：320×500など見える高さがさらに低いとき、12輪と「花は1か月に1輪…」が前へ次へボタンに重ならず一画面に収まるように詰める。花・絵日記カード・飾りは減らさない */
-@media (max-width: 899px) and (max-height: 520px) {
+@media (max-height: 520px) {
   html body #garden .ch-body { padding-top: 8px !important; }
   html body #garden .ch-step { margin: 0 0 2px !important; font-size: 13px !important; }
   html body #garden .ch-say { margin: 0 0 2px !important; font-size: 13px !important; }
@@ -4784,226 +4420,17 @@ html body #garden .g-oji41 { display: none !important; }
    第42版t：915・932幅では .event を contents にし、カウントダウンを題・日時・会場の直後（最初の画面）へ。
    第42版u：高さ520を少し超える横向き（940×521など）でも同じ並びにする（max-height を 660 に）。タブレット(768以上)とPCには当たらない。
       カードとおじさんの舞台は下。題の文字サイズは短い高さに合わせて899幅の横向きに近づける（要素は消さない）。 */
-@media (max-width: 899px) and (orientation: landscape) {
-  html:not(.flat-mode):not(.gate-on):not(.modal-open):not(.ep-page):not(.pop-open) {
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    overscroll-behavior-y: auto !important;
-    height: auto !important;
-    touch-action: pan-y;
-  }
-  html:not(.flat-mode):not(.gate-on):not(.modal-open) body:not(.pop-open):not(.page-episode):not(.ep-open) {
-    height: auto !important;
-    min-height: 100svh;
-    max-height: none !important;
-    overflow-x: hidden !important;
-    overflow-y: visible !important;
-    overscroll-behavior-y: auto !important;
-    touch-action: pan-y;
-  }
-  html:not(.flat-mode) #hero,
-  html:not(.flat-mode) #hero .hero-grid,
-  html body .hero,
-  html body .hero .hero-grid {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-  html body .hero .stage {
-    display: grid !important;
-    flex: 0 0 auto !important;
-    height: auto !important;
-    min-height: 0 !important;
-    margin-top: 12px !important;
-  }
-  html body .hero .stage #ojisan {
-    position: relative !important;
-    inset: auto !important;
-  }
-  html body .hero .run-lane {
-    display: block !important;
-    flex: 0 0 auto !important;
-    height: 60px !important;
-    min-height: 48px !important;
-  }
-}
+/*@media (max-width: 899px) and (orientation: landscape) → 使わない*/
 /* スマホの幅だけ少し広い横向き（915×412、932×430）。タブレット(1024×768等)やPCには当たらない */
-@media (min-width: 900px) and (max-width: 999px) and (max-height: 660px) and (orientation: landscape) {
-  html body .hero { height: auto !important; min-height: 0 !important; }
-  html body .hero .hero-grid {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: auto !important;
-    grid-template-areas: "theme" "catch" "name" "date" "venue" "sea" "ticker" "cards" "stage" !important;
-    height: auto !important;
-    min-height: 0 !important;
-    column-gap: 0 !important;
-    row-gap: 0 !important;
-  }
-  /* 第42版t：.event を contents にし、カウントダウンを題・日時・会場の直後（最初の画面）へ。カードと舞台は下。 */
-  html body .hero .event { display: contents !important; }
-  html body .hero .event-name {
-    grid-area: name !important;
-    margin: 0 0 0.12rem !important;
-  }
-  html body .hero .event-name .en-l1 { font-size: min(calc((100vw - 48px) / 15.6), 1.45rem) !important; }
-  html body .hero .event-name .en-l2 { font-size: min(calc((100vw - 48px) / 12.4), 1.85rem) !important; }
-  html body .hero .event .meta-date { grid-area: date !important; margin-top: 0.1rem !important; }
-  html body .hero .event .meta-date .md-big { font-size: min(calc((100vw - 48px) / 13.4), 1.45rem) !important; line-height: 1.2 !important; }
-  html body .hero .event .meta-date .md-small { font-size: 13px !important; line-height: 1.3 !important; }
-  html body .hero .event .meta-venue { grid-area: venue !important; font-size: min(calc((100vw - 48px) / 16), 1.15rem) !important; }
-  html body .hero .sea-zone,
-  html body #hero .sea-zone {
-    grid-area: sea !important;
-    z-index: 2;
-    margin-top: 4px !important;
-    padding: 0 14px 2px !important;
-    padding-top: 0 !important;
-    padding-bottom: 2px !important;
-  }
-  html body #hero .sea-zone .countdown {
-    max-width: none !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding-top: 0 !important;
-  }
-  /* 3795行の 64px !important（min-width:900）より詳細度を上げ、短い横向きだけ小さくする */
-  html body #hero .countdown .count-grid .count-cell .count-num {
-    font-size: min(5.2vw, 2.15rem) !important;
-    line-height: 1 !important;
-  }
-  html body #hero .countdown .count-grid .count-cell:first-child .count-num {
-    font-size: min(6.4vw, 2.5rem) !important;
-  }
-  html body .hero .oji-ticker { grid-area: ticker !important; margin-top: 8px !important; }
-  html body .hero .cards-strip { grid-area: cards !important; margin-top: 8px !important; }
-  html body .hero .stage {
-    grid-area: stage !important;
-    margin-bottom: 0 !important;
-    margin-top: 12px !important;
-    align-self: start !important;
-    justify-self: stretch !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto !important;
-    grid-template-rows: auto !important;
-    align-items: center !important;
-    column-gap: 16px !important;
-    position: relative !important;
-  }
-  html body .hero .stage::before,
-  html body .hero .stage::after {
-    /* 大きな太陽はおじさんの絵の枠の中だけ（899幅のホームと同じ）。カウントダウンへはみ出さない */
-    display: none !important;
-  }
-  html body .hero .stage .bubble,
-  html body .hero .stage #bubble {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    position: relative !important;
-    left: auto !important;
-    top: auto !important;
-    width: auto !important;
-    max-width: 100% !important;
-    justify-self: stretch !important;
-    align-self: center !important;
-  }
-  html body .hero .stage .oji-pic {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    position: relative !important;
-    display: block !important;
-    width: auto !important;
-    height: auto !important;
-    max-width: 240px !important;
-    max-height: 220px !important;
-    aspect-ratio: 292 / 302;
-    background: radial-gradient(circle at 50% 55%, rgba(255, 233, 120, 0.95) 0 38%, rgba(255, 196, 60, 0.75) 52%, rgba(255, 160, 40, 0) 70%);
-  }
-  html body .hero .stage #ojisan,
-  html body .hero .stage .oji-pic img,
-  html body #hero #ojisan {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    position: relative !important;
-    inset: auto !important;
-    width: auto !important;
-    height: 200px !important;
-    max-height: 220px !important;
-    max-width: 240px !important;
-    min-height: 160px !important;
-    object-fit: contain !important;
-    transform: none !important;
-    translate: none !important;
-    scale: none !important;
-  }
-}
+/*@media (min-width: 900px) and (max-width: 999px) and (max-height: 660px) and (orientation: landscape) → 使わない*/
 
 
 /* 第42版u：短い横向きで「音を出す」がカウントダウンの右下に重ならないよう、右上へ移す（題は左なので重ねない） */
-@media (max-width: 999px) and (orientation: landscape) {
-  html body.page-top #sound-toggle#sound-toggle {
-    top: 8px !important;
-    right: 8px !important;
-    bottom: auto !important;
-    left: auto !important;
-  }
-}
+/*@media (max-width: 999px) and (orientation: landscape) → 使わない*/
 
 /* 第42版u：横向きの絵日記。本の縦横比は保ち、表紙の絵を枠に収める。3D変換を今の頁だけ外し、頁の中を指とホイールで下端まで動かす。頁数・絵は減らさない。 */
 /* 第43版：この横向きの絵日記（3Dを外して頁の中を動かす）は「低い横向きスマホ（高さ560px以下）」だけ。タブレット横（1024×768・1180×820など）は第42版より前どおり、3Dのめくりのまま */
-@media (orientation: landscape) and (max-height: 560px) {
-  html body .alb-view {
-    overflow: hidden !important;
-    touch-action: pan-y !important;
-  }
-  html body .alb-view .av-stage {
-    touch-action: pan-y !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-  }
-  html body .alb-view .av-book {
-    touch-action: pan-y !important;
-    width: min(70vw, calc((100svh - 100px) * 0.74), 420px) !important;
-    max-height: calc(100svh - 100px) !important;
-    height: auto !important;
-    aspect-ratio: 3 / 4 !important;
-  }
-  html body .alb-view .av-leaf {
-    position: absolute !important;
-    inset: 0 !important;
-  }
-  /* 今の頁だけ transform を外す（is-turning のめくり中は立体のまま）。これで頁内の overflow が指とホイールに反応する。 */
-  html body .alb-view .av-leaf.is-cur:not(.is-turning) {
-    transform: none !important;
-  }
-  html body .alb-view .av-leaf.is-cur:not(.is-turning) > .av-page {
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    overscroll-behavior-y: contain !important;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y !important;
-    justify-content: flex-start !important;
-  }
-  /* 本の高さを取るため、前へ・次へ・点を本の下の段にしない（左右の下すみ・下の中央に重ねる。本は中央で幅が狭いので重ならない） */
-  html body .alb-view .av-nav {
-    position: absolute !important;
-    left: 12px !important; right: 12px !important;
-    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
-    padding-top: 0 !important;
-    align-items: flex-end !important;
-    pointer-events: none !important;
-  }
-  html body .alb-view .av-nav > * { pointer-events: auto !important; }
-  html body .alb-view .av-dots { position: absolute !important; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: none !important; }
-  html body .alb-view .av-prev, html body .alb-view .av-next { min-height: 44px !important; }
-  /* 「◀ めくる ▶」の案内が本の下のほうに重なり、指でなぞっても頁の中が動かなかった（844×340）。案内は見せたまま、触れた指は下の頁に通す */
-  html body .alb-view .av-hint, html body .alb-view .av-hint * { pointer-events: none !important; }
-}
+/*@media (orientation: landscape) and (max-height: 560px) → 使わない*/
 
 /* 第42版u：狭い画面用の小さめのぞき吹き出し（顔は残す、吹き出しだけ少し詰める） */
 html body .face-peek.peek-compact .peek-say {
@@ -5047,6 +4474,79 @@ html body .ts43 { word-break: keep-all; overflow-wrap: anywhere; line-break: str
 html body .peek-say [data-ts43], html body .peek-say[data-ts43], html body [data-ts43] { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
 html body .peek-say .bk { white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere; }
 /* 第43版c：縦が短い画面（PCの小さい窓＝列の高さが430px以下）で、入口カードの2段目が下端から少しのぞくように、日時と開催まで表示の間を詰める */
-@media (max-width: 440px) and (max-height: 430px) {
+@media (max-height: 430px) {
   html body #hero .sea-zone { margin-top: 4px !important; }
 }
+
+/* ===== 第43版d（PC：スマホの並びのまま、横幅を広く使って大きく見せる。やすさん t4803u） =====
+   外枠（shell43）は窓いっぱい。iframe の中の幅は 窓幅÷k（k=窓幅÷1280、1.15〜1.6）。
+   中身の幅は画面の約86%（上限 1400px：iframe 内の px）。おじさん（全身・太陽）は案内の右の空きに置く。 */
+html.dev-pc body #hero { height: auto !important; min-height: 100vh !important; max-height: none !important; overflow: visible !important; }
+html.dev-pc body #hero .hero-grid {
+  display: grid !important; flex: none !important; height: auto !important; max-height: none !important; width: min(86vw, 1400px) !important; margin: 0 auto !important; box-sizing: border-box !important;
+  padding: 58px 0 0 !important; grid-template-columns: minmax(0, 1fr) auto !important; column-gap: 2vw !important;
+  grid-template-areas: "name stage" "date stage" "venue stage" "sea sea" "cards cards" "run run" !important;
+  grid-template-rows: auto auto 1fr auto auto auto !important; align-items: start !important;
+}
+html.dev-pc body #hero .event-name { grid-area: name !important; }
+html.dev-pc body #hero .meta-date { grid-area: date !important; }
+html.dev-pc body #hero .meta-venue { grid-area: venue !important; align-self: start !important; }
+html.dev-pc body #hero .sea-zone, html.dev-pc body main #hero div.sea-zone { grid-area: sea !important; margin: 22px 0 0 !important; min-height: min-content !important; }
+html.dev-pc body #hero .cards-strip { grid-area: cards !important; margin: 12px 0 0 !important; }
+/* 少しのスクロールは可（下の中身がのぞく） */
+html.dev-pc, html.dev-pc body { overflow-y: auto !important; height: auto !important; }
+html.dev-pc body #hero .run-lane { grid-area: run !important; margin: 4px -7vw 0 !important; }
+/* 案内の文字を大きく */
+html.dev-pc body #hero .en-l1 { font-size: clamp(20px, 2.1vw, 30px) !important; }
+html.dev-pc body #hero .en-l2 { font-size: clamp(28px, 3.3vw, 46px) !important; line-height: 1.25 !important; }
+html.dev-pc body #hero .meta-date, html.dev-pc body #hero .meta-venue { font-size: clamp(14px, 1.13vw, 15px) !important; }
+/* カウントダウン：見せ場として大きく */
+html.dev-pc body #hero .count-num { font-size: clamp(40px, 5.2vw, 76px) !important; line-height: 1.1 !important; }
+html.dev-pc body #hero .count-unit { font-size: clamp(13px, 1.25vw, 17px) !important; }
+html.dev-pc body #hero .count-label { font-size: clamp(13px, 1.25vw, 17px) !important; }
+/* 入口カード：並びはスマホと同じ（上段2枚・下段3枚）。高さも幅に合わせて伸ばし、中の文字と絵の釣り合いを保つ */
+html.dev-pc body #hero .cs-list { column-gap: 1vw !important; row-gap: 1vw !important; }
+html.dev-pc body #hero .card.card-sea, html.dev-pc body #hero .card.card-list { height: clamp(104px, 10.5vw, 150px) !important; min-height: 0 !important; }
+html.dev-pc body #hero .cs-list .card:not(.card-sea):not(.card-list) { height: clamp(56px, 5.6vw, 80px) !important; min-height: 0 !important; }
+html.dev-pc body #hero .card .cd-t { font-size: clamp(14px, 1.25vw, 17px) !important; }
+html.dev-pc body #hero .card .cd-place { font-size: clamp(10.5px, 0.95vw, 13px) !important; }
+html.dev-pc body #hero .card-sea .cd-badge { font-size: clamp(11px, 1vw, 14px) !important; }
+html.dev-pc body #hero .card-sea .cd-big { font-size: clamp(23px, 2.4vw, 34px) !important; }
+html.dev-pc body #hero .card-sea .cd-big-place { font-size: clamp(11px, 1.05vw, 15px) !important; }
+html.dev-pc body #hero .card-sea .cd-ep { font-size: clamp(14px, 1.4vw, 19px) !important; }
+html.dev-pc body #hero .card-sea .cd-play { width: clamp(46px, 4.6vw, 66px) !important; height: clamp(46px, 4.6vw, 66px) !important; }
+html.dev-pc body #hero .card-sea .cd-emo { width: clamp(46px, 4.6vw, 66px) !important; height: auto !important; }
+/* おじさん（全身・太陽の上）：案内の右に大きく。吹き出しはおじさんの左、しっぽはおじさん向き */
+html.dev-pc body #hero .stage {
+  grid-area: stage !important; order: 0 !important; align-self: stretch !important; justify-self: end !important;
+  display: grid !important; grid-template-columns: auto auto !important; align-items: center !important; column-gap: 1.6vw !important;
+  width: auto !important; max-width: 62vw !important; margin: 0 3vw 0 0 !important; padding: 0 !important; z-index: 5;
+}
+html.dev-pc body #hero .stage .bubble {
+  grid-column: 1 !important; grid-row: 1 !important; max-width: min(30vw, 420px) !important; width: auto !important;
+  font-size: clamp(14px, 1.1vw, 15px) !important; line-height: 1.55 !important;
+}
+html.dev-pc body #hero .stage .oji-pic {
+  grid-column: 2 !important; grid-row: 1 !important; position: relative !important; display: block !important;
+  height: clamp(190px, 33vh, 330px) !important; width: auto !important; aspect-ratio: 292 / 560 !important;
+  border-radius: 0 !important; background: none !important; overflow: visible !important;
+}
+html.dev-pc body #hero .stage .oji-pic::before {
+  content: "" !important; position: absolute !important; z-index: -1 !important; left: 50% !important; top: 40% !important;
+  width: 150% !important; aspect-ratio: 1 !important; transform: translate(-50%, -50%) !important; border-radius: 50% !important;
+  background: radial-gradient(circle at 50% 45%, #fffbd0 0%, #ffe45a 38%, #ffa72b 72%, rgba(255, 106, 61, 0) 100%) !important;
+  box-shadow: 0 0 60px 14px rgba(255, 214, 90, 0.45) !important; pointer-events: none !important;
+}
+html.dev-pc body #hero .stage #ojisan { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain !important; }
+/* 飾り：第42版nのPCにあった、ヒーローの左右の端で揺れるハイビスカスと葉（4つ＋2つ）を戻す（スマホでは消している）。メイン項目に重なるときは deco の見張りで隠れる */
+html.dev-pc body #hero > .deco.d-sway { display: block !important; }
+/* おじさんが走る通り道：PCでは画面の高さに関係なく出す（スクロールできるため）。台詞の「タップで次へ」も常に出す */
+html.dev-pc body #hero .run-lane { display: block !important; flex: none !important; height: clamp(60px, 6vw, 90px) !important; min-height: 0 !important; }
+html.dev-pc body #hero .stage .bubble .bub-meta { display: block !important; }
+/* 上に浮く粒：第42版nのPCと同じ数に戻す（形は花びらのまま） */
+html.dev-pc body .fx37-sky .fx-spark:nth-child(n+6) { display: block !important; }
+/* 飾りは左右の余白（画面の端から約7%）の中だけ。メイン項目（数字・カード・音のボタン）に重ねない */
+html.dev-pc body #hero > .deco.d-sway { width: min(5.6vw, 76px) !important; height: auto !important; }
+html.dev-pc body #hero > .deco.d-sway[style*="right"] { right: -1.2vw !important; left: auto !important; }
+html.dev-pc body #hero > .deco.d-sway[style*="left"] { left: -1.2vw !important; right: auto !important; }
+html.dev-pc body #hero > .deco.d-sway[style*="top: 70%"] { top: 44% !important; }

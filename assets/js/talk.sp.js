@@ -200,7 +200,7 @@
       /* 第37版：書き出し（「えっ！」「知ってた？」など）は大きく太い字で1行目に。吹き出しの形は台詞の気分で変える */
       var lead = leadOf(line);
       chunked(t.text, lead ? line.slice(lead.length).replace(/^\s+/, "") : line);
-      if (lead) { var ld = document.createElement("span"); ld.className = "bl-lead"; ld.textContent = lead; t.text.insertBefore(ld, t.text.firstChild); }
+      if (lead) { var ld = document.createElement("span"); ld.className = "bl-lead"; if (window.TS43) { try { window.TS43.chunk(ld, lead, { max: 5 }); } catch (eL) { ld.textContent = lead; } } else ld.textContent = lead; t.text.insertBefore(ld, t.text.firstChild); }  /* 第43版d：太字の1行目も文節で折る */
       SHAPES.forEach(function (c) { t.bubble.classList.remove(c); });
       t.bubble.classList.add(shapeOf(line, t.idx));
       t.bubble.setAttribute("data-line", line);

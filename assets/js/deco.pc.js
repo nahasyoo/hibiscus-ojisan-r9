@@ -219,6 +219,7 @@
   tuckUnderUI();
   window.addEventListener("scroll", tuckUnderUI, { passive: true });
   window.addEventListener("resize", tuckUnderUI);
+  setInterval(tuckUnderUI, 700);  /* 第43版d PC：音のボタンの位置は窓の大きさ・読み込み後に変わるので、飾りが重なったら隠す確認を続ける */
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(runGuard, 200); });
   var gt = 0;

@@ -144,7 +144,7 @@
     /* 第41版（係長の第40版検算(d)）：お届け一覧は動画が多く、閉じる動きの間に重い処理が重なって数秒かかることがあった。
        中の動画をすぐ止め、一覧は動きなしで即座に閉じる */
     try { [].slice.call(PANES[cur].host.querySelectorAll("video")).forEach(function (v) { if (!v.paused) v.pause(); }); } catch (e) {}
-    if (PANES[cur].id === "list" || innerWidth < 900) { finishClose(); return; }  /* スマホは全部、動きなしですぐ閉じる（360幅で2秒かかったため） */
+    if (PANES[cur].id === "list" || true) { finishClose(); return; }  /* スマホは全部、動きなしですぐ閉じる（360幅で2秒かかったため） */
     closing = true; closeAt = Date.now();
     var host = PANES[cur].host; busy = true;
     var r = opener && opener.isConnected ? opener.getBoundingClientRect() : null;

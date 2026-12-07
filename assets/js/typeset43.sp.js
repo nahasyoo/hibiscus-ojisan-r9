@@ -30,30 +30,39 @@
   var HIRA = /[\u3041-\u3096]/, KANJI = /[\u3400-\u9fff々]/, KATA = /[\u30a1-\u30fa]/;
   var SMALL = "ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ";
   var PART = "てでにをはがとのへやもか";
+  /* 第43版d：短いかっこ（中身8字まで）の中では切らない（「（クー／ス）」を防ぐ） */
+  function inShortBracket(p, i) {
+    var o = -1, k;
+    for (k = i - 1; k >= 0; k--) { var c = p.charAt(k); if ("）」』】".indexOf(c) >= 0) return false; if (NOEND.indexOf(c) >= 0) { o = k; break; } }
+    if (o < 0) return false;
+    for (k = i; k < p.length; k++) if ("）」』】".indexOf(p.charAt(k)) >= 0) return k - o - 1 <= 8;
+    return false;
+  }
   function splitLong(p) {
     if (p.length <= 5) return [p];
     var best = -1, bs = 1e9, mid = p.length / 2, i, a, b;
     for (i = 3; i <= p.length - 3; i++) {
       a = p.charAt(i - 1); b = p.charAt(i); var ok = false;
-      if (NOSTART.indexOf(b) >= 0 || SMALL.indexOf(b) >= 0 || NOEND.indexOf(a) >= 0) continue;
+      if (NOSTART.indexOf(b) >= 0 || SMALL.indexOf(b) >= 0 || NOEND.indexOf(a) >= 0 || inShortBracket(p, i)) continue;
       if ("）」』】〕・".indexOf(a) >= 0 || NOEND.indexOf(b) >= 0) ok = true;
       else if (a === "ー" && KATA.test(b)) ok = true;
       else if (PART.indexOf(a) >= 0 && (HIRA.test(b) || KANJI.test(b) || KATA.test(b)) && (i >= 3)) ok = true;
       else if (HIRA.test(a) && (KANJI.test(b) || KATA.test(b))) ok = true;
       else if (KANJI.test(a) && KATA.test(b)) ok = true;
-      else if (KANJI.test(a) && HIRA.test(b) && i >= 3 && p.length - i >= 3) ok = true;
-      else if (KATA.test(a) && (HIRA.test(b) || KANJI.test(b))) ok = true;
+      /* 第43版d：「漢字→ひらがな」「カタカナ→ひらがな」では切らない（「改札横／には」「バニラ／のような」「折れ曲／がって」のように行頭が助詞・送りがなになるため） */
+      else if (KATA.test(a) && KANJI.test(b)) ok = true;
       if (ok) { var sc = Math.abs(i - mid); if (sc < bs) { bs = sc; best = i; } }
     }
     if (best < 0 && p.length > 8) {
       /* きまりに合う切れ目がない長い文節：「ない」「んだ」「ます」などの手前、なければ真ん中の近くで分ける */
       var FW = ["ない", "んだ", "だよ", "ます", "です", "ので", "から", "けど", "って", "った", "てい", "てる", "より", "まで", "なる", "たい", "ね", "よ"], pass, k;
-      for (pass = 0; pass < 2 && best < 0; pass++) {
+      for (pass = 0; pass < 3 && best < 0; pass++) {
         bs = 1e9;
         for (i = 3; i <= p.length - 3; i++) {
           a = p.charAt(i - 1); b = p.charAt(i);
-          if (NOSTART.indexOf(b) >= 0 || SMALL.indexOf(b) >= 0 || NOEND.indexOf(a) >= 0) continue;
-          var hit = pass === 1;
+          if (NOSTART.indexOf(b) >= 0 || SMALL.indexOf(b) >= 0 || NOEND.indexOf(a) >= 0 || inShortBracket(p, i)) continue;
+          /* 第43版d：2回目は漢字どうし・漢字/カタカナ→ひらがな以外の真ん中近く、3回目（最後）はどこでも */
+          var hit = pass === 2 || (pass === 1 && !(KANJI.test(a) && KANJI.test(b) && "会県市町村区局部課所館場島港駅".indexOf(a) < 0) && !((KANJI.test(a) || KATA.test(a)) && HIRA.test(b)));
           for (k = 0; k < FW.length && !hit; k++) if (p.substr(i, FW[k].length) === FW[k] && FW[k].length > 1) hit = true;
           if (hit) { var sc2 = Math.abs(i - mid); if (sc2 < bs) { bs = sc2; best = i; } }
         }
@@ -62,8 +71,11 @@
     if (best < 0) return [p];
     return splitLong(p.slice(0, best)).concat(splitLong(p.slice(best)));
   }
-  function phrases(text) {
+  function phrases(text, mx) {
+    mx = mx || 8;  /* 第43版d：つなげる長さの上限（ふつう8字、吹き出しの太字の見出しは5字） */
     text = String(text);
+    /* 第43版d：BudouXが語の途中で切るしまくとぅば（「に／ふぇーでーびる」）は、こちらで切れ目を決める */
+    text = text.replace(/にふぇーでーびる/g, "にふぇー|でーびる");
     var out = [];
     if (!P || !jp(text)) return [text];
     var parts = text.replace(/\|/g, "\u0001").split(/(\s+|\u0001)/);
@@ -80,15 +92,23 @@
         res.push(cur);
       }
       /* 長い文節（7字以上）は、吹き出しの幅に入るよう、細かい切れ目（ー・助詞・ひらがなと漢字の境目）でさらに分ける */
+      /* 第43版d：文節の中の「！？。、」のあとでは切ってよい（「せいかい！でーじすごい！」を真ん中で切らない） */
+      res = [].concat.apply([], res.map(function (r) { return r.replace(/([、。！？!?]+)(?=[^、。！？!?」』）])/g, "$1\u0002").split("\u0002"); }));
+      /* 第43版d：漢字どうしの間で分かれた文節（「那覇空／港駅の」）はつなぐ（10字まで） */
+      for (i = res.length - 1; i > 0; i--) {
+        if (KANJI.test(res[i - 1].slice(-1)) && KANJI.test(res[i].charAt(0)) && res[i - 1].length + res[i].length <= mx) { res[i - 1] += res[i]; res.splice(i, 1); }
+      }
       res = [].concat.apply([], res.map(splitLong));
       /* 2文字以下の文節は、右（後ろ）から順に、長くなりすぎない（8字まで）側へつなげる。最後の行に1〜2文字だけ残る「泣き別れ」を作らない */
       for (i = res.length - 1; i >= 0; i--) {
         if (res[i].length <= 2 && res.length > 1) {
           var hasN = i < res.length - 1, hasP = i > 0, L = res[i].length, comma = /[、。！？]$/.test(res[i]);
-          if (comma && hasP && res[i - 1].length + L <= 8) { res[i - 1] += res[i]; res.splice(i, 1); }
-          else if (hasN && L + res[i + 1].length <= 8) { res[i + 1] = res[i] + res[i + 1]; res.splice(i, 1); }
-          else if (hasP && res[i - 1].length + L <= 8) { res[i - 1] += res[i]; res.splice(i, 1); }
+          var prevP = hasP && /[、。！？!?]$/.test(res[i - 1]);  /* 第43版d：前が「、。！？」で終わるときは前へつながない（「ねえねえ、急ぐ／旅じゃ…」を防ぐ） */
+          if (comma && hasP && res[i - 1].length + L <= mx) { res[i - 1] += res[i]; res.splice(i, 1); }
+          else if (hasN && L + res[i + 1].length <= mx) { res[i + 1] = res[i] + res[i + 1]; res.splice(i, 1); }
+          else if (hasP && !prevP && res[i - 1].length + L <= mx) { res[i - 1] += res[i]; res.splice(i, 1); }
           else if (!hasN && hasP) { res[i - 1] += res[i]; res.splice(i, 1); }
+
         }
       }
       res.forEach(function (r) { out.push(r); });
@@ -96,17 +116,22 @@
     return out;
   }
   /* 吹き出しの台詞：文節ごとの .bk（折り返さないまとまり）と <wbr> */
-  function chunk(node, text) {
+  function chunk(node, text, opt) {
     node.textContent = "";
     var first = true, pendingSpace = false, forced = false;
-    phrases(text).forEach(function (p) {
+    phrases(text, opt && opt.max).forEach(function (p) {
       if (p === "\u0001") { forced = true; return; }
       if (/^\s+$/.test(p)) { pendingSpace = true; return; }
       if (!first) {
         if (pendingSpace) node.appendChild(document.createTextNode(" "));
         else node.appendChild(document.createElement("wbr"));
       }
-      var sp = document.createElement("span"); sp.className = "bk"; sp.textContent = p; node.appendChild(sp);
+      var sp = document.createElement("span"); sp.className = "bk";
+      /* 第43版d：かたまりが行に入りきらず途中で折れるときも、「！」「。」だけが次の行へ落ちないよう、終わりの2字と記号はくっつけておく */
+      var mk = p.length > 3 && /^(.+?)([^、。！？!?」』）]{1,2}[、。！？!?」』）ー〜]+)$/.exec(p);
+      if (mk) { sp.appendChild(document.createTextNode(mk[1])); var kn = document.createElement("span"); kn.className = "kin41"; kn.textContent = mk[2]; sp.appendChild(kn); }
+      else sp.textContent = p;
+      node.appendChild(sp);
       first = false; pendingSpace = false; forced = false;
     });
     node.setAttribute("data-ts43", "1");
@@ -117,7 +142,9 @@
     var t = tn.nodeValue;
     if (!t || t.length < 5 || !jp(t) || tn.__ts43) return false;
     var par = tn.parentNode;
-    if (!par || SKIP.test(par.nodeName.toUpperCase()) || (par.closest && par.closest("svg,.bk,[data-ts43],.ts43-skip,.mo-label,#countdown,.count-num,.count-unit,.count-label"))) return false;
+    if (!par || SKIP.test(par.nodeName.toUpperCase()) || (par.closest && par.closest("svg,.bk,[data-ts43],.ts43-skip,.mo-label,#countdown,.count-num,.count-unit,.count-label,.event-name,.meta-date,.nw"))) return false;
+    /* 第43版d：折り返さない設定の文字（見出しなど）は触らない */
+    try { var ws = getComputedStyle(par).whiteSpace; if (ws === "nowrap" || ws === "pre") return false; } catch (eW) {}
     var ph = phrases(t);
     if (ph.length < 2) return false;
     var frag = document.createDocumentFragment(), buf = "", first = true;

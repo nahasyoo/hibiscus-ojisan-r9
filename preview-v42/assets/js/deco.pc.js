@@ -46,7 +46,7 @@
     return s;
   }
   /* [場所のセレクタ, 種類, 位置と大きさのCSS, クラス, 開くまでの遅れms, 向き] 本文にかからない角と縁だけに置く */
-  var W = true;
+  var W = window.innerWidth < 700;
   var s1 = W ? 1 : 1.5;
   function px(n) { return Math.round(n * s1) + "px"; }
   /* 第32版（やすさん「細かい花畑はいらない」）：カード・月の列・ページ下・各回ページの小さな花と葉を外した（第1画面と花畑の章の大きな花・つぼみは残す） */
@@ -66,7 +66,7 @@
     [".hero", "bud", "left:" + (W ? "40%" : "40%") + ";top:" + (W ? "68%" : "64%") + ";width:" + px(54) + ";", "g-hero", 0, 0],
     [".hero", "bud", "right:" + (W ? "20%" : "18%") + ";top:" + (W ? "48%" : "60%") + ";width:" + px(54) + ";", "g-hero", 0, 0],
     [".hero", "bud", "left:" + (W ? "12%" : "32%") + ";top:" + (W ? "50%" : "22%") + ";width:" + px(54) + ";", "g-hero", 0, 0],
-    [".hero", "bud", (true) ? "left:-400px;top:10%;width:" + px(54) + ";" : "right:8%;top:10%;width:" + px(54) + ";", "g-hero", 0, 0],
+    [".hero", "bud", (window.innerWidth < 900) ? "left:-400px;top:10%;width:" + px(54) + ";" : "right:8%;top:10%;width:" + px(54) + ";", "g-hero", 0, 0],
     [".hero", "bud", "left:6%;top:" + (W ? "30%" : "47%") + ";width:" + px(54) + ";", "g-hero", 0, 0],
     [".hero", "bud", "left:" + (W ? "46%" : "46%") + ";top:" + (W ? "44%" : "46%") + ";width:" + px(54) + ";", "g-hero", 0, 0],
     [".hero", "bud", "right:6%;top:" + (W ? "30%" : "47%") + ";width:" + px(54) + ";", "g-hero", 0, 0],
@@ -184,11 +184,11 @@
       var test = r, pad = 6;
       if (e.classList.contains("d-bud")) {
         /* 顔が出たときの大きさでも確かめる。第1画面では大きな写真・吹き出し・波の丸に重ならない位置だけ残す */
-        var fs = true ? 68 : 150, cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2 - fs * 0.08;
+        var fs = window.innerWidth < 700 ? 68 : 150, cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2 - fs * 0.08;
         test = { circle: true, cx: cx, cy: cy, rad: fs / 2 };
         if (cx - fs / 2 < -14 || cx + fs / 2 > document.documentElement.clientWidth + 14) { e.classList.add("is-guarded"); return; }
         if (e.classList.contains("g-hero") && heroBuds >= 3) { e.classList.add("is-guarded"); return; }
-        pad = e.classList.contains("g-hero") ? (true ? 10 : 28) : pad;
+        pad = e.classList.contains("g-hero") ? (window.innerWidth < 700 ? 10 : 28) : pad;
       }
       var bad = obs.some(function (o) { return test.circle ? circleHit(test, o, pad) : hit(test, o, pad); });
       if (e.classList.contains("d-small") || e.classList.contains("d-flower") && !e.classList.contains("d-bud")) {
@@ -219,6 +219,7 @@
   tuckUnderUI();
   window.addEventListener("scroll", tuckUnderUI, { passive: true });
   window.addEventListener("resize", tuckUnderUI);
+  setInterval(tuckUnderUI, 700);  /* 第43版d PC：音のボタンの位置は窓の大きさ・読み込み後に変わるので、飾りが重なったら隠す確認を続ける */
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(runGuard, 200); });
   var gt = 0;
