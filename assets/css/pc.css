@@ -1062,7 +1062,7 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 html[data-tod="morning"] .oj-stand { --dim: 1; --warm: 0.08; --shadow-a: 0.36; }
 html[data-tod="day"]     .oj-stand { --dim: 1; --warm: 0;    --shadow-a: 0.40; }
 html[data-tod="evening"] .oj-stand { --dim: 0.84; --warm: 0.2; --shadow-a: 0.4; }
-html[data-tod="night"]   .oj-stand { --dim: 1; --warm: 0;  --shadow-a: 0.48; }
+html[data-tod="night"]   .oj-stand { --dim: 0.62; --warm: 0;  --shadow-a: 0.48; }
 /* 色かぶりは soft-light のまま、少しだけ分かりやすく（0.65以下） */
 .oj-s2 { --ti: 0.46; }
 .oj-s3 { --ti: 0.44; }
@@ -1093,8 +1093,8 @@ html[data-tod="night"]   .oj-s4 { --tint: rgb(70, 70, 140); --ti: 0.4; }
 #ch-fukugi .guide, .oj-stand.oj-in { overflow: visible; }
 
 /* ===== 第17版 ===== */
-/* (3) 第43版f1：夜の減光（--dim:0.5）を外し、昼と同じ明るさ（--dim:1）にする。星・月・空の色と影の濃さはそのまま。絵のファイルは触らない。 */
-html[data-tod="night"] .oj-stand { --dim: 1; --warm: 0; --shadow-a: 0.52; }
+/* (3) 夜は、顔と服が画像で見て分かるほど暗くなる（明るさ0.5前後）。絵のファイルは触らない。 */
+html[data-tod="night"] .oj-stand { --dim: 0.5; --warm: 0; --shadow-a: 0.52; }
 
 /* (1) 場面4：背丈はそのまま、足元を画面下の石畳の手前へ。正殿の屋根・柱と日程文字にできるだけ重ならない */
 .oj-s4 { bottom: 60px; }
@@ -4634,33 +4634,10 @@ html.dev-pc body #hero .card-sea .cd-badge { font-size: max(13.7px, calc(16px / 
 html.dev-pc body .endroll .er-label, html.dev-pc body .endroll .er-sub { font-size: max(15.4px, calc(16px / var(--k43i, 1.3))) !important; }
 html.dev-pc body .oj-bub .bm-next, html.dev-pc body .oj-bub .bm-next * { font-size: max(15.4px, calc(16px / var(--k43i, 1.3))) !important; }
 /* 第43版f（係長43e検算）：PCのみ。夜の減光とSPの日時行の字間は触らない */
-
-/* 6：画面上16px未満だった文字を16px以上に（字間は変えない） */
-html.dev-pc body #hero .count-label,
-html.dev-pc body #hero .count-unit { font-size: max(13px, calc(16px / var(--k43i, 1.3))) !important; }
-html.dev-pc body .dv41 .dv-h,
-html.dev-pc body .dv41 .dv-y,
-html.dev-pc body .dv41 .dv-m,
-html.dev-pc body .dv41 .dv-d,
-html.dev-pc body .dv41 .dv-w,
-html.dev-pc body .dv41 .dv-t,
-html.dev-pc body .dv41 .dv-s,
-html.dev-pc body .dv41 .dv-vn { font-size: max(14px, calc(16px / var(--k43i, 1.3))) !important; }
-html.dev-pc body #garden .mo-label { font-size: max(12px, calc(16px / var(--k43i, 1.3))) !important; }
-html.dev-pc body .av-count,
-html.dev-pc body .ac-w,
-html.dev-pc body .em-mute,
-html.dev-pc body .district-note { font-size: max(14px, calc(16px / var(--k43i, 1.3))) !important; }
+/* 第43版f2：字の大きさの指定は pc43f2.css へ移した（見出しを縮めていたため） */
 
 /* 8：海の吹き出しは閉じるボタン（右上）に届かない位置へ。しっぽはおじさん向きのまま（右に出す） */
-html.dev-pc body #ch-sea.pop-on #oj-sea .oj-bub,
-html.dev-pc body #ch-sea.pop-on #oj-sea .bubble {
-  top: 8px !important;
-  right: 58px !important;
-  left: auto !important;
-  bottom: auto !important;
-  max-width: min(24vw, 280px) !important;
-}
+/* 第43版f2で位置をやり直す（本文にかかっていたため）。ここはごあんないの足の隙間だけ残す。 */
 
 /* 8：ごあんないのおじさんの足が「次へ」に届かないよう、帯と右端から隙間を空ける */
 html.dev-pc body #pop-info .pi-body > #pi-stand {
@@ -4669,7 +4646,7 @@ html.dev-pc body #pop-info .pi-body > #pi-stand {
   justify-self: end !important;
 }
 
-/* 12：第1画面の下に、次の項目（エンドロール）が30〜60pxほどのぞく。矢印は付けない */
+/* 12：第1画面の下に、次の項目（目次）が30〜60pxほどのぞく。矢印は付けない */
 html.dev-pc body #hero { min-height: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
 html.dev-pc body #hero .hero-grid { padding-top: 24px !important; }
 html.dev-pc body #hero .sea-zone, html.dev-pc body main #hero div.sea-zone { margin-top: 8px !important; }
@@ -4677,44 +4654,105 @@ html.dev-pc body #hero .cards-strip { margin: 8px 0 0 !important; }
 html.dev-pc body #hero .run-lane { margin: 4px -7vw 0  !important; }
 html.dev-pc body #hero .stage .oji-pic { height: clamp(160px, 26vh, 300px) !important; }
 
-/* 6 続き：残っていた16px未満（会場リンクの inherit、カード題、庭の本文） */
-html.dev-pc body #hero #event-venue a.dv-vn,
-html.dev-pc body #hero #event-venue .dv-vn,
-html.dev-pc body #hero a.dv-vn { font-size: max(14px, calc(16px / var(--k43i, 1.3))) !important; }
-html.dev-pc body #hero .card .cd-t,
-html.dev-pc body #hero .card .cd-ep { font-size: max(14px, calc(16px / var(--k43i, 1.3))) !important; }
-html.dev-pc body .ch-step,
-html.dev-pc body .ch-say,
-html.dev-pc body .dl-l1,
-html.dev-pc body .dl-l2,
-html.dev-pc body .g-what,
-html.dev-pc body .g-days,
-html.dev-pc body .ch-lead,
-html.dev-pc body .ch-title,
-html.dev-pc body .ch-place { font-size: max(13px, calc(16px / var(--k43i, 1.3))) !important; }
-
-/* 12：1280（論理の高さ655）では目次が16pxしかのぞかないので、もう少し詰めて30〜60pxにする。1366以上はこの指定を使わない */
+/* 12：1280（論理の高さ655）では目次が少ししかのぞかないので詰めて30〜60pxにする。1366以上はこの指定を使わない */
 @media (max-height: 670px) {
   html.dev-pc body #hero .hero-grid { padding-top: 16px !important; }
   html.dev-pc body #hero .stage .oji-pic { height: clamp(150px, 24vh, 260px) !important; }
   html.dev-pc body #hero .sea-zone, html.dev-pc body main #hero div.sea-zone { margin-top: 2px !important; }
   html.dev-pc body #hero .cards-strip { margin: 4px 0 0 !important; }
 }
-
-/* 6：短い画面（1024×487など）向けに13〜15pxへ下げていた庭の文字も、PCでは16px以上に */
-@media (max-height: 560px) {
-  html.dev-pc body #garden .ch-step,
-  html.dev-pc body #garden .ch-say,
-  html.dev-pc body #garden .alb-link42 .dl-l1,
-  html.dev-pc body #garden .alb-link42 .dl-l2,
-  html.dev-pc body #garden .alb-link42 .dl-l3,
-  html.dev-pc body #garden .g-what,
-  html.dev-pc body #garden .g-days .gd-pre,
-  html.dev-pc body #garden .g-days .gd-unit,
-  html.dev-pc body #garden .gd-pre,
-  html.dev-pc body #garden .gd-unit { font-size: max(13px, calc(16px / var(--k43i, 1.3))) !important; }
-}
-
 /* 第43版f1：夜の減光を外す（星・月・空の色と影の濃さはそのまま） */
 html.dev-pc[data-tod="night"] .oj-stand,
 html[data-tod="night"] .oj-stand { --dim: 1; }
+/* 第43版f2：43e1で16px未満だった字だけ、max()で下限を16px（画面上）にする。
+   見出し・題は43e1の大きさ以上。min()で上限はかけない。夜の減光は外したまま。夕方・夜空の色は触らない。 */
+
+/* 開催まで・単位：元は clamp(13px, 1.25vw, 17px)。小さい画面だけ16pxへ上げ、大きい画面は元のまま */
+html.dev-pc body #hero .count-label,
+html.dev-pc body #hero .count-unit {
+  font-size: max(clamp(13px, 1.25vw, 17px), calc(16px / var(--k43i, 1))) !important;
+}
+
+/* ホームの日時行（.dv-h など）：元は clamp(14px, 1.13vw, 15px)。1280・1366で15.4pxだった分だけ上げる。
+   ごあんない側の大きい日時には当てない */
+html.dev-pc body #hero .meta-date,
+html.dev-pc body #hero .meta-venue {
+  font-size: max(clamp(14px, 1.13vw, 15px), calc(16px / var(--k43i, 1))) !important;
+}
+
+/* カード題：元は clamp(14px, 1.25vw, 17px)。1024で16px未満になり得る分だけ上げる */
+html.dev-pc body #hero .card .cd-t {
+  font-size: max(clamp(14px, 1.25vw, 17px), calc(16px / var(--k43i, 1))) !important;
+}
+/* 海のカードの副題（.cd-ep）：元は clamp(14px, 1.4vw, 19px)。1024で15.4pxだった分だけ上げる */
+html.dev-pc body #hero .card .cd-ep,
+html.dev-pc body #hero .card-sea .cd-ep {
+  font-size: max(clamp(14px, 1.4vw, 19px), calc(16px / var(--k43i, 1))) !important;
+}
+
+
+/* 庭の月の文字・短い画面の本文：元の大きさ以上を保ち、画面上16pxを下限にする */
+html.dev-pc body #garden .mo-label {
+  font-size: max(16px, calc(16px / var(--k43i, 1))) !important;
+}
+html.dev-pc body #garden .mo.is-now .mo-label {
+  font-size: max(18px, calc(16px / var(--k43i, 1))) !important;
+}
+@media (max-height: 560px) {
+  html.dev-pc body #garden .ch-step,
+  html.dev-pc body #garden .ch-say,
+  html.dev-pc body #garden .g-what,
+  html.dev-pc body #garden .g-days,
+  html.dev-pc body #garden .g-days .gd-pre,
+  html.dev-pc body #garden .g-days .gd-unit,
+  html.dev-pc body #garden .gd-pre,
+  html.dev-pc body #garden .gd-unit {
+    font-size: max(13px, calc(16px / var(--k43i, 1))) !important;
+  }
+  html.dev-pc body #garden .mo-label,
+  html.dev-pc body #garden .mo.is-now .mo-label {
+    font-size: max(12px, calc(16px / var(--k43i, 1))) !important;
+  }
+  html.dev-pc body #garden .alb-link42 .dl-l1,
+  html.dev-pc body #garden .alb-link42 .dl-l2 {
+    font-size: max(15px, calc(16px / var(--k43i, 1))) !important;
+  }
+  html.dev-pc body #garden .alb-link42 .dl-l3 {
+    font-size: max(16px, calc(16px / var(--k43i, 1))) !important;
+  }
+  html.dev-pc body #garden .alb-link42 .dl-l3 b {
+    font-size: max(18px, calc(16px / var(--k43i, 1))) !important;
+  }
+}
+
+/* 会場リンク：inherit で親の14pxに下がるときだけ16pxへ。親が大きいときは inherit のまま */
+html.dev-pc body #hero #event-venue a.dv-vn,
+html.dev-pc body #hero #event-venue .dv-vn,
+html.dev-pc body #hero a.dv-vn {
+  font-size: max(1em, calc(16px / var(--k43i, 1))) !important;
+}
+
+/* 8：海の吹き出しは、おじさんの胸あたり（閉じるボタンより下、本文より右、次へより上）。しっぽはおじさん向き */
+html.dev-pc body #ch-sea.pop-on #oj-sea .oj-bub,
+html.dev-pc body #ch-sea.pop-on #oj-sea .bubble {
+  top: 28% !important;
+  right: 4px !important;
+  left: auto !important;
+  bottom: auto !important;
+  max-width: min(200px, 36%) !important;
+}
+/* 本文・題は吹き出しとおじさんにかからないよう、左に収める（字の大きさは変えない） */
+html.dev-pc body #ch-sea .ch-step,
+html.dev-pc body #ch-sea .ch-title,
+html.dev-pc body #ch-sea .ch-lead {
+  max-width: 52% !important;
+}
+
+/* 12：1440（論理の高さ800）で目次ののぞきが86pxまで広がらないよう、少しだけ高さを戻す。
+   1280（655）・1366（698）には効かない */
+@media (min-height: 760px) {
+  html.dev-pc body #hero .hero-grid { padding-top: 36px !important; }
+  html.dev-pc body #hero .stage .oji-pic { height: clamp(180px, 28vh, 300px) !important; }
+  html.dev-pc body #hero .sea-zone, html.dev-pc body main #hero div.sea-zone { margin-top: 12px !important; }
+  html.dev-pc body #hero .cards-strip { margin: 12px 0 0 !important; }
+}
