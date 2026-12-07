@@ -323,7 +323,7 @@
       }
       var poseMode = "above";
       function pose(sd, yy, tiltK) {
-        box.className = "face-peek fp-" + sd + (s <= 56 || poseMode === "side" ? " peek-compact" : "") + (poseMode === "side" ? " peek-side" : "");
+        box.className = "face-peek fp-" + sd + (s <= 56 || poseMode === "side" ? " peek-compact" : "") + (poseMode === "side" ? " peek-side" : "") + (poseMode === "side" && s >= 64 ? " peek-lg" : "");
         box.style.top = yy + "px";
         box.style.width = s + "px";
         box.style.height = Math.round(s * 185 / 220) + "px";
