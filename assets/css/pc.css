@@ -4550,3 +4550,6 @@ html.dev-pc body #hero > .deco.d-sway { width: min(5.6vw, 76px) !important; heig
 html.dev-pc body #hero > .deco.d-sway[style*="right"] { right: -1.2vw !important; left: auto !important; }
 html.dev-pc body #hero > .deco.d-sway[style*="left"] { left: -1.2vw !important; right: auto !important; }
 html.dev-pc body #hero > .deco.d-sway[style*="top: 70%"] { top: 44% !important; }
+
+/* 第43版d1（係長43d検算╤5）：PCでマウスホイールが効かなかった。iframeの中の html/body に overscroll-behavior:none が付き、ホイールのスクロールが止まっていた */
+html.dev-pc, html.dev-pc body { overscroll-behavior: auto !important; }
