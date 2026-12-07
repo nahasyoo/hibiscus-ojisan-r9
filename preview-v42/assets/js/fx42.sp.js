@@ -188,12 +188,8 @@
           trn = tm ? (tm[1].match(/-?[\d.]+/g) || []) : [];
         }
         var tx0 = parseFloat(trn[0]) || 0, ty0 = parseFloat(trn[1]) || 0;
-        var mx = lim.offsetLeft + lim.offsetWidth * 0.5, my = lim.offsetTop + lim.offsetHeight * (isLane ? 0.32 : 0.45);
-        if (isPeek && b._vx != null && b._vx < 0.98) {
-          /* 画面の外から出てくる顔：見えている部分の真ん中へ（左から出る顔は右側が、右から出る顔は左側が見えている） */
-          var fpl = host.classList.contains("fp-l");
-          mx = lim.offsetLeft + lim.offsetWidth * (fpl ? 1 - b._vx / 2 : b._vx / 2);
-        }
+        /* 第42版v：しっぽの先はおじさんの口元へ。のぞきは顔の真ん中・口の高さ、走るおじさんは頭（口元）。出入りの途中も位置は枠の中で決まるので、しっぽは動かない */
+        var mx = lim.offsetLeft + lim.offsetWidth * (isLane ? 0.68 : 0.5), my = lim.offsetTop + lim.offsetHeight * (isLane ? 0.25 : 0.76);
         var bl = b.offsetLeft + tx0, bt = b.offsetTop + ty0, bw = b.offsetWidth, bh = b.offsetHeight;
         var ldir;
         if (isLane) ldir = "r";
@@ -201,25 +197,9 @@
         else if (mx >= bl + bw - 8 && my < bt + bh - 4) ldir = "r";
         else if (mx <= bl + 8 && my < bt + bh - 4) ldir = "l";
         else ldir = "b";
-        /* のぞき：見えている顔が吹き出しの横（画面の端の細い部分）にあるときは、下ではなく左右にしっぽを出す。顔が吹き出しの下に見える（止まっている）ときは、今までどおり下 */
-        if (isPeek) {
-          var brv = b.getBoundingClientRect();
-          var irv = lim.getBoundingClientRect();
-          var visL = Math.max(irv.left, 0), visR = Math.min(irv.right, innerWidth);
-          var visT = Math.max(irv.top, 0), visB = Math.min(irv.bottom, innerHeight);
-          var vw = visR - visL, vh = visB - visT, fpl = host.classList.contains("fp-l");
-          if (vw < 4 || vh < 4 || (b._vx != null && b._vx < 0.12)) {
-            /* 顔がまだ／もうほとんど見えない：出てくる（戻る）側の端へしっぽを向ける */
-            ldir = fpl ? "l" : "r";
-          } else {
-            var vmx = (visL + visR) / 2;
-            if (visR <= brv.left + 10 && vmx < brv.left + 4) ldir = "l";
-            else if (visL >= brv.right - 10 && vmx > brv.right - 4) ldir = "r";
-          }
-        }
         var llean = (ldir === "l" || ldir === "r") ? (my >= bt + bh / 2 ? 1 : -1) : (mx >= bl + bw / 2 ? 1 : -1);
         var ltp;
-        if (isLane) ltp = 72;
+        if (isLane) ltp = Math.max(30, Math.min(72, ((my - bt) / Math.max(1, bh)) * 100));
         else if (ldir === "b" || ldir === "t") ltp = llean > 0 ? 80 : 20;
         else ltp = Math.max(58, Math.min(84, ((my - bt) / Math.max(1, bh)) * 100));
         b.setAttribute("data-tail", ldir); b.setAttribute("data-lean", String(llean));

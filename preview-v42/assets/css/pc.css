@@ -4727,3 +4727,14 @@ html body .al-bub::before {
 
 /* 第42版：走るおじさん(.lane-runner)は body 直下の fixed。ポップアップ・絵日記が開いたら隠す */
 html body.pop-open .lane-runner, html.alb-view-on .lane-runner { visibility: hidden !important; }
+
+/* ===== 第42版v：端から出てくるおじさん・走るおじさんと吹き出しを「セット」にする（吹き出しはおじさんの枠の子。出入り・傾きは一緒。顔のすぐ横・すぐ上に置き、しっぽは口元へ） ===== */
+html body .face-peek .peek-say { top: auto !important; bottom: calc(100% + 2px) !important; }
+html body .face-peek.fp-l .peek-say { left: calc(38% + 10px) !important; right: auto !important; }
+html body .face-peek.fp-r .peek-say { right: calc(38% + 10px) !important; left: auto !important; }
+html body .face-peek.peek-compact.fp-l .peek-say { left: calc(38% + 10px) !important; right: auto !important; }
+html body .face-peek.peek-compact.fp-r .peek-say { right: calc(38% + 10px) !important; left: auto !important; }
+html body .face-peek.peek-side .peek-say { top: 38% !important; bottom: auto !important; }
+html body .face-peek.peek-side.fp-l .peek-say { left: 92% !important; right: auto !important; margin-left: 0 !important; margin-right: 0 !important; }
+html body .face-peek.peek-side.fp-r .peek-say { right: 92% !important; left: auto !important; margin-left: 0 !important; margin-right: 0 !important; }
+html body .lane-runner { gap: 0 !important; align-items: flex-start !important; }
