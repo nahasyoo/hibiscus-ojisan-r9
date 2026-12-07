@@ -1,12 +1,13 @@
 /* 第43版a PC専用の外枠。PCではスマホ版と同じ縦長の列（幅430px基準）を画面の中央に置き、窓の高さに合わせて拡大・縮小する。
    列の中身は iframe の中の同じページ（PC用ファイルはスマホ版の配置の写し）。左右は背景をぼかして薄く広げるだけで、文字やボタンは置かない。
-   拡大率：高さ÷915（スマホで見える高さ）。小さすぎて読めない・大きすぎて間延びしないよう 0.9〜1.5 に制限する（幅が足りないときだけ幅に合わせる）。 */
+   拡大率：高さ÷760。小さすぎて読めない（本文15px・タップ44px以上）・大きすぎて間延びしないよう 1.2〜1.6 に制限する（幅が足りないときだけ幅に合わせる）。 */
 (function () {
   function build() {
   var root = document.documentElement;
   var BASE = (window.__B || "");
   function kk() {
-    var k = Math.max(0.9, Math.min(1.5, (window.innerHeight || 900) / 915));
+    var q = /[?&]k43=([\d.]+)/.exec(location.search), lo = 1.2, hi = 1.6;
+    var k = q ? parseFloat(q[1]) : Math.max(lo, Math.min(hi, (window.innerHeight || 900) / 760));
     var w = window.innerWidth || 1280;
     if (430 * k > w) k = w / 430;
     return k;
