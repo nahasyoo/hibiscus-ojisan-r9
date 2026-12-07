@@ -15,9 +15,11 @@
   var LINES = ["いってきまーす！", "走るよー！", "沖縄まで、ひとっ走り！", "待っててねー！", "はいさーい！"];
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   var running = false;
-  function run(done) {
+  function run(done, _w) {
     done = done || function () {};
     if (!lane || running || reduce) { done(); return; }
+    /* 第42版v：のぞきの顔と吹き出しが出ている間は、走るおじさんの吹き出しと重ならないよう、終わるまで少し待ってから走る（走る回数は減らさない） */
+    if (document.querySelector(".face-peek") && (_w || 0) < 10) { setTimeout(function () { run(done, (_w || 0) + 1); }, 1000); return; }
     var lr = lane.getBoundingClientRect();
     if (lr.bottom < 0 || lr.top > innerHeight || lr.height < 20) { done(); return; }
     running = true;
@@ -134,6 +136,11 @@
     if (document.body.getAttribute("data-pop") === "quiz") return null; /* 第41版：クイズ中は顔を出さない */
     if (peeking && peeking.box && !peeking.box.isConnected) peeking = null;
     if (peeking || reduce || document.documentElement.classList.contains("gate-on")) return null;
+    /* 第42版v：走るおじさんが画面を走っている間は、吹き出しが重ならないよう、走り終わるまで待ってからのぞく（のぞく回数は減らさない） */
+    if (document.querySelector(".lane-runner") && (opt._lw || 0) < 10) {
+      setTimeout(function () { var o3 = {}; for (var k3 in opt) o3[k3] = opt[k3]; o3._lw = (opt._lw || 0) + 1; peekFace(o3); }, 1000);
+      return null;
+    }
     var M = mob(), W = innerWidth, H = innerHeight, s = M ? ((W <= 360 || H <= 620) ? 64 : 78) : 112;
     var side = opt.side || (Math.random() < 0.5 ? "l" : "r");
     var y = opt.y != null ? opt.y : Math.round(H * (0.25 + Math.random() * 0.45));
