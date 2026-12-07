@@ -49,9 +49,18 @@
     dev = forced ? forced[1] : (desk ? "pc" : "sp");
   } catch (e) { dev = "sp"; }
   window.__DEV = dev;
+  /* 第43版a：PCの上の階（枠）では、スマホ版と同じ縦長の列を中央に置く外枠だけを出す。列の中（iframe）では普通にPC用ファイル（スマホ版の配置の写し）を読む。 */
+  var inFrame = false; try { inFrame = window.top !== window; } catch (eF) { inFrame = true; }
+  if (dev === "pc" && !inFrame) {
+    window.__B = B; window.__ORIG = location.pathname + location.search + location.hash;
+    document.documentElement.className += " dev-shell";
+    window.__ld = function () {};
+    document.write('<link rel="stylesheet" href="' + B + 'assets/css/shell43.pc.css?v=43a"><script src="' + B + 'assets/js/shell43.pc.js?v=43a"><\/script><plaintext id="s43-rest"></plaintext>');
+    return;
+  }
   document.documentElement.className += " dev-" + dev;
-  window.__ld = function (n) { var ver = n === "fx40" ? "42y2" : n === "fx41" ? "42zz" : (n === "album41" || n === "fx42" || n === "main") ? "42y" : (n === "fun" || n === "gate") ? "42u" : "42i"; document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=' + ver + '"><\/script>'); };
-  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=42zz' + '">');
+  window.__ld = function (n) { var ver = dev === "pc" ? "43a" : n === "fx40" ? "42y2" : n === "fx41" ? "42zz" : (n === "album41" || n === "fx42" || n === "main") ? "42y" : (n === "fun" || n === "gate") ? "42u" : "42i"; document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=' + ver + '"><\/script>'); };
+  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=' + (dev === "pc" ? "43a" : "42zz") + '">');
 })();
 </script>
   <!-- 第35版：最初の3秒に出すおじさんの絵を先に読み込む -->

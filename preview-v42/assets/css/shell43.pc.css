@@ -1,0 +1,11 @@
+/* 第43版a PC専用：外側の枠（左右の余白）。中身はスマホ版と同じ縦長の列（iframe）。文字やボタンは置かない */
+html.dev-shell, html.dev-shell body { margin: 0; height: 100%; overflow: hidden; background: #2b0840; }
+#s43-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: linear-gradient(180deg, #3b0f68 0%, #a9276d 22%, #ee4a52 46%, #ff8a3a 66%, #ffc43c 84%, #ffe17a 100%); }
+#s43-bg .s43-blur { position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover;
+  filter: blur(34px) saturate(1.15); opacity: .34; pointer-events: none; }
+#s43-col { position: fixed; z-index: 1; top: 0; bottom: 0; left: 50%; overflow: hidden; background: #2b0840;
+  width: calc(430px * var(--k43, 1)); margin-left: calc(430px * var(--k43, 1) / -2); box-shadow: 0 0 60px rgba(30, 6, 44, .55); }
+#s43-fr { position: absolute; left: 0; top: 0; width: 430px; height: calc(100% / var(--k43, 1)); border: 0; display: block;
+  transform: scale(var(--k43, 1)); transform-origin: 0 0; background: #2b0840; }
+html.dev-shell #s43-rest { display: none !important; }

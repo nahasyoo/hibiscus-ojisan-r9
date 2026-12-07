@@ -182,7 +182,11 @@
       if (lim && b.offsetParent && lim.offsetParent === b.offsetParent) {
         /* 動く・回る・画面の外から出てくるおじさんの吹き出し：画面の座標ではなく、同じ枠の中の位置（レイアウト）だけで向きと口元を決める。
            枠ごと動くので、出てくる途中・止まった所・戻る途中のどこでも、しっぽの先はおじさんの顔の中心へ向く */
-        var trn = (b.style.translate || "").match(/-?[\d.]+/g) || [];
+        var trn = (b.style.translate || "").match(/-?[\d.]+/g);
+        if (!trn || !trn.length) {
+          var tm = (b.style.transform || "").match(/translate\(([^)]+)\)/);
+          trn = tm ? (tm[1].match(/-?[\d.]+/g) || []) : [];
+        }
         var tx0 = parseFloat(trn[0]) || 0, ty0 = parseFloat(trn[1]) || 0;
         /* 第42版v：しっぽの先はおじさんの口元へ。のぞきは顔の真ん中・口の高さ、走るおじさんは頭（口元）。出入りの途中も位置は枠の中で決まるので、しっぽは動かない */
         /* 第43版：のぞきおじさん。しっぽの先は、顔の画像の口の座標（MOUTH＝画像の幅51%・高さ84%）へ。位置は入れ物の中のレイアウト（offset）だけで決めるので、出入り・傾きで動かない。
@@ -247,7 +251,12 @@
       if (pop && !pop.contains(imgs[i]) && imgs[i] !== local) continue;
       r = imgs[i].getBoundingClientRect();
       if (r.width < 16 || r.height < 16) continue;
-      if (r.bottom < 0 || r.top > (window.innerHeight || 0) || r.right < 0 || r.left > (window.innerWidth || 0)) continue;
+      if (r.bottom < 0 || r.top > (window.innerHeight || 0) || r.right < 0 || r.left > (window.innerWidth || 0)) {
+        /* 第42版s：横向きホームでは、画面下にいるおじさんも拾ってしっぽを向ける */
+        var landHome = home && b.id === "bubble" && imgs[i].id === "ojisan";
+        try { landHome = landHome && window.matchMedia && window.matchMedia("(orientation: landscape)").matches; } catch (eL) {}
+        if (!landHome) continue;
+      }
       cs = getComputedStyle(imgs[i]);
       if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
       m = mouthOf(r);
@@ -267,6 +276,12 @@
     else if (sp.m.x >= br.right - 8 && sp.m.y < br.bottom - 4) dir = "r";
     else if (sp.m.x <= br.left + 8 && sp.m.y < br.bottom - 4) dir = "l";
     else dir = "b";
+    /* 第42版s：横向きホームの #bubble は、おじさんが明らかに横にいれば左右のふちに付ける */
+    try {
+      if (home && b.id === "bubble" && window.matchMedia && window.matchMedia("(orientation: landscape)").matches && Math.abs(sp.dx) >= Math.abs(sp.dy)) {
+        dir = sp.dx > 0 ? "r" : "l";
+      }
+    } catch (eD) {}
     b.setAttribute("data-tail", dir);
     var lean = (dir === "l" || dir === "r")
       ? (sp.m.y >= (br.top + br.bottom) / 2 ? 1 : -1)

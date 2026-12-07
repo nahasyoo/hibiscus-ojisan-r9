@@ -161,9 +161,6 @@
     if (!b || !sg) return;
     if (b.style.getPropertyValue("--sy")) b.style.removeProperty("--sy");
     if (b.style.getPropertyValue("--sx")) b.style.removeProperty("--sx");
-    /* 第42版n：PCの広い画面では文字が左・おじさんが右の2列。吹き出しが日時・会場・開催までと横に重ならないなら、位置はCSSのままにする */
-    (function () { var x = st.getBoundingClientRect(), a = sg.getBoundingClientRect(); if (x.left >= a.right - 8) b.setAttribute("data-col42n", "1"); else b.removeAttribute("data-col42n"); })();
-    if (b.getAttribute("data-col42n") === "1") { b.style.removeProperty("top"); return; }
     var low = Math.max(sg.getBoundingClientRect().bottom, ct && ct.offsetParent ? ct.getBoundingClientRect().bottom : 0) + 12;
     var sr = st.getBoundingClientRect(), br = b.getBoundingClientRect();
     if (br.top < low - 1 || br.top > low + 40) { var cur = br.top - sr.top; b.style.setProperty("top", Math.round(cur + (low - br.top)) + "px", "important"); }
