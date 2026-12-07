@@ -4780,7 +4780,9 @@ html body #garden .g-oji41 { display: none !important; }
       横向きだけ overscroll-behavior-y:auto にし、html をスクロールさせる（body は overflow-y:visible）。
       縦向き・タブレット・PCのメディアクエリには入れない。
    2) 横向きホームの吹き出ししっぽは、fx42 が画面外のおじさんを無視して下向きのままになる。向きは fx42.sp.js で直す。
-   3) 915・932幅（900〜999px かつ低い横向き）：ステージがカウントダウンに重ならないよう配置だけ直す。要素は消さない。 */
+   3) 915・932幅（900〜999px かつ低い横向き）：ステージがカウントダウンに重ならないよう配置だけ直す。要素は消さない。
+   第42版t：915・932幅では .event を contents にし、カウントダウンを題・日時・会場の直後（最初の画面）へ。
+      カードとおじさんの舞台は下。題の文字サイズは短い高さに合わせて899幅の横向きに近づける（要素は消さない）。 */
 @media (max-width: 899px) and (orientation: landscape) {
   html:not(.flat-mode):not(.gate-on):not(.modal-open):not(.ep-page):not(.pop-open) {
     overflow-x: hidden !important;
@@ -4832,16 +4834,49 @@ html body #garden .g-oji41 { display: none !important; }
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: auto !important;
-    grid-template-areas: "theme" "catch" "event" "sea" "stage" !important;
+    grid-template-areas: "theme" "catch" "name" "date" "venue" "sea" "ticker" "cards" "stage" !important;
     height: auto !important;
     min-height: 0 !important;
     column-gap: 0 !important;
+    row-gap: 0 !important;
   }
-  html body .hero .sea-zone {
+  /* 第42版t：.event を contents にし、カウントダウンを題・日時・会場の直後（最初の画面）へ。カードと舞台は下。 */
+  html body .hero .event { display: contents !important; }
+  html body .hero .event-name {
+    grid-area: name !important;
+    margin: 0 0 0.12rem !important;
+  }
+  html body .hero .event-name .en-l1 { font-size: min(calc((100vw - 48px) / 15.6), 1.45rem) !important; }
+  html body .hero .event-name .en-l2 { font-size: min(calc((100vw - 48px) / 12.4), 1.85rem) !important; }
+  html body .hero .event .meta-date { grid-area: date !important; margin-top: 0.1rem !important; }
+  html body .hero .event .meta-date .md-big { font-size: min(calc((100vw - 48px) / 13.4), 1.45rem) !important; line-height: 1.2 !important; }
+  html body .hero .event .meta-date .md-small { font-size: 13px !important; line-height: 1.3 !important; }
+  html body .hero .event .meta-venue { grid-area: venue !important; font-size: min(calc((100vw - 48px) / 16), 1.15rem) !important; }
+  html body .hero .sea-zone,
+  html body #hero .sea-zone {
     grid-area: sea !important;
     z-index: 2;
-    margin-top: 8px !important;
+    margin-top: 4px !important;
+    padding: 0 14px 2px !important;
+    padding-top: 0 !important;
+    padding-bottom: 2px !important;
   }
+  html body #hero .sea-zone .countdown {
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-top: 0 !important;
+  }
+  /* 3795行の 64px !important（min-width:900）より詳細度を上げ、短い横向きだけ小さくする */
+  html body #hero .countdown .count-grid .count-cell .count-num {
+    font-size: min(5.2vw, 2.15rem) !important;
+    line-height: 1 !important;
+  }
+  html body #hero .countdown .count-grid .count-cell:first-child .count-num {
+    font-size: min(6.4vw, 2.5rem) !important;
+  }
+  html body .hero .oji-ticker { grid-area: ticker !important; margin-top: 8px !important; }
+  html body .hero .cards-strip { grid-area: cards !important; margin-top: 8px !important; }
   html body .hero .stage {
     grid-area: stage !important;
     margin-bottom: 0 !important;
