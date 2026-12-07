@@ -5044,3 +5044,5 @@ html body { line-break: strict; }
 html body .bubble .bk { white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
 html body .bubble p, html body .bubble .bub-text { line-break: strict; }
 html body .ts43 { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; text-wrap: pretty; }
+html body .peek-say [data-ts43], html body .peek-say[data-ts43], html body [data-ts43] { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+html body .peek-say .bk { white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere; }
