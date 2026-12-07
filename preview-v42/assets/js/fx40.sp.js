@@ -195,7 +195,7 @@
         [].forEach.call(document.querySelectorAll(sel), function (el) { boxes = boxes.concat(textBoxes(el, pad)); });
       });
       [".count-num", ".count-unit", ".count-label", ".cards-strip .card", ".cs-lead", ".hero-toc a", ".toc-line", "#sound-toggle", ".sound-toggle",
-       "a[href*='line.me']", ".btn-line", "#share-line", ".line-share", ".mv-btn", ".btn-hotel", ".brand img", ".brand .logo", ".oji-ticker", "#oji-ticker", "#ot-track", ".ot-track"].forEach(function (sel) {
+       "a[href*='line.me']", ".btn-line", "#share-line", ".line-share", ".mv-btn", ".btn-hotel", ".brand img", ".brand .logo", ".oji-ticker", "#oji-ticker", "#ot-track", ".ot-track", ".pop-close", ".av-close", ".av-nav", ".pop-nav", ".pane-nav"].forEach(function (sel) {
         [].forEach.call(document.querySelectorAll(sel), function (el) {
           if (el.closest && el.closest(".face-peek, .lane-runner")) return;
           var cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") return;
@@ -247,7 +247,8 @@
       { fs: 11, pad: "4px 8px", mw: 7.8 }
     ];
     function sizeSay(text, v) {
-      ptx.textContent = text;
+      /* 第43版a：のぞきの吹き出しも文節で折り返す（大きさを測る前に区切りを入れる） */
+      if (window.TS43) { try { window.TS43.chunk(ptx, text); } catch (eT) { ptx.textContent = text; } } else ptx.textContent = text;
       var st = say.style;
       st.setProperty("position", "absolute", "important"); st.setProperty("left", "0px", "important"); st.setProperty("top", "0px", "important");
       st.setProperty("right", "auto", "important"); st.setProperty("bottom", "auto", "important");
@@ -390,6 +391,19 @@
     if (stageB) stageB.classList.add("lane-hide42");
     a.onfinish = function () { box.remove(); peeking = null; if (stageB) stageB.classList.remove("lane-hide42"); };
     setTimeout(aimAll, 320);
+    /* 第43版a：ポップアップが開く途中に場所を決めると、あとから出てくる✕や「前へ・次へ」に重なることがある。
+       止まった所で確かめ、重なっていたら引っこめて、すぐ別の場所から出し直す（回数は減らさない） */
+    var t0 = Date.now(), chk = setInterval(function () {
+      if (!box.isConnected) { clearInterval(chk); return; }
+      var keep = [].slice.call(document.querySelectorAll(".pop-close, .av-close, .pop-nav, .av-nav")).filter(function (e) { var c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden" && e.getClientRects().length; });
+      var mine = [box.querySelector("img"), say];
+      var bad = keep.some(function (k) { var q = k.getBoundingClientRect(); return mine.some(function (m) { var r = m.getBoundingClientRect(); return r.width > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }); });
+      if (!bad) return;
+      clearInterval(chk);
+      try { a.cancel(); } catch (eC) {}
+      box.remove(); if (peeking && peeking.box === box) peeking = null; if (stageB) stageB.classList.remove("lane-hide42");
+      if (Date.now() - t0 < peekDur * 0.5 && (opt._retry || 0) < 6) { var o3 = {}; for (var k3 in opt) o3[k3] = opt[k3]; o3._retry = (opt._retry || 0) + 1; o3.text = peekText; delete o3.y; setTimeout(function () { peekFace(o3); }, 250); }
+    }, 60);
     return a;
   }
   /* タップでも反応（顔の上を押したら、くすぐったがって早めに引っこむ。吹き出しの大きさ・位置は変えない：入りきる台詞のときだけ入れ替える） */
