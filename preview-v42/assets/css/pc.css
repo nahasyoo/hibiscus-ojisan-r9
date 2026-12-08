@@ -4963,12 +4963,10 @@ html.dev-pc body #pop-list .dl-card.is-live .dl-text { padding: 12px 18px 12px 0
 /* 13) 毎月咲く花：1920などで最下行「花は1か月に1輪…」が下の「前へ／次へ」の帯に入っていた → 上の余白を詰めて、帯の上に10px以上あける（字・花の数はそのまま） */
 @media (min-width: 1200px) and (max-height: 760px) { html.dev-pc body #garden.pop-on .ch-body { padding-top: 28px !important; } }
 /* 14) クイズ：上の問題番号の丸の右端が、下の選択肢の右端より約60px内側だった → 題を左、丸を右端にして、選択肢の左右の端にそろえる */
-html.dev-pc body #pop-quiz .qz-top { display: flex !important; justify-content: space-between !important; align-items: center !important; }
-/* 15) クイズの吹き出し：1行目は「第1問」の札の右から、2行目の問題文は札の下から始まり、左端がずれていた → 問題文も札の右にそろえる */
-html.dev-pc body #pop-quiz .qz-bub { display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; column-gap: 8px !important; align-items: start !important; }
-html.dev-pc body #pop-quiz .qz-bub > .qz-lead { display: contents !important; }
-html.dev-pc body #pop-quiz .qz-bub .qz-no { grid-column: 1 !important; grid-row: 1 / span 2 !important; align-self: start !important; }
-html.dev-pc body #pop-quiz .qz-bub .qz-furi, html.dev-pc body #pop-quiz .qz-bub > .qz-q, html.dev-pc body #pop-quiz .qz-bub > :not(.qz-lead) { grid-column: 2 !important; }
+html.dev-pc body #pop-quiz .qz-top { display: flex !important; justify-content: space-between !important; align-items: center !important; padding-right: 0 !important; }
+html.dev-pc body #pop-quiz .qz-top .qz-prog { margin-left: auto !important; margin-right: 0 !important; width: max-content !important; flex: 0 0 auto !important; }
+/* 15) クイズの吹き出し：1行目は「第1問」の札の右から、2行目の問題文は札の下から始まり、左端がずれていた → 問題文の左に、札の幅の分の字下げを入れる（字下げの量は bal45.pc.js が札の実寸で入れる） */
+html.dev-pc body #pop-quiz .qz-bub > .qz-q { padding-left: var(--qzi45, 0px) !important; }
 /* 16) 第1回の動画（ポップアップ）：動画の左右に黒い帯が出て、下の「圏域の抜粋」の札が画面の下で切れていた
        → 動画の枠を動画と同じ形（16:9）にして、窓の高さに合わせた幅で中央に置く。下の説明と札が1画面に入る（字はそのまま） */
 html.dev-pc body #ep-modal .em-player { width: min(100%, calc((100vh - 300px) * 16 / 9)) !important; margin-left: auto !important; margin-right: auto !important; }

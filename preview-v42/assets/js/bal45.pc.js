@@ -70,6 +70,15 @@
       var want = fr.top - cr.top + ch.scrollTop - 8 - oj.offsetHeight;
       if (ti) { var tr = ti.getBoundingClientRect(); want = Math.max(want, tr.top - cr.top + ch.scrollTop - 40); }
       if (Math.abs(want - cur) > 0.5) H.style.setProperty("--seaTop45", Math.round(want) + "px");
+      /* 狭い画面（1024×487など）：おじさんの脚が説明文の行末に重なるときは、説明文をおじさんの手前で折り返す（字の大きさは変えない） */
+      var ld = document.querySelector("#ch-sea .ch-lead");
+      if (ld) {
+        var img = oj.querySelector("img") || oj, ir = img.getBoundingClientRect(), lr = ld.getBoundingClientRect();
+        var hitV = ir.bottom > lr.top && ir.top < lr.bottom;
+        ld.style.removeProperty("max-width"); lr = ld.getBoundingClientRect();
+        var inkR = inkRight(ld); hitV = ir.bottom > lr.top && ir.top < lr.bottom;
+        if (hitV && inkR !== null && ir.left < inkR + 8) ld.style.setProperty("max-width", Math.max(240, Math.floor(ir.left - lr.left - 16)) + "px", "important");
+      }
     } catch (e) {}
   }
   window.addEventListener("oji:popopen", function () { [60, 400, 1100, 1800].forEach(function (ms) { setTimeout(seaOji, ms); }); });
@@ -106,6 +115,26 @@
     } catch (e) {}
   }
   setInterval(fitBub, 250);
+  /* 15) クイズの吹き出し：問題文の左端を、1行目の「第1問」の札の右の文の左端にそろえる */
+  function qzIndent() {
+    try {
+      var b = document.querySelector("#pop-quiz .qz-bub"); if (!b) return;
+      var no = b.querySelector(".qz-no"), fu = b.querySelector(".qz-furi"), qq = b.querySelector(".qz-q");
+      if (!qq || !qq.offsetWidth) return;
+      var cur = parseFloat(getComputedStyle(H).getPropertyValue("--qzi45")) || 0;
+      var rs = [];
+      if (no && fu && no.offsetWidth > 0 && getComputedStyle(no).visibility !== "hidden") {
+        var g = document.createRange(); g.selectNodeContents(fu);
+        rs = [].filter.call(g.getClientRects(), function (r) { return r.width > 0; });
+      }
+      /* 札が無い画面（答えの画面など）は字下げしない */
+      if (!rs.length) { if (cur) H.style.setProperty("--qzi45", "0px"); return; }
+      var base = qq.getBoundingClientRect().left;
+      var want = Math.max(0, Math.round(rs[0].left - base));
+      if (Math.abs(want - cur) > 0.5) H.style.setProperty("--qzi45", want + "px");
+    } catch (e) {}
+  }
+  setInterval(qzIndent, 150);
   /* 日数の桁が変わったとき（999→1000 など）にそろえ直す */
   setInterval(align, 5000);
 })();
