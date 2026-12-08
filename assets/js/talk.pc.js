@@ -13,7 +13,8 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function jst() { return new Date(Date.now() + 9 * 3600000); }
   function phase() { var n = Date.now(); return n < TARGET ? "before" : (n < END ? "during" : "after"); }
-  function todKey(h) { return h >= 5 && h < 10 ? "morning" : h < 16 && h >= 10 ? "day" : h >= 16 && h < 19 ? "evening" : h >= 19 ? "night" : "late"; }
+  /* 第43版f4：風景は 17:00〜3:59 が夜。台詞の時間帯も合わせる（朝 4〜9時台、昼 10〜15時台、夕方の台詞は日が沈む前の16時台、夜 17〜23時台、夜中 0〜3時台） */
+  function todKey(h) { return h >= 4 && h < 10 ? "morning" : h >= 10 && h < 16 ? "day" : h === 16 ? "evening" : h >= 17 ? "night" : "late"; }
   function seasonKey(m) { return m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter"; }
   /* 第36版：残り日数は「沖縄時間のカレンダーの日」で数える。days:0 は、当日の0:00から開始（14:00）の前まで。前日は days:1（1〜6日の帯） */
   function dayDiff() {
@@ -190,12 +191,12 @@
   }
   function makeTalker(o) {
     var t = { poke: o.poke, ch: o.ch, bubble: o.bubble, text: o.text, watch: o.watch || o.bubble, clampEl: o.clamp ? o.bubble : null, idx: 0, list: null, key: "", last: 0 };
-    t.next = function () {
+    t.next = function (forceLine) {
       var key = phase() + conditionKeys().days + conditionKeys().tod + Math.floor((Date.now() + 9 * 3600000) / DAY);
       if (key !== t.key || !t.list) { t.list = order(t.ch); t.key = key; t.idx = 0; }
       if (!t.list.length) return;
-      var line = t.list[t.idx % t.list.length];
-      t.idx += 1;
+      var line = (typeof forceLine === "string" && forceLine) ? forceLine : t.list[t.idx % t.list.length];
+      if (line !== forceLine) t.idx += 1;
       t.bubble.classList.remove("is-pop"); void t.bubble.offsetWidth;
       /* 第37版：書き出し（「えっ！」「知ってた？」など）は大きく太い字で1行目に。吹き出しの形は台詞の気分で変える */
       var lead = leadOf(line);
@@ -238,7 +239,9 @@
     stand.classList.add("is-talk");
     return makeTalker({ ch: ch, bubble: b, text: p, watch: stand, clamp: true, tap: [stand.querySelector("img")], poke: stand });
   }
-  window.__ojiTalk = { make: makeTalker, fits: fits, order: order, conditionKeys: conditionKeys, phase: phase, talkers: talkers, bubbleIn: bubbleIn };
+  /* 第43版f4：決まった一言を、いまの吹き出しにすぐ出す（夜の「昼に見てくれたら…」用）。並びの位置は進めない */
+  function sayNow(ch, line) { for (var i = 0; i < talkers.length; i++) { if (talkers[i].ch === ch) { talkers[i].next(line); return true; } } return false; }
+  window.__ojiTalk = { sayNow: sayNow, make: makeTalker, fits: fits, order: order, conditionKeys: conditionKeys, phase: phase, talkers: talkers, bubbleIn: bubbleIn };
 
   /* --- 第1画面（#bubble）・第2章（#guide-bubble）・各立ち姿・走る姿・第1回ページ --- */
   var hb = document.getElementById("bubble"), ht = document.getElementById("bubble-text");

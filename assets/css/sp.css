@@ -791,7 +791,6 @@ html:not([data-local]) .local-notice { display: none; }
 .ch-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: background 1s; }
 html[data-tod="morning"] .ch-sky { background: linear-gradient(180deg, rgba(255, 196, 140, 0.28), rgba(255, 230, 190, 0.06) 55%, transparent); }
 html[data-tod="day"] .ch-sky { background: none; }
-html[data-tod="evening"] .ch-sky { background: linear-gradient(180deg, rgba(255, 110, 60, 0.34), rgba(255, 150, 80, 0.14) 60%, rgba(80, 20, 60, 0.12)); }
 html[data-tod="night"] .ch-sky {
   background:
     radial-gradient(1.5px 1.5px at 12% 14%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 34% 8%, #fff 50%, transparent 51%),
@@ -1127,17 +1126,11 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 }
 html[data-tod="morning"] .oj-stand { --dim: 1; --warm: 0.08; --shadow-a: 0.36; }
 html[data-tod="day"]     .oj-stand { --dim: 1; --warm: 0;    --shadow-a: 0.40; }
-html[data-tod="evening"] .oj-stand { --dim: 0.84; --warm: 0.2; --shadow-a: 0.4; }
 html[data-tod="night"]   .oj-stand { --dim: 1; --warm: 0;  --shadow-a: 0.48; }
 /* 色かぶりは soft-light のまま、少しだけ分かりやすく（0.65以下） */
 .oj-s2 { --ti: 0.46; }
 .oj-s3 { --ti: 0.44; }
 .oj-s4 { --ti: 0.48; }
-html[data-tod="evening"] .oj-s2 { --tint: rgb(220, 140, 50); --ti: 0.42; }
-html[data-tod="evening"] .oj-s3 { --tint: rgb(255, 140, 70); --ti: 0.4; }
-html[data-tod="night"]   .oj-s2 { --tint: rgb(70, 110, 160); --ti: 0.4; }
-html[data-tod="night"]   .oj-s3 { --tint: rgb(40, 80, 150); --ti: 0.4; }
-html[data-tod="night"]   .oj-s4 { --tint: rgb(70, 70, 140); --ti: 0.4; }
 
 /* (3) 場面4：おじさんを他の場面より大きくし、日程の横（砂利の広場）に立たせる */
 .oj-s4 { --oh: min(62vh, 540px); left: 51%; bottom: 18vh; --sx: 8%; }
@@ -1175,7 +1168,6 @@ html[data-tod="night"] .oj-stand { --dim: 1; --warm: 0; --shadow-a: 0.52; }
 .oj-s4 { --shadow-a: 0.52; }
 html[data-tod="day"] .oj-s4,
 html[data-tod="morning"] .oj-s4 { --shadow-a: 0.52; }
-html[data-tod="evening"] .oj-s4 { --shadow-a: 0.52; }
 html[data-tod="night"] .oj-s4 { --shadow-a: 0.58; }
 .oj-s4::before {
   width: 122%; height: 11%;
@@ -5049,4 +5041,106 @@ html body .peek-say .bk { white-space: normal !important; word-break: keep-all; 
 /* 第43版c：縦が短い画面（PCの小さい窓＝列の高さが430px以下）で、入口カードの2段目が下端から少しのぞくように、日時と開催まで表示の間を詰める */
 @media (max-width: 440px) and (max-height: 430px) {
   html body #hero .sea-zone { margin-top: 4px !important; }
+}
+
+/* ===== 第43版f4：昼の風景と夜の風景（17:00〜3:59が夜）。夜の版の層は背景の後ろにだけ重ね、おじさん・文字・ボタン・カウントダウンは暗くしない ===== */
+.dn-host { isolation: isolate; }
+.dn-host-rel { position: relative; }
+i.dn-bg { position: absolute; inset: 0; z-index: -1; display: block; border-radius: inherit; pointer-events: none; opacity: 0; background-color: transparent; }
+.ch-scene .dn-chn, .ch-scene picture.dn-chn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); opacity: 0; pointer-events: none; }
+.ch-scene picture.dn-chn img { opacity: 1; transform: scale(1.08); }
+.dn-heronight, .dn-dusk { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; }
+.dn-heronight { background: linear-gradient(180deg, #060a2c 0%, #101a52 26%, #1e2366 50%, #33286e 72%, #47306c 88%, #563a6c 100%); }
+.dn-dusk { background: linear-gradient(180deg, #2a0e5c 0%, #7a1f6e 24%, #d8434e 48%, #ff7a32 66%, #ffb347 82%, #ffd27a 100%); }
+.dn-stars { position: absolute; left: 0; right: 0; top: 0; height: 62%; z-index: 0; pointer-events: none; opacity: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%); }
+.dn-stars { background: linear-gradient(180deg, rgba(6, 10, 44, 0.62) 0%, rgba(10, 16, 58, 0.48) 55%, rgba(10, 16, 58, 0) 100%); }
+.dn-stars i { position: absolute; inset: 0; display: block; }
+/* 太陽を出していない画面（スマホ縦など）：空の右上に小さな月（文字・ボタンの後ろの層） */
+html.dn-nosun .dn-stars::after { content: ""; position: absolute; right: 14px; top: 10px; width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 44%, #fffef4 0%, #fff4c8 40%, #ffe598 72%, #f6d272 100%);
+  -webkit-mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%);
+  filter: drop-shadow(0 0 6px rgba(255, 236, 170, 0.7)); }
+.dn-stars i:nth-child(1) { background:
+  radial-gradient(1.6px 1.6px at 6% 12%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 18% 30%, #fff 50%, transparent 52%),
+  radial-gradient(2px 2px at 27% 8%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 39% 22%, #fff 50%, transparent 52%),
+  radial-gradient(1.8px 1.8px at 52% 6%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 63% 26%, #fff 50%, transparent 52%),
+  radial-gradient(2px 2px at 74% 14%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 86% 32%, #fff 50%, transparent 52%),
+  radial-gradient(1.6px 1.6px at 95% 9%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 12% 48%, #fff 50%, transparent 52%); }
+.dn-stars i:nth-child(2) { background:
+  radial-gradient(1.4px 1.4px at 9% 38%, #fff6d0 50%, transparent 52%), radial-gradient(2.2px 2.2px at 22% 17%, #fff6d0 50%, transparent 52%),
+  radial-gradient(1.4px 1.4px at 33% 41%, #fff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 46% 15%, #fff 50%, transparent 52%),
+  radial-gradient(1.4px 1.4px at 58% 36%, #fff 50%, transparent 52%), radial-gradient(2.2px 2.2px at 69% 4%, #fff6d0 50%, transparent 52%),
+  radial-gradient(1.4px 1.4px at 80% 24%, #fff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 91% 44%, #fff 50%, transparent 52%);
+  animation: dnTw 3.4s ease-in-out infinite; }
+.dn-stars i:nth-child(3) { background:
+  radial-gradient(2.4px 2.4px at 15% 6%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 30% 52%, #fff 50%, transparent 52%),
+  radial-gradient(1.8px 1.8px at 43% 30%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 55% 48%, #fff 50%, transparent 52%),
+  radial-gradient(2.4px 2.4px at 66% 18%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 77% 40%, #fff 50%, transparent 52%),
+  radial-gradient(1.8px 1.8px at 88% 16%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 97% 36%, #fff 50%, transparent 52%);
+  animation: dnTw 4.6s ease-in-out 1.3s infinite; }
+@keyframes dnTw { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+/* 月（太陽と同じ場所・同じ大きさ。太陽と入れ替える） */
+.dn-moon { position: absolute; z-index: 0; left: 50%; top: 52%; width: 92%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; translate: 0 38%; }
+.dn-moon::before { content: ""; position: absolute; inset: -16%; border-radius: 50%;
+  background: radial-gradient(circle at 46% 46%, rgba(255, 244, 200, 0.55) 0%, rgba(255, 236, 170, 0.28) 38%, rgba(255, 230, 160, 0) 66%);
+  animation: dnGlow 4.2s ease-in-out infinite; }
+.dn-moon::after { content: ""; position: absolute; inset: 6%; border-radius: 50%;
+  background: radial-gradient(circle at 38% 44%, #fffef4 0%, #fff4c8 38%, #ffe598 70%, #f6d272 100%);
+  -webkit-mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); }
+@keyframes dnGlow { 0%, 100% { opacity: 0.8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+.stage::before, .stage::after, .stage .oji-pic::before { translate: 0 0; }
+/* 夜 */
+html[data-tod="night"] i.dn-bg, html[data-tod="night"] .ch-scene .dn-chn, html[data-tod="night"] .dn-heronight, html[data-tod="night"] .dn-stars { opacity: 1; }
+html[data-tod="night"] .dn-moon { opacity: 1; translate: 0 0; }
+html[data-tod="night"] .stage::after, html[data-tod="night"] .stage::before, html[data-tod="night"] .stage .oji-pic::before { opacity: 0; translate: 0 46%; }
+/* 夜の版の絵には空と星が入っているので、章の夜空の色は薄めに重ねる（星は残す） */
+html[data-tod="night"] .ch-sky { opacity: 0.55; }
+/* 移り変わり（日の入り）：太陽が沈む→夕焼け→夜空・夜の風景→月がのぼる→星 */
+html.dn-anim .stage .oji-pic::before, html.dn-anim .stage::after { transition: opacity 2.4s ease-in 0.6s, translate 3.2s cubic-bezier(0.55, 0, 0.8, 0.4) 0s; }
+html.dn-anim .stage::before { transition: opacity 1.4s ease 0s, translate 3.2s cubic-bezier(0.55, 0, 0.8, 0.4) 0s; }
+html.dn-anim .dn-heronight { transition: opacity 2.8s ease 1.8s; }
+html.dn-anim i.dn-bg, html.dn-anim .ch-scene .dn-chn { transition: opacity 2.8s ease 1.6s; }
+html.dn-anim .dn-moon { transition: opacity 2.2s ease-out 2.8s, translate 2.6s cubic-bezier(0.2, 0.6, 0.35, 1) 2.6s; }
+html.dn-anim .dn-stars { transition: opacity 2s ease 3.6s; }
+html.dn-anim .ch-sky { transition: opacity 2.8s ease 1.6s, background 1s; }
+html.dn-dusk-run .dn-dusk { animation: dnDusk 5.6s ease forwards; }
+@keyframes dnDusk { 0% { opacity: 0; } 30% { opacity: 0.9; } 60% { opacity: 0.6; } 100% { opacity: 0; } }
+/* 移り変わり（日の出）：星が消え→月が沈む→朝焼け→昼の風景→太陽がのぼる */
+html.dn-anim.dn-rev .dn-stars { transition: opacity 1.4s ease 0s; }
+html.dn-anim.dn-rev .dn-moon { transition: opacity 1.8s ease-in 0.2s, translate 2.4s cubic-bezier(0.55, 0, 0.8, 0.4) 0s; }
+html.dn-anim.dn-rev .dn-heronight, html.dn-anim.dn-rev i.dn-bg, html.dn-anim.dn-rev .ch-scene .dn-chn, html.dn-anim.dn-rev .ch-sky { transition: opacity 2.8s ease 0.8s; }
+html.dn-anim.dn-rev .stage .oji-pic::before, html.dn-anim.dn-rev .stage::after { transition: opacity 2.2s ease-out 2.4s, translate 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) 2.2s; }
+html.dn-anim.dn-rev .stage::before { transition: opacity 1.6s ease 3.6s, translate 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) 2.2s; }
+html.dn-dawn-run .dn-dusk { animation: dnDawn 5.6s ease forwards; }
+@keyframes dnDawn { 0% { opacity: 0; } 40% { opacity: 0.75; } 70% { opacity: 0.45; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dn-stars i, .dn-moon::before { animation: none !important; }
+  html.dn-anim *, html.dn-anim *::before, html.dn-anim *::after { transition: none !important; }
+  .dn-dusk { animation: none !important; opacity: 0 !important; }
+}
+/* カウントダウンの帯の上の波（::before）も、夜は夜の海の色へ */
+.sea-zone::before { transition: filter 2.8s ease 1.6s; }
+html[data-tod="night"] .sea-zone::before { filter: brightness(0.42) saturate(0.7) hue-rotate(18deg); }
+html.dn-anim.dn-rev .sea-zone::before { transition: filter 2.6s ease 0.4s; }
+@media (prefers-reduced-motion: reduce) { .sea-zone::before { transition: none !important; } }
+/* ===== 第43版f4（スマホ・LINE・タブレット）===== */
+/* お届け一覧：写真に焼き込まれた字（国頭村・テーマ名）が切れて☰と重なっていた → 字のない同じ写真に替える（夜は夜の写真） */
+html body .card.card-list { background-image: linear-gradient(rgba(30, 6, 44, 0.25), rgba(30, 6, 44, 0.55)), url("../img/v10/poster_nc_clean.webp") !important; }
+/* タブレット横：第1章の題「おじさんからの」が「おじさんか／らの」「おじさんから／の」と割れていた → 題の列を少し広げる（字の大きさは変えない） */
+@media (min-width: 900px) {
+  html body #ch-sea .ch-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr) !important; }
+  html body #ch1-title { white-space: nowrap; }
+  /* 列を広げたぶん「第1回を見る」が右へ寄り、おじさんの吹き出しの下に入った → 動画の説明文と左をそろえる */
+  html body #ch-sea .ep-more { margin-left: 0 !important; }
+  /* 第1章のおじさんは右の列の左端から置かれるので、列を広げたぶん（43f3との差）を戻して元の場所に立たせる（吹き出しが頭に乗らない） */
+  html body #oj-sea { translate: calc(250px - 0.0902 * (min(82vw, 1024px) - 32px)) 0; }
+}
+/* タブレット横：第1画面の吹き出しが研修会名・日付・会場に乗っていた → おじさんの頭の上へ（modal.sp.js）。そこでは横に広げて行数を減らし、頭にかからないようにする */
+@media (min-width: 900px) and (orientation: landscape) {
+  html body .hero .stage .bubble.bub-top44 { max-width: 380px !important; translate: 0 0 !important; }
+}
+/* タブレット横：第1章の吹き出しがおじさんの顔の右半分に乗り、右端も枠で切れていた → おじさんの左下（「第1回を見る」の下の海の上）へ。しっぽはおじさんへ向く */
+@media (min-width: 900px) and (orientation: landscape) {
+  html body #oj-sea .oj-bub { left: auto !important; right: calc(100% + 12px) !important; top: 80px !important; }
 }

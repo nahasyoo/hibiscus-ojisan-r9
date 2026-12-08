@@ -70,7 +70,7 @@
   function placeBubble() {
     var oj = document.getElementById("ojisan"), bub = document.getElementById("bubble"), st = document.getElementById("stage");
     if (!oj || !bub || !st) return;
-    if (window.innerWidth < 900) { bub.classList.remove("bubble-side"); bub.style.left = bub.style.top = bub.style.maxWidth = bub.style.width = ""; return; }
+    if (window.innerWidth < 900) { bub.classList.remove("bubble-side", "bub-top44"); bub.style.left = bub.style.top = bub.style.maxWidth = bub.style.width = ""; return; }
     var sr = st.getBoundingClientRect(), r = oj.getBoundingClientRect();
     var m = getComputedStyle(oj).transform, dy = 0, dx = 0;
     if (m && m !== "none") { var mm = new DOMMatrix(m); dx = mm.m41; dy = mm.m42; }
@@ -94,6 +94,26 @@
     bub.style.width = bw + "px"; bub.style.maxWidth = "none";
     bub.style.left = (ojL - GAP - bw) + "px";
     bub.style.top = Math.max(-sr.top + 70, ojT + 4) + "px";
+    /* 第43版f4（タブレット横）：吹き出しを左に置くと研修会名・日付・会場に乗るので、おじさんの頭の上に置く（おじさんには重ねない。しっぽは fx42 がおじさんへ向ける） */
+    try {
+      if (window.matchMedia && window.matchMedia("(orientation: landscape) and (min-width: 900px)").matches) {
+        var ojW = r.width, vw = window.innerWidth, tR = 0;
+        [".en-l1", ".en-l2", ".brand-name"].forEach(function (sel) { var e = document.querySelector(".hero " + sel); if (!e) return; var g = document.createRange(); g.selectNodeContents(e); var u = g.getBoundingClientRect(); tR = Math.max(tR, u.right); });
+        var minLeft = tR + 14 - sr.left, maxRight = vw - 8 - sr.left;
+        var wide = Math.max(180, Math.min(380, maxRight - minLeft));
+        bub.classList.remove("bubble-sm"); bub.classList.add("bub-top44"); bub.style.width = "auto"; bub.style.maxWidth = wide + "px";
+        bw = Math.min(wide, Math.max(bub.offsetWidth, bub.scrollWidth)); bub.style.width = bw + "px"; bub.style.maxWidth = "none";
+        var bh = bub.offsetHeight;
+        var Lh = Math.max(minLeft, Math.min(maxRight - bw, ojL + ojW * 0.5 - bw * 0.5));
+        var Th = ojT - bh - 16;
+        /* 画面の上端ではなくページの上端を基準にする（スクロールしても吹き出しがおじさんから離れない） */
+        var pgTop = sr.top + (window.pageYOffset || 0);
+        if (Th < -pgTop + 8) Th = -pgTop + 8;
+        bub.style.left = Lh + "px"; bub.style.top = Th + "px";
+        /* おじさんが下から出てくる動きの途中で測ったときのために、動きが終わるころにもう一度だけ置き直す */
+        if (!placeBubble._re44) { placeBubble._re44 = 1; [900, 1800, 3200].forEach(function (ms) { setTimeout(placeBubble, ms); }); }
+      }
+    } catch (eB) { window.__bubErr = String(eB); }
   }
   window.__hpPlaceBubble = placeBubble;
   placeBubble();
