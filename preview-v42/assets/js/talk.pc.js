@@ -14,7 +14,20 @@
   function jst() { return new Date(Date.now() + 9 * 3600000); }
   function phase() { var n = Date.now(); return n < TARGET ? "before" : (n < END ? "during" : "after"); }
   /* 第43版f4：風景は 17:00〜3:59 が夜。台詞の時間帯も合わせる（朝 4〜9時台、昼 10〜15時台、夕方の台詞は日が沈む前の16時台、夜 17〜23時台、夜中 0〜3時台） */
-  function todKey(h) { return h >= 4 && h < 10 ? "morning" : h >= 10 && h < 16 ? "day" : h === 16 ? "evening" : h >= 17 ? "night" : "late"; }
+  function todKey(h) { return h < 0 ? "shift" : h >= 4 && h < 10 ? "morning" : h >= 10 && h < 16 ? "day" : h === 16 ? "evening" : h >= 17 ? "night" : "late"; }
+  /* 第43版f5（係長f4⑧・⑥）：台詞の時間帯は、時計ではなく「いま見えている風景」に合わせる。
+     夜の時刻でも風景がまだ昼（開いた直後・17:00をまたいだ直後・日の入りの途中）や、朝の時刻でも風景がまだ夜（4:00をまたいだ直後・日の出の途中）のあいだは、
+     時間帯のことば（朝・昼・夕・夜・星など）が入らない台詞だけを出す（-1＝移り目）。移り終わったら、その時間帯の台詞に戻る。 */
+  function sceneHour() {
+    var h = jst().getUTCHours(), R = document.documentElement, tod = R.getAttribute("data-tod");
+    var nightClock = h >= 17 || h < 4;
+    var moving = R.classList.contains("dn-pending") || R.classList.contains("dn-dusk-run") || R.classList.contains("dn-dawn-run");
+    if (!tod) return h;
+    if (moving) return -1;
+    if (nightClock && tod !== "night") return -1;
+    if (!nightClock && tod === "night") return -1;
+    return h;
+  }
   function seasonKey(m) { return m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter"; }
   /* 第36版：残り日数は「沖縄時間のカレンダーの日」で数える。days:0 は、当日の0:00から開始（14:00）の前まで。前日は days:1（1〜6日の帯） */
   function dayDiff() {
@@ -28,7 +41,7 @@
   }
   function conditionKeys() {
     var t = jst(), d = dayDiff();
-    return { tod: "tod:" + todKey(t.getUTCHours()), wd: "wd:" + t.getUTCDay(), season: "season:" + seasonKey(t.getUTCMonth() + 1), days: "days:" + bandKey(d) };
+    return { tod: "tod:" + todKey(sceneHour()), wd: "wd:" + t.getUTCDay(), season: "season:" + seasonKey(t.getUTCMonth() + 1), days: "days:" + bandKey(d) };
   }
   /* 第36版：台詞のことばが、いまの時間帯・月と合うものだけを出す（「夕日」を夜に、「夏」を冬に出さない）。
      曜日・残り日数は出す条件（キー）で分けてある。ここは、文のなかの時間帯・季節・月のことば。 */
@@ -70,7 +83,7 @@
     var L = D[ch] || {}, ph = phase(), seed = Math.floor((Date.now() + 9 * 3600000) / DAY) + ch.length * 97;
     if (ph === "during") return seeded(L.during || [], seed);
     if (ph === "after") return seeded(L.after || [], seed);
-    var k = conditionKeys(), jt = jst(), hr = jt.getUTCHours(), mn = jt.getUTCMonth() + 1;
+    var k = conditionKeys(), jt = jst(), hr = sceneHour(), mn = jt.getUTCMonth() + 1;
     var F = function (a) { return (a || []).filter(function (x) { return fits(x, hr, mn); }); };
     var first = seeded(F(L[k.tod]), seed);
     var spec = seeded([].concat(first.slice(1), F(L[k.wd]), F(L[k.season]), F(L[k.days])), seed + 1);

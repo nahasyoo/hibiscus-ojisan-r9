@@ -7,13 +7,25 @@
   var root = document.documentElement;
   var BASE = (window.__B || "");
   /* 第43版d：列をやめ、窓いっぱいに中身を出す。拡大率は 幅÷1280（1.1〜1.6、中の幅は900px以上）。中身の幅は pc.css 側で画面の約9割に広げる */
+  /* 第43版f5：広い画面（1920・2560）の「案2」＝拡大の上限を CAP45 倍にして、中身を中央に置き、左右は背景（ぼかした映像）を見せる。
+     やすさんのOK待ちのため既定は 0（切）。試すときは URL に ?k43cap=1.25 を付ける。入れるときは CAP45 = 1.25 にするだけ。 */
+  var CAP45 = 0;
+  var qc = /[?&]k43cap=([\d.]+)/.exec(location.search); if (qc) CAP45 = parseFloat(qc[1]) || 0;
   function kk() {
     var q = /[?&]k43=([\d.]+)/.exec(location.search), lo = 1.1, hi = 1.6;
     var w = window.innerWidth || 1280;
     /* 中の幅が 900px を切らないようにする（全身のおじさんの絵は幅900px以上で出るため） */
-    return q ? parseFloat(q[1]) : Math.min(hi, w / 900, Math.max(lo, w / 1280));
+    var k = q ? parseFloat(q[1]) : Math.min(hi, w / 900, Math.max(lo, w / 1280));
+    if (CAP45 && !q && k > CAP45) k = CAP45;
+    return k;
   }
-  function setK() { root.style.setProperty("--k43", kk().toFixed(4)); }
+  function setK() {
+    var k = kk(), w = window.innerWidth || 1280;
+    root.style.setProperty("--k43", k.toFixed(4));
+    var capped = CAP45 && w > 1280 * k + 1;
+    root.classList.toggle("s43-cap", !!capped);
+    root.style.setProperty("--s43w", capped ? Math.round(1280 * k) + "px" : "100%");
+  }
   setK();
   var head = document.head || root.appendChild(document.createElement("head"));
   var body = document.body || root.appendChild(document.createElement("body"));

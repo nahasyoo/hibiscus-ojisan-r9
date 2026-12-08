@@ -9,3 +9,5 @@ html.dev-shell, html.dev-shell body { margin: 0; height: 100%; overflow: hidden;
 #s43-fr { position: absolute; left: 0; top: 0; width: calc(100% / var(--k43, 1)); height: calc(100% / var(--k43, 1)); border: 0; display: block;
   transform: scale(var(--k43, 1)); transform-origin: 0 0; background: #2b0840; }
 html.dev-shell #s43-rest { display: none !important; }
+/* 第43版f5「案2」（既定は切。shell43.pc.js の CAP45）：拡大の上限を超える広い画面では、中身の枠を中央に置き、左右は背景（ぼかした映像）を見せる */
+html.s43-cap #s43-col { left: 50%; right: auto; width: var(--s43w, 100%); translate: -50% 0; background: transparent; }

@@ -4888,3 +4888,96 @@ html.dev-pc body #pop-quiz .qd-m1, html.dev-pc body #pop-quiz .qd-m3 { font-size
   html body .alb-view .av-stage { align-items: flex-start !important; }
   html body .alb-view .av-hint { bottom: 60px !important; }
 }
+
+/* ===== 第43版f5：昼と夜（PC・スマホ・LINE共通） ===== */
+/* 係長f4⑦：朝（4:00〜9:59）だけ、おじさん等に薄いセピア（0.08）が残っていた → 朝も昼と同じ（セピアなし） */
+html[data-tod="morning"] .oj-stand { --warm: 0 !important; }
+/* 係長f4⑪：太陽を出していない画面（スマホ縦・LINE）は、夜の三日月と同じ右上・同じ大きさに、昼はお日さまを出す
+   （夜の台詞「昼に見てくれたら、お日さまが出るよ〜！」のとおりに。文字・ボタンの後ろの層。組みは変えない） */
+.dn-sun { display: none; }
+html.dn-nosun .dn-sun { display: block; position: absolute; right: 14px; top: 10px; width: 46px; height: 46px; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle at 42% 40%, #fffbe0 0%, #ffe78a 38%, #ffc94a 72%, #ffad2e 100%);
+  box-shadow: 0 0 10px 3px rgba(255, 214, 102, 0.55), 0 0 22px 8px rgba(255, 190, 80, 0.22); opacity: 1; translate: 0 0; }
+html.dn-nosun[data-tod="night"] .dn-sun { opacity: 0; translate: 0 46%; }
+html.dn-anim .dn-sun { transition: opacity 2.4s ease-in 0.6s, translate 3.2s cubic-bezier(0.55, 0, 0.8, 0.4) 0s; }
+html.dn-anim.dn-rev .dn-sun { transition: opacity 2.2s ease-out 2.4s, translate 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) 2.2s; }
+/* 係長f4⑪：第1回のページ（episodes/001）も昼と夜に合わせる。上の題の所に、夜は星と三日月、昼はお日さま（題・おじさん・音のボタンには重ねない場所） */
+.page-episode .episode-hero.dn-host45 { position: relative; isolation: isolate; }
+.page-episode .episode-hero .dn-stars { z-index: -1; height: 100%; }
+.page-episode .episode-hero .dn-sun, html.dn-nosun .page-episode .episode-hero .dn-sun { right: 26%; top: 14px; z-index: -1; }
+html.dn-nosun .page-episode .episode-hero .dn-stars::after { right: 26%; top: 14px; }
+@media (prefers-reduced-motion: reduce) { .dn-sun { transition: none !important; } }
+
+/* ===== 第43版f5（PC）：見た目のバランス（やすさん 10:11〜10:17 の指摘・バランス点検 AUDIT_next.md）。字は43e1より小さくしない ===== */
+/* A1) 会場の行が海の帯の波に被っていた → 会場の行の下に余白（波の頂まで14px以上）。押せる範囲の −12px も外す（係長f4④） */
+html.dev-pc body #hero #event-venue { margin-bottom: 10px !important; }
+html.dev-pc body #hero #event-venue .dv-vn { margin-top: 0 !important; margin-bottom: 0 !important; }
+/* A2) 「開催まで」が帯の左端に貼り付き、数字の列の間隔がふぞろい（日の列だけ広い）だった
+       → 4列を同じ幅にして、「開催まで」は「日」の数字の左端にそろえる（そろえる量は bal45.pc.js が測って --lbl45 に入れる） */
+html.dev-pc body #hero .count-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; translate: var(--grp45, 0px) 0; }
+html.dev-pc body #hero .count-head { padding-left: var(--lbl45, 0px) !important; min-height: 0 !important; height: auto !important; padding-top: 6px !important; padding-bottom: 0 !important; }
+/* A3) 今月のお届け：文字が左、再生ボタンが右端に離れ、真ん中が大きく空いていた
+       → カードを少し短くし（12列のうち8列）、「NEW 海の入り口／今月のお届け／第1回…」と絵文字・再生ボタンを一つのかたまりにして中央へ */
+html.dev-pc body #hero .cs-list > li:has(> .card-sea) { grid-column: 1 / span 8 !important; }
+html.dev-pc body #hero .cs-list > li:has(> .card-list) { grid-column: 9 / span 4 !important; }
+html.dev-pc body #hero .card.card-sea {
+  grid-template-columns: auto auto auto !important; justify-content: center !important; align-content: center !important;
+  column-gap: 10px !important; padding: 6px 16px !important;
+  background-image: linear-gradient(90deg, rgba(20, 6, 40, 0.42) 0%, rgba(20, 6, 40, 0.78) 30%, rgba(20, 6, 40, 0.78) 70%, rgba(20, 6, 40, 0.42) 100%), url("../../episodes/001/media/district_hokubu_nl.jpg") !important; }
+html.dev-pc body #hero .card-sea .cd-big, html.dev-pc body #hero .card-sea .cd-ep { grid-column: 1 / span 2 !important; }
+html.dev-pc body #hero .card-sea .cd-emo { position: static !important; grid-column: 3 !important; grid-row: 1 / span 2 !important; align-self: end !important; justify-self: center !important; top: auto !important; right: auto !important; margin-left: 14px !important; }
+html.dev-pc body #hero .card-sea .cd-play { position: static !important; grid-column: 4 !important; grid-row: 1 / span 3 !important; align-self: center !important; right: auto !important; top: auto !important; transform: none !important; margin-left: 4px !important; }
+html.dev-pc body #hero .card.card-sea { grid-template-columns: auto auto auto auto !important; }
+/* A4) お届け一覧：☰が上、字が下に離れていた → ☰と「お届け一覧」を一つにして上下左右の中央へ */
+html.dev-pc body #hero .card.card-list { justify-content: center !important; align-items: center !important; gap: 6px !important; padding: 8px !important; }
+html.dev-pc body #hero .card.card-list::before { margin: 0 !important; position: static !important; }
+html.dev-pc body #hero .card.card-list .cd-t { margin: 0 !important; position: static !important; }
+/* 8・23) 「見たいところを押してください」が上下の縁に詰まり、カードが揺れた瞬間に隠れていた
+       → 上下に余白。カードの揺れの中心をこの文の真下（カードの上の辺）にして、揺れても文の下が持ち上がらないようにする（揺れは残す） */
+html.dev-pc body #hero .cards-strip .cs-lead { margin-top: 6px !important; margin-bottom: 10px !important; }
+html.dev-pc body #hero .card.card-sea { transform-origin: 140px 0 !important; }
+/* 6・9) 目次の「皆様をハイビスカスのような笑顔に→」が右に寄っていた → 右の「LINEで送る」と同じ幅の空きを左に置き、標語を中央へ */
+html.dev-pc body .hero-toc::before { content: ""; flex: 0 0 auto; width: var(--tlw45, 104px); }
+html.dev-pc body .hero-toc .toc-smile { justify-content: center !important; }
+/* 7) 吹き出しの中の余白が左右で違った（文が短いと右が大きく空く） → 吹き出しの幅を文に合わせる（いちばん広い幅は今のまま。字は縮めない） */
+html.dev-pc body #hero #bubble { width: fit-content !important; }
+/* 縦の配分：上の余白を足した分、目次ののぞき（1280・1366・1440で30〜60px）を保つ。字は変えず、今月のお届け・お届け一覧のカードの高さ（中身の3行が入る高さ）だけで調整 */
+@media (max-height: 710px) { html.dev-pc body #hero .card.card-sea, html.dev-pc body #hero .card.card-list { height: clamp(86px, min(10.5vw, 13.5vh), 150px) !important; } }
+@media (min-height: 760px) { html.dev-pc body #hero .cards-strip .cs-lead { margin-top: 15px !important; margin-bottom: 15px !important; } }
+/* 11) 海の入り口（ポップアップ）：大きな題が3行で、お届けの動画が画面の下で切れ、おじさんが右上に浮いていた
+       → 題は2行（「今月の／おじさんからのお届け」。字の大きさは同じ）。おじさんは題の右で、足もとを動画のすぐ上にそろえる（位置は bal45.pc.js） */
+html.dev-pc body #ch-sea.pop-on .ch-title br:nth-of-type(2) { display: none !important; }
+html.dev-pc body #ch-sea.pop-on > #oj-sea { top: var(--seaTop45, 70px) !important; }
+/* 12) お届け一覧（ポップアップ）：カードが画面幅いっぱいの写真だけになり、名前・「ひらく」・再生ボタンが画面の下に隠れていた
+       → スマホ版と同じ中身の並び（写真の真ん中に再生ボタン、名前・説明・「ひらく」）を、PCでは写真の右に並べて1画面に入れる */
+html.dev-pc body #pop-list .dl-grid { grid-template-columns: minmax(0, 1fr) 128px !important; }
+html.dev-pc body #pop-list .dl-card.is-live { grid-column: 1 !important; grid-row: 1 !important; }
+html.dev-pc body #pop-list .dl-card.is-oji { grid-column: 2 !important; grid-row: 1 !important; align-self: end !important; justify-self: center !important; }
+html.dev-pc body #pop-list .dl-card.is-live > .dl-open { display: grid !important; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr) !important; align-items: center !important; column-gap: 28px !important; }
+html.dev-pc body #pop-list .dl-card.is-live .dl-thumb { width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; }
+html.dev-pc body #pop-list .dl-card.is-live .dl-thumb > img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+html.dev-pc body #pop-list .dl-card.is-live .dl-play { top: 72% !important; left: 50% !important; bottom: auto !important; right: auto !important; translate: -50% -50% !important; }
+html.dev-pc body #pop-list .dl-card.is-live .dl-text { padding: 12px 18px 12px 0 !important; align-self: center !important; }
+/* 13) 毎月咲く花：1920などで最下行「花は1か月に1輪…」が下の「前へ／次へ」の帯に入っていた → 上の余白を詰めて、帯の上に10px以上あける（字・花の数はそのまま） */
+@media (min-width: 1200px) and (max-height: 760px) { html.dev-pc body #garden.pop-on .ch-body { padding-top: 28px !important; } }
+/* 14) クイズ：上の問題番号の丸の右端が、下の選択肢の右端より約60px内側だった → 題を左、丸を右端にして、選択肢の左右の端にそろえる */
+html.dev-pc body #pop-quiz .qz-top { display: flex !important; justify-content: space-between !important; align-items: center !important; }
+/* 15) クイズの吹き出し：1行目は「第1問」の札の右から、2行目の問題文は札の下から始まり、左端がずれていた → 問題文も札の右にそろえる */
+html.dev-pc body #pop-quiz .qz-bub { display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; column-gap: 8px !important; align-items: start !important; }
+html.dev-pc body #pop-quiz .qz-bub > .qz-lead { display: contents !important; }
+html.dev-pc body #pop-quiz .qz-bub .qz-no { grid-column: 1 !important; grid-row: 1 / span 2 !important; align-self: start !important; }
+html.dev-pc body #pop-quiz .qz-bub .qz-furi, html.dev-pc body #pop-quiz .qz-bub > .qz-q, html.dev-pc body #pop-quiz .qz-bub > :not(.qz-lead) { grid-column: 2 !important; }
+/* 16) 第1回の動画（ポップアップ）：動画の左右に黒い帯が出て、下の「圏域の抜粋」の札が画面の下で切れていた
+       → 動画の枠を動画と同じ形（16:9）にして、窓の高さに合わせた幅で中央に置く。下の説明と札が1画面に入る（字はそのまま） */
+html.dev-pc body #ep-modal .em-player { width: min(100%, calc((100vh - 300px) * 16 / 9)) !important; margin-left: auto !important; margin-right: auto !important; }
+html.dev-pc body #ep-modal .em-player .em-video { width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; max-height: none !important; }
+/* 17) 第1回のページ：「第1回」の字（80px）が題「41市町村の風景」（42px）よりずっと目立ち、右のおじさんが小さく離れていた
+       → 字を小さくする決まりは守り「第1回」はそのまま。題を大きく（58px）して主役にし、「第1回」は色を少し落ち着かせる。おじさんを大きく（130px）して吹き出しの真上に */
+html.dev-pc body.page-episode .episode-hero h1#ep-title { font-size: max(41.6px, 58px) !important; line-height: 1.18 !important; }
+html.dev-pc body.page-episode .episode-hero .ep-index { color: #f2c94c !important; opacity: 0.9; }
+html.dev-pc body.page-episode .ep-ojisan { width: 130px !important; top: 118px !important; }
+html.dev-pc body.page-episode #ep-bubble { margin-top: 30px !important; }
+/* 12) 2560（中の幅1600）：お届け一覧の右の白い面で、字の右に半分近い空きが出ていた → 字のかたまりを白い面の中央に（カードの高さ・写真は変えない） */
+@media (min-width: 1400px) {
+  html.dev-pc body #pop-list .dl-card.is-live .dl-text { justify-self: center !important; padding: 12px 18px !important; }
+}
