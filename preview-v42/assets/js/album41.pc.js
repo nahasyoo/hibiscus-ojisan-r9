@@ -365,7 +365,7 @@
     var book = view.querySelector(".av-book"); book.innerHTML = "";
     var its = items(); pages = [];
     /* 表紙 */
-    pages.push(function (pg) { pg.classList.add("is-cover"); pg.innerHTML = '<span class="ac-label"><span class="ac-t">ハイビスカスおじさんの<br><b>絵日記</b></span><span class="ac-m">' + (function () { var a = months(), l = a[a.length - 1]; return a.length > 1 ? "2026年12月〜" + l.y + "年" + l.m + "月" : "2026年12月"; })() + '</span></span><img class="ac-oji" src="' + COVER_OJI + '" alt="ハイビスカスを持って笑うおじさん" decoding="async">' + (word ? '<span class="ac-w"></span>' : ""); if (word) pg.querySelector(".ac-w").textContent = "「" + word + "」"; });
+    pages.push(function (pg) { pg.classList.add("is-cover"); pg.innerHTML = '<span class="ac-label"><span class="ac-t">ハイビスカス<wbr>おじさんの<br><b>絵日記</b></span><span class="ac-m">' + (function () { var a = months(), l = a[a.length - 1]; return a.length > 1 ? "2026年12月〜" + l.y + "年" + l.m + "月" : "2026年12月"; })() + '</span></span><img class="ac-oji" src="' + COVER_OJI + '" alt="ハイビスカスを持って笑うおじさん" decoding="async">' + (word ? '<span class="ac-w"></span>' : ""); if (word) pg.querySelector(".ac-w").textContent = "「" + word + "」"; });
     var seq = months(), total = 0, no = 0, now0 = jstNow();
     function itemVisible(ym, it, i) {
       var day = (it.day || Math.min(28, 1 + i * 4 + (i ? 2 : 0)));

@@ -740,7 +740,6 @@ html:not([data-local]) .local-notice { display: none; }
 .ch-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: background 1s; }
 html[data-tod="morning"] .ch-sky { background: linear-gradient(180deg, rgba(255, 196, 140, 0.28), rgba(255, 230, 190, 0.06) 55%, transparent); }
 html[data-tod="day"] .ch-sky { background: none; }
-html[data-tod="evening"] .ch-sky { background: linear-gradient(180deg, rgba(255, 110, 60, 0.34), rgba(255, 150, 80, 0.14) 60%, rgba(80, 20, 60, 0.12)); }
 html[data-tod="night"] .ch-sky {
   background:
     radial-gradient(1.5px 1.5px at 12% 14%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 34% 8%, #fff 50%, transparent 51%),
@@ -1061,17 +1060,11 @@ html.js .chapter:not(.is-in) .ch-body { opacity: 0; transform: translateY(28px);
 }
 html[data-tod="morning"] .oj-stand { --dim: 1; --warm: 0.08; --shadow-a: 0.36; }
 html[data-tod="day"]     .oj-stand { --dim: 1; --warm: 0;    --shadow-a: 0.40; }
-html[data-tod="evening"] .oj-stand { --dim: 0.84; --warm: 0.2; --shadow-a: 0.4; }
-html[data-tod="night"]   .oj-stand { --dim: 0.62; --warm: 0;  --shadow-a: 0.48; }
+html[data-tod="night"]   .oj-stand { --dim: 1; --warm: 0;  --shadow-a: 0.48; } /* 第43版f4：夜もおじさんを暗くしない */
 /* 色かぶりは soft-light のまま、少しだけ分かりやすく（0.65以下） */
 .oj-s2 { --ti: 0.46; }
 .oj-s3 { --ti: 0.44; }
 .oj-s4 { --ti: 0.48; }
-html[data-tod="evening"] .oj-s2 { --tint: rgb(220, 140, 50); --ti: 0.42; }
-html[data-tod="evening"] .oj-s3 { --tint: rgb(255, 140, 70); --ti: 0.4; }
-html[data-tod="night"]   .oj-s2 { --tint: rgb(70, 110, 160); --ti: 0.4; }
-html[data-tod="night"]   .oj-s3 { --tint: rgb(40, 80, 150); --ti: 0.4; }
-html[data-tod="night"]   .oj-s4 { --tint: rgb(70, 70, 140); --ti: 0.4; }
 
 /* (3) 場面4：おじさんを他の場面より大きくし、日程の横（砂利の広場）に立たせる */
 .oj-s4 { --oh: min(62vh, 540px); left: 51%; bottom: 18vh; --sx: 8%; }
@@ -1094,7 +1087,7 @@ html[data-tod="night"]   .oj-s4 { --tint: rgb(70, 70, 140); --ti: 0.4; }
 
 /* ===== 第17版 ===== */
 /* (3) 夜は、顔と服が画像で見て分かるほど暗くなる（明るさ0.5前後）。絵のファイルは触らない。 */
-html[data-tod="night"] .oj-stand { --dim: 0.5; --warm: 0; --shadow-a: 0.52; }
+html[data-tod="night"] .oj-stand { --dim: 1; --warm: 0; --shadow-a: 0.52; } /* 第43版f4：夜もおじさんを暗くしない（以前は0.5） */
 
 /* (1) 場面4：背丈はそのまま、足元を画面下の石畳の手前へ。正殿の屋根・柱と日程文字にできるだけ重ならない */
 .oj-s4 { bottom: 60px; }
@@ -1107,7 +1100,6 @@ html[data-tod="night"] .oj-stand { --dim: 0.5; --warm: 0; --shadow-a: 0.52; }
 .oj-s4 { --shadow-a: 0.52; }
 html[data-tod="day"] .oj-s4,
 html[data-tod="morning"] .oj-s4 { --shadow-a: 0.52; }
-html[data-tod="evening"] .oj-s4 { --shadow-a: 0.52; }
 html[data-tod="night"] .oj-s4 { --shadow-a: 0.58; }
 .oj-s4::before {
   width: 122%; height: 11%;
@@ -4753,3 +4745,146 @@ html.dev-pc body .em-mute { font-size: max(14px, calc(16px / var(--k43i, 1))) !i
 html.dev-pc body .alb-view .av-count { font-size: max(14px, calc(16px / var(--k43i, 1))) !important; }
 html.dev-pc body .alb-view .ac-w,
 html.dev-pc body .alb-view .av-page.is-cover .ac-w { font-size: max(14px, calc(16px / var(--k43i, 1))) !important; }
+
+/* ===== 第43版f4：昼の風景と夜の風景（17:00〜3:59が夜）。夜の版の層は背景の後ろにだけ重ね、おじさん・文字・ボタン・カウントダウンは暗くしない ===== */
+.dn-host { isolation: isolate; }
+.dn-host-rel { position: relative; }
+i.dn-bg { position: absolute; inset: 0; z-index: -1; display: block; border-radius: inherit; pointer-events: none; opacity: 0; background-color: transparent; }
+.ch-scene .dn-chn, .ch-scene picture.dn-chn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); opacity: 0; pointer-events: none; }
+.ch-scene picture.dn-chn img { opacity: 1; transform: scale(1.08); }
+.dn-heronight, .dn-dusk { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; }
+.dn-heronight { background: linear-gradient(180deg, #060a2c 0%, #101a52 26%, #1e2366 50%, #33286e 72%, #47306c 88%, #563a6c 100%); }
+.dn-dusk { background: linear-gradient(180deg, #2a0e5c 0%, #7a1f6e 24%, #d8434e 48%, #ff7a32 66%, #ffb347 82%, #ffd27a 100%); }
+.dn-stars { position: absolute; left: 0; right: 0; top: 0; height: 62%; z-index: 0; pointer-events: none; opacity: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%); }
+.dn-stars { background: linear-gradient(180deg, rgba(6, 10, 44, 0.62) 0%, rgba(10, 16, 58, 0.48) 55%, rgba(10, 16, 58, 0) 100%); }
+.dn-stars i { position: absolute; inset: 0; display: block; }
+/* 太陽を出していない画面（スマホ縦など）：空の右上に小さな月（文字・ボタンの後ろの層） */
+html.dn-nosun .dn-stars::after { content: ""; position: absolute; right: 14px; top: 10px; width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 44%, #fffef4 0%, #fff4c8 40%, #ffe598 72%, #f6d272 100%);
+  -webkit-mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%);
+  filter: drop-shadow(0 0 6px rgba(255, 236, 170, 0.7)); }
+.dn-stars i:nth-child(1) { background:
+  radial-gradient(1.6px 1.6px at 6% 12%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 18% 30%, #fff 50%, transparent 52%),
+  radial-gradient(2px 2px at 27% 8%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 39% 22%, #fff 50%, transparent 52%),
+  radial-gradient(1.8px 1.8px at 52% 6%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 63% 26%, #fff 50%, transparent 52%),
+  radial-gradient(2px 2px at 74% 14%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 86% 32%, #fff 50%, transparent 52%),
+  radial-gradient(1.6px 1.6px at 95% 9%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 12% 48%, #fff 50%, transparent 52%); }
+.dn-stars i:nth-child(2) { background:
+  radial-gradient(1.4px 1.4px at 9% 38%, #fff6d0 50%, transparent 52%), radial-gradient(2.2px 2.2px at 22% 17%, #fff6d0 50%, transparent 52%),
+  radial-gradient(1.4px 1.4px at 33% 41%, #fff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 46% 15%, #fff 50%, transparent 52%),
+  radial-gradient(1.4px 1.4px at 58% 36%, #fff 50%, transparent 52%), radial-gradient(2.2px 2.2px at 69% 4%, #fff6d0 50%, transparent 52%),
+  radial-gradient(1.4px 1.4px at 80% 24%, #fff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 91% 44%, #fff 50%, transparent 52%);
+  animation: dnTw 3.4s ease-in-out infinite; }
+.dn-stars i:nth-child(3) { background:
+  radial-gradient(2.4px 2.4px at 15% 6%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 30% 52%, #fff 50%, transparent 52%),
+  radial-gradient(1.8px 1.8px at 43% 30%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 55% 48%, #fff 50%, transparent 52%),
+  radial-gradient(2.4px 2.4px at 66% 18%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 77% 40%, #fff 50%, transparent 52%),
+  radial-gradient(1.8px 1.8px at 88% 16%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 97% 36%, #fff 50%, transparent 52%);
+  animation: dnTw 4.6s ease-in-out 1.3s infinite; }
+@keyframes dnTw { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+/* 月（太陽と同じ場所・同じ大きさ。太陽と入れ替える） */
+.dn-moon { position: absolute; z-index: 0; left: 50%; top: 52%; width: 92%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; translate: 0 38%; }
+.dn-moon::before { content: ""; position: absolute; inset: -16%; border-radius: 50%;
+  background: radial-gradient(circle at 46% 46%, rgba(255, 244, 200, 0.55) 0%, rgba(255, 236, 170, 0.28) 38%, rgba(255, 230, 160, 0) 66%);
+  animation: dnGlow 4.2s ease-in-out infinite; }
+.dn-moon::after { content: ""; position: absolute; inset: 6%; border-radius: 50%;
+  background: radial-gradient(circle at 38% 44%, #fffef4 0%, #fff4c8 38%, #ffe598 70%, #f6d272 100%);
+  -webkit-mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); }
+@keyframes dnGlow { 0%, 100% { opacity: 0.8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+.stage::before, .stage::after, .stage .oji-pic::before { translate: 0 0; }
+/* 夜 */
+html[data-tod="night"] i.dn-bg, html[data-tod="night"] .ch-scene .dn-chn, html[data-tod="night"] .dn-heronight, html[data-tod="night"] .dn-stars { opacity: 1; }
+html[data-tod="night"] .dn-moon { opacity: 1; translate: 0 0; }
+html[data-tod="night"] .stage::after, html[data-tod="night"] .stage::before, html[data-tod="night"] .stage .oji-pic::before { opacity: 0; translate: 0 46%; }
+/* 夜の版の絵には空と星が入っているので、章の夜空の色は薄めに重ねる（星は残す） */
+html[data-tod="night"] .ch-sky { opacity: 0.55; }
+/* 移り変わり（日の入り）：太陽が沈む→夕焼け→夜空・夜の風景→月がのぼる→星 */
+html.dn-anim .stage .oji-pic::before, html.dn-anim .stage::after { transition: opacity 2.4s ease-in 0.6s, translate 3.2s cubic-bezier(0.55, 0, 0.8, 0.4) 0s; }
+html.dn-anim .stage::before { transition: opacity 1.4s ease 0s, translate 3.2s cubic-bezier(0.55, 0, 0.8, 0.4) 0s; }
+html.dn-anim .dn-heronight { transition: opacity 2.8s ease 1.8s; }
+html.dn-anim i.dn-bg, html.dn-anim .ch-scene .dn-chn { transition: opacity 2.8s ease 1.6s; }
+html.dn-anim .dn-moon { transition: opacity 2.2s ease-out 2.8s, translate 2.6s cubic-bezier(0.2, 0.6, 0.35, 1) 2.6s; }
+html.dn-anim .dn-stars { transition: opacity 2s ease 3.6s; }
+html.dn-anim .ch-sky { transition: opacity 2.8s ease 1.6s, background 1s; }
+html.dn-dusk-run .dn-dusk { animation: dnDusk 5.6s ease forwards; }
+@keyframes dnDusk { 0% { opacity: 0; } 30% { opacity: 0.9; } 60% { opacity: 0.6; } 100% { opacity: 0; } }
+/* 移り変わり（日の出）：星が消え→月が沈む→朝焼け→昼の風景→太陽がのぼる */
+html.dn-anim.dn-rev .dn-stars { transition: opacity 1.4s ease 0s; }
+html.dn-anim.dn-rev .dn-moon { transition: opacity 1.8s ease-in 0.2s, translate 2.4s cubic-bezier(0.55, 0, 0.8, 0.4) 0s; }
+html.dn-anim.dn-rev .dn-heronight, html.dn-anim.dn-rev i.dn-bg, html.dn-anim.dn-rev .ch-scene .dn-chn, html.dn-anim.dn-rev .ch-sky { transition: opacity 2.8s ease 0.8s; }
+html.dn-anim.dn-rev .stage .oji-pic::before, html.dn-anim.dn-rev .stage::after { transition: opacity 2.2s ease-out 2.4s, translate 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) 2.2s; }
+html.dn-anim.dn-rev .stage::before { transition: opacity 1.6s ease 3.6s, translate 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) 2.2s; }
+html.dn-dawn-run .dn-dusk { animation: dnDawn 5.6s ease forwards; }
+@keyframes dnDawn { 0% { opacity: 0; } 40% { opacity: 0.75; } 70% { opacity: 0.45; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dn-stars i, .dn-moon::before { animation: none !important; }
+  html.dn-anim *, html.dn-anim *::before, html.dn-anim *::after { transition: none !important; }
+  .dn-dusk { animation: none !important; opacity: 0 !important; }
+}
+/* カウントダウンの帯の上の波（::before）も、夜は夜の海の色へ */
+.sea-zone::before { transition: filter 2.8s ease 1.6s; }
+html[data-tod="night"] .sea-zone::before { filter: brightness(0.42) saturate(0.7) hue-rotate(18deg); }
+html.dn-anim.dn-rev .sea-zone::before { transition: filter 2.6s ease 0.4s; }
+@media (prefers-reduced-motion: reduce) { .sea-zone::before { transition: none !important; } }
+/* ===== 第43版f4（PC）：メイン項目の文字の配置を整える ===== */
+/* 1) 上の団体名（.brand-name）と「令和9年度 九州・沖縄ブロック」が重なっていた → 研修会名のかたまりを団体名の下へ（舞台の高さの余りの中で動かすので、カードの位置は変えない） */
+html.dev-pc body #hero .event-name { margin-top: 22px !important; }
+@media (min-height: 671px) { html.dev-pc body #hero .event-name { margin-top: 16px !important; } }
+@media (min-height: 760px) { html.dev-pc body #hero .event-name { margin-top: 8px !important; } }
+/* その分、題名の行間と「ホテルを見る」ボタンの上下の余白を少し詰めて、下のカウントダウンとカードの位置を43f3と同じに保つ（字の大きさは変えない） */
+html.dev-pc body #hero .en-l1 { line-height: 1.12 !important; }
+html.dev-pc body #hero .en-l2 { line-height: 1.13 !important; }
+html.dev-pc body #hero .meta-venue { margin-top: 0 !important; min-height: 0 !important; height: auto !important; }
+html.dev-pc body #hero .meta-venue .mv-btn { min-height: 0 !important; height: auto !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+html.dev-pc body #hero .meta-venue .dv-v, html.dev-pc body #hero .meta-venue .dv41, html.dev-pc body #hero .meta-venue .dv-vn { min-height: 0 !important; height: auto !important; }
+
+/* 2) 小さいカード（ごあんない・毎月咲く花・おじさんと遊ぶ）：3行が重なっていた → 縮まない行にして、上下中央にそろえる */
+html.dev-pc body #hero .cs-list .card:not(.card-sea):not(.card-list) {
+  display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: center !important;
+  gap: 0 !important; padding: 2px 8px !important;
+  height: auto !important; min-height: clamp(54px, min(5.6vw, 9vh), 80px) !important; }
+html.dev-pc body #hero .cs-list .card:not(.card-sea):not(.card-list) > .cd-no,
+html.dev-pc body #hero .cs-list .card:not(.card-sea):not(.card-list) > .cd-t,
+html.dev-pc body #hero .cs-list .card:not(.card-sea):not(.card-list) > .cd-place {
+  flex: 0 0 auto !important; height: auto !important; max-height: none !important; min-height: 0 !important;
+  line-height: 1.14 !important; margin: 0 !important; overflow: visible !important; position: static !important; transform: none !important; }
+/* 写真の上の文字を読みやすく：上の明るい所にも薄い影（素朴な暗がり。色帯や太線は使わない） */
+html.dev-pc body #hero .card.card-garden { background-image: linear-gradient(rgba(20, 6, 40, 0.42), rgba(20, 6, 40, 0.84)), url("../img/v10/s3_bridge.webp") !important; }
+html.dev-pc body #hero .card.card-quiz { background-image: linear-gradient(rgba(30, 6, 44, 0.42), rgba(30, 6, 44, 0.74)), url("../img/v10/s4_shuri.webp") !important; }
+html.dev-pc body #hero .cs-list .card:not(.card-sea):not(.card-list) > span { text-shadow: 0 1px 2px rgba(20, 6, 40, 0.85), 0 0 6px rgba(20, 6, 40, 0.55) !important; }
+
+/* 3) 今月のお届け（大きいカード）：NEWと題名が重なり、行が詰まっていた
+      → 1行目「NEW 海の入り口」、2行目「今月のお届け」、3行目「第1回…」の3段。右の絵文字と再生ボタンの所には文字を入れない */
+html.dev-pc body #hero .card.card-sea {
+  display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; grid-template-rows: auto auto auto !important;
+  align-content: center !important; justify-content: start !important; align-items: center !important;
+  column-gap: 10px !important; row-gap: 2px !important;
+  padding: 6px calc(clamp(46px, 4.6vw, 66px) * 2 + 34px) 6px 14px !important; }
+html.dev-pc body #hero .card-sea .cd-badge { position: static !important; grid-column: 1 !important; grid-row: 1 !important; justify-self: start !important; transform: none !important; margin: 0 !important; }
+html.dev-pc body #hero .card-sea .cd-big-place { grid-column: 2 !important; grid-row: 1 !important; margin: 0 !important; padding: 0 !important; line-height: 1.25 !important; text-shadow: 0 1px 2px rgba(20, 6, 40, 0.9) !important; }
+html.dev-pc body #hero .card-sea .cd-big { grid-column: 1 / -1 !important; grid-row: 2 !important; margin: 0 !important; line-height: 1.18 !important; }
+html.dev-pc body #hero .card-sea .cd-ep { grid-column: 1 / -1 !important; grid-row: 3 !important; margin: 0 !important; padding: 0 !important; line-height: 1.3 !important; text-shadow: 0 1px 2px rgba(20, 6, 40, 0.9) !important; }
+html.dev-pc body #hero .card-sea .cd-emo { top: 8px !important; right: calc(clamp(46px, 4.6vw, 66px) + 20px) !important; }
+html.dev-pc body #hero .card-sea .cd-play { right: 12px !important; }
+
+/* 4) お届け一覧：写真に焼き込まれた字（国頭村・テーマ名）が切れ、☰がその字に乗っていた → 字のない同じ写真に替える（夜は夜の写真） */
+html.dev-pc body #hero .card.card-list { background-image: linear-gradient(rgba(30, 6, 44, 0.25), rgba(30, 6, 44, 0.6)), url("../img/v10/poster_nc_clean.webp") !important; }
+
+/* 5) 海のおじさんの吹き出し（係長43f3検算・4）：横長の大きい画面（2560など）で、しっぽの根元がおじさんの顔・肩に乗りすぎていた → 吹き出しだけ少し右へ（形・幅・字は43e1のまま） */
+@media (min-aspect-ratio: 2/1) { html.dev-pc body #ch-sea.pop-on #oj-sea .oj-bub { left: 162px !important; } }
+
+
+/* 6) 16px未満だった読む字（PCだけ。43e1以上の値を下限にした max()。小さくはしない）：絵日記の頁番号「1 / 5」、クイズの「通算 ○ 問正解」 */
+html.dev-pc body .alb-view .ap-no { font-size: max(12px, calc(16px / var(--k43i, 1.3))) !important; }
+html.dev-pc body #pop-quiz .qd-m1, html.dev-pc body #pop-quiz .qd-m3 { font-size: max(11px, calc(16px / var(--k43i, 1.3))) !important; }
+/* 7. 高さの低い窓（1024×487 など）：絵日記の本が小さく、月の頁の「2026年／12」が上で切れ、「る」」が1字だけ次の行に落ちていた
+      → 字は小さくせず、上下の余白の取り分を減らして本を大きくする（見出し・「クリックでめくる」・前へ次へには重ねない） */
+@media (max-height: 560px) {
+  html body .alb-view .av-book { max-height: calc(100svh - 156px) !important; width: min(92vw, 560px, calc((100svh - 156px) * .9)) !important; aspect-ratio: 9 / 10 !important; }
+  /* 表紙の題が「ハイビスカ／スおじさんの」と語の途中で割れていた → 「ハイビスカス／おじさんの」で折り返す（album41.pc.js に折り目を入れた。字の大きさは同じ） */
+  html body .alb-view .av-page.is-cover .ac-t { word-break: keep-all; }
+  html body .alb-view .av-page.is-month { padding-top: 4px !important; padding-bottom: 6px !important; }
+  html body .alb-view .av-stage { align-items: flex-start !important; }
+  html body .alb-view .av-hint { bottom: 60px !important; }
+}
