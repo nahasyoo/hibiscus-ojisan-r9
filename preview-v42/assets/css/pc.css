@@ -4934,16 +4934,18 @@ html.dev-pc body #hero .card.card-list::before { margin: 0 !important; position:
 html.dev-pc body #hero .card.card-list .cd-t { margin: 0 !important; position: static !important; }
 /* 8・23) 「見たいところを押してください」が上下の縁に詰まり、カードが揺れた瞬間に隠れていた
        → 上下に余白。カードの揺れの中心をこの文の真下（カードの上の辺）にして、揺れても文の下が持ち上がらないようにする（揺れは残す） */
-html.dev-pc body #hero .cards-strip .cs-lead { margin-top: 6px !important; margin-bottom: 10px !important; }
-html.dev-pc body #hero .card.card-sea { transform-origin: 140px 0 !important; }
+html.dev-pc body #hero .cards-strip .cs-lead { margin-top: 0 !important; margin-bottom: 16px !important; }
+/* 23) カードの揺れ（±2.4°）は消さない。揺れの中心はカードの真ん中のまま（左に寄せると右端が下のカードに沈む）。
+   下のカードとの間は bal45.pc.js で「揺れて下がる分＋1px」以上に広げる */
+html.dev-pc body #hero .card.card-sea { transform-origin: 50% 50% !important; }
 /* 6・9) 目次の「皆様をハイビスカスのような笑顔に→」が右に寄っていた → 右の「LINEで送る」と同じ幅の空きを左に置き、標語を中央へ */
 html.dev-pc body .hero-toc::before { content: ""; flex: 0 0 auto; width: var(--tlw45, 104px); }
 html.dev-pc body .hero-toc .toc-smile { justify-content: center !important; }
 /* 7) 吹き出しの中の余白が左右で違った（文が短いと右が大きく空く） → 吹き出しの幅を文に合わせる（いちばん広い幅は今のまま。字は縮めない） */
 html.dev-pc body #hero #bubble { width: fit-content !important; }
 /* 縦の配分：上の余白を足した分、目次ののぞき（1280・1366・1440で30〜60px）を保つ。字は変えず、今月のお届け・お届け一覧のカードの高さ（中身の3行が入る高さ）だけで調整 */
-@media (max-height: 710px) { html.dev-pc body #hero .card.card-sea, html.dev-pc body #hero .card.card-list { height: clamp(86px, min(10.5vw, 13.5vh), 150px) !important; } }
-@media (min-height: 760px) { html.dev-pc body #hero .cards-strip .cs-lead { margin-top: 15px !important; margin-bottom: 15px !important; } }
+@media (max-height: 710px) { html.dev-pc body #hero .card.card-sea, html.dev-pc body #hero .card.card-list { height: clamp(86px, min(10.5vw, 13.2vh), 150px) !important; } }
+@media (min-height: 760px) { html.dev-pc body #hero .cards-strip .cs-lead { margin-top: 6px !important; margin-bottom: 24px !important; } }
 /* 11) 海の入り口（ポップアップ）：大きな題が3行で、お届けの動画が画面の下で切れ、おじさんが右上に浮いていた
        → 題は2行（「今月の／おじさんからのお届け」。字の大きさは同じ）。おじさんは題の右で、足もとを動画のすぐ上にそろえる（位置は bal45.pc.js） */
 html.dev-pc body #ch-sea.pop-on .ch-title br:nth-of-type(2) { display: none !important; }

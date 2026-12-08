@@ -31,6 +31,30 @@
         var l = inkLeft(num); var base = head.getBoundingClientRect().left;
         if (l !== null && /\d/.test(num.textContent)) H.style.setProperty("--lbl45", Math.max(0, Math.round(l - base)) + "px");
       }
+      /* 23) 「今月のお届け」が揺れて（±2.4°）端が下がっても、下のカードに重ならない行の間にする */
+      var cl = document.querySelector("#hero .cs-list"), cs0 = document.querySelector("#hero .card.card-sea");
+      if (cl && cs0) {
+        if (cl._rg45 == null) cl._rg45 = parseFloat(getComputedStyle(cl).rowGap) || 0;
+        var need = Math.ceil(cs0.offsetWidth / 2 * Math.sin(2.4 * Math.PI / 180) + 1.5);
+        cl.style.setProperty("row-gap", Math.max(cl._rg45, need) + "px", "important");
+      }
+      /* 8) 「見たいところを押してください」を、海の帯とカードの間に置く（上45：下55。下は揺れの分だけ少し広め。合計の高さは変えない） */
+      var ld = document.querySelector("#hero .cards-strip .cs-lead"), sz2 = document.querySelector("#hero .sea-zone"), csx = document.querySelector("#hero .card.card-sea");
+      if (ld && sz2 && csx) {
+        var gr = document.createRange(); gr.selectNodeContents(ld);
+        var lrs = [].filter.call(gr.getClientRects(), function (r) { return r.width > 1; });
+        if (lrs.length) {
+          var tt = Math.min.apply(null, lrs.map(function (r) { return r.top; })), bb = Math.max.apply(null, lrs.map(function (r) { return r.bottom; }));
+          var ctop = csx.parentElement.getBoundingClientRect().top; /* カードは揺れ・弾みで動くので、動かない外枠（li）の上端で測る */
+          var g0 = tt - sz2.getBoundingClientRect().bottom, g1 = ctop - bb;
+          var lc = getComputedStyle(ld), mt = parseFloat(lc.marginTop) || 0, mb = parseFloat(lc.marginBottom) || 0;
+          var dlt = g1 - 0.55 * (g0 + g1);
+          if (Math.abs(dlt) > 0.5 && mb - dlt >= 0 && mt + dlt >= -20) {
+            ld.style.setProperty("margin-top", (mt + dlt).toFixed(1) + "px", "important");
+            ld.style.setProperty("margin-bottom", (mb - dlt).toFixed(1) + "px", "important");
+          }
+        }
+      }
       var ln = document.querySelector(".hero-toc .toc-line");
       if (ln) H.style.setProperty("--tlw45", Math.round(ln.getBoundingClientRect().width) + "px");
     } catch (e) {}
