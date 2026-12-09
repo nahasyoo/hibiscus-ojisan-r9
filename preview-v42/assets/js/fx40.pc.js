@@ -54,35 +54,53 @@
     function tick() {
       if (!r.isConnected) { if (clip10.parentNode) clip10.parentNode.removeChild(clip10); if (mainB) mainB.classList.remove("lane-hide42"); return; }
       var sb = s.getBoundingClientRect();
-      /* 第43版f8（主任④）：走るおじさんの吹き出しは、おじさんが画面の端にいても文が全部画面の中に入るよう、はみ出す分だけ内側へ寄せる（顔・体は端から出入りのまま） */
-      try {
-        var ib8 = im.getBoundingClientRect(), vw8 = document.documentElement.clientWidth, cur8 = parseFloat(s.getAttribute("data-sh8")) || 0;
-        /* 第43版f10d：吹き出しの見た目の枠（SVGで描いた形）は、要素の箱より左右に広い（しっぽ用の余白など）。判定は見た目の枠で行う */
-        var sv10 = s.querySelector(".bub-shape42"), vb10 = sv10 ? sv10.getBoundingClientRect() : null;
-        var padL10 = vb10 && vb10.width ? Math.max(0, sb.left - vb10.left) : 0, padR10 = vb10 && vb10.width ? Math.max(0, vb10.right - sb.right) : 0;
-        var l0 = sb.left - cur8 - padL10, r0 = sb.right - cur8 + padR10, sh8 = 0;
-        sh8 = cur8; if (ib8.right > 0 && ib8.left < vw8) { sh8 = 0; if (l0 < 8) sh8 = 8 - l0; else if (r0 > vw8 - 8) sh8 = (vw8 - 8) - r0; }
-        /* 第43版f10b：おじさんの絵の左右の透明な余白（絵の幅の約1割）だけが画面に残っている間は「本体が画面内」と数えない */
-        var pad8 = ib8.width * 0.10, vis8 = (ib8.right - pad8) > 0 && (ib8.left + pad8) < vw8; if (vis8) { s.style.removeProperty("visibility"); s.style.removeProperty("opacity"); } else { s.style.setProperty("visibility", "hidden", "important"); s.style.setProperty("opacity", "0", "important"); }
-        if (Math.abs(sh8 - cur8) > 0.5) { s.setAttribute("data-sh8", String(sh8)); s.style.setProperty("translate", Math.round(sh8) + "px 0", "important"); sb = s.getBoundingClientRect(); }
-        /* f10：寄せたあとでも画面の外に出ている吹き出しは、その1コマだけ隠す（はみ出して見えるのを0にする） */
-        if (sb.left - padL10 < -0.5 || sb.right + padR10 > vw8 + 0.5) { s.style.setProperty("visibility", "hidden", "important"); s.style.setProperty("opacity", "0", "important"); }
-      } catch (e8) {}
+      /* 第43版f11：吹き出しの位置と表示は、JSで毎コマ追いかけて直さない。走りと同じ時間軸のアニメーション（translate・visibility）で、
+         最初に計算した通りに動かす（描く前から位置が決まっている）。ここでは触らない */
       var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
       /* 走る間、上のメイン吹き出しと重なるあいだだけ、メインを一時的に引っ込める（走り終わると戻る） */
       if (mainB) {
         var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect();
-        var hit = sb.right > mb.left - 6 && sb.left < mb.right + 6 && sb.bottom > mb.top - 6 && sb.top < mb.bottom + 6;
+        var sOn = getComputedStyle(s).visibility !== "hidden";
+        var hit = sOn && sb.right > mb.left - 6 && sb.left < mb.right + 6 && sb.bottom > mb.top - 6 && sb.top < mb.bottom + 6;
         var hit2 = ib.right > mb.left - 6 && ib.left < mb.right + 6 && ib.bottom > mb.top - 6 && ib.top < mb.bottom + 6;
         mainB.classList.toggle("lane-hide42", hit || hit2);
       }
       requestAnimationFrame(tick);
     }
     var w = h * 313 / 440 + 150;
+    /* 第43版f11：吹き出しは「画面の内側に16px以上の余白」を保つ位置へ、描く前から押し戻す（見た目の枠＝SVGと線の外側を基準）。
+       押し戻しは最大60pxまで。押し戻せない間（おじさんの体の中心が画面の端から吹き出しの幅の半分以内、または60pxを超えて押し戻す間）は、最初から出さない。
+       位置も表示も、走りと同じ時間のアニメーションにして、JSの判定が1コマ遅れても外に出ない作りにする */
+    var bubAnim = null;
+    try {
+      if (window.__fx42 && window.__fx42.paint) window.__fx42.paint();
+      var M = 16, S = 60, VW = document.documentElement.clientWidth;
+      var sb0 = s.getBoundingClientRect(), sv0 = s.querySelector(".bub-shape42"), vb0 = sv0 ? sv0.getBoundingClientRect() : sb0, ib0 = im.getBoundingClientRect();
+      var vl0 = Math.min(sb0.left, vb0.left) - 1.5, vr0 = Math.max(sb0.right, vb0.right) + 1.5;
+      [].forEach.call(s.querySelectorAll(".bub-shape42 path"), function (q) { var t = q.getBoundingClientRect(); if (t.width > 0) { vl0 = Math.min(vl0, t.left - 1.5); vr0 = Math.max(vr0, t.right + 1.5); } });
+      vl0 = Math.min(vl0, sb0.left - 46); vr0 = Math.max(vr0, sb0.right + 46); /* 見た目の枠(SVG)の余白は最大44px＋線。描く前でも足りるよう46pxを下限にする */
+      var Wb = sb0.width, c0 = (ib0.left + ib0.right) / 2, X0 = -w, X1 = innerWidth + 10;
+      var shiftAt = function (X) { var VL = vl0 + X, VR = vr0 + X; if (VL < M) return M - VL; if (VR > VW - M) return (VW - M) - VR; return 0; };
+      var visAt = function (X) { var c = c0 + X; return Math.abs(shiftAt(X)) <= S && c >= Wb / 2 && c <= VW - Wb / 2; };
+      var pts = [X0, X1].concat([M - S - vl0, M - vl0, (VW - M) - vr0, (VW - M + S) - vr0, Wb / 2 - c0, VW - Wb / 2 - c0].filter(function (x) { return x > X0 && x < X1; })).sort(function (a1, b1) { return a1 - b1; });
+      var kfT = [], kfV = [];
+      pts.forEach(function (X, k) {
+        var o = (X - X0) / (X1 - X0);
+        kfT.push({ translate: Math.round(shiftAt(X) * 100) / 100 + "px 0", offset: o });
+        if (k < pts.length - 1) { var st = visAt((X + pts[k + 1]) / 2) ? "visible" : "hidden", o2 = (pts[k + 1] - X0) / (X1 - X0); kfV.push({ visibility: st, offset: o }); kfV.push({ visibility: st, offset: o2 }); }
+      });
+      kfT[0].offset = 0; kfT[kfT.length - 1].offset = 1; kfV[0].offset = 0; kfV[kfV.length - 1].offset = 1;
+      window.__lane11 = { vl0: vl0, vr0: vr0, Wb: Wb, c0: c0, VW: VW, pts: pts };
+      bubAnim = [kfT, kfV];
+    } catch (e11) { bubAnim = null; s.style.setProperty("visibility", "hidden", "important"); }
     var a = r.animate([
       { transform: "translateX(" + (-w) + "px)" },
       { transform: "translateX(" + (innerWidth + 10) + "px)" }
     ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
+    var dur11 = Math.max(5200, readMs(laneText));
+    /* 走る動きと吹き出しの動きは、同じ開始時刻（startTime）を明示して揃える（重い時に、走る動きだけ開始が遅れて吹き出しが先に進むのを防ぐ） */
+    var T0 = document.timeline.currentTime; a.startTime = T0;
+    if (bubAnim) { [bubAnim[0], bubAnim[1]].forEach(function (kf) { var an2 = s.animate(kf, { duration: dur11, easing: "linear", fill: "both" }); an2.startTime = T0; }); }
     /* 第43版f10：最初の1回は、走る動き（左の外から入る）を付けたあとに呼ぶ（付ける前に呼ぶと、動きが始まる前の位置で寄せ量を決めてしまい、はみ出した吹き出しが見える） */
     tick();
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
