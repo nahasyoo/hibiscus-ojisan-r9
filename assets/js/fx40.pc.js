@@ -44,19 +44,29 @@
     var lr2 = lane.getBoundingClientRect();
     r.style.cssText = "position:fixed;left:0;bottom:" + Math.round(innerHeight - lr2.bottom + 3) + "px;z-index:9100;pointer-events:none";
     document.body.appendChild(r);
+    /* 第43版f10c：走るおじさんと吹き出しを、画面全体の大きさの切り取り枠（position:fixed・overflow:hidden・pointer-events:none）に入れる。
+       画面の外にはみ出した部分は描かれない（CSSで毎コマ効く）。JSの判定が1コマ遅れても、吹き出しが画面の外に見えることはない。
+       おじさんの出入りは、もともと画面の端から出入りする演出なので見た目は変わらない */
+    var clip10 = document.createElement("div"); clip10.className = "lane-clip10"; clip10.setAttribute("aria-hidden", "true");
+    clip10.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:9100;transform:translateZ(0);clip-path:inset(0)";
+    clip10.appendChild(r); document.body.appendChild(clip10);
     var mainB = document.getElementById("bubble");
     function tick() {
-      if (!r.isConnected) { if (mainB) mainB.classList.remove("lane-hide42"); return; }
+      if (!r.isConnected) { if (clip10.parentNode) clip10.parentNode.removeChild(clip10); if (mainB) mainB.classList.remove("lane-hide42"); return; }
       var sb = s.getBoundingClientRect();
       /* 第43版f8（主任④）：走るおじさんの吹き出しは、おじさんが画面の端にいても文が全部画面の中に入るよう、はみ出す分だけ内側へ寄せる（顔・体は端から出入りのまま） */
       try {
         var ib8 = im.getBoundingClientRect(), vw8 = document.documentElement.clientWidth, cur8 = parseFloat(s.getAttribute("data-sh8")) || 0;
-        var l0 = sb.left - cur8, r0 = sb.right - cur8, sh8 = 0;
+        /* 第43版f10d：吹き出しの見た目の枠（SVGで描いた形）は、要素の箱より左右に広い（しっぽ用の余白など）。判定は見た目の枠で行う */
+        var sv10 = s.querySelector(".bub-shape42"), vb10 = sv10 ? sv10.getBoundingClientRect() : null;
+        var padL10 = vb10 && vb10.width ? Math.max(0, sb.left - vb10.left) : 0, padR10 = vb10 && vb10.width ? Math.max(0, vb10.right - sb.right) : 0;
+        var l0 = sb.left - cur8 - padL10, r0 = sb.right - cur8 + padR10, sh8 = 0;
         sh8 = cur8; if (ib8.right > 0 && ib8.left < vw8) { sh8 = 0; if (l0 < 8) sh8 = 8 - l0; else if (r0 > vw8 - 8) sh8 = (vw8 - 8) - r0; }
-        var vis8 = ib8.right > 0 && ib8.left < vw8; if (vis8) { s.style.removeProperty("visibility"); s.style.removeProperty("opacity"); } else { s.style.setProperty("visibility", "hidden", "important"); s.style.setProperty("opacity", "0", "important"); }
+        /* 第43版f10b：おじさんの絵の左右の透明な余白（絵の幅の約1割）だけが画面に残っている間は「本体が画面内」と数えない */
+        var pad8 = ib8.width * 0.10, vis8 = (ib8.right - pad8) > 0 && (ib8.left + pad8) < vw8; if (vis8) { s.style.removeProperty("visibility"); s.style.removeProperty("opacity"); } else { s.style.setProperty("visibility", "hidden", "important"); s.style.setProperty("opacity", "0", "important"); }
         if (Math.abs(sh8 - cur8) > 0.5) { s.setAttribute("data-sh8", String(sh8)); s.style.setProperty("translate", Math.round(sh8) + "px 0", "important"); sb = s.getBoundingClientRect(); }
         /* f10：寄せたあとでも画面の外に出ている吹き出しは、その1コマだけ隠す（はみ出して見えるのを0にする） */
-        if (vis8) { if (sb.left < -0.5 || sb.right > vw8 + 0.5) { s.style.setProperty("visibility", "hidden", "important"); s.style.setProperty("opacity", "0", "important"); } }
+        if (sb.left - padL10 < -0.5 || sb.right + padR10 > vw8 + 0.5) { s.style.setProperty("visibility", "hidden", "important"); s.style.setProperty("opacity", "0", "important"); }
       } catch (e8) {}
       var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
       /* 走る間、上のメイン吹き出しと重なるあいだだけ、メインを一時的に引っ込める（走り終わると戻る） */
@@ -78,7 +88,7 @@
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
     a.onfinish = function () {
-      r.remove(); running = false;
+      r.remove(); if (clip10.parentNode) clip10.parentNode.removeChild(clip10); running = false;
       if (mainB) mainB.classList.remove("lane-hide42");
       done();
     };
