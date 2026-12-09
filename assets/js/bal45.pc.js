@@ -208,7 +208,9 @@
       /* 札が無い画面（答えの画面など）は字下げしない */
       if (!rs.length) { if (cur) H.style.setProperty("--qzi45", "0px"); return; }
       var base = qq.getBoundingClientRect().left;
-      var want = Math.max(0, Math.round(rs[0].left - base));
+      /* 第43版f11：吹き出しは CSS zoom がかかっている。見た目の差（rect）をそのままpaddingに入れると zoom 倍だけ右へずれる（1280で約12px・1920で約40px）。zoom 分で割ってから入れる */
+      var zz = qq.offsetWidth ? qq.getBoundingClientRect().width / qq.offsetWidth : 1; if (!(zz > 0.5 && zz < 4)) zz = 1;
+      var want = Math.max(0, Math.round((rs[0].left - base) / zz));
       if (Math.abs(want - cur) > 0.5) H.style.setProperty("--qzi45", want + "px");
     } catch (e) {}
   }
