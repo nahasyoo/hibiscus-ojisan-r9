@@ -90,8 +90,22 @@
         if (k < pts.length - 1) { var st = visAt((X + pts[k + 1]) / 2) ? "visible" : "hidden", o2 = (pts[k + 1] - X0) / (X1 - X0); kfV.push({ visibility: st, offset: o }); kfV.push({ visibility: st, offset: o2 }); }
       });
       kfT[0].offset = 0; kfT[kfT.length - 1].offset = 1; kfV[0].offset = 0; kfV[kfV.length - 1].offset = 1;
+      /* 第43版f12：吹き出しが急に出たり消えたりして見えないよう、出る直前・消える直後ではなく、見える区間の最初と最後の0.15秒で、薄く出て薄く消える（位置と見える区間は変えない。見える間は今までどおり画面の内側16px以上） */
+      var d12 = Math.min(0.15 * 1000 / Math.max(5200, readMs(laneText)), 0.5), segs12 = [], kfO = [{ opacity: 0, offset: 0 }];
+      for (var q12 = 0; q12 < kfV.length; q12 += 2) {
+        var sg = segs12[segs12.length - 1], st12 = kfV[q12].visibility, a12 = kfV[q12].offset, b12 = kfV[q12 + 1].offset;
+        if (sg && sg.st === st12 && Math.abs(sg.b - a12) < 1e-9) sg.b = b12; else segs12.push({ st: st12, a: a12, b: b12 });
+      }
+      segs12.forEach(function (sg) {
+        if (sg.st !== "visible") return;
+        var dd = Math.min(d12, (sg.b - sg.a) / 2), lastO = kfO[kfO.length - 1];
+        if (lastO.offset < sg.a) kfO.push({ opacity: 0, offset: sg.a }); else lastO.opacity = sg.a > 0 ? 0 : 1;
+        if (sg.a > 0) kfO.push({ opacity: 1, offset: sg.a + dd });
+        if (sg.b < 1) { kfO.push({ opacity: 1, offset: sg.b - dd }); kfO.push({ opacity: 0, offset: sg.b }); } else kfO.push({ opacity: 1, offset: 1 });
+      });
+      if (kfO[kfO.length - 1].offset < 1) kfO.push({ opacity: 0, offset: 1 });
       window.__lane11 = { vl0: vl0, vr0: vr0, Wb: Wb, c0: c0, VW: VW, pts: pts };
-      bubAnim = [kfT, kfV];
+      bubAnim = [kfT, kfV, kfO];
     } catch (e11) { bubAnim = null; s.style.setProperty("visibility", "hidden", "important"); }
     var a = r.animate([
       { transform: "translateX(" + (-w) + "px)" },
@@ -100,7 +114,7 @@
     var dur11 = Math.max(5200, readMs(laneText));
     /* 走る動きと吹き出しの動きは、同じ開始時刻（startTime）を明示して揃える（重い時に、走る動きだけ開始が遅れて吹き出しが先に進むのを防ぐ） */
     var T0 = document.timeline.currentTime; a.startTime = T0;
-    if (bubAnim) { [bubAnim[0], bubAnim[1]].forEach(function (kf) { var an2 = s.animate(kf, { duration: dur11, easing: "linear", fill: "both" }); an2.startTime = T0; }); }
+    if (bubAnim) { [bubAnim[0], bubAnim[1], bubAnim[2]].forEach(function (kf) { var an2 = s.animate(kf, { duration: dur11, easing: "linear", fill: "both" }); an2.startTime = T0; }); }
     /* 第43版f10：最初の1回は、走る動き（左の外から入る）を付けたあとに呼ぶ（付ける前に呼ぶと、動きが始まる前の位置で寄せ量を決めてしまい、はみ出した吹き出しが見える） */
     tick();
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });

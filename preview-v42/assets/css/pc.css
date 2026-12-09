@@ -5492,3 +5492,8 @@ html.dev-pc body #pop-quiz .qz-choices .qz-c.is-long { grid-column: auto !import
   html.dev-pc body #pop-quiz .qz-choices .qz-ct { font-size: 19.5px !important; font-weight: 800 !important; }
   html.dev-pc body #pop-quiz .qz-bub .qz-q, html.dev-pc body #pop-quiz .qz-bub .qz-q * { font-size: 19.5px !important; font-weight: 800 !important; }
 }
+/* ===== 第43版f12：クイズ（係長の注意3・主任の推奨1）PC版だけ ===== */
+/* 問題文の太さを、6サイズすべて選択肢と同じ800にそろえる（大きさは今までどおり。問題文≧選択肢） */
+html.dev-pc body #pop-quiz .qz-bub .qz-q, html.dev-pc body #pop-quiz .qz-bub .qz-q * { font-weight: 800 !important; }
+/* 長い選択肢は、意味の切れ目（.qz-ph）の間でだけ折り返す。1つの切れ目が箱より長いときは、その中で折り返して箱からはみ出さない */
+html.dev-pc body #pop-quiz .qz-choices .qz-ct .qz-ph { display: inline-block; max-width: 100%; vertical-align: top; }
