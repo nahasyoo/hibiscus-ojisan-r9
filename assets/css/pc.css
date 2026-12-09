@@ -5367,3 +5367,71 @@ html.dev-pc body #ch-sea.pop-on .feature-body .ep-cap { margin: 0 !important; }
 @media (max-height: 480px) {
   html.dev-pc body #ch-sea.pop-on .feature-preview { width: min(100%, calc((100svh - var(--pop-nav-h) - 10px - clamp(50px, 8svh, 76px) - clamp(10px, 2svh, 22px) - 104px) * 16 / 9)) !important; }
 }
+/* ===== 第43版f8：絵日記 ===== */
+/* 主任3：最後の見開き（1024×481）。右の頁の吹き出しの上が頁の外に切れていた → おじさんの絵を約85%にして、吹き出しを頁の中に収める */
+@media (max-height: 480px) {
+  html.dev-pc body .alb-view .av-page.is-last { gap: 14px !important; }
+  html.dev-pc body .alb-view .av-page.is-last .al-oji { height: min(40%, 300px) !important; }
+}
+/* 係長：表紙は左右に各27〜32%の空きが残っていた → 1440以上（中身の幅1200以上）では表紙のときだけ横を1.3倍に（高さは同じ。開くときは元の幅に戻る） */
+html.dev-pc body .alb-view .av-book { transition: translate .45s cubic-bezier(.3,.8,.3,1), width .45s cubic-bezier(.3,.8,.3,1) !important; }
+@media (min-width: 1200px) {
+  html.dev-pc body .alb-view.av-z:not(.av-open) .av-book { width: 468px !important; }
+}
+/* ===== 第43版f8：主任1 ホーム 左右の端を1本にそろえる =====
+   題の行・おじさんの段・カウントダウンの帯・「見たいところ」・5つの入口を、同じ幅（画面の78%）の入れ物に入れる */
+html.dev-pc body #hero .hero-grid { width: 78vw !important; max-width: none !important; }
+html.dev-pc body #hero .cards-strip { width: 100% !important; max-width: 100% !important; }
+/* 係長：ホームの初期表示の下に、次の区画の紫の帯が見えていた → ホームの高さを窓の高さ以上にして、帯を見せない（高さ600px以上の窓） */
+@media (min-height: 600px) {
+  html.dev-pc body #hero { min-height: 100svh !important; }
+}
+/* 主任7：「お届け一覧」の箱がほぼ空に見えた → 字を一段大きく、☰の印も大きく */
+html.dev-pc body #hero .card.card-list .cd-t { font-size: max(22px, calc(26px / var(--k43i, 1.3))) !important; line-height: 1.2 !important; }
+html.dev-pc body #hero .cs-list .card.card-list > .cd-t { font-size: max(22px, calc(26px / var(--k43i, 1.3))) !important; }
+html.dev-pc body #hero .card.card-list::before { font-size: 2.1em !important; line-height: 1 !important; }
+/* おじさんの段も同じ幅の右端（カウントダウンの帯の右端）にそろえる。吹き出しは題（約40vw）に重ならない幅までに */
+html.dev-pc body #hero .stage { margin-right: 0 !important; }
+html.dev-pc body #hero .stage .bubble { max-width: min(30vw, 420px, calc(32vw - 0.52 * clamp(150px, 26vh, 260px))) !important; }
+/* 係長：ポップアップを開いている間も音ボタンが隠れず押せる位置（下の帯の「次へ」の左隣）に */
+html.dev-pc body.page-top.pop-open #sound-toggle#sound-toggle { right: var(--snd48r, 110px) !important; bottom: var(--snd48b, 10px) !important; z-index: 2000000 !important; }
+/* 参考（主任）：ごあんない 1280以上は字をもう一段大きく */
+@media (min-height: 600px) { html.dev-pc body #pop-info .pi-body > .pi-sign { --z47: 1.34; } }
+@media (min-height: 690px) { html.dev-pc body #pop-info .pi-body > .pi-sign { --z47: 1.44; } }
+@media (min-height: 780px) { html.dev-pc body #pop-info .pi-body > .pi-sign { --z47: 1.66; } }
+/* ===== 第43版f8：主任5 お届け一覧（1280以上）：第1回のカードは、絵を上に16:9でできるだけ大きく、文は絵の下に ===== */
+@media (min-height: 600px) {
+  html.dev-pc body #pop-list .dl-card.is-live > .dl-open { display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: 8px !important; padding: 10px 12px 10px !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-thumb { position: relative !important; flex: 1 1 0 !important; min-height: 0 !important; width: 100% !important; align-self: stretch !important; display: block !important; background: transparent !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-thumb img { position: absolute !important; inset: 0 !important; margin: auto !important; height: 100% !important; width: 100% !important; max-width: none !important; object-fit: cover !important; border-radius: 8px; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-play { position: absolute !important; left: 50% !important; top: 50% !important; translate: -50% -50%; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-text { flex: none !important; display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "lab name cta" "lead lead cta"; align-items: center; column-gap: 10px !important; row-gap: 2px !important; padding: 0 2px !important; zoom: 1 !important; width: 100% !important; box-sizing: border-box !important; margin: 0 !important; justify-content: stretch !important; justify-items: start !important; text-align: left !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-label { grid-area: lab; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-name { grid-area: name; margin: 0 !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-lead { grid-area: lead; margin: 0 !important; line-height: 1.4 !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-cta { grid-area: cta; align-self: end; margin: 0 !important; }
+  /* 改行は「全編（約2分41秒）と、／5つの圏域の抜粋。」に固定 */
+}
+/* ===== 第43版f8：クイズ 主任6 ===== */
+/* 2560（拡大が1.9倍以上）：選択肢の字をもう一段大きく */
+@media (min-height: 690px) {
+  html.dev-pc.k2x body #pop-quiz .qz-choices { zoom: 1.7 !important; }
+}
+/* ===== 第43版f8：主任2 海の入り口 ===== */
+/* 左の地名と右の「第1回 41市町村の風景」の間に必ず余白を取る（重なり気味だった） */
+html.dev-pc body #ch-sea.pop-on .feature-link { column-gap: clamp(16px, 2vw, 32px) !important; }
+html.dev-pc body #ch-sea.pop-on .pv-place { min-width: 0 !important; }
+/* 1024×481：映像の下の地名は1行（「東村 慶佐次川の河口」）。説明の2行目は出さない */
+@media (max-height: 480px) {
+  html.dev-pc body #ch-sea.pop-on .pv-place { display: block !important; white-space: nowrap !important; overflow: hidden; text-overflow: clip; }
+  html.dev-pc body #ch-sea.pop-on .pv-place .pv-name, html.dev-pc body #ch-sea.pop-on .pv-place .pv-spot { display: inline !important; }
+  html.dev-pc body #ch-sea.pop-on .pv-place .pv-name { margin-right: 0.6em; }
+  html.dev-pc body #ch-sea.pop-on .pv-place .pv-desc { display: none !important; }
+}
+/* 1024×481：地名（1行）が「第1回 41市町村の風景」とボタンに押されて切れないよう、横の詰めを減らす */
+@media (max-height: 480px) {
+  html.dev-pc body #ch-sea.pop-on .feature-link { column-gap: 16px !important; }
+  html.dev-pc body #ch-sea.pop-on .feature-body { padding-left: 0 !important; gap: 6px !important; }
+  html.dev-pc body #ch-sea.pop-on .ep-more { padding-left: 9px !important; padding-right: 9px !important; }
+  html.dev-pc body #ch-sea.pop-on .pv-place { flex: none; min-width: max-content !important; overflow: visible !important; }
+}

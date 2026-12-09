@@ -149,6 +149,11 @@
     /* 第41版 9:35 やすさん「お届け一覧のこの部分はいらないのでは」：「第2回以降（鍵）」「花のカウント」「開催日と会場」の3枚は出さない */
     /* スマホ：カードの並びの最後の1枠に、指さしのおじさん（左のカードを指す）。PC では出さない */
     /* 第43版f7（主任③）：まだ届いていない月は、薄い灰色の「○月 お楽しみに」の枠で並べる（12枠のうち、届いた回だけが開いている）。中身は先に見せない */
+    /* 第43版f8（主任⑤）：第1回の説明の改行は「全編（約2分41秒）と、／5つの圏域の抜粋。」に固定 */
+    [].forEach.call(grid.querySelectorAll(".dl-lead"), function (ld) {
+      var ps = ld.querySelectorAll(".ph"), k;
+      for (k = 0; k < ps.length; k++) if (/秒）と、$/.test(ps[k].textContent)) { if (!ps[k].nextSibling || ps[k].nextSibling.nodeName !== "BR") ps[k].parentNode.insertBefore(document.createElement("br"), ps[k].nextSibling); break; }
+    });
     (function () {
       var live = eps.length, j;
       for (j = live; j < 12; j++) {

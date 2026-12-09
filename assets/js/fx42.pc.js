@@ -406,7 +406,7 @@
       var r = b.getBoundingClientRect(), cs = getComputedStyle(b);
       var oldTail = b.querySelector(".bub-tail42");
       if (oldTail && oldTail.parentNode) oldTail.parentNode.removeChild(oldTail);
-      if (b.offsetWidth < 4 || b.offsetHeight < 4 || cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) {
+      if (b.offsetWidth < 4 || b.offsetHeight < 4 || cs.visibility === "hidden" || cs.display === "none") {
         var hide = b.querySelector(".bub-shape42");
         if (hide) hide.style.display = "none";
         return;
