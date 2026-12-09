@@ -48,7 +48,7 @@
        画面の外にはみ出した部分は描かれない（CSSで毎コマ効く）。JSの判定が1コマ遅れても、吹き出しが画面の外に見えることはない。
        おじさんの出入りは、もともと画面の端から出入りする演出なので見た目は変わらない */
     var clip10 = document.createElement("div"); clip10.className = "lane-clip10"; clip10.setAttribute("aria-hidden", "true");
-    clip10.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:9100;transform:translateZ(0)";
+    clip10.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:9100;transform:translateZ(0);clip-path:inset(0)";
     clip10.appendChild(r); document.body.appendChild(clip10);
     var mainB = document.getElementById("bubble");
     function tick() {
