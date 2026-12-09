@@ -118,17 +118,21 @@
         dlg.appendChild(px);
       }
       px.className = real.className + " snd-proxy49";
-      var rb = R(real), top = rb.t, left = rb.l, ok = false, tries = 0, others = [].slice.call(dlg.querySelectorAll("button, a, video, input, select")).filter(function (e) { return e !== px && e.offsetWidth > 0; });
-      /* 本物の位置から始め、ほかの操作部品と重なるあいだ、左へ・上へずらす（最大12回） */
-      var sz = rb.w, vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-      while (tries < 12) {
-        var me = { l: left, t: top, r: left + sz, b: top + sz }; var bad = false;
-        for (var i = 0; i < others.length; i++) { if (hit(me, R(others[i]), 6)) { bad = true; break; } }
-        if (!bad) { ok = true; break; }
-        if (tries % 2 === 0) left -= sz + 8; else { left = rb.l; top -= sz + 8; }
-        tries++;
+      var rb = R(real), sz = rb.w, vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight, dr = R(dlg);
+      var others = [].slice.call(dlg.querySelectorAll("button, a, video, input, select")).filter(function (e) { return e !== px && e.offsetWidth > 0; });
+      /* 第43版f10（係長）：窓の枠の内側に収める。「閉じる」の左隣（同じ高さ）を第一候補にし、だめなら「閉じる」の下、右下の隅の順。
+         ほかの操作部品（閉じる・動画・章の札・リンク）と重ならない最初の位置を使い、窓の枠からは必ず内側に収める */
+      var cl = dlg.querySelector(".em-close, .ep-close, button[class*='close']"), cr = cl && cl.offsetWidth > 0 ? R(cl) : null, cands = [], gap = Math.max(14, Math.round(sz * 0.3));
+      if (cr) { cands.push([cr.l - gap - sz, cr.t + (cr.h - sz) / 2]); cands.push([cr.l - gap - sz, cr.t]); cands.push([cr.r - sz, cr.b + gap]); }
+      cands.push([dr.r - gap - sz, dr.b - gap - sz]); cands.push([dr.r - gap - sz, dr.t + gap]);
+      var left = cands[0][0], top = cands[0][1], ci, k2;
+      for (ci = 0; ci < cands.length; ci++) {
+        var me = { l: cands[ci][0], t: cands[ci][1], r: cands[ci][0] + sz, b: cands[ci][1] + sz }, bad = false;
+        if (me.l < dr.l + 4 || me.r > dr.r - 4 || me.t < dr.t + 4 || me.b > dr.b - 4) bad = true;
+        for (k2 = 0; !bad && k2 < others.length; k2++) { if (hit(me, R(others[k2]), 4)) bad = true; }
+        if (!bad) { left = me.l; top = me.t; break; }
       }
-      px.style.cssText = "position:fixed !important; left:" + Math.max(4, Math.min(left, vw - sz - 4)) + "px !important; top:" + Math.max(4, Math.min(top, vh - sz - 4)) + "px !important; right:auto !important; bottom:auto !important; width:" + sz + "px !important; height:" + rb.h + "px !important; margin:0 !important; z-index:2147483647 !important; pointer-events:auto !important; display:flex !important;";
+      px.style.cssText = "position:fixed !important; left:" + Math.round(left) + "px !important; top:" + Math.round(top) + "px !important; right:auto !important; bottom:auto !important; width:" + sz + "px !important; height:" + rb.h + "px !important; margin:0 !important; z-index:2147483647 !important; pointer-events:auto !important; display:flex !important;";
     }
     setInterval(sync, 400);
     document.addEventListener("click", function () { setTimeout(sync, 60); setTimeout(sync, 400); }, true);

@@ -5470,3 +5470,18 @@ html.dev-pc body #pop-list #oj-dl2::after { display: none !important; }
   html.dev-pc.k2x body #pop-quiz .qz-choices .qz-ct { font-size: 15.06px !important; }
   html.dev-pc.k2x body #pop-quiz .qz-choices .qz-k { font-size: 12.9px !important; }
 }
+/* ===== 第43版f10：クイズの字とコインの大きさ（係長・主任の指摘） ===== */
+/* (1) 2560：問題文と選択肢の字を、宣言上の大きさも見た目もそろえる（問題文だけ内側のズームを選択肢と同じ1.7倍にし、字は15.06pxにする。見た目は変えない） */
+@media (min-height: 690px) {
+  html.dev-pc.k2x.k15 body #pop-quiz .qz-bub .qz-q { zoom: 1.1724 !important; }
+  html.dev-pc.k2x.k15 body #pop-quiz .qz-bub .qz-q, html.dev-pc.k2x.k15 body #pop-quiz .qz-bub .qz-q * { font-size: 15.06px !important; }
+}
+/* (2) 1280×720（内側1164×655）：選択肢の字を1366と同じ窓幅比（約1.93%）にそろえる */
+@media (min-width: 1100px) and (min-height: 600px) and (max-height: 689px) {
+  html.dev-pc body #pop-quiz .qz-choices .qz-ct { font-size: 19.5px !important; }
+  html.dev-pc body #pop-quiz .qz-choices .qz-k { font-size: 11.3px !important; }
+}
+/* (3) 1440・1920・2560（内側1280幅）：コインを字と同じ比率（窓幅の約7.3%）まで大きくする。画面が大きくても縮まない */
+@media (min-width: 1270px) {
+  html.dev-pc body #pop-quiz .qz-deco .qd-stand, html.dev-pc body #pop-quiz .qz-deco:not(.is-tall) .qd-stand { transform: translateX(-50%) scale(1.11) !important; transform-origin: 50% 100% !important; }
+}

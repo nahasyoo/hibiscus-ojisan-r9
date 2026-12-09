@@ -45,7 +45,7 @@
     r.style.cssText = "position:fixed;left:0;bottom:" + Math.round(innerHeight - lr2.bottom + 3) + "px;z-index:9100;pointer-events:none";
     document.body.appendChild(r);
     var mainB = document.getElementById("bubble");
-    (function tick() {
+    function tick() {
       if (!r.isConnected) { if (mainB) mainB.classList.remove("lane-hide42"); return; }
       var sb = s.getBoundingClientRect();
       /* 第43版f8（主任④）：走るおじさんの吹き出しは、おじさんが画面の端にいても文が全部画面の中に入るよう、はみ出す分だけ内側へ寄せる（顔・体は端から出入りのまま） */
@@ -55,6 +55,8 @@
         sh8 = cur8; if (ib8.right > 0 && ib8.left < vw8) { sh8 = 0; if (l0 < 8) sh8 = 8 - l0; else if (r0 > vw8 - 8) sh8 = (vw8 - 8) - r0; }
         var vis8 = ib8.right > 0 && ib8.left < vw8; if (vis8) { s.style.removeProperty("visibility"); s.style.removeProperty("opacity"); } else { s.style.setProperty("visibility", "hidden", "important"); s.style.setProperty("opacity", "0", "important"); }
         if (Math.abs(sh8 - cur8) > 0.5) { s.setAttribute("data-sh8", String(sh8)); s.style.setProperty("translate", Math.round(sh8) + "px 0", "important"); sb = s.getBoundingClientRect(); }
+        /* f10：寄せたあとでも画面の外に出ている吹き出しは、その1コマだけ隠す（はみ出して見えるのを0にする） */
+        if (vis8) { if (sb.left < -0.5 || sb.right > vw8 + 0.5) { s.style.setProperty("visibility", "hidden", "important"); s.style.setProperty("opacity", "0", "important"); } }
       } catch (e8) {}
       var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
       /* 走る間、上のメイン吹き出しと重なるあいだだけ、メインを一時的に引っ込める（走り終わると戻る） */
@@ -65,12 +67,14 @@
         mainB.classList.toggle("lane-hide42", hit || hit2);
       }
       requestAnimationFrame(tick);
-    })();
+    }
     var w = h * 313 / 440 + 150;
     var a = r.animate([
       { transform: "translateX(" + (-w) + "px)" },
       { transform: "translateX(" + (innerWidth + 10) + "px)" }
     ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
+    /* 第43版f10：最初の1回は、走る動き（左の外から入る）を付けたあとに呼ぶ（付ける前に呼ぶと、動きが始まる前の位置で寄せ量を決めてしまい、はみ出した吹き出しが見える） */
+    tick();
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
     a.onfinish = function () {
