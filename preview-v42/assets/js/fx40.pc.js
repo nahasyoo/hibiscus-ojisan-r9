@@ -48,6 +48,14 @@
     (function tick() {
       if (!r.isConnected) { if (mainB) mainB.classList.remove("lane-hide42"); return; }
       var sb = s.getBoundingClientRect();
+      /* 第43版f8（主任④）：走るおじさんの吹き出しは、おじさんが画面の端にいても文が全部画面の中に入るよう、はみ出す分だけ内側へ寄せる（顔・体は端から出入りのまま） */
+      try {
+        var ib8 = im.getBoundingClientRect(), vw8 = document.documentElement.clientWidth, cur8 = parseFloat(s.getAttribute("data-sh8")) || 0;
+        var l0 = sb.left - cur8, r0 = sb.right - cur8, sh8 = 0;
+        sh8 = cur8; if (ib8.right > 0 && ib8.left < vw8) { sh8 = 0; if (l0 < 8) sh8 = 8 - l0; else if (r0 > vw8 - 8) sh8 = (vw8 - 8) - r0; }
+        var vis8 = ib8.right > 0 && ib8.left < vw8; s.style.setProperty("transition", "opacity .2s linear"); s.style.opacity = vis8 ? "" : "0";
+        if (Math.abs(sh8 - cur8) > 0.5) { s.setAttribute("data-sh8", String(sh8)); s.style.setProperty("translate", Math.round(sh8) + "px 0", "important"); sb = s.getBoundingClientRect(); }
+      } catch (e8) {}
       var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
       /* 走る間、上のメイン吹き出しと重なるあいだだけ、メインを一時的に引っ込める（走り終わると戻る） */
       if (mainB) {
@@ -151,6 +159,7 @@
   function peekFace(opt) {
     opt = opt || {};
     if (document.body.getAttribute("data-pop") === "quiz") return null; /* 第41版：クイズ中は顔を出さない */
+    if (document.body.getAttribute("data-pop") === "info" && innerHeight <= 460) return null; /* 第43版f8（主任④）：1024×481のごあんないでは、のぞきおじさんの吹き出しが「次へ」に重なるため、この画面だけ出さない */
     if (peeking && peeking.box && !peeking.box.isConnected) peeking = null;
     if (peeking || reduce || document.documentElement.classList.contains("gate-on")) return null;
     /* 走るおじさんが画面を走っている間は、走り終わるまで待ってからのぞく（のぞく回数は減らさない） */

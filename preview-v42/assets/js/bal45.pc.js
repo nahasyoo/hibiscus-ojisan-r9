@@ -92,6 +92,39 @@
       }
     } catch (e) {}
   }
+  /* 第43版f8（係長）：音のボタン。ポップアップを開いている間も隠れず押せるように、下の帯の「次へ」の左隣（無ければ右下）に置く。「次へ」には重ねない */
+  setInterval(function () {
+    try {
+      if (!document.body.classList.contains("pop-open")) { H.style.removeProperty("--snd48r"); H.style.removeProperty("--snd48b"); return; }
+      var cands = [document.getElementById("pn-next"), document.querySelector(".alb-view .av-next")], nx = null, i;
+      for (i = 0; i < cands.length; i++) { var c = cands[i]; if (!c) continue; var cs = getComputedStyle(c), r = c.getBoundingClientRect(); var par = c.parentElement ? getComputedStyle(c.parentElement) : null; if (r.width > 4 && cs.display !== "none" && cs.visibility !== "hidden" && (!par || par.visibility !== "hidden")) { nx = r; break; } }
+      var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+      if (nx) { H.style.setProperty("--snd48r", Math.round(vw - nx.left + 12) + "px"); H.style.setProperty("--snd48b", Math.max(6, Math.round(vh - nx.bottom + (nx.height - 44) / 2)) + "px"); }
+      else { H.style.setProperty("--snd48r", "14px"); H.style.setProperty("--snd48b", "14px"); }
+    } catch (e) {}
+  }, 300);
+  /* 第43版f8：拡大が1.9倍以上（2560など）のときだけ k2x を付ける（字をもう一段大きくする画面の印） */
+  setInterval(function () { var k = parseFloat(getComputedStyle(H).getPropertyValue("--k43i")) || 1; H.classList.toggle("k2x", k >= 1.9); }, 500);
+  /* 第43版f8（主任②）：吹き出しの高さが文に合わせて変わったとき、枠の形（SVG）をすぐ描き直す。
+     1920で枠が文より短いまま残り、「タップで次へ」が枠の外に出ていた */
+  (function () {
+    var busy = false;
+    function repaint() { if (busy) return; busy = true; requestAnimationFrame(function () { busy = false; try { if (window.__fx42 && window.__fx42.paint) window.__fx42.paint(); } catch (e) {} }); }
+    try {
+      var ro = new ResizeObserver(repaint), seen = [];
+      setInterval(function () { [].forEach.call(document.querySelectorAll(".oj-bub"), function (b) { if (seen.indexOf(b) < 0) { seen.push(b); ro.observe(b); } }); }, 400);
+      window.addEventListener("oji:popopen", function () { [300, 900, 1500, 2300].forEach(function (ms) { setTimeout(repaint, ms); }); });
+      /* 台詞が変わった直後（ふわっと出る間）も、数回描き直して枠が文より短いまま見えないようにする */
+      new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) {
+          var m = ms[i], t = m.target, el = t && (t.nodeType === 1 ? t : t.parentElement), own = false, nn = [].slice.call(m.addedNodes || []).concat([].slice.call(m.removedNodes || []));
+          if (m.type === "childList" && nn.length) { own = nn.every(function (x) { return x.nodeType === 1 && x.classList && (x.classList.contains("bub-tail42") || x.classList.contains("bub-shape42") || x.classList.contains("bs-txt")); }); }
+          if (own) continue;
+          if (el && el.closest && el.closest(".oj-bub")) { [0, 40, 80, 120, 170, 230, 300, 400, 520].forEach(function (d) { setTimeout(repaint, d); }); break; }
+        }
+      }).observe(document.body, { childList: true, characterData: true, subtree: true });
+    } catch (e) {}
+  })();
   window.addEventListener("oji:popopen", function () { [60, 400, 1100, 1800].forEach(function (ms) { setTimeout(seaOji, ms); }); });
   window.addEventListener("resize", function () { setTimeout(seaOji, 150); });
   var q = null;

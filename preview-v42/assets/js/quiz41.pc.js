@@ -96,7 +96,7 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     if (sp < 96 || host.hidden) { deco.hidden = true; return; }
     if (deco.parentNode !== host) host.appendChild(deco);
     deco.hidden = false; var hr = host.getBoundingClientRect(), hh = Math.min(sp, 420, 160); /* 第43版f7（主任⑤）：コイン（通算○問正解）は選択肢のすぐ下に。間に大きな暗い空きを作らない */
-    deco.style.height = hh + "px"; deco.style.top = Math.round(b + 10 - hr.top + host.scrollTop) + "px";
+    deco.style.height = hh + "px"; deco.style.top = Math.round(b + 20 - hr.top + host.scrollTop) + "px"; /* 第43版f8（主任⑥）：選択肢との間を約16px以上あける */
     deco.classList.toggle("is-tall", sp >= 200);
   }
   function fillDeco(kind) {
@@ -108,7 +108,7 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     var many = isRes ? Math.max(n, 0) : 3;
     for (var j = 0; j < many; j++) {
       var f = el("i", "qd-fl" + (isRes ? " is-gold" : ""), sky);
-      f.style.left = (8 + (84 / Math.max(1, many - 1 || 1)) * j + (many === 1 ? 34 : 0)) + "%";
+      f.style.left = (isRes ? (8 + (84 / Math.max(1, many - 1 || 1)) * j + (many === 1 ? 34 : 0)) : [16, 84, 28][j % 3]) + "%"; /* 第43版f8（主任⑥）：問題中の花の飾りは、コイン（中央）から外す */
       f.style.animationDelay = (isRes ? 1.9 + j * 0.28 : j * 1.4) + "s";
     }
     for (var s2 = 0; s2 < (isRes ? 10 + n * 3 : 6); s2++) { var sp = el("i", "qd-sp", sky); sp.style.left = (Math.random() * 96) + "%"; sp.style.top = (10 + Math.random() * 70) + "%"; sp.style.animationDelay = (Math.random() * 2.4) + "s"; }
