@@ -5435,3 +5435,38 @@ html.dev-pc body #ch-sea.pop-on .pv-place { min-width: 0 !important; }
   html.dev-pc body #ch-sea.pop-on .ep-more { padding-left: 9px !important; padding-right: 9px !important; }
   html.dev-pc body #ch-sea.pop-on .pv-place { flex: none; min-width: max-content !important; overflow: visible !important; }
 }
+/* ===== 第43版f9：絵日記 主任5：写真・映像の左上に焼き込まれた地名（「渡嘉敷村」など）が頭から欠けないよう、左端をそろえて切り抜く ===== */
+html.dev-pc body .alb-view .ap-fig .ap-media { object-position: 0% 50% !important; }
+/* ===== 第43版f9：ごあんない 主任7（1920・2560）：吹き出しの字を1440並み（内側で16.5px）に上げ、おじさんを少し大きく・少し右に ===== */
+@media (min-height: 690px) {
+  html.dev-pc.k15 body #pop-info #pi-stand .oj-bub .bk, html.dev-pc.k15 body #pop-info #pi-stand .oj-bub .kin41 { font-size: 16.5px !important; }
+  html.dev-pc.k15 body #pop-info .pi-body > #pi-stand { height: calc(var(--ojh46) * 1.06) !important; margin-left: 36px !important; }
+}
+/* ===== 第43版f9：お届け一覧 主任2（1024×481）：第1回のカードも「絵を上に大きく、文は下」。高さは月の枠（3段目）を詰めて作る ===== */
+@media (max-height: 480px) {
+  html.dev-pc body #pop-list .deliveries { grid-template-rows: auto minmax(0, 1.47fr) minmax(0, 1.47fr) minmax(0, 1fr) !important; }
+  html.dev-pc body #pop-list .dl-card.is-live > .dl-open { display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: 6px !important; padding: 8px 10px 8px !important; position: relative !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-thumb { position: relative !important; flex: 1 1 0 !important; min-height: 0 !important; width: 100% !important; align-self: stretch !important; display: block !important; background: transparent !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-thumb img { position: absolute !important; inset: 0 !important; margin: 0 !important; height: 100% !important; width: 100% !important; max-width: none !important; object-fit: cover !important; object-position: 50% 30% !important; border-radius: 8px; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-play { position: absolute !important; left: 50% !important; top: 50% !important; translate: -50% -50%; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-text { flex: none !important; display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "lab name" "lead lead"; align-items: center; column-gap: 8px !important; row-gap: 0 !important; padding: 0 2px !important; width: 100% !important; box-sizing: border-box !important; margin: 0 !important; justify-items: start !important; text-align: left !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-label { grid-area: lab; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-name { grid-area: name; margin: 0 !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-lead { grid-area: lead; margin: 0 !important; line-height: 1.3 !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-lead br { display: none; }
+  /* 「ひらく」は絵の右下に重ねる（文の段を増やさない） */
+  html.dev-pc body #pop-list .dl-card.is-live .dl-cta { position: absolute !important; right: 18px !important; top: 8px !important; margin: 0 !important; }
+}
+@media (max-height: 480px) {
+  html.dev-pc body #pop-list .dl-next .wait-tease { line-height: 1.2 !important; }
+}
+/* 主任8：一覧のおじさんの後ろに一瞬出る灰色の影（色かぶり用の重ねが、おじさんの拡大・縮小に遅れて残る）を、この画面のおじさんだけ出さない */
+html.dev-pc body #pop-list #oj-dl2::after { display: none !important; }
+/* ===== 第43版f9：クイズ 主任4（1920・2560）：問題と選択肢の字を、1440と同じ見え方（内側で25.6px相当）まで上げる ===== */
+@media (min-height: 690px) {
+  html.dev-pc.k15 body #pop-quiz .qz-bub .qz-q, html.dev-pc.k15 body #pop-quiz .qz-bub .qz-q * { font-size: 17.66px !important; }
+  html.dev-pc.k15 body #pop-quiz .qz-choices .qz-ct { font-size: 17.66px !important; }
+  html.dev-pc.k15 body #pop-quiz .qz-choices .qz-k { font-size: 15.2px !important; }
+  html.dev-pc.k2x body #pop-quiz .qz-choices .qz-ct { font-size: 15.06px !important; }
+  html.dev-pc.k2x body #pop-quiz .qz-choices .qz-k { font-size: 12.9px !important; }
+}

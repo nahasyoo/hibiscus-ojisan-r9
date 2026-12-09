@@ -103,8 +103,38 @@
       else { H.style.setProperty("--snd48r", "14px"); H.style.setProperty("--snd48b", "14px"); }
     } catch (e) {}
   }, 300);
+  /* 第43版f9（係長）：動画の窓（ep-modal）を開いている間は、窓の外の音ボタンが押せない（窓の裏の暗幕が全面を覆うため）。
+     窓の中に同じ見た目の音ボタンを重ねて置き、押すと本物の音ボタンを押す。「閉じる」などとは重ねない位置にずらす */
+  (function () {
+    var px = null;
+    function R(e) { var b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; }
+    function hit(a, b, m) { return a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m; }
+    function sync() {
+      var dlg = document.querySelector("dialog.ep-modal"), real = document.getElementById("sound-toggle");
+      if (!dlg || !real || !dlg.open) { if (px && px.parentNode) px.parentNode.removeChild(px); px = null; return; }
+      if (!px || !px.isConnected) {
+        px = real.cloneNode(true); px.removeAttribute("id"); px.classList.add("snd-proxy49"); px.setAttribute("type", "button"); [].forEach.call(px.querySelectorAll(".st-cap"), function (c) { c.parentNode.removeChild(c); });
+        px.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); real.click(); });
+        dlg.appendChild(px);
+      }
+      px.className = real.className + " snd-proxy49";
+      var rb = R(real), top = rb.t, left = rb.l, ok = false, tries = 0, others = [].slice.call(dlg.querySelectorAll("button, a, video, input, select")).filter(function (e) { return e !== px && e.offsetWidth > 0; });
+      /* 本物の位置から始め、ほかの操作部品と重なるあいだ、左へ・上へずらす（最大12回） */
+      var sz = rb.w, vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+      while (tries < 12) {
+        var me = { l: left, t: top, r: left + sz, b: top + sz }; var bad = false;
+        for (var i = 0; i < others.length; i++) { if (hit(me, R(others[i]), 6)) { bad = true; break; } }
+        if (!bad) { ok = true; break; }
+        if (tries % 2 === 0) left -= sz + 8; else { left = rb.l; top -= sz + 8; }
+        tries++;
+      }
+      px.style.cssText = "position:fixed !important; left:" + Math.max(4, Math.min(left, vw - sz - 4)) + "px !important; top:" + Math.max(4, Math.min(top, vh - sz - 4)) + "px !important; right:auto !important; bottom:auto !important; width:" + sz + "px !important; height:" + rb.h + "px !important; margin:0 !important; z-index:2147483647 !important; pointer-events:auto !important; display:flex !important;";
+    }
+    setInterval(sync, 400);
+    document.addEventListener("click", function () { setTimeout(sync, 60); setTimeout(sync, 400); }, true);
+  })();
   /* 第43版f8：拡大が1.9倍以上（2560など）のときだけ k2x を付ける（字をもう一段大きくする画面の印） */
-  setInterval(function () { var k = parseFloat(getComputedStyle(H).getPropertyValue("--k43i")) || 1; H.classList.toggle("k2x", k >= 1.9); }, 500);
+  setInterval(function () { var k = parseFloat(getComputedStyle(H).getPropertyValue("--k43i")) || 1; H.classList.toggle("k2x", k >= 1.9); H.classList.toggle("k15", k >= 1.4); }, 500);
   /* 第43版f8（主任②）：吹き出しの高さが文に合わせて変わったとき、枠の形（SVG）をすぐ描き直す。
      1920で枠が文より短いまま残り、「タップで次へ」が枠の外に出ていた */
   (function () {
