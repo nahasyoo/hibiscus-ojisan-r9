@@ -95,7 +95,7 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     var sp = Math.min(innerHeight, host.getBoundingClientRect().bottom) - b - 14;
     if (sp < 96 || host.hidden) { deco.hidden = true; return; }
     if (deco.parentNode !== host) host.appendChild(deco);
-    deco.hidden = false; var hr = host.getBoundingClientRect(), hh = Math.min(sp, 420);
+    deco.hidden = false; var hr = host.getBoundingClientRect(), hh = Math.min(sp, 420, 160); /* 第43版f7（主任⑤）：コイン（通算○問正解）は選択肢のすぐ下に。間に大きな暗い空きを作らない */
     deco.style.height = hh + "px"; deco.style.top = Math.round(b + 10 - hr.top + host.scrollTop) + "px";
     deco.classList.toggle("is-tall", sp >= 200);
   }

@@ -65,6 +65,17 @@
       var ch = document.getElementById("ch-sea"), oj = document.getElementById("oj-sea"), ft = document.querySelector("#ch-sea .deliver");
       var ti = document.getElementById("ch1-title");
       if (!ch || !oj || !ft || !ch.classList.contains("pop-on")) return;
+      /* 第43版f7（主任②）：左右2列。おじさんは左の列の下（説明文の下の空き）に、空きの高さいっぱいで立たせる。吹き出しの幅は左の列に収める */
+      if (getComputedStyle(ch.querySelector(".ch-body")).display === "grid") {
+        var ld7 = ch.querySelector(".ch-lead"), st7 = ch.querySelector(".ch-step"); if (ld7) ld7.style.removeProperty("max-width");
+        if (!ld7 || !st7) return;
+        var lr7 = ld7.getBoundingClientRect(), or7 = oj.getBoundingClientRect(), sr7 = st7.getBoundingClientRect();
+        var h7 = Math.max(96, Math.min(330, Math.floor(or7.bottom - lr7.bottom - 14)));
+        H.style.setProperty("--sea47h", h7 + "px");
+        var w7 = h7 * 247 / 520, bw7 = Math.floor(sr7.right - (or7.left + w7 + 16) - 4);
+        H.style.setProperty("--sea47bw", Math.max(150, Math.min(300, bw7)) + "px");
+        return;
+      }
       var cr = ch.getBoundingClientRect(), fr = ft.getBoundingClientRect(), or = oj.getBoundingClientRect();
       var cur = parseFloat(getComputedStyle(H).getPropertyValue("--seaTop45")) || (or.top - cr.top + ch.scrollTop);
       var want = fr.top - cr.top + ch.scrollTop - 8 - oj.offsetHeight;
