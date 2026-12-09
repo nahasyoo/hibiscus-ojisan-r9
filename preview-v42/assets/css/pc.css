@@ -5484,6 +5484,8 @@ html.dev-pc body #pop-list #oj-dl2::after { display: none !important; }
 @media (min-width: 1270px) {
   html.dev-pc body #pop-quiz .qz-deco .qd-stand, html.dev-pc body #pop-quiz .qz-deco:not(.is-tall) .qd-stand { transform: translateX(-50%) scale(1.11) !important; transform-origin: 50% 100% !important; }
 }
+/* ===== 第43版f11b：選択肢が長い問題（is-long＝全幅で縦に3〜4段）でも、問題文の吹き出しと問題文が画面の上に切れないよう、PC版は2列のまま収める ===== */
+html.dev-pc body #pop-quiz .qz-choices .qz-c.is-long { grid-column: auto !important; }
 /* ===== 第43版f11：1280×720のクイズ（主任の必須・係長の注意） ===== */
 /* 問題文と選択肢を、1366と同じ窓幅比（約1.93%）で同じ大きさ・同じ太さ（800）にそろえる。記号（.qz-k）はf10で小さくした指定をやめてf9の大きさ（max(12px, 16px/k)）に戻す */
 @media (min-width: 1100px) and (min-height: 600px) and (max-height: 689px) {
