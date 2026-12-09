@@ -5144,3 +5144,41 @@ html body .card.card-list { background-image: linear-gradient(rgba(30, 6, 44, 0.
 @media (min-width: 900px) and (orientation: landscape) {
   html body #oj-sea .oj-bub { left: auto !important; right: calc(100% + 12px) !important; top: 80px !important; }
 }
+
+/* ===== 第43版f5：昼と夜（PC・スマホ・LINE共通） ===== */
+/* 係長f4⑦：朝（4:00〜9:59）だけ、おじさん等に薄いセピア（0.08）が残っていた → 朝も昼と同じ（セピアなし） */
+html[data-tod="morning"] .oj-stand { --warm: 0 !important; }
+/* 係長f4⑪：太陽を出していない画面（スマホ縦・LINE）は、夜の三日月と同じ右上・同じ大きさに、昼はお日さまを出す
+   （夜の台詞「昼に見てくれたら、お日さまが出るよ〜！」のとおりに。文字・ボタンの後ろの層。組みは変えない） */
+.dn-sun { display: none; }
+html.dn-nosun .dn-sun { display: block; position: absolute; right: 14px; top: 10px; width: 46px; height: 46px; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle at 42% 40%, #fffbe0 0%, #ffe78a 38%, #ffc94a 72%, #ffad2e 100%);
+  box-shadow: 0 0 10px 3px rgba(255, 214, 102, 0.55), 0 0 22px 8px rgba(255, 190, 80, 0.22); opacity: 1; translate: 0 0; }
+html.dn-nosun[data-tod="night"] .dn-sun { opacity: 0; translate: 0 46%; }
+html.dn-anim .dn-sun { transition: opacity 2.4s ease-in 0.6s, translate 3.2s cubic-bezier(0.55, 0, 0.8, 0.4) 0s; }
+html.dn-anim.dn-rev .dn-sun { transition: opacity 2.2s ease-out 2.4s, translate 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) 2.2s; }
+/* 係長f4⑪：第1回のページ（episodes/001）も昼と夜に合わせる。上の題の所に、夜は星と三日月、昼はお日さま（題・おじさん・音のボタンには重ねない場所） */
+.page-episode .episode-hero.dn-host45 { position: relative; isolation: isolate; }
+.page-episode .episode-hero .dn-stars { z-index: -1; height: 100%; }
+.page-episode .episode-hero .dn-sun, html.dn-nosun .page-episode .episode-hero .dn-sun { right: 26%; top: 14px; z-index: -1; }
+html.dn-nosun .page-episode .episode-hero .dn-stars::after { right: 26%; top: 14px; }
+@media (prefers-reduced-motion: reduce) { .dn-sun { transition: none !important; } }
+
+/* ===== 第43版f5（スマホ・LINE・タブレット）：スマホ縦・LINEの組みは変えない。変えるのは、タブレット横（幅900px以上）の点検の項目だけ ===== */
+@media (min-width: 900px) {
+  /* 18) タブレット横：海の帯で数字のかたまりが左に寄り、右が46%空いていた（日の列だけ広い） → 4列を同じ幅にし、帯の幅を広げる（おじさんの足もとには重ねない） */
+  html body #hero .sea-zone .countdown { max-width: min(740px, 63vw) !important; width: min(740px, 63vw) !important; }
+  html body .hero .count-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100% !important; max-width: none !important; }
+  /* 19) タブレット：「◀ 前へ」の中の余白が左14・右22だった → 左右同じに */
+  html body #pn-prev { padding-left: 16px !important; padding-right: 8px !important; }
+  /* 20) タブレット：絵日記の「◀ フリックでめくる ▶」が下の「前へ／次へ」の帯に重なっていた → 本と案内を上へ（帯の上に40px以上） */
+  html body .alb-view .av-stage { padding-bottom: 100px !important; box-sizing: border-box; }
+  html body .alb-view .av-book { max-height: calc(100svh - 300px) !important; }
+  html body .alb-view .av-hint { bottom: 124px !important; }
+}
+
+/* 係長f4⑪（スマホ・LINE）：第1回のページのお日さま・三日月が右上の「音を出す」ボタンの下に入っていた → 「第1回」の右の空き（ボタンの下・おじさんの上）へ */
+@media (max-width: 899px) {
+  html .page-episode .episode-hero .dn-sun, html.dn-nosun .page-episode .episode-hero .dn-sun { right: 120px; top: 66px; }
+  html.dn-nosun .page-episode .episode-hero .dn-stars::after { right: 120px; top: 66px; }
+}

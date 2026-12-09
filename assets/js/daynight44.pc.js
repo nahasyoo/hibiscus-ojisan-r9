@@ -1,4 +1,5 @@
-/* 第43版f4：昼の風景と夜の風景（17:00〜3:59が夜）。
+/* 第43版f5：第1回のページにも星・三日月・お日さま。スマホ縦・LINEに昼のお日さま。台詞の時間帯は talk.*.js が風景に合わせる。
+   第43版f4：昼の風景と夜の風景（17:00〜3:59が夜）。
    ・夜に開いたら、まず昼の風景で見せ、太陽が沈み、夕焼けを通って夜空になり、月がのぼって星が出る（約5秒）。風景の写真・絵は夜の版に重ねて入れ替える。
    ・動きは不透明度と位置（opacity / translate）だけ。動きを減らす設定の人は最初から夜。
    ・おじさん・文字・ボタン・カウントダウンは暗くしない（夜の版は背景の後ろの層にだけ重ねる）。
@@ -79,8 +80,17 @@
     }
     scene.appendChild(node);
   }
+  /* 第43版f5（係長f4⑪）：第1回のページ（episodes/001）は、題の所に星と三日月（夜）・お日さま（昼）だけを重ねる */
+  function epLayers() {
+    var eh = document.querySelector(".page-episode .episode-hero"); if (!eh || eh.querySelector(".dn-stars")) return;
+    eh.classList.add("dn-host45");
+    var stars = document.createElement("div"); stars.className = "dn-stars"; stars.setAttribute("aria-hidden", "true");
+    stars.innerHTML = "<i></i><i></i><i></i>";
+    eh.insertBefore(stars, eh.firstChild);
+    syncMoon();
+  }
   function heroLayers() {
-    var hero = document.getElementById("hero"); if (!hero || hero.querySelector(".dn-heronight")) return;
+    var hero = document.getElementById("hero"); if (!hero) { epLayers(); return; } if (hero.querySelector(".dn-heronight")) return;
     var vid = hero.querySelector(".hero-bg");
     var night = document.createElement("div"); night.className = "dn-heronight"; night.setAttribute("aria-hidden", "true");
     var dusk = document.createElement("div"); dusk.className = "dn-dusk"; dusk.setAttribute("aria-hidden", "true");
@@ -103,7 +113,14 @@
   }
   function syncMoon() {
     var s = sunHost(), moon = document.querySelector(".dn-moon");
-    if (!s) { H.classList.add("dn-nosun"); if (moon) moon.style.display = "none"; return; }
+    var sun = document.querySelector(".dn-sun");
+    if (!s) {
+      H.classList.add("dn-nosun"); if (moon) moon.style.display = "none";
+      /* 第43版f5（係長f4⑪）：太陽を出していない画面（スマホ縦・LINE・第1回のページ）は、三日月と同じ右上に昼のお日さま */
+      var st = document.querySelector(".dn-stars");
+      if (st && !sun) { sun = document.createElement("span"); sun.className = "dn-sun"; sun.setAttribute("aria-hidden", "true"); st.parentNode.insertBefore(sun, st.nextSibling); }
+      return;
+    }
     H.classList.remove("dn-nosun");
     if (!moon) { moon = document.createElement("span"); moon.className = "dn-moon"; moon.setAttribute("aria-hidden", "true"); }
     if (moon.parentNode !== s.host) s.host.insertBefore(moon, s.host.firstChild);
@@ -141,7 +158,10 @@
   function say() {
     var tries = 0;
     (function go() {
-      if (window.__ojiTalk && window.__ojiTalk.sayNow && window.__ojiTalk.sayNow("hero", NIGHT_LINE)) return;
+      var T = window.__ojiTalk;
+      if (T && T.sayNow && T.sayNow("hero", NIGHT_LINE)) return;
+      /* 第43版f5：第1画面の吹き出しが無いページ（第1回のページ）は、そのページの最初の吹き出しで言う */
+      if (T && T.sayNow && !document.getElementById("hero") && T.sayNow("ep1", NIGHT_LINE)) return;
       if (++tries < 20) timers.push(setTimeout(go, 300));
     })();
   }
@@ -182,6 +202,9 @@
       if (document.readyState === "complete") go(); else window.addEventListener("load", go);
     } else if (H.getAttribute("data-tod") === "night") {
       build(); timers.push(setTimeout(say, 2500));
+    } else {
+      /* 第43版f5：昼でも、お日さま（スマホ縦・LINE・第1回のページ）と夜の層の器を先に作る（夜の層は透明のまま） */
+      try { heroLayers(); } catch (e) {}
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
