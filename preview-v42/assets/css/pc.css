@@ -4981,3 +4981,185 @@ html.dev-pc body.page-episode #ep-bubble { margin-top: 30px !important; }
 @media (min-width: 1400px) {
   html.dev-pc body #pop-list .dl-card.is-live .dl-text { justify-self: center !important; padding: 12px 18px !important; }
 }
+
+/* ===== 第43版f6（PCだけ）：花のページを横長の画面いっぱいの2列に（やすさん 2026-12-09 17:17）
+   左の列：見出し・台詞・題・絵日記の入口。右の列：「12輪のうち○輪、咲いたよ」と12輪（4×3）、下に一文。
+   1画面に収め、下の「前へ／次へ」と本文は重ねない ===== */
+html.dev-pc:not(.flat-mode) body #story.is-pop #garden.pop-on { min-height: 0 !important; padding: 0 !important; height: calc(100svh - var(--pop-nav-h) - 10px); overflow: hidden; }
+html.dev-pc body #story.is-pop #garden.pop-on > .ch-body {
+  display: grid !important; box-sizing: border-box;
+  grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas: ". days" ". mo" "step mo" "say mo" "ttl mo" "alb mo" ". mo" ". what";
+  column-gap: clamp(28px, 4.2vw, 72px); row-gap: 0;
+  width: auto !important; max-width: none !important;
+  margin: 0 !important; position: absolute !important; inset: 0 !important;
+  padding: clamp(58px, 9svh, 84px) clamp(40px, 5vw, 96px) clamp(14px, 2.6svh, 30px) !important;
+  height: auto !important;
+}
+html.dev-pc body #garden.pop-on > .ch-body > .g-row41 { display: contents !important; }
+html.dev-pc body #garden.pop-on .ch-step { grid-area: step; margin: 0 0 clamp(6px, 1.4svh, 14px) !important; }
+html.dev-pc body #garden.pop-on .ch-say { grid-area: say; margin: 0 0 clamp(6px, 1.4svh, 14px) !important; font-size: max(18px, min(2.2vw, 4.2svh)) !important; word-break: keep-all; }
+html.dev-pc body #garden.pop-on .garden-title { grid-area: ttl; margin: 0 0 clamp(12px, 3svh, 30px) !important; font-size: max(30px, min(5vw, 9svh)) !important; line-height: 1.2 !important; white-space: normal !important; word-break: keep-all !important; }
+html.dev-pc body #garden.pop-on .alb-link42 { grid-area: alb; justify-self: start; align-self: start; margin: 0 !important; max-width: 100%; }
+html.dev-pc body #garden.pop-on .g-days { grid-area: days; justify-self: center; margin: 0 0 clamp(4px, 1svh, 12px) !important; text-align: center; }
+html.dev-pc body #garden.pop-on .g-days .gd-pre, html.dev-pc body #garden.pop-on .g-days .gd-unit { font-size: max(18px, min(2.75vw, 5svh)) !important; }
+html.dev-pc body #garden.pop-on .g-days .gd-num { font-size: max(34px, min(4.4vw, 7.6svh)) !important; }
+html.dev-pc body #garden.pop-on .g-foot { grid-area: what; justify-self: center; margin: clamp(4px, 1svh, 12px) 0 0 !important; padding: 0 !important; }
+html.dev-pc body #garden.pop-on .g-what { margin: 0 !important; text-align: center; font-size: max(1em, clamp(16px, 1.5vw, 26px)) !important; }
+
+/* 12輪：4列×3段。右の列の高さいっぱい。つぼみも見える大きさに、咲いた花はもっと大きく光らせる */
+html.dev-pc body #garden.pop-on #months {
+  grid-area: mo; container-type: size; display: grid !important;
+  grid-template-columns: repeat(4, auto); grid-template-rows: repeat(3, minmax(0, 1fr)); justify-content: space-between;
+  height: auto !important; min-height: 0; margin: 0 !important; padding: 0 !important; border: 0 !important;
+  align-self: stretch; justify-self: stretch;
+}
+html.dev-pc body #garden.pop-on #months .mo {
+  position: relative !important; left: auto !important; bottom: auto !important; transform: none !important;
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  min-height: 0; min-width: 0;
+}
+html.dev-pc body #garden.pop-on #months .mo svg { width: min(13cqw, 21cqh) !important; max-width: none !important; margin: 0 0 0.2em !important; }
+html.dev-pc body #garden.pop-on #months .mo.is-open svg { width: min(17cqw, 25cqh) !important; }
+html.dev-pc body #garden.pop-on #months .mo.is-now svg { width: min(20cqw, 27cqh) !important; }
+html.dev-pc body #garden.pop-on #months .mo-label { font-size: max(16px, min(2.6cqw, 5cqh)) !important; margin-top: 0 !important; }
+html.dev-pc body #garden.pop-on #months .mo.is-now .mo-label { font-size: max(18px, min(3.2cqw, 6cqh)) !important; }
+html.dev-pc body #garden.pop-on .g-what .phrase-keep { font-size: max(16.6px, 1.12em) !important; }
+html.dev-pc body #garden.pop-on .ch-step { font-size: max(1em, clamp(16px, 1.5vw, 26px)) !important; }
+html.dev-pc body #garden.pop-on .ch-step .ch-place { font-size: max(0.8em, 15.2px) !important; }
+/* 列の幅は一番大きい花（今月）にそろえる：左右の端の花が列の端にくる */
+html.dev-pc body #garden.pop-on #months .mo { width: min(20cqw, 27cqh); }
+
+/* ===== 第43版f6：ごあんない（日時と会場）。左に文字を大きく・縦の中央、右におじさん。
+   吹き出しはおじさんの頭の上（しっぽは下のおじさんへ）に置き、文字の列にもおじさんの顔にも重ねない。下の「前へ／次へ」の帯には入れない ===== */
+html.dev-pc body #pop-info { overflow-y: hidden !important; }
+html.dev-pc body #pop-info .pi-body {
+  --pt46: clamp(50px, 9svh, 72px);
+  --avh46: calc(100svh - var(--pop-nav-h) - 10px - var(--pt46) - 6px - 22px);
+  --ojh46: max(calc(var(--avh46) * 0.6), calc(var(--avh46) - 150px));
+  --bubw46: min(26vw, 310px);
+  grid-template-columns: minmax(0, max-content) auto !important; justify-content: space-around !important;
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto minmax(0, 1fr) !important;
+  grid-template-areas: ". st" "step st" "ttl st" "sign st" "cnt st" ". st";
+  width: auto !important; margin: 0 !important; column-gap: clamp(24px, 3vw, 56px) !important;
+  height: calc(100svh - var(--pop-nav-h) - 10px) !important; min-height: 0 !important;
+  padding: var(--pt46) clamp(40px, 5vw, 96px) 6px !important; align-items: start !important;
+}
+html.dev-pc body #pop-info .pi-body > .ch-step { grid-area: step !important; font-size: max(15px, min(1.6vw, 3svh)) !important; margin: 0 0 0.4em !important; }
+html.dev-pc body #pop-info .pi-body > .pi-title { grid-area: ttl !important; font-size: max(1em, min(3.9vw, 7svh)) !important; line-height: 1.3 !important; margin: 0 0 clamp(10px, 2.4svh, 24px) !important; }
+html.dev-pc body #pop-info .pi-body > .pi-sign { grid-area: sign !important; justify-self: start; }
+@media (min-height: 600px) { html.dev-pc body #pop-info .pi-body > .pi-sign { zoom: 1.12; } }
+@media (min-height: 690px) { html.dev-pc body #pop-info .pi-body > .pi-sign { zoom: 1.22; } }
+@media (min-height: 780px) { html.dev-pc body #pop-info .pi-body > .pi-sign { zoom: 1.36; } }
+html.dev-pc body #pop-info .pi-body > .pi-count { grid-area: cnt !important; font-size: max(1em, min(2.4vw, 4.4svh)) !important; margin: clamp(10px, 2.4svh, 24px) 0 0 !important; }
+html.dev-pc body #pop-info .pi-body > #pi-stand {
+  grid-area: st !important; align-self: end !important; justify-self: end !important;
+  height: var(--ojh46) !important; width: auto !important; max-width: none !important; aspect-ratio: 247 / 520;
+  margin: 0 18px 22px max(0px, calc(var(--bubw46) - var(--ojh46) * 0.475 - 18px)) !important;
+}
+@media (max-height: 480px) {
+  html.dev-pc body #pop-info .pi-body { --pt46: 40px; }
+  html.dev-pc body #pop-info .pi-body > .ch-step { margin-bottom: 4px !important; }
+  html.dev-pc body #pop-info .pi-body > .pi-title { font-size: max(1em, 24px) !important; margin-bottom: 8px !important; }
+  html.dev-pc body #pop-info .pi-body > .pi-sign { margin-bottom: 0 !important; }
+  html.dev-pc body #pop-info .pi-body > .pi-count { margin-top: 8px !important; }
+}
+html.dev-pc body #pop-info #pi-stand .oj-bub { top: auto !important; bottom: calc(100% + 16px) !important; right: -18px !important; left: auto !important; width: max-content !important; max-width: var(--bubw46) !important; }
+
+/* ===== 第43版f6：お届け一覧。見出し・カード・「次は何が届くかな？」を画面の縦の中央にまとめ、カードを大きく。
+   おじさんはカードの右の列に立ち、吹き出しはおじさんの頭の上（カードの文字には重ねない） ===== */
+html.dev-pc body #pop-list { overflow-y: hidden !important; }
+html.dev-pc body #pop-list .deliveries {
+  --ojc46: min(22vw, 260px);
+  box-sizing: border-box; height: calc(100svh - var(--pop-nav-h) - 10px) !important; min-height: 0 !important;
+  padding: clamp(40px, 8svh, 64px) clamp(40px, 5vw, 96px) 6px !important; margin: 0 !important; max-width: none !important; width: auto !important;
+  display: flex !important; flex-direction: column; justify-content: center; gap: clamp(10px, 2.6svh, 28px);
+}
+html.dev-pc body #pop-list .dl-head { margin: 0 !important; }
+html.dev-pc body #pop-list .dl-grid { grid-template-columns: minmax(0, 1fr) var(--ojc46) !important; column-gap: clamp(16px, 2vw, 32px) !important; margin: 0 !important; align-items: end !important; }
+html.dev-pc body #pop-list .dl-next { margin: 0 !important; }
+html.dev-pc body #pop-list .dl-card.is-oji { justify-self: stretch !important; align-self: end !important; display: flex !important; justify-content: center; min-height: 0 !important; }
+html.dev-pc body #pop-list #oj-dl2 { width: auto !important; height: clamp(150px, 36svh, 330px) !important; aspect-ratio: 247 / 520; margin: 0 !important; position: relative !important; }
+html.dev-pc body #pop-list #oj-dl2 > img { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain; }
+html.dev-pc body #pop-list #oj-dl2 .oj-bub { top: auto !important; bottom: calc(100% + 16px) !important; left: 50% !important; right: auto !important; translate: -50% 0; width: max-content !important; max-width: var(--ojc46) !important; }
+@media (min-height: 600px) { html.dev-pc body #pop-list .dl-card.is-live .dl-text { zoom: 1.15; } }
+@media (min-height: 690px) { html.dev-pc body #pop-list .dl-card.is-live .dl-text { zoom: 1.3; } }
+html.dev-pc body #pop-list .deliveries { --ojc46: min(19vw, 230px); }
+html.dev-pc body #pop-list .dl-card.is-live > .dl-open { grid-template-columns: minmax(0, 64fr) minmax(0, 36fr) !important; column-gap: clamp(16px, 2vw, 28px) !important; }
+html.dev-pc body #pop-list .dl-card.is-live .dl-text { padding: 10px 14px 10px 0 !important; }
+html.dev-pc body #pop-list .dl-title { font-size: max(33.6px, min(3.4vw, 6svh)) !important; }
+html.dev-pc body #pop-list .dl-note { font-size: max(1em, min(1.5vw, 2.8svh)) !important; }
+html.dev-pc body #pop-list .dl-note .phrase-keep { font-size: inherit !important; }
+html.dev-pc body #pop-list .dl-next .wait-card { font-size: max(1em, min(1.7vw, 3.2svh)) !important; }
+html.dev-pc body #pop-list .dl-card.is-oji { justify-content: flex-end !important; }
+html.dev-pc body #pop-list #oj-dl2 .oj-bub { left: auto !important; right: 0 !important; translate: none !important; }
+
+/* ===== 第43版f6：おじさんの沖縄クイズ。おじさんを左の列に大きく、問題と選択肢を右の広い列に。
+   選択肢は2列×2段の大きなボタン（1列に4つ並べると横に長すぎて字の右が空いていた）。1024でも「前へ／次へ」の帯の上に収める ===== */
+html.dev-pc body #pop-quiz { overflow-y: hidden !important; }
+html.dev-pc body .pop-quiz.qz-on .pq-body {
+  --qzo46: clamp(130px, 19vw, 280px);
+  max-width: none !important; width: auto !important; margin: 0 !important; box-sizing: border-box;
+  padding: clamp(40px, 8svh, 64px) clamp(40px, 5vw, 96px) 0 calc(clamp(40px, 5vw, 96px) + var(--qzo46)) !important;
+  gap: clamp(6px, 1.6svh, 16px) !important; min-height: 0 !important; height: calc(100svh - var(--pop-nav-h) - 10px) !important;
+}
+html.dev-pc body #pop-quiz .qz-stage > .qz-oji, html.dev-pc body #pop-quiz .qz-stage > .qz-oji.is-ask {
+  position: absolute !important; right: calc(100% + 2.4vw) !important; left: auto !important; top: 0 !important;
+  width: auto !important; height: min(calc(100svh - var(--pop-nav-h) - 10px - clamp(40px, 8svh, 64px) - 60px), calc((var(--qzo46) - 2.4vw) * 520 / 247)) !important; max-height: none !important; max-width: none !important; margin: 0 !important;
+}
+html.dev-pc body #pop-quiz .qz-choices { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: clamp(8px, 1.6svh, 16px) clamp(10px, 1.4vw, 20px) !important; }
+html.dev-pc body #pop-quiz .qz-choices .qz-c { min-height: clamp(44px, 10svh, 84px) !important; height: auto !important; }
+@media (min-height: 600px) { html.dev-pc body #pop-quiz .qz-bub, html.dev-pc body #pop-quiz .qz-choices, html.dev-pc body #pop-quiz .qz-foot { zoom: 1.15; } html.dev-pc body #pop-quiz .qz-top { zoom: 1.1; } }
+@media (min-height: 690px) { html.dev-pc body #pop-quiz .qz-bub, html.dev-pc body #pop-quiz .qz-choices, html.dev-pc body #pop-quiz .qz-foot { zoom: 1.3; } html.dev-pc body #pop-quiz .qz-top { zoom: 1.2; } }
+@media (min-height: 780px) { html.dev-pc body #pop-quiz .qz-bub, html.dev-pc body #pop-quiz .qz-choices, html.dev-pc body #pop-quiz .qz-foot { zoom: 1.42; } }
+/* 右上の「とじる」（右から62pxまで）に番号の丸を重ねない */
+html.dev-pc body #pop-quiz .qz-top { margin-right: max(0px, calc(76px - clamp(40px, 5vw, 96px))) !important; }
+html.dev-pc body #pop-quiz .qz-choices .qz-c { min-height: clamp(44px, 12svh, 92px) !important; }
+
+/* ===== 第43版f6：動画の画面（お届けの動画）。左に動画を大きく、右の列に説明・いま流れている所・圏域のボタンを縦にまとめる。
+   中で縦にスクロールしなくても全部見える ===== */
+html.dev-pc body #ep-modal .em-body {
+  display: grid !important; grid-template-columns: minmax(0, 64fr) minmax(0, 36fr);
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto auto auto auto minmax(0, 1fr);
+  column-gap: clamp(20px, 2.4vw, 40px); row-gap: 0; align-items: start;
+  padding: clamp(10px, 2svh, 20px) clamp(16px, 2vw, 32px) clamp(12px, 2.4svh, 24px) !important; overflow-y: auto;
+}
+html.dev-pc body #ep-modal .em-body > .em-player { grid-column: 1 !important; grid-row: 1 / -1 !important; align-self: center !important; width: min(100%, calc((100svh - 150px) * 16 / 9)) !important; margin: 0 auto !important; }
+html.dev-pc body #ep-modal .em-body > :not(.em-player) { grid-column: 2 !important; margin-left: 0 !important; margin-right: 0 !important; }
+html.dev-pc body #ep-modal .em-body > .em-lead { grid-row: 2; margin: 0 0 12px !important; }
+html.dev-pc body #ep-modal .em-body > .em-mute { grid-row: 3; margin: 0 0 12px !important; }
+html.dev-pc body #ep-modal .em-body > .em-now { grid-row: 4; margin: 0 0 14px !important; }
+html.dev-pc body #ep-modal .em-body > .em-sub { grid-row: 5; margin: 0 0 8px !important; }
+html.dev-pc body #ep-modal .em-body > .em-chips { grid-row: 6; margin: 0 0 10px !important; flex-wrap: wrap !important; }
+html.dev-pc body #ep-modal .em-body > .em-munis { grid-row: 7; margin: 0 0 10px !important; }
+html.dev-pc body #ep-modal .em-body > .em-page { grid-row: 8; justify-self: start; margin: 0 !important; }
+@media (min-height: 600px) { html.dev-pc body #ep-modal .em-body > :not(.em-player) { zoom: 1.12; } }
+@media (min-height: 690px) { html.dev-pc body #ep-modal .em-body > :not(.em-player) { zoom: 1.22; } }
+@media (max-height: 480px) {
+  html.dev-pc body #ep-modal .em-body { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); padding-top: 8px !important; padding-bottom: 8px !important; }
+  html.dev-pc body #ep-modal .em-body > :is(.em-lead, .em-mute, .em-now, .em-sub, .em-chips, .em-munis) { margin-bottom: 6px !important; }
+  html.dev-pc body #ep-modal .em-body > .em-chips { gap: 6px !important; }
+}
+
+/* ===== 第43版f6：入口の画面（参加／不参加）。1024×481 で上の「NEXT STAGE」と下のボタンが画面の端で切れていたので、行の間だけ詰める（字は小さくしない） ===== */
+@media (max-height: 480px) {
+  html.dev-pc body #gate { padding-top: 6px !important; padding-bottom: 6px !important; }
+  html.dev-pc body #gate .gate-line { margin-bottom: 4px !important; }
+  html.dev-pc body #gate .gate-ask { margin-top: 2px !important; }
+  html.dev-pc body #gate .gate-q { margin-bottom: 8px !important; line-height: 1.3 !important; }
+  html.dev-pc body #gate .gate-q .gq-date, html.dev-pc body #gate .gate-q .gq-venue { margin-top: .15em !important; }
+}
+
+/* ===== 第43版f6：今月のお届け（海の入り口）。1024では吹き出しの右が画面の外へ25px出ていたので、幅を画面の中に収める ===== */
+@media (max-width: 1000px) {
+  html.dev-pc body #ch-sea.pop-on #oj-sea .oj-bub { width: max-content !important; max-width: 188px !important; }
+}
+/* 今月の花は光と揺れの分だけ大きく見えるので、一回り小さく置き、下の「12月」の字に重ねない */
+html.dev-pc body #garden.pop-on #months .mo.is-now svg { width: min(17.5cqw, 23cqh) !important; margin-bottom: 0.5em !important; }
+html.dev-pc body #garden.pop-on #months .mo.is-open:not(.is-now) svg { margin-bottom: 0.4em !important; }
+
+/* 今月のお届け：広い画面では、おじさんと吹き出しを右へ寄せて、見出しの右の空きを減らす（見出し・説明文は動かさない） */
+@media (min-width: 1300px) {
+  html.dev-pc body #ch-sea.pop-on > #oj-sea { left: 66% !important; }
+}

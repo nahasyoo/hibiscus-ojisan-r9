@@ -12,8 +12,11 @@
   var CAP45 = 0;
   var qc = /[?&]k43cap=([\d.]+)/.exec(location.search); if (qc) CAP45 = parseFloat(qc[1]) || 0;
   function kk() {
-    var q = /[?&]k43=([\d.]+)/.exec(location.search), lo = 1.1, hi = 1.6;
-    var w = window.innerWidth || 1280;
+    /* 第43版f6：上限 1.6→2.0。2560×1440 でも中の画面が 1280×720（1920と同じ配置）になり、字も絵も画面いっぱいに大きく出る。
+       ただし高さが足りない横長の窓では、中の高さが 620px を切らないところまで（2560×1080 など） */
+    var q = /[?&]k43=([\d.]+)/.exec(location.search), lo = 1.1, hi = 2.0;
+    var w = window.innerWidth || 1280, h = window.innerHeight || 720;
+    hi = Math.min(hi, Math.max(lo, h / 620, 1.6));
     /* 中の幅が 900px を切らないようにする（全身のおじさんの絵は幅900px以上で出るため） */
     var k = q ? parseFloat(q[1]) : Math.min(hi, w / 900, Math.max(lo, w / 1280));
     if (CAP45 && !q && k > CAP45) k = CAP45;
