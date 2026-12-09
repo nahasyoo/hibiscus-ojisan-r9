@@ -5228,7 +5228,7 @@ html.dev-pc body #hero .run-lane { height: clamp(52px, 4.6vw, 72px) !important; 
   html.dev-pc body .pop-close { width: 44px !important; height: 44px !important; }
 }
 /* 「LINEで送る」を矢印の横へ移したため、音ボタンが一緒に真ん中へ動き、海のページで隠れていた → f6と同じ右下の位置に戻す（高さは今までどおりLINEの少し上） */
-html.dev-pc body.page-top #sound-toggle#sound-toggle { right: 6px !important; }
+html.dev-pc body.page-top #sound-toggle#sound-toggle { right: 6px !important; bottom: max(10px, calc(var(--st-b, 64px) - 52px)) !important; } /* 高さはLINEの行にそろえる（上にあるのぞきおじさんの吹き出しと重ねない） */
 /* ===== 第43版f7：ごあんない（日時と会場）（PCだけ） 主任④
    情報の枠を画面幅の約55％に広げて字を一段大きく。おじさんは枠のすぐ右（横位置 約65〜72％）に寄せ、間の空きをなくす。
    吹き出しは文字数に合わせて伸びる幅（正式デザインのまま）。はみ出し・二重の枠をなくす ===== */
