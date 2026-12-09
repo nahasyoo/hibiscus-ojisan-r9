@@ -5163,3 +5163,207 @@ html.dev-pc body #garden.pop-on #months .mo.is-open:not(.is-now) svg { margin-bo
 @media (min-width: 1300px) {
   html.dev-pc body #ch-sea.pop-on > #oj-sea { left: 66% !important; }
 }
+/* ===== 第43版f7：絵日記（PCだけ） 主任①⑧・係長（前へ次への二重） ===== */
+/* 開いた見開き：綴じ目（本の左端＝紙の付け根）を画面の中央へ。表紙のときは本だけを中央に */
+html.dev-pc body .alb-view .av-book { transition: translate .45s cubic-bezier(.3,.8,.3,1); }
+html.dev-pc body .alb-view.av-open .av-book { translate: 50% 0; }
+/* 本の大きさ：画面の高さに合わせて拡大（中身は 360×456 で組み、zoom で同じ割合に大きく）。字は小さくしない（拡大できない低い窓は前のまま） */
+html.dev-pc body .alb-view.av-z .av-book { width: 360px !important; height: 456px !important; max-height: none !important; aspect-ratio: auto !important; zoom: var(--avz, 1); }
+html.dev-pc body .alb-view.av-z .av-stage { padding-bottom: var(--avhb, 52px) !important; align-items: center !important; }
+/* 左の頁（紙の裏）の中身：月の花・「12輪のうち◯輪」・日付・ひとこと */
+html.dev-pc body .alb-view .av-back.av-back-on { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 22px; text-align: center; color: #5a1236;
+  background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(200,150,120,.22) 29px 30px), linear-gradient(270deg, #efe3cd, #fbf5ea); }
+html.dev-pc body .alb-view .av-back .ab-f { width: 120px; height: 120px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(120,20,60,.3)); }
+html.dev-pc body .alb-view .av-back .ab-n { margin: 0; font: 400 22px/1.45 "Yusei Magic", "Hachi Maru Pop", var(--readable, sans-serif); color: #5a1236; }
+html.dev-pc body .alb-view .av-back .ab-n b { font-weight: 400; font-size: 1.6em; color: #d81b60; margin: 0 .08em; }
+html.dev-pc body .alb-view .av-back .ab-d { margin: 0; padding: 3px 16px; border-radius: 999px; background: #ffe066; color: #7a0d3a; font: 900 17px/1.3 var(--readable, sans-serif); }
+html.dev-pc body .alb-view .av-back .ab-w { margin: 0; font: 400 19px/1.5 "Yusei Magic", "Hachi Maru Pop", var(--readable, sans-serif); color: #3a2a6a; padding: 0 8px; }
+/* 係長：絵日記を開いている間は、後ろのポップアップの「前へ」「次へ」を出さない（同じ位置に2つ重なっていた） */
+html.dev-pc.alb-view-on body .pop-nav { visibility: hidden !important; }
+/* 本を画面の高さの約8割にするため、「◀ クリックでめくる ▶」は前へ・次への段の中央（点の左）に置く */
+html.dev-pc body .alb-view .av-nav { position: relative; }
+html.dev-pc body .alb-view .av-hint { bottom: auto !important; top: auto !important; left: auto !important; right: calc(50% + 6px) !important; transform: none !important; position: absolute; }
+html.dev-pc body .alb-view > .av-hint { bottom: calc(12px + 28px - 22px) !important; }
+html.dev-pc body .alb-view .av-dots { position: absolute; left: calc(50% + 14px); top: 50%; translate: 0 -50%; margin-top: 4px; }
+/* 重なった紙の影が右側だけ濃い帯になっていた → 影は一番上の右の頁と左の頁だけに付け、左右をそろえる */
+html.dev-pc body .alb-view .av-leaf:not(.is-cur):not(.is-prev):not(.is-turning) > .av-page { box-shadow: none !important; }
+html.dev-pc body .alb-view .av-leaf.is-prev > .av-back { box-shadow: 0 18px 40px rgba(0,0,0,.45), inset -6px 0 10px -6px rgba(90,50,20,.35) !important; }
+/* 拡大できない低い窓（1024×481 など）：「クリックでめくる」を下の段に移した分だけ本を大きく。左の頁の中身は詰めて入れる */
+html.dev-pc body .alb-view:not(.av-z) .av-book { max-height: calc(100svh - 140px) !important; width: min(46vw, 560px, calc((100svh - 140px) * .9)) !important; }
+html.dev-pc body .alb-view:not(.av-z) .av-stage { align-items: center !important; padding-bottom: 6px !important; }
+html.dev-pc body .alb-view:not(.av-z) .av-back.av-back-on { gap: 6px; padding: 10px 12px; }
+html.dev-pc body .alb-view:not(.av-z) .av-back .ab-f { width: 64px; height: 64px; }
+html.dev-pc body .alb-view:not(.av-z) .av-back .ab-n { font-size: 19px; line-height: 1.35; }
+html.dev-pc body .alb-view:not(.av-z) .av-back .ab-d { font-size: 16px; }
+html.dev-pc body .alb-view:not(.av-z) .av-back .ab-w { font-size: 16px; line-height: 1.4; }
+/* ===== 第43版f7：毎月咲く花（PCだけ） 主任⑦ ===== */
+/* つぼみを1.3倍に（今月の花・咲いた花の大きさはそのまま） */
+html.dev-pc body #garden.pop-on #months .mo:not(.is-open):not(.is-now) svg { width: min(16.9cqw, 25cqh) !important; }
+/* 月の名前を2段階大きく */
+html.dev-pc body #garden.pop-on #months .mo-label { font-size: max(20px, min(3.25cqw, 6.2cqh)) !important; line-height: 1.25 !important; }
+html.dev-pc body #garden.pop-on #months .mo.is-now .mo-label { font-size: max(22px, min(3.9cqw, 7.2cqh)) !important; }
+/* 昼の絵では、月の名前に暗めの下地と薄い影（夜はそのまま） */
+html.dev-pc:not([data-tod="night"]) body #garden.pop-on #months .mo-label { background: rgba(28, 16, 48, 0.42); padding: 0.05em 0.55em 0.1em; border-radius: 999px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65); }
+/* ===== 第43版f7：PCのホーム（やすさん 12/09 19:25「pc版のみメインの項目の枠を狭めた方がきれいじゃない？ またlineの位置が右過ぎて→から離れすぎているよ」） ===== */
+/* B. 「LINEで送る」は標語「皆様をハイビスカスのような笑顔に→」の矢印のすぐ右に。標語は今までどおり画面の中央（左に同じ幅の見えない間を置く） */
+html.dev-pc body .hero-toc { justify-content: center !important; }
+html.dev-pc body .hero-toc::before { width: var(--tlw45, 104px) !important; }
+html.dev-pc body .hero-toc .toc-smile { flex: 0 1 auto !important; width: auto !important; justify-content: center !important; }
+html.dev-pc body .hero-toc .toc-smile .sm-svg { width: auto !important; height: 56px !important; max-height: 56px; aspect-ratio: 489 / 68; max-width: 100% !important; }
+html.dev-pc body .hero-toc .toc-line { margin-left: 0 !important; }
+/* A. メインの項目（5つの入口）は画面の中央にまとめ、幅を画面の約78％（中の幅で1000pxまで）に。左右の余白は同じ */
+html.dev-pc body #hero .cards-strip { width: min(78vw, 1000px) !important; max-width: 100% !important; justify-self: center !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+
+/* ===== 第43版f7：主任⑥ トップを一画面に（ロゴと「LINEで送る」が下で切れていた） =====
+   文字は小さくせず、行の高さと上下の余白だけ詰める（カウントダウンの帯を約80%の高さに） */
+html.dev-pc body #hero .count-num { line-height: 0.94 !important; }
+html.dev-pc body #hero .count-unit { margin-top: 0 !important; line-height: 1.05 !important; }
+html.dev-pc body #hero .count-head { padding-top: 2px !important; }
+html.dev-pc body #hero .count-cell { padding-top: 0 !important; padding-bottom: 0 !important; }
+/* 走るおじさんたちの通り道は、おじさん（約40px）が通れる高さを残して少し詰める */
+html.dev-pc body #hero .run-lane { height: clamp(52px, 4.6vw, 72px) !important; }
+/* 1024×481（横に短い窓）は1列にすると入口の文字が切れるため、f6と同じ2段のまま（下は少しスクロール） */
+/* 参考（主任）：1024×481では閉じる「×」が大きすぎた → 枠だけ44pxに（×の字の大きさは変えない） */
+@media (max-height: 480px) {
+  html.dev-pc body .pop-close { width: 44px !important; height: 44px !important; }
+}
+/* 「LINEで送る」を矢印の横へ移したため、音ボタンが一緒に真ん中へ動き、海のページで隠れていた → f6と同じ右下の位置に戻す（高さは今までどおりLINEの少し上） */
+html.dev-pc body.page-top #sound-toggle#sound-toggle { right: 6px !important; }
+/* ===== 第43版f7：ごあんない（日時と会場）（PCだけ） 主任④
+   情報の枠を画面幅の約55％に広げて字を一段大きく。おじさんは枠のすぐ右（横位置 約65〜72％）に寄せ、間の空きをなくす。
+   吹き出しは文字数に合わせて伸びる幅（正式デザインのまま）。はみ出し・二重の枠をなくす ===== */
+html.dev-pc body #pop-info .pi-body {
+  --bubw47: clamp(200px, 24vw, 300px);
+  grid-template-columns: minmax(0, 55vw) auto !important; justify-content: start !important;
+  column-gap: clamp(28px, 4vw, 64px) !important;
+  padding-left: clamp(40px, 5vw, 80px) !important; padding-right: clamp(24px, 3vw, 48px) !important;
+}
+html.dev-pc body #pop-info .pi-body > .pi-sign { justify-self: stretch !important; box-sizing: border-box; }
+html.dev-pc body #pop-info .pi-body > .pi-sign { --z47: 1; zoom: var(--z47) !important; width: calc(55vw / var(--z47)) !important; max-width: none !important; }
+@media (min-height: 600px) { html.dev-pc body #pop-info .pi-body > .pi-sign { --z47: 1.24; } }
+@media (min-height: 690px) { html.dev-pc body #pop-info .pi-body > .pi-sign { --z47: 1.32; } }
+@media (min-height: 780px) { html.dev-pc body #pop-info .pi-body > .pi-sign { --z47: 1.55; } }
+html.dev-pc body #pop-info .pi-body > .pi-count { font-size: max(1em, min(2.6vw, 4.6svh)) !important; }
+html.dev-pc body #pop-info .pi-body > #pi-stand { justify-self: start !important; margin: 0 0 22px 0 !important; }
+html.dev-pc body #pop-info #pi-stand .oj-bub { width: max-content !important; max-width: var(--bubw47) !important; left: 0 !important; right: auto !important; box-sizing: border-box; }
+/* 題が「九州・沖縄／ブロック」と割れないよう、題だけは枠より少し広く（右の列のおじさんの手前まで） */
+html.dev-pc body #pop-info .pi-body > .pi-title { width: max-content; max-width: calc(55vw + clamp(28px, 4vw, 64px) + 40px); word-break: keep-all; }
+/* ===== 第43版f7：お届け一覧（PCだけ） 主任③
+   12枠（6列×3段）：届いた第1回は左上の大きな枠（3列×2段）、まだの月は薄い灰色の「○月 お楽しみに」、最後の枠に「次は何が届くかな？」。
+   おじさんは右の列。見出しの下の「カードを押すと…」は1024でも出す ===== */
+html.dev-pc body #pop-list .deliveries {
+  --ojc47: clamp(110px, 15vw, 210px);
+  display: grid !important; box-sizing: border-box;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) var(--ojc47);
+  grid-template-rows: auto repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.6svh, 16px) clamp(8px, 1.1vw, 16px) !important;
+  justify-content: stretch !important; align-content: stretch !important;
+  padding: clamp(40px, 7svh, 60px) clamp(32px, 4.4vw, 72px) clamp(8px, 1.6svh, 18px) !important;
+}
+html.dev-pc body #pop-list .dl-grid { display: contents !important; }
+html.dev-pc body #pop-list .dl-head { grid-column: 1 / -1; grid-row: 1; margin: 0 !important; height: auto !important; min-height: 0 !important; }
+html.dev-pc body #pop-list .dl-headtext { position: static !important; }
+html.dev-pc body #pop-list .dl-note { display: block !important; visibility: visible !important; margin-top: 2px !important; }
+html.dev-pc body #pop-list .dl-card.is-live { grid-column: 1 / 4 !important; grid-row: 2 / 4 !important; align-self: stretch !important; min-height: 0 !important; margin: 0 !important; }
+html.dev-pc body #pop-list .dl-card.is-live > .dl-open { height: 100% !important; box-sizing: border-box; align-items: center !important; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr) !important; }
+html.dev-pc body #pop-list .dl-card.is-live .dl-thumb { align-self: center !important; }
+html.dev-pc body #pop-list .dl-card.is-oji { grid-column: 7 !important; grid-row: 2 / 5 !important; align-self: end !important; }
+html.dev-pc body #pop-list #oj-dl2 { height: clamp(130px, 40svh, 330px) !important; }
+html.dev-pc body #pop-list #oj-dl2 .oj-bub { max-width: calc(var(--ojc47) + 40px) !important; }
+/* まだの月の枠 */
+html.dev-pc body #pop-list .dl-card.is-soon47 {
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; margin: 0 !important; list-style: none;
+  border-radius: 14px; background: rgba(236, 236, 242, 0.20); border: 2px dashed rgba(255, 255, 255, 0.55); color: #fff; text-align: center;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); box-shadow: none;
+}
+html.dev-pc body #pop-list .dl-card.is-soon47 .ds-m { font: 800 max(18px, min(2vw, 3.6svh))/1.2 var(--readable, sans-serif); text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+html.dev-pc body #pop-list .dl-card.is-soon47 .ds-t { font: 700 max(16px, min(1.3vw, 2.4svh))/1.3 var(--readable, sans-serif); opacity: .95; text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+/* 最後の1枠：「次は何が届くかな？ お楽しみに」 */
+html.dev-pc body #pop-list .dl-next { grid-column: 6; grid-row: 4; margin: 0 !important; align-self: stretch; display: flex !important; min-height: 0; }
+html.dev-pc body #pop-list .dl-next .dn-list, html.dev-pc body #pop-list .dl-next .wait-list { display: flex !important; width: 100%; margin: 0 !important; padding: 0 !important; }
+html.dev-pc body #pop-list .dl-next .wait-card { flex: 1 1 auto; display: flex !important; align-items: center; justify-content: center; margin: 0 !important; border-radius: 14px; box-sizing: border-box; padding: 4px 6px !important; font-size: max(16px, min(1.3vw, 2.4svh)) !important; }
+html.dev-pc body #pop-list .dl-next .wait-tease { margin: 0 !important; text-align: center; line-height: 1.35 !important; }
+html.dev-pc body #pop-list .dl-card.is-live > .dl-open { grid-template-columns: minmax(0, 60fr) minmax(0, 40fr) !important; column-gap: clamp(10px, 1.4vw, 20px) !important; }
+html.dev-pc body #pop-list .dl-card.is-live .dl-text { padding: 6px 12px 6px 0 !important; zoom: 1 !important; gap: 4px !important; }
+@media (min-height: 690px) { html.dev-pc body #pop-list .dl-card.is-live .dl-text { zoom: 1.12 !important; } }
+@media (max-height: 480px) {
+  html.dev-pc body #pop-list .dl-card.is-live > .dl-open { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr) !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-text { padding: 4px 10px 4px 0 !important; gap: 0 !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-cta { min-height: 36px !important; margin-top: 2px !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-name { line-height: 1.3 !important; }
+  html.dev-pc body #pop-list .dl-card.is-live .dl-lead { line-height: 1.4 !important; margin: 0 !important; }
+}
+@media (max-height: 480px) {
+  /* 「何が届くかな？」が1行に入る幅を取る（字は小さくしない） */
+  html.dev-pc body #pop-list .deliveries { --ojc47: 92px; padding-left: 24px !important; padding-right: 24px !important; column-gap: 7px !important; }
+  html.dev-pc body #pop-list .dl-next .wait-card { padding: 2px 3px !important; }
+}
+html.dev-pc body #pop-list .dl-next .wait-tease { word-break: keep-all; overflow-wrap: normal; }
+/* ===== 第43版f7：おじさんの沖縄クイズ（PCだけ） 主任⑤
+   問題と選択肢を、上の余白と下のコイン（通算○問正解）の間の上下の中央に。広い画面（1920・2560）は字をもう一段大きく ===== */
+@media (min-height: 600px) {
+  html.dev-pc body .pop-quiz.qz-on .pq-body { display: flex !important; flex-direction: column !important; justify-content: center !important; padding-bottom: var(--qzpb47, 96px) !important; }
+  html.dev-pc body .pop-quiz.qz-on .pq-body > * { flex-shrink: 0 !important; }
+}
+@media (min-height: 690px) {
+  html.dev-pc body #pop-quiz .qz-bub, html.dev-pc body #pop-quiz .qz-choices, html.dev-pc body #pop-quiz .qz-foot { zoom: 1.45; }
+  html.dev-pc body #pop-quiz .qz-top { zoom: 1.3; }
+  html.dev-pc body #pop-quiz .qz-choices .qz-c { min-height: clamp(44px, 11svh, 96px) !important; }
+}
+@media (min-height: 780px) {
+  html.dev-pc body #pop-quiz .qz-bub, html.dev-pc body #pop-quiz .qz-choices, html.dev-pc body #pop-quiz .qz-foot { zoom: 1.55; }
+}
+@media (min-height: 600px) { html.dev-pc body .pop-quiz.qz-on .pq-body { --qzpb47: 150px; } }
+/* ===== 第43版f7：今月のお届け（海の入り口）（PCだけ） 主任②
+   左の列：見出し（今の約7割）・説明文・おじさんと吹き出し。右の列：16:9の動画を枠ごと、下に地名と「第1回を見る」。1画面に収め、前へ・次への帯に重ねない ===== */
+html.dev-pc:not(.flat-mode) body #story.is-pop #ch-sea.pop-on { min-height: 0 !important; padding: 0 !important; height: calc(100svh - var(--pop-nav-h) - 10px); overflow: hidden !important; }
+html.dev-pc body #story.is-pop #ch-sea.pop-on > .ch-body {
+  display: grid !important; box-sizing: border-box;
+  grid-template-columns: minmax(0, 37fr) minmax(0, 63fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "step vid" "ttl vid" "lead vid" "oji vid";
+  column-gap: clamp(24px, 3.4vw, 56px); row-gap: 0;
+  width: auto !important; max-width: none !important; margin: 0 !important;
+  position: absolute !important; inset: 0 !important; height: auto !important;
+  padding: clamp(50px, 8svh, 76px) clamp(32px, 4vw, 72px) clamp(10px, 2svh, 22px) !important;
+}
+html.dev-pc body #ch-sea.pop-on .deliver { grid-area: vid; align-self: center; justify-self: stretch; margin: 0 !important; padding: 0 !important; width: auto !important; max-width: none !important; }
+html.dev-pc body #ch-sea.pop-on #episode-feature { display: block !important; margin: 0 !important; width: auto !important; max-width: none !important; }
+html.dev-pc body #ch-sea.pop-on .feature-link { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "vid vid" "pl bd"; justify-items: start; }
+html.dev-pc body #ch-sea.pop-on .ch-step { grid-area: step; margin: 0 0 clamp(4px, 1.2svh, 12px) !important; font-size: max(16px, min(1.5vw, 2.8svh)) !important; }
+html.dev-pc body #ch-sea.pop-on .ch-step .ch-place { font-size: max(0.8em, 14px) !important; }
+html.dev-pc body #ch-sea.pop-on .ch-title { grid-area: ttl; margin: 0 0 clamp(8px, 2svh, 20px) !important; font-size: max(26px, min(3.1vw, 5.6svh)) !important; line-height: 1.3 !important; white-space: normal !important; word-break: keep-all !important; }
+html.dev-pc body #ch-sea.pop-on .ch-lead { grid-area: lead; margin: 0 !important; max-width: none !important; font-size: max(16px, min(1.35vw, 2.5svh)) !important; line-height: 1.7 !important; }
+html.dev-pc body #ch-sea.pop-on .ch-lead .phrase-keep { font-size: inherit !important; }
+/* 動画は右の列いっぱい（高さが足りないときは高さに合わせる）。枠ごと1画面に */
+html.dev-pc body #ch-sea.pop-on .feature-preview { grid-area: vid; justify-self: center; box-sizing: border-box; width: min(100%, calc((100svh - var(--pop-nav-h) - 10px - clamp(50px, 8svh, 76px) - clamp(10px, 2svh, 22px) - 64px) * 16 / 9)) !important; height: auto !important; aspect-ratio: 16 / 9; max-width: none !important; margin: 0 !important; }
+html.dev-pc body #ch-sea.pop-on .feature-preview video { width: 100% !important; height: 100% !important; }
+html.dev-pc body #ch-sea.pop-on .pv-place, html.dev-pc body #ch-sea.pop-on .feature-body { margin: 0 !important; }
+html.dev-pc body #ch-sea.pop-on .pv-place { grid-area: pl; }
+html.dev-pc body #ch-sea.pop-on .feature-body { grid-area: bd; }
+html.dev-pc body #ch-sea.pop-on .pv-place { align-self: start; justify-self: start; padding: 8px 0 0 !important; max-width: 100%; }
+html.dev-pc body #ch-sea.pop-on .feature-body { align-self: start; justify-self: end; padding: 8px 0 0 !important; flex-wrap: nowrap !important; height: auto !important; min-height: 0 !important; display: flex !important; align-items: center !important; gap: 14px !important; }
+/* おじさん：左の列の下。吹き出しはおじさんの右（説明文・動画には重ねない） */
+html.dev-pc body #ch-sea.pop-on > #oj-sea {
+  top: auto !important; left: clamp(32px, 4vw, 72px) !important; right: auto !important;
+  bottom: clamp(10px, 2svh, 22px) !important;
+  height: var(--sea47h, 260px) !important; width: auto !important; aspect-ratio: 247 / 520;
+}
+html.dev-pc body #ch-sea.pop-on > #oj-sea > img { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain; }
+html.dev-pc body #ch-sea.pop-on #oj-sea .oj-bub { top: 6% !important; bottom: auto !important; left: calc(100% + 16px) !important; right: auto !important; width: max-content !important; max-width: var(--sea47bw, 220px) !important; }
+/* 高さの低い窓（1024×481 など）：左の列を少し広げ、題を1行にして、おじさんの立つ高さを取る（字は小さくしない） */
+@media (max-height: 480px) {
+  html.dev-pc body #story.is-pop #ch-sea.pop-on > .ch-body { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
+  html.dev-pc body #ch-sea.pop-on .ch-title br { display: none !important; }
+}
+html.dev-pc body #ch-sea.pop-on .feature-body { flex-direction: row !important; }
+html.dev-pc body #ch-sea.pop-on .feature-body .ep-more { margin: 0 !important; }
+html.dev-pc body #ch-sea.pop-on .feature-body .ep-cap { margin: 0 !important; }
+@media (max-height: 480px) {
+  /* 右上の × に動画の枠の角が触れていた → 右の余白を × の幅だけ取る */
+  html.dev-pc body #story.is-pop #ch-sea.pop-on > .ch-body { padding-right: 64px !important; }
+}
+/* 1024×481：映像の下の説明（沖縄県41市町村の風景とともに）が下で切れていた → 映像を少し小さくして説明を3行分残す */
+@media (max-height: 480px) {
+  html.dev-pc body #ch-sea.pop-on .feature-preview { width: min(100%, calc((100svh - var(--pop-nav-h) - 10px - clamp(50px, 8svh, 76px) - clamp(10px, 2svh, 22px) - 104px) * 16 / 9)) !important; }
+}

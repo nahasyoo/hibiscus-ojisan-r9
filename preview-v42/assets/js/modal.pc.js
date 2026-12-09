@@ -148,11 +148,25 @@
     });
     /* 第41版 9:35 やすさん「お届け一覧のこの部分はいらないのでは」：「第2回以降（鍵）」「花のカウント」「開催日と会場」の3枚は出さない */
     /* スマホ：カードの並びの最後の1枠に、指さしのおじさん（左のカードを指す）。PC では出さない */
+    /* 第43版f7（主任③）：まだ届いていない月は、薄い灰色の「○月 お楽しみに」の枠で並べる（12枠のうち、届いた回だけが開いている）。中身は先に見せない */
+    (function () {
+      var live = eps.length, j;
+      for (j = live; j < 12; j++) {
+        var mo = ((11 + j) % 12) + 1, so = el("li", "dl-card is-soon47");
+        so.setAttribute("aria-label", mo + "月 お楽しみに");
+        so.appendChild(el("span", "ds-m", mo + "月"));
+        so.appendChild(el("span", "ds-t", "お楽しみに"));
+        grid.appendChild(so);
+      }
+    })();
     var sl = el("li", "dl-card is-oji");
     sl.setAttribute("aria-hidden", "true");
     sl.innerHTML = '<span class="oj-stand oj-dl2" id="oj-dl2"><img src="assets/img/oji_illust_point.webp" width="247" height="520" alt="" decoding="async"></span>';
     grid.appendChild(sl);
   }
+
+  /* 第43版f7（主任⑦）：花のページの題は「毎月1輪、／咲いていく。」で折り返す（1024で「咲いて／いく。」と割れていた） */
+  (function () { var gt = document.getElementById("ch3-title"); if (gt && gt.textContent === "毎月1輪、咲いていく。") gt.innerHTML = "毎月1輪、<br>咲いていく。"; })();
 
   /* ---------- 主任④：トップの短い映像の地名を、映像の下に HTML の文字で出す ---------- */
   (function () {

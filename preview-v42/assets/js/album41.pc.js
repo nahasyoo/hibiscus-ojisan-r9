@@ -363,8 +363,9 @@
   }
   function buildBook(m, word) {
     var book = view.querySelector(".av-book"); book.innerHTML = "";
-    var its = items(); pages = [];
+    var its = items(); pages = []; var meta = [];
     /* 表紙 */
+    meta.push({ k: "cover" });
     pages.push(function (pg) { pg.classList.add("is-cover"); pg.innerHTML = '<span class="ac-label"><span class="ac-t">ハイビスカス<wbr>おじさんの<br><b>絵日記</b></span><span class="ac-m">' + (function () { var a = months(), l = a[a.length - 1]; return a.length > 1 ? "2026年12月〜" + l.y + "年" + l.m + "月" : "2026年12月"; })() + '</span></span><img class="ac-oji" src="' + COVER_OJI + '" alt="ハイビスカスを持って笑うおじさん" decoding="async">' + (word ? '<span class="ac-w"></span>' : ""); if (word) pg.querySelector(".ac-w").textContent = "「" + word + "」"; });
     var seq = months(), total = 0, no = 0, now0 = jstNow();
     function itemVisible(ym, it, i) {
@@ -376,12 +377,15 @@
     seq.forEach(function (ym) {
       var mi = monthItems(ym.m);
       /* 月の境：「○月」の中扉 */
+      meta.push({ k: "month", y: ym.y, m: ym.m, n: seq.indexOf(ym) + 1, w: mi.word });
       pages.push(function (pg) { pg.classList.add("is-month"); pg.setAttribute("data-ym", ym.y + "-" + ym.m); pg.innerHTML = '<span class="am-y">' + ym.y + '年</span><span class="am-m"><b>' + ym.m + '</b>月</span><span class="am-w"></span><img class="am-f" src="assets/img/emoji/emo_hibiscus.webp" alt="" width="64" height="64">'; pg.querySelector(".am-w").textContent = mi.word ? "「" + mi.word + "」" : ""; });
       var now = jstNow();
       mi.items.forEach(function (it, i) {
       var day = (it.day || Math.min(28, 1 + i * 4 + (i ? 2 : 0)));
       /* 第41版どおり全頁を出す */
-      no++; var myNo = no; pages.push(function (pg) {
+      no++; var myNo = no;
+      meta.push({ k: "diary", y: ym.y, m: ym.m, n: seq.indexOf(ym) + 1, w: mi.word, day: day });
+      pages.push(function (pg) {
       var yy = ym.y, mm = ym.m;
       pg.classList.add("is-diary");
       var day = (it.day || Math.min(28, 1 + i * 4 + (i ? 2 : 0)));
@@ -392,14 +396,41 @@
       el("span", "ap-no", pg, myNo + " / " + total); }); });
     });
     /* 最後のページ：おじさんのひとこと（しっぽはおじさんへ） */
+    (function () { var l = seq[seq.length - 1] || START; meta.push({ k: "last", y: l.y, m: l.m, n: seq.length, w: (monthItems(l.m) || {}).word || "" }); })();
     pages.push(function (pg) { pg.classList.add("is-last"); var b = el("p", "al-bub", pg, LAST_SAY); b.setAttribute("data-tail", "b"); var o = el("img", "al-oji", pg); o.src = LAST_OJI; o.alt = "手をあげるおじさん"; });
     pages.forEach(function (fill, i) {
       var leaf = el("div", "av-leaf", book); leaf.style.zIndex = String(pages.length - i); leaf.setAttribute("data-i", i);
       var front = el("div", "av-page", leaf); fill(front);
-      el("div", "av-back", leaf);
+      var back = el("div", "av-back", leaf);
+      /* 第43版f7（主任①）：見開きの左の頁（この紙の裏）にも中身。右の頁（次の紙）の月の花・「12輪のうち◯輪」・日付・その月のひとこと */
+      backFill(back, meta[i + 1]);
     });
     el("i", "av-spine", book);
   }
+  function backFill(bk, mt) {
+    if (!mt || mt.k === "cover") return;
+    bk.classList.add("av-back-on");
+    var d = mt.k === "diary" ? (mt.m + "月" + mt.day + "日（" + WD[new Date(mt.y, mt.m - 1, mt.day).getDay()] + "）") : (mt.y + "年" + mt.m + "月");
+    var f = el("img", "ab-f", bk); f.src = "assets/img/emoji/emo_hibiscus.webp"; f.alt = ""; f.width = 120; f.height = 120; f.decoding = "async";
+    var c = el("p", "ab-n", bk); c.innerHTML = "12輪のうち<b>" + mt.n + "</b>輪、<br>咲いたよ";
+    el("p", "ab-d", bk, d);
+    if (mt.w) el("p", "ab-w", bk, "「" + mt.w + "」");
+  }
+  /* 第43版f7（主任①・⑧）：本の大きさを画面に合わせる。中身は 360×480 の大きさで組み、zoom で拡大（字・絵・罫線が同じ割合で大きくなる）。
+     開いた見開きは綴じ目を画面の中央に置く（表紙のときは本だけを中央に） */
+  function fitBook() {
+    if (!view || view.hidden) return;
+    var book = view.querySelector(".av-book"), stage = view.querySelector(".av-stage"); if (!book || !stage) return;
+    var top = view.querySelector(".av-top"), nav = view.querySelector(".av-nav"), hint = view.querySelector(".av-hint");
+    var H = innerHeight, W = innerWidth;
+    var hb = 10; /* av-z のときは「クリックでめくる」を前へ・次への段に置く */
+    var used = (top ? top.getBoundingClientRect().bottom : 56) + (nav ? H - nav.getBoundingClientRect().top : 64) + hb + 12;
+    var ah = Math.max(200, H - used), aw = W * 0.92 / 2;
+    var z = Math.min(ah / 456, aw / 360, 2.4);
+    view.classList.toggle("av-z", z >= 1);
+    view.style.setProperty("--avz", Math.max(1, z).toFixed(4)); view.style.setProperty("--avhb", hb + "px");
+  }
+  window.addEventListener("resize", function () { setTimeout(fitBook, 60); });
   var busy = false;
   function leafAt(i) { return view.querySelectorAll(".av-leaf")[i]; }
   /* 紙の角度 a（0＝右に伏せている／-180＝めくり終わり）。途中は紙が少したわみ（skew）、光と影が動く */
@@ -431,7 +462,7 @@
   function render() {
     var leaves = view.querySelectorAll(".av-leaf");
     [].forEach.call(leaves, function (lf, i) {
-      var turned = i < at; lf.classList.toggle("is-turned", turned); lf.classList.toggle("is-cur", i === at); setA(lf, turned ? -180 : 0);
+      var turned = i < at; lf.classList.toggle("is-turned", turned); lf.classList.toggle("is-cur", i === at); lf.classList.toggle("is-prev", i === at - 1); setA(lf, turned ? -180 : 0);
       lf.style.zIndex = String(turned ? i + 1 : pages.length * 2 - i);
       lf.setAttribute("aria-hidden", i === at ? "false" : "true");
       [].forEach.call(lf.querySelectorAll("video"), function (v) {
@@ -439,6 +470,7 @@
       });
     });
     var n = pages.length;
+    view.classList.toggle("av-open", at > 0); fitBook();
     view.querySelector(".av-count").textContent = at === 0 ? "表紙" : (at === n - 1 ? "おわり" : at + " / " + (n - 2));
     var d = view.querySelector(".av-dots"); d.innerHTML = ""; if (n <= 12) { for (var i = 0; i < n; i++) el("i", i === at ? "on" : "", d); } else { var pr = el("span", "av-prog", d); pr.style.setProperty("--p", (at / (n - 1)).toFixed(3)); }
     view.querySelector(".av-prev").disabled = at === 0; view.querySelector(".av-next").disabled = at === n - 1;
