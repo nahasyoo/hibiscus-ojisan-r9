@@ -53,7 +53,7 @@
         var ib8 = im.getBoundingClientRect(), vw8 = document.documentElement.clientWidth, cur8 = parseFloat(s.getAttribute("data-sh8")) || 0;
         var l0 = sb.left - cur8, r0 = sb.right - cur8, sh8 = 0;
         sh8 = cur8; if (ib8.right > 0 && ib8.left < vw8) { sh8 = 0; if (l0 < 8) sh8 = 8 - l0; else if (r0 > vw8 - 8) sh8 = (vw8 - 8) - r0; }
-        var vis8 = ib8.right > 0 && ib8.left < vw8; s.style.setProperty("transition", "opacity .2s linear"); s.style.opacity = vis8 ? "" : "0";
+        var vis8 = ib8.right > 0 && ib8.left < vw8; if (vis8) { s.style.removeProperty("visibility"); s.style.removeProperty("opacity"); } else { s.style.setProperty("visibility", "hidden", "important"); s.style.setProperty("opacity", "0", "important"); }
         if (Math.abs(sh8 - cur8) > 0.5) { s.setAttribute("data-sh8", String(sh8)); s.style.setProperty("translate", Math.round(sh8) + "px 0", "important"); sb = s.getBoundingClientRect(); }
       } catch (e8) {}
       var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
@@ -159,7 +159,7 @@
   function peekFace(opt) {
     opt = opt || {};
     if (document.body.getAttribute("data-pop") === "quiz") return null; /* 第41版：クイズ中は顔を出さない */
-    if (document.body.getAttribute("data-pop") === "info" && innerHeight <= 460) return null; /* 第43版f8（主任④）：1024×481のごあんないでは、のぞきおじさんの吹き出しが「次へ」に重なるため、この画面だけ出さない */
+    if (document.body.getAttribute("data-pop") === "info" && innerHeight <= 460 && innerWidth <= 1100) return null; /* 第43版f8（主任④）／f9（係長）：1024×481のごあんないでは、のぞきおじさんの吹き出しが「次へ」に重なるため出さない。幅1100以下かつ高さ460以下のときだけ（1280×481や1920×481では出す） */
     if (peeking && peeking.box && !peeking.box.isConnected) peeking = null;
     if (peeking || reduce || document.documentElement.classList.contains("gate-on")) return null;
     /* 走るおじさんが画面を走っている間は、走り終わるまで待ってからのぞく（のぞく回数は減らさない） */
