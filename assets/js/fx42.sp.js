@@ -531,3 +531,24 @@
   }
 
 })();
+
+/* 第43版f13（iPhoneだけ：html.ios-wk）：iPhone（WebKit）では、第1画面のおじさんの枠（.oji-pic）の幅が、並べ方の計算で0pxとして扱われ、
+   おじさんの列が0pxになって、おじさんが吹き出しの下に入っていた。iPhoneだけ、枠の幅を「枠の高さ×絵の縦横比（292:302）」の数字で入れる。
+   Android・PC・LINEは何も変えない。 */
+(function () {
+  var de = document.documentElement;
+  if (!de.classList.contains("ios-wk")) return;
+  function fixW() {
+    try {
+      var pic = document.querySelector(".hero .stage .oji-pic");
+      if (!pic) return;
+      if (window.innerWidth >= 900) { pic.style.removeProperty("width"); pic.style.removeProperty("min-width"); pic.style.removeProperty("flex-basis"); return; }
+      var h = pic.getBoundingClientRect().height;
+      if (!h) return;
+      var w = Math.round(h * 292 / 302) + "px";
+      if (pic.style.getPropertyValue("width") !== w) { pic.style.setProperty("width", w, "important"); pic.style.setProperty("min-width", w, "important"); }
+    } catch (e) {}
+  }
+  fixW(); document.addEventListener("DOMContentLoaded", fixW); addEventListener("load", fixW); addEventListener("resize", fixW); addEventListener("orientationchange", fixW);
+  setInterval(fixW, 250);
+})();

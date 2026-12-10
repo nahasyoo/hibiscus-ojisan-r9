@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var C = window.HP_COPY || {};
-  var PUBLIC_URL = "https://nahasyoo.github.io/hibiscus-ojisan-r9/";
+  var PUBLIC_URL = "https://nahasyoo.github.io/hibiscus-ojisan-r9/?openExternalBrowser=1"; /* 第43版f13（やすさん了承）：LINEで送るURLに最初から openExternalBrowser=1 を付け、LINEの中で開いても外のブラウザで開く */
   function mob() { return innerWidth <= 899; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   /* ---------- 7) 日時・会場：「日時：」「会場：」の見出し、3行同じ大きさ、日・曜日・時刻が縦一直線 ---------- */
