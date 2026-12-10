@@ -45,7 +45,7 @@
       a = p.charAt(i - 1); b = p.charAt(i); var ok = false;
       if (NOSTART.indexOf(b) >= 0 || SMALL.indexOf(b) >= 0 || NOEND.indexOf(a) >= 0 || inShortBracket(p, i)) continue;
       if ("）」』】〕・".indexOf(a) >= 0 || NOEND.indexOf(b) >= 0) ok = true;
-      else if (a === "ー" && KATA.test(b)) ok = true;
+      /* 第43版f18：長音「ー」のあとがカタカナでも切らない（「スクロー／ルしても」と言葉の途中で折り返していた） */
       else if (PART.indexOf(a) >= 0 && (HIRA.test(b) || KANJI.test(b) || KATA.test(b)) && (i >= 3)) ok = true;
       else if (HIRA.test(a) && (KANJI.test(b) || KATA.test(b))) ok = true;
       else if (KANJI.test(a) && KATA.test(b)) ok = true;

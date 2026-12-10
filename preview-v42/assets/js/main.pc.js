@@ -550,8 +550,8 @@
         var note = document.createElement("p");
         note.className = "district-note";
         if (ep.districtNote === "県内を、北部・中部・南部・宮古・八重山の5つの圏域に分けています。区分は、広域行政圏を単位とする二次医療圏に準拠しています（第8次沖縄県医療計画 第3章 表2）。久米島町・慶良間（渡嘉敷村・座間味村）・粟国村・渡名喜村・北大東村・南大東村は南部、伊江村・伊平屋村・伊是名村は北部、多良間村は宮古、竹富町・与那国町は八重山に含めています。映像は各圏域の短い抜粋で、音はありません。") {
-          note.innerHTML = "県内を、北部・中部・南部・<span class=\"phrase-keep\">宮古</span>・八重山の5つの圏域に分けています。<wbr>"
-            + "区分は、<span class=\"phrase-keep\">広域行政圏</span>を単位とする<span class=\"phrase-keep\">二次医療圏</span>に準拠しています（<span class=\"phrase-keep\">第8次沖縄県医療計画 第3章</span> <span class=\"phrase-keep\">表2）</span>。<wbr>"
+          note.innerHTML = "県内を、北部・中部・南部・<span class=\"phrase-keep\">宮古</span>・八重山の5つの圏域に分けています。<br>"
+            + "区分は、<wbr><span class=\"phrase-keep\">広域行政圏</span>を単位とする<span class=\"phrase-keep\">二次医療圏</span>に準拠しています（<span class=\"phrase-keep\">第8次沖縄県医療計画 第3章</span> <span class=\"phrase-keep\">表2）</span>。<br>"
             + "久米島町・<span class=\"phrase-keep\">慶良間（渡嘉敷村・座間味村）</span>・粟国村・渡名喜村・<span class=\"phrase-keep\">北大東村</span>・<span class=\"phrase-keep\">南大東村</span>は南部、<wbr>"
             + "伊江村・伊平屋村・伊是名村は北部、多良間村は<span class=\"phrase-keep\">宮古</span>、竹富町・与那国町は八重山に含めています。<wbr>"
             + "映像は各圏域の短い抜粋で、音はありません。";

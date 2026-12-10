@@ -5282,3 +5282,19 @@ html body .alb-view .ap-no { display: none !important; }
 /* 今月のお届けの本文：text-wrap: pretty だと「ここから11月の沖縄まで、」の後の改行がiPhone（WebKit）とAndroid（Chromium）で違った。
    balance にすると、375・390・393・430のどれも両エンジンで「ここから11月の沖縄まで、／おじさんと一緒に歩いていこう。」になる */
 html body #story p.ch-lead.ts43, html body #ch-sea p.ch-lead { text-wrap: balance; }
+
+/* ===== 第43版f18 ===== */
+/* 第1回ページの説明・圏域の注・動画モーダルの注・クイズの問題と見出し：
+   word-break: auto-phrase は WebKit（iPhone）では効かず keep-all のまま、Chromium（Android）では効くため、折り返し位置が違った。
+   両方とも keep-all にし、折り返しの調整（text-wrap: pretty）と、どこでも折れる指定（overflow-wrap: anywhere）を使わず、文節の <wbr> と文の区切りの <br> の所でだけ折り返す */
+@media (max-width: 899px) {
+  html body.page-episode p.section-lead,
+  html body.page-episode p.district-note,
+  html body p.em-mute,
+  html body .em-body,
+  html body p.qz-q,
+  html body .qz-lead,
+  html body .qz-furi { word-break: keep-all !important; text-wrap: wrap !important; overflow-wrap: normal !important; }
+}
+/* つぼみ（button.fx-bud）の中の絵（svg.fb-bud / svg.fb-open とその <use>）は、タップを受けない。タップはつぼみのボタンが受ける */
+html body .fx-bud svg, html body .fx-bud svg use { pointer-events: none; }
