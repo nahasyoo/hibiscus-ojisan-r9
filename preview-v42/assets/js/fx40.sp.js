@@ -34,7 +34,7 @@
     /* 吹き出しは走るおじさんの左に置き、右端の音ボタンへ先に重ならない */
     r.appendChild(s); r.appendChild(im);
     /* 第42版v：吹き出しは走るおじさんの頭の高さで、体のすぐ左（絵の左端の透明な余白ぶん重ねて詰める）。おじさんと吹き出しは一つの枠で一緒に走る */
-    s.style.marginRight = (-Math.round(h * 313 / 440 * 0.12)) + "px";
+    s.style.marginRight = "0px"; /* 第43版f14：絵の余白に食い込まない */
     /* 絵文字が台詞の「沖」などに重ならないよう、通り道の吹き出しより後ろへ */
     [].slice.call((lane && lane.querySelectorAll(".fx-emo")) || []).forEach(function (em) { em.style.zIndex = "0"; });
     s.style.zIndex = "2"; r.style.zIndex = "3";
@@ -49,6 +49,12 @@
       if (!r.isConnected) { if (mainB) mainB.classList.remove("lane-hide42"); return; }
       var sb = s.getBoundingClientRect();
       var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
+      /* 第43版f14：走るおじさんの吹き出しが、音ボタン・第1画面のおじさんに1pxでも重なる間だけ、その吹き出しを薄く消す（通り過ぎるとまた出る。走る動き・おじさんはそのまま） */
+      try {
+        var sbHit = ["sound-toggle", "ojisan"].some(function (id) { var e = document.getElementById(id); if (!e || e.offsetParent === null && id !== "sound-toggle") return false; var q = e.getBoundingClientRect(); return q.width > 2 && sb.right > q.left - 3 && sb.left < q.right + 3 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; });
+        var want = sbHit ? "0" : "";
+        if (s.style.opacity !== want) { s.style.transition = "opacity .12s"; s.style.opacity = want; s.style.visibility = sbHit ? "hidden" : ""; }
+      } catch (eH) {}
       /* 走る間、上のメイン吹き出しと重なるあいだだけ、メインを一時的に引っ込める（走り終わると戻る） */
       if (mainB) {
         var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect();
@@ -148,6 +154,9 @@
   setInterval(function () { if (!document.hidden) sampleOji(); }, 100);
   function peekFace(opt) {
     opt = opt || {};
+    /* 第43版f14：つぼみからおじさんが飛び出している間は、のぞき顔を出さずに少し後で出す（回数は減らさない） */
+    if (document.querySelector(".fx-budpop") && (opt._bw || 0) < 8) { var ob = {}; for (var kb in opt) ob[kb] = opt[kb]; ob._bw = (opt._bw || 0) + 1; setTimeout(function () { peekFace(ob); }, 900); return null; }
+    opt = opt || {};
     if (document.body.getAttribute("data-pop") === "quiz") return null; /* 第41版：クイズ中は顔を出さない */
     if (peeking && peeking.box && !peeking.box.isConnected) peeking = null;
     if (peeking || reduce || document.documentElement.classList.contains("gate-on")) return null;
@@ -194,8 +203,8 @@
       [".event-name", ".meta-date", ".meta-venue", ".brand-name", ".catchphrase"].forEach(function (sel) {
         [].forEach.call(document.querySelectorAll(sel), function (el) { boxes = boxes.concat(textBoxes(el, pad)); });
       });
-      [".count-num", ".count-unit", ".count-label", ".cards-strip .card", ".cs-lead", ".hero-toc a", ".toc-line", "#sound-toggle", ".sound-toggle",
-       "a[href*='line.me']", ".btn-line", "#share-line", ".line-share", ".mv-btn", ".btn-hotel", ".brand img", ".brand .logo", ".oji-ticker", "#oji-ticker", "#ot-track", ".ot-track", ".pop-close", ".av-close", ".av-nav", ".pop-nav", ".pane-nav"].forEach(function (sel) {
+      [".count-num", ".count-unit", ".count-label", ".countdown", ".toc-smile", ".goal-sign", ".gs-date", ".gs-venue", ".cards-strip .card", ".cs-lead", ".hero-toc a", ".toc-line", "#sound-toggle", ".sound-toggle",
+       "a[href*='line.me']", ".btn-line", "#share-line", ".line-share", ".mv-btn", ".btn-hotel", ".brand img", ".brand .logo", ".oji-ticker", "#oji-ticker", "#ot-track", ".ot-track", ".pop-close", ".av-close", ".av-nav", ".pop-nav", ".pane-nav", ".ch-title", ".ch-lead", ".months", ".oj-bub", ".oj-stand img", ".pi-stand img"].forEach(function (sel) {
         [].forEach.call(document.querySelectorAll(sel), function (el) {
           if (el.closest && el.closest(".face-peek, .lane-runner")) return;
           var cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") return;
@@ -388,22 +397,40 @@
     st.removeProperty("opacity");
     peeking = { box: box, anim: a, w: bsz.w, h: bsz.h };
     var stageB = ignoreStage ? stageBub : null;
-    if (stageB) stageB.classList.add("lane-hide42");
-    a.onfinish = function () { box.remove(); peeking = null; if (stageB) stageB.classList.remove("lane-hide42"); };
+    if (stageB) stageB.classList.add("peek-hide43");
+    a.onfinish = function () { box.remove(); peeking = null; if (stageB) stageB.classList.remove("peek-hide43"); };
     setTimeout(aimAll, 320);
     /* 第43版a：ポップアップが開く途中に場所を決めると、あとから出てくる✕や「前へ・次へ」に重なることがある。
        止まった所で確かめ、重なっていたら引っこめて、すぐ別の場所から出し直す（回数は減らさない） */
     var t0 = Date.now(), chk = setInterval(function () {
       if (!box.isConnected) { clearInterval(chk); return; }
-      var keep = [].slice.call(document.querySelectorAll(".pop-close, .av-close, .pop-nav, .av-nav")).filter(function (e) { var c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden" && e.getClientRects().length; });
+      var keep = [].slice.call(document.querySelectorAll(".pop-close, .av-close, .pop-nav, .av-nav, .oj-bub, .ch-title, .ch-lead, .months, .dl-card")).filter(function (e) { var c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden" && e.getClientRects().length; });
+      /* 第43版f14：のぞく顔・吹き出しが、第1画面の吹き出しに重なる間は、第1画面の吹き出しを（走るおじさんのときと同じように）一時的に引っこめる */
+      try {
+        var sb = document.getElementById("bubble");
+        if (sb && !stageB) {
+          var q2 = sb.getBoundingClientRect();
+          var ov = [box.querySelector("img"), say].some(function (m) { var r = m.getBoundingClientRect(); return r.width > 0 && r.left < q2.right + 2 && r.right > q2.left - 2 && r.top < q2.bottom + 2 && r.bottom > q2.top - 2; });
+          if (ov) { stageB = sb; sb.classList.add("peek-hide43"); }
+        }
+      } catch (eS) {}
+      /* 第43版f14：顔が止まって吹き出しが見えている間に、吹き出しが画面の左右の端から少しでも出ていたら、内側へ寄せる */
+      try {
+        var sr = say.getBoundingClientRect(), mL = parseFloat(say.style.translate) || 0;
+        if (sr.width) {
+          var L0 = sr.left - mL, need = 0;
+          if (L0 < 3) need = 3 - L0; else if (L0 + sr.width > innerWidth - 3) need = (innerWidth - 3) - (L0 + sr.width);
+          if (Math.abs(need - mL) > 0.5) say.style.translate = need + "px 0px";
+        }
+      } catch (eE) {}
       var mine = [box.querySelector("img"), say];
       var bad = keep.some(function (k) { var q = k.getBoundingClientRect(); return mine.some(function (m) { var r = m.getBoundingClientRect(); return r.width > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }); });
       if (!bad) return;
       clearInterval(chk);
       try { a.cancel(); } catch (eC) {}
-      box.remove(); if (peeking && peeking.box === box) peeking = null; if (stageB) stageB.classList.remove("lane-hide42");
+      box.remove(); if (peeking && peeking.box === box) peeking = null; if (stageB) stageB.classList.remove("peek-hide43");
       if (Date.now() - t0 < peekDur * 0.5 && (opt._retry || 0) < 6) { var o3 = {}; for (var k3 in opt) o3[k3] = opt[k3]; o3._retry = (opt._retry || 0) + 1; o3.text = peekText; delete o3.y; setTimeout(function () { peekFace(o3); }, 250); }
-    }, 60);
+    }, 30);
     return a;
   }
   /* タップでも反応（顔の上を押したら、くすぐったがって早めに引っこむ。吹き出しの大きさ・位置は変えない：入りきる台詞のときだけ入れ替える） */
@@ -485,10 +512,20 @@
     if (!st || !b || !tx) return;
     var key = tx.textContent + "|" + innerWidth + "x" + innerHeight;
     if (b._fitKey === key) return; b._fitKey = key;
-    tx.style.fontSize = ""; b.style.fontSize = "";
+    tx.style.removeProperty("font-size"); b.style.removeProperty("font-size");
     var fs = parseFloat(getComputedStyle(b).fontSize) || 15, n = 0;
-    /* 第41版hotfix：本文だけでなく吹き出し全体（「タップで次へ」を含む）が場所に収まるまで少し小さくする */
-    while ((b.scrollHeight > st.clientHeight + 1 || b.scrollWidth > st.clientWidth + 1) && fs > 10.5 && n < 12) { fs -= 0.75; b.style.fontSize = fs + "px"; n++; }
+    /* 第41版hotfix：本文だけでなく吹き出し全体（「タップで次へ」を含む）が場所に収まるまで少し小さくする
+       第43版f14：CSS側の文字の大きさが !important のため、ここでの縮小が効いていなかった。important で入れ、おじさんの絵の左端にもかからない幅まで縮める */
+    var oj = document.getElementById("ojisan");
+    function over() {
+      if (b.offsetHeight > st.clientHeight + 1 || b.scrollWidth > st.clientWidth + 1) return true;
+      if (oj) { var orr = oj.getBoundingClientRect(), brr = b.getBoundingClientRect(); if (orr.width > 4 && brr.right > orr.left - 1 && brr.left < orr.left) return true; }
+      return false;
+    }
+    var meta = b.querySelector(".bub-meta"); if (meta) meta.style.removeProperty("display");
+    while (over() && fs > 12 && n < 12) { fs -= 0.75; b.style.setProperty("font-size", fs + "px", "important"); tx.style.setProperty("font-size", fs + "px", "important"); n++; }
+    /* それでも場所に入らないときだけ「タップで次へ」を省く（低い画面の元の決まりと同じ。タップで次へ進む動きは同じ） */
+    if (over() && meta) meta.style.setProperty("display", "none", "important");
   }
   function aimAll() {
     fitBubble();

@@ -227,7 +227,14 @@
     var t = say(pop, budLine, "r");
     burst(r.left + r.width / 2, r.top + r.height / 2, reduce ? 0 : 22, { up: true, far: 180 });
     log("bud");
-    setTimeout(function () { b.classList.remove("is-open"); pop.remove(); b._open = false; }, readMs(budLine));
+    /* 第43版f14：飛び出したおじさんが第1画面の吹き出しに重なる間は、その吹き出しを一時的に引っこめる（走るおじさんのときと同じ） */
+    var mb = document.getElementById("bubble"), hid = false;
+    var gi = setInterval(function () {
+      if (!pop.isConnected || !mb) { clearInterval(gi); return; }
+      var q = im.getBoundingClientRect(), r2 = mb.getBoundingClientRect();
+      if (!hid && q.width > 2 && q.left < r2.right + 2 && q.right > r2.left - 2 && q.top < r2.bottom + 2 && q.bottom > r2.top - 2) { hid = true; mb.classList.add("bud-hide43"); }
+    }, 50);
+    setTimeout(function () { b.classList.remove("is-open"); pop.remove(); b._open = false; clearInterval(gi); if (hid && mb) mb.classList.remove("bud-hide43"); }, readMs(budLine));
   }
   window.__fx37.popBud = function (i) { if (buds[i]) popBud(buds[i]); return !!buds[i]; };
   function place() {
@@ -278,7 +285,7 @@
   }
   window.__fx37.place = place;
   /* スマホ版（ホバーがない）：ときどき、つぼみが勝手に開いておじさんが飛び出す */
-  if (html.classList.contains("sp") && !reduce) setInterval(function () { if (!busyNow() && heroVisible() && buds.length && !flying) popBud(pick(buds)); }, 8000);
+  if (html.classList.contains("sp") && !reduce) setInterval(function () { if (!busyNow() && heroVisible() && buds.length && !flying && !document.querySelector(".face-peek")) popBud(pick(buds)); }, 8000);
   var pt = 0;
   function schedulePlace() { clearTimeout(pt); pt = setTimeout(place, 900); }
   function schedulePlaceSoon() { clearTimeout(pt); pt = setTimeout(place, 60); }

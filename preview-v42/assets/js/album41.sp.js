@@ -280,7 +280,8 @@
     try {
       var ua = navigator.userAgent || "";
       if (/Line\//i.test(ua)) return true;
-      if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) return true;
+      /* 第43版f14：iPhoneのSafariは端末の速さに関係なくこの数を小さく返すので、iPhone（ios-wk）はこの数で軽い版にしない（Androidと同じ見え方にする） */
+      if (!document.documentElement.classList.contains("ios-wk") && navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) return true;
       if (navigator.deviceMemory && navigator.deviceMemory <= 2) return true;
       var c = navigator.connection || navigator.mozConnection;
       if (c && (c.saveData || /2g|slow-2g/i.test(c.effectiveType || ""))) return true;
