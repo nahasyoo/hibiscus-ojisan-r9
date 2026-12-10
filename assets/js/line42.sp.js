@@ -35,7 +35,9 @@
     var vp = document.querySelector('meta[name="viewport"]');
     /* 第43版f13：iPhone（ios-wk）では viewport-fit=cover を足さない。足すと横向きでノッチ・角の下まで中身が広がり（Androidにはない余白の計算）、
        Safariがふつうに取る安全な余白を使えなくなるため。Android・LINEの中は今までどおり */
-    if (vp && vp.content && vp.content.indexOf("viewport-fit") < 0 && !iosWk) {
+    /* 第43版f14：Androidにも足さない。AndroidのChrome（新しい版）は viewport-fit=cover があると画面の下の操作バーの裏まで中身を広げるため、
+       一番下の「LINEで送る」が操作バーに少し隠れて切れていた。iPhoneと同じく、ブラウザがふつうに取る安全な余白に任せる */
+    if (false && vp && vp.content && vp.content.indexOf("viewport-fit") < 0 && !iosWk) {
       vp.content = vp.content.replace(/\s+$/, "") + ", viewport-fit=cover";
     }
   } catch (e2) {}

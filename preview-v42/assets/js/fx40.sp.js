@@ -51,7 +51,8 @@
       var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
       /* 第43版f14：走るおじさんの吹き出しが、音ボタン・第1画面のおじさんに1pxでも重なる間だけ、その吹き出しを薄く消す（通り過ぎるとまた出る。走る動き・おじさんはそのまま） */
       try {
-        var sbHit = ["sound-toggle", "ojisan"].some(function (id) { var e = document.getElementById(id); if (!e || e.offsetParent === null && id !== "sound-toggle") return false; var q = e.getBoundingClientRect(); return q.width > 2 && sb.right > q.left - 3 && sb.left < q.right + 3 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; });
+        var sbHit = ["sound-toggle", "ojisan", "bubble"].some(function (id) { var e = document.getElementById(id); if (!e || e.offsetParent === null && id !== "sound-toggle") return false; if (id === "bubble" && (e.classList.contains("peek-hide43") || e.classList.contains("bud-hide43"))) return false; var q = e.getBoundingClientRect(); return q.width > 2 && sb.right + 14 > q.left && sb.left < q.right + 3 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; }); /* 右向きのしっぽの分（約14px）も入れる */
+        if (!sbHit) sbHit = [].some.call(document.querySelectorAll(".fx-budpop img, .face-peek img"), function (e) { var q = e.getBoundingClientRect(); return q.width > 2 && sb.right + 14 > q.left && sb.left < q.right + 3 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; }); /* 右向きのしっぽの分（約14px）も入れる */
         var want = sbHit ? "0" : "";
         if (s.style.opacity !== want) { s.style.transition = "opacity .12s"; s.style.opacity = want; s.style.visibility = sbHit ? "hidden" : ""; }
       } catch (eH) {}
@@ -60,7 +61,7 @@
         var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect();
         var hit = sb.right > mb.left - 6 && sb.left < mb.right + 6 && sb.bottom > mb.top - 6 && sb.top < mb.bottom + 6;
         var hit2 = ib.right > mb.left - 6 && ib.left < mb.right + 6 && ib.bottom > mb.top - 6 && ib.top < mb.bottom + 6;
-        mainB.classList.toggle("lane-hide42", hit || hit2);
+        mainB.classList.toggle("lane-hide42", hit2); /* 第43版f14：走るおじさんの吹き出しが当たるときは、メインではなく走る側の吹き出しを消す（メインの台詞が消えっぱなしにならない） */ void hit;
       }
       requestAnimationFrame(tick);
     })();

@@ -54,6 +54,107 @@
     }
     return "hero";
   }
+
+  /* 第43版f14：おじさんの動きが、吹き出しに当たらない範囲だけで動くようにする（動きの種類は減らさない・振り幅だけ詰める）。
+     動きの途中の絵の外枠（回す・大きくする・ずらす）を細かく測り、吹き出し（出きった大きさ）に触れるなら、触れない大きさまで縮めて流す。
+     回転が300度以上の動き（くるっと回る）は、回ると吹き出しに入るときだけ回転を止めて、跳ぶ・大きくなる動きは残す。 */
+  function visB(e) { for (var p = e; p && p.nodeType === 1; p = p.parentElement) { var c = getComputedStyle(p); if (c.display === "none" || c.visibility === "hidden") return false; if (p !== e && parseFloat(c.opacity) < 0.05) return false; } return true; } /* 吹き出し自身は「ポンと出る」最初に透明なので、透明さでは外さない */
+  function finalRect(b) {
+    var r = b.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
+    if (!w || !h || !r.width) return r;
+    var sx = r.width / w, sy = r.height / h;
+    if (sx > 0.97 && sy > 0.97 && sx < 1.03 && sy < 1.03) return r;
+    var o = (getComputedStyle(b).transformOrigin || "0 0").split(/\s+/), ox = parseFloat(o[0]) || 0, oy = parseFloat(o[1]) || 0;
+    var L = r.left - ox * (1 - sx), T = r.top - oy * (1 - sy);
+    return { left: L, top: T, right: L + w, bottom: T + h, width: w, height: h };
+  }
+  function bubblesFor(el) {
+    var out = [];
+    [].forEach.call(document.querySelectorAll("#bubble, .bubble, .oj-bub, .peek-say, .lane-say, .fx-say, #ep-bubble"), function (b) {
+      if (b.contains(el) || (b.parentElement && b.parentElement.closest(".bubble, .oj-bub, .peek-say, .lane-say, .fx-say"))) return;
+      if (!visB(b)) return; var r = finalRect(b); if (r.width < 8 || r.height < 8) return;
+      /* 第43版f14：第1画面の吹き出しは、文字が出きると右へ伸びるので、おじさんの枠の手前まで伸びたものとして測る */
+      if (b.id === "bubble") { var pic = el.closest && el.closest(".oji-pic"); if (pic) { var pl = pic.getBoundingClientRect().left - 4; if (pl > r.right && pl - r.right < 90) r = { left: r.left, top: r.top, right: pl, bottom: r.bottom, width: pl - r.left, height: r.height }; } }
+      out.push(r);
+    });
+    return out;
+  }
+  function pv(f, key, rest) {
+    if (f[key] == null) return null;
+    var v = String(f[key]).split(/\s+/).map(parseFloat); if (key === "rotate") return [v[0] || 0];
+    return [isNaN(v[0]) ? rest : v[0], isNaN(v[1]) ? (key === "scale" ? (isNaN(v[0]) ? rest : v[0]) : rest) : v[1]];
+  }
+  function track(frames, key, rest) {
+    var n = frames.length, pts = [];
+    frames.forEach(function (f, i) { var v = pv(f, key, rest); if (v) pts.push({ o: f.offset != null ? f.offset : i / (n - 1), v: v }); });
+    return pts;
+  }
+  function sample(pts, t, rest, dim) {
+    var a = { o: 0, v: rest.slice() }, b = { o: 1, v: rest.slice() }, i;
+    if (!pts.length) return rest;
+    var seq = pts.slice(); if (seq[0].o > 0) seq.unshift(a); if (seq[seq.length - 1].o < 1) seq.push(b);
+    for (i = 0; i < seq.length - 1; i++) if (t >= seq[i].o && t <= seq[i + 1].o) {
+      var q = seq[i + 1].o === seq[i].o ? 0 : (t - seq[i].o) / (seq[i + 1].o - seq[i].o), out = [];
+      for (var d = 0; d < dim; d++) out.push(seq[i].v[d] + (seq[i + 1].v[d] - seq[i].v[d]) * q);
+      return out;
+    }
+    return rest;
+  }
+  function limitFrames(el, frames) {
+    try {
+      var bubs = bubblesFor(el); if (!bubs.length) return frames;
+      var R = el.getBoundingClientRect(); if (R.width < 4) return frames;
+      var ox = R.left + R.width / 2, oy = R.bottom;
+      /* 止まっている絵がもう吹き出しに触れているときは、触れている所の手前までを吹き出しとみなして測る（そこから先へは入らない） */
+      bubs = bubs.map(function (b) {
+        if (!(R.left < b.right + 1 && R.right > b.left - 1 && R.top < b.bottom + 1 && R.bottom > b.top - 1)) return b;
+        var c = { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+        if ((b.left + b.right) / 2 < ox) c.right = Math.min(b.right, R.left - 1.01); else c.left = Math.max(b.left, R.right + 1.01);
+        return c;
+      }).filter(function (b) { return b.right > b.left; });
+      if (!bubs.length) return frames;
+      var tr = track(frames, "translate", 0), ro = track(frames, "rotate", 0), sc = track(frames, "scale", 1);
+      var bigRot = ro.some(function (p) { return Math.abs(p.v[0]) >= 300; });
+      var side = 0;
+      function bad(aT, aR, aS, noRot) {
+        for (var k = 0; k <= 48; k++) {
+          var t = k / 48, T = sample(tr, t, [0, 0], 2), Ro = sample(ro, t, [0], 1), S = sample(sc, t, [1, 1], 2);
+          var th = (noRot ? 0 : (side ? side * Math.abs(Ro[0]) : Ro[0]) * aR) * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+          var sx = 1 + (S[0] - 1) * aS, sy = 1 + (S[1] - 1) * aS, tx = T[0] * aT, ty = T[1] * aT;
+          var xs = [], ys = [];
+          [[R.left, R.top], [R.right, R.top], [R.left, R.bottom], [R.right, R.bottom]].forEach(function (p) {
+            var dx = (p[0] - ox) * sx, dy = (p[1] - oy) * sy;
+            xs.push(ox + tx + dx * c - dy * s); ys.push(oy + ty + dx * s + dy * c);
+          });
+          var L = Math.min.apply(null, xs), Rr = Math.max.apply(null, xs), Tt = Math.min.apply(null, ys), Bb = Math.max.apply(null, ys);
+          for (var i = 0; i < bubs.length; i++) { var b = bubs[i]; if (L < b.right + 1 && Rr > b.left - 1 && Tt < b.bottom + 1 && Bb > b.top - 1) { if (!(R.left < b.right + 1 && R.right > b.left - 1 && R.top < b.bottom + 1 && R.bottom > b.top - 1)) return true; } }
+        }
+        return false;
+      }
+      if (!bad(1, 1, 1, false)) return frames;
+      var noRot = bigRot && bad(0, 1, 0, false);
+      var steps = [1, 0.85, 0.7, 0.55, 0.4, 0.3, 0.2, 0.12, 0.06, 0];
+      /* 振り幅は、ずらす → 大きさ → 回す の順に、それぞれ当たらない一番大きい値を選ぶ（跳ぶ高さは残しやすい） */
+      function best(fn) { for (var i = 0; i < steps.length; i++) if (!fn(steps[i])) return steps[i]; return 0; }
+      var aT = best(function (v) { return bad(v, 0, 0, noRot); });
+      var aS = best(function (v) { return bad(aT, 0, v, noRot); });
+      var aR = noRot ? 0 : best(function (v) { return bad(aT, v, aS, noRot); });
+      /* 回すと吹き出しに当たるときは、吹き出しと反対の向きにだけ傾ける（揺れる動きは残す） */
+      if (!noRot && aR < 1) {
+        var bc = 0; bubs.forEach(function (b) { bc += (b.left + b.right) / 2; }); bc /= bubs.length;
+        side = bc < ox ? 1 : -1;
+        var aR2 = best(function (v) { return bad(aT, v, aS, false); });
+        if (aR2 > aR) aR = aR2; else side = 0;
+      }
+      return frames.map(function (f) {
+        var g = {}; for (var q in f) g[q] = f[q];
+        if (g.translate != null) { var v = pv(g, "translate", 0); g.translate = (v[0] * aT) + "px " + (v[1] * aT) + "px"; }
+        if (g.scale != null) { var w = pv(g, "scale", 1); g.scale = (1 + (w[0] - 1) * aS) + " " + (1 + (w[1] - 1) * aS); }
+        if (g.rotate != null) { var r = pv(g, "rotate", 0)[0]; if (side) r = side * Math.abs(r); g.rotate = (noRot ? 0 : r * aR) + "deg"; }
+        return g;
+      });
+    } catch (e) { return frames; }
+  }
   function moverOf(stand) { return stand && stand.tagName !== "IMG" && stand.querySelector && stand.querySelector("img") ? stand.querySelector("img") : stand; }
   var counters = new WeakMap();
   function play(stand, name) {
@@ -71,6 +172,19 @@
         if (g.translate) { var v = String(g.translate).split(/\s+/), y = parseFloat(v[1] || 0) || 0; g.translate = "0px " + Math.min(0, Math.max(upMax, y)) + "px"; }
         if (g.scale) { var s = String(g.scale).split(/\s+/).map(function (n) { return Math.min(scMax, parseFloat(n) || 1); }); g.scale = s.join(" "); }
         if (g.rotate) { var r = parseFloat(g.rotate) || 0, lim = mobi ? 4 : 6; if (Math.abs(r) > lim) g.rotate = (Math.abs(r) >= 300 ? 0 : (r > 0 ? lim : -lim)) + "deg"; }
+        return g;
+      });
+    }
+    frames = limitFrames(el, frames);
+    /* 第43版f14：第1画面のおじさんは、音ボタンをよけるために左へずらし・少し小さくしていることがある（style の translate / scale）。
+       動きはその位置・大きさを土台に重ねる（動く間だけ元の大きさ・位置に戻って吹き出しに入るのを防ぐ） */
+    if (el.id === "ojisan") {
+      var bt = String(el.style.getPropertyValue("translate") || "").split(/\s+/).map(parseFloat), bx = bt[0] || 0, by = bt[1] || 0;
+      var bsv = String(el.style.getPropertyValue("scale") || "").split(/\s+/).map(parseFloat), bs = bsv[0] || 1;
+      if (bx || by || bs !== 1) frames = frames.map(function (f) {
+        var g = {}; for (var q in f) g[q] = f[q];
+        if (g.translate != null) { var v = pv(g, "translate", 0); g.translate = (bx + v[0] * bs) + "px " + (by + v[1] * bs) + "px"; }
+        if (g.scale != null) { var w = pv(g, "scale", 1); g.scale = (w[0] * bs) + " " + (w[1] * bs); }
         return g;
       });
     }

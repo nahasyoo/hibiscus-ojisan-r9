@@ -159,6 +159,8 @@
     var tries = 0;
     (function go() {
       var T = window.__ojiTalk;
+      /* 第43版f14：スマホの第1画面では昼のお日さまを出さなくなったので、「昼に見てくれたら、お日さまが出るよ」は第1画面では言わない（第1回のページでは言う） */
+      if (document.body.classList.contains("page-top")) return;
       if (T && T.sayNow && T.sayNow("hero", NIGHT_LINE)) return;
       /* 第43版f5：第1画面の吹き出しが無いページ（第1回のページ）は、そのページの最初の吹き出しで言う */
       if (T && T.sayNow && !document.getElementById("hero") && T.sayNow("ep1", NIGHT_LINE)) return;

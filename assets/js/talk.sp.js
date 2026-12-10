@@ -129,7 +129,7 @@
     if (!t.clampEl) return;
     var b = t.clampEl;
     /* 弾んで出る途中（拡大・縮小中）は大きさが正しく測れないので、弾み終わってから測り直す */
-    if (b.getAnimations) b.getAnimations().forEach(function (a) { if (a.animationName === "pop37" && a.playState === "running" && !a._cl) { a._cl = 1; a.finished.then(function () { clamp(t); }, function () {}); } });
+    if (b.getAnimations) b.getAnimations().forEach(function (a) { if (/^pop(37|42)$/.test(a.animationName) && a.playState === "running" && !a._cl) { a._cl = 1; a.finished.then(function () { clamp(t); }, function () {}); } });
     b.style.setProperty("--bx", "0px");
     var r = b.getBoundingClientRect(), vw = document.documentElement.clientWidth, dx = 0;
     if (r.width < 2) return;
@@ -139,7 +139,11 @@
     /* 第37版：吹き出しが画面の下（ポップアップの操作バー）に入らない */
     b.style.setProperty("--by", "0px");
     var nav = document.getElementById("pop-nav"), lim = window.innerHeight - 8;
-    if (nav && !nav.hidden && document.body.classList.contains("pop-open")) lim = nav.getBoundingClientRect().top - 8;
+    if (nav && !nav.hidden && document.body.classList.contains("pop-open")) {
+      lim = nav.getBoundingClientRect().top - 8;
+      /* 第43版f14：「前へ」「次へ」のボタンは操作バーの上端より上にはみ出しているので、ボタンの上端でも測る（吹き出しの「ポンと出る」動き（pop42）も、出きってから測り直す） */
+      [].forEach.call(nav.querySelectorAll("a, button, .pn-dots"), function (q) { var qr = q.getBoundingClientRect(); if (qr.width > 2 && qr.height > 2) lim = Math.min(lim, qr.top - 8); });
+    }
     r = b.getBoundingClientRect();
     /* 縦のずらしはポップアップを開いている間だけ（縦にならべる表示では、画面の外の吹き出しを動かさない） */
     if (document.body.classList.contains("pop-open") && r.bottom > lim && r.top > 70) b.style.setProperty("--by", Math.round(Math.max(lim - r.bottom, 70 - r.top)) + "px");

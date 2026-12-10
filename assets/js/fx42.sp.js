@@ -509,16 +509,22 @@
         st.removeProperty("translate"); st.removeProperty("scale");
         var r = rc(o);
         if (!r.width || !r.height) return;
-        var G = 6, hit = r.right > a.left - G && r.left < a.right + G && r.bottom > a.top - G && r.top < a.bottom + G;
+        var G = 6, hit = r.right > a.left - G && r.left < a.right + G && r.bottom > a.top - 2 && r.top < a.bottom + G; /* 第43版f14：上下は2pxの近さまでは「当たり」にしない（すぐ上に立っているだけで縮めない） */
         if (!hit) { return; }
         var limit = a.left - G;
         var b = document.getElementById("bubble"), br = rc(b);
-        var bubOn = br && br.width > 10 && b.offsetParent !== null && !b.classList.contains("lane-hide42");
+        var bubOn = br && br.width > 10 && b.offsetParent !== null; /* 第43版f14：一時的に引っこめている吹き出しも、すぐ戻るので数に入れる */
         var dx = r.right - limit;
         var sc = 1;
         if (bubOn) {
-          var room = (limit - 2) - (br.right + 2);            /* 吹き出しの右端〜音ボタンの左 */
-          if (room < r.width) sc = Math.max(0.78, room / r.width);
+          /* 第43版f14：吹き出しは「ポンと出る」途中は小さいので、出きった大きさの右端で測る。下限も 0.78 から 0.5 に下げ、吹き出しの下に入らないようにする */
+          var bw = b.offsetWidth, bsx = bw ? br.width / bw : 1, bor = parseFloat((getComputedStyle(b).transformOrigin || "0 0").split(/\s+/)[0]) || 0;
+          var bRight = (bsx > 0.97 || !bw) ? br.right : (br.left - bor * (1 - bsx) + bw);
+          /* 文字が順に出て吹き出しが伸びきる前でも、吹き出しの列の右端（おじさんの枠の左端）より左へは入らない */
+          var pic = o.closest(".oji-pic") || o.parentElement, stg = document.getElementById("stage");
+          if (pic && pic !== o) { var pr = pic.getBoundingClientRect(), cg = stg ? (parseFloat(getComputedStyle(stg).columnGap) || 0) : 0; if (pr.width > 4) bRight = Math.max(bRight, pr.left - cg); }
+          var room = (limit - 2) - (bRight + 6);            /* 吹き出しの右端〜音ボタンの左 */
+          if (room < r.width) sc = Math.max(0.5, room / r.width);
         }
         st.setProperty("translate", (-dx) + "px 0", "important");
         if (sc < 1) st.setProperty("scale", String(sc), "important");
@@ -526,7 +532,8 @@
         if (Math.abs(fix) > 0.5) st.setProperty("translate", (-(dx + fix)) + "px 0", "important");
       } finally { avoidBusy = false; }
     }
-    setInterval(avoidSound, 200); addEventListener("resize", avoidSound); addEventListener("orientationchange", avoidSound);
+    setInterval(avoidSound, 200); addEventListener("resize", avoidSound);
+    document.addEventListener("oji:say", function () { [0, 60, 200, 450, 700].forEach(function (ms) { setTimeout(avoidSound, ms); }); }); addEventListener("orientationchange", avoidSound);
     document.addEventListener("DOMContentLoaded", avoidSound); avoidSound();
   }
 
@@ -551,4 +558,87 @@
   }
   fixW(); document.addEventListener("DOMContentLoaded", fixW); addEventListener("load", fixW); addEventListener("resize", fixW); addEventListener("orientationchange", fixW);
   setInterval(fixW, 250);
+})();
+
+/* 第43版f14：第1回のページ。右上のおじさんの台詞の吹き出し（説明文の下）が、広い画面（説明文が1行で終わる）だと、おじさんの絵の下端より上に入って重なっていた。
+   吹き出しの上端がおじさんの絵の下端より下になるよう、上の余白だけ足す（スマホの狭い画面では説明文が2行になり、足りているので何も変えない）。 */
+(function () {
+  function restTop(e) { var p = e.offsetParent; return (p ? p.getBoundingClientRect().top + (p.clientTop || 0) : 0) + e.offsetTop; }
+  function guard() {
+    try {
+      var b = document.getElementById("ep-bubble"), o = document.querySelector(".ep-ojisan");
+      if (!b || !o || !b.offsetParent || !o.offsetParent) return;
+      if (b._mt0 == null) b._mt0 = parseFloat(getComputedStyle(b).marginTop) || 0;
+      var cur = parseFloat(getComputedStyle(b).marginTop) || 0;
+      var need = restTop(o) + o.offsetHeight + 6, top = restTop(b);
+      var mt = Math.max(b._mt0, cur + (need - top));
+      mt = Math.round(mt * 10) / 10;
+      if (Math.abs(cur - mt) > 0.5) b.style.setProperty("margin-top", mt + "px", "important");
+    } catch (e) {}
+  }
+  if (document.querySelector(".page-episode") || document.getElementById("ep-lead")) {
+    setInterval(guard, 300); addEventListener("resize", guard); addEventListener("orientationchange", guard); addEventListener("load", guard);
+  }
+})();
+
+/* 第43版f14：「日時と会場」のポップアップのおじさんの吹き出し。文字が順に出て吹き出しが伸びたあとも、
+   下の「前へ・次へ」のボタンにかからない高さまで上げ、止まっているおじさんの絵にも触れない位置まで左へ寄せる（形・大きさは変えない） */
+(function () {
+  function tick() {
+    try {
+      if (!document.body.classList.contains("pop-open")) return;
+      [].forEach.call(document.querySelectorAll(".pi-stand .oj-bub, #pi-stand .oj-bub"), function (b) {
+        var cs = getComputedStyle(b); if (cs.display === "none" || cs.visibility === "hidden") return;
+        var sx = b._g43x || 0, sy = b._g43y || 0;
+        var r = b.getBoundingClientRect(); if (r.width < 8) return;
+        var w = b.offsetWidth, h = b.offsetHeight; if (w && Math.abs(r.width - w) > 2) return; /* ポンと出る途中は測らない */
+        var L = r.left - sx, R = r.right - sx, T = r.top - sy, B = r.bottom - sy;
+        var nsx = 0, nsy = 0;
+        var nav = document.getElementById("pop-nav");
+        if (nav && !nav.hidden) {
+          var lim = nav.getBoundingClientRect().top;
+          [].forEach.call(nav.querySelectorAll("a, button, .pn-dots"), function (q) { var qr = q.getBoundingClientRect(); if (qr.width > 2 && qr.height > 2 && qr.right > L && qr.left < R) lim = Math.min(lim, qr.top); });
+          if (B > lim - 6) nsy = Math.max((lim - 6) - B, 64 - T);
+          if (nsy > 0) nsy = 0;
+        }
+        var st = b.closest(".pi-stand, #pi-stand"), im = st && st.querySelector("img");
+        if (im && !(im.getAnimations && im.getAnimations().some(function (a) { return a.id && a.id.indexOf("oji-m-") === 0 && a.playState === "running"; }))) {
+          var o = im.getBoundingClientRect();
+          if (o.width > 4 && R > o.left - 3 && L < o.left && B + nsy > o.top && T + nsy < o.bottom) nsx = Math.max((o.left - 3) - R, 6 - L);
+          if (nsx > 0) nsx = 0;
+        } else nsx = sx;
+        /* 画面の幅によっては translate が効かない指定があるため、余白（右・上）でずらす */
+        if (Math.abs(nsx - sx) > 0.5) { b._g43x = Math.round(nsx); b.style.setProperty("margin-right", (-b._g43x) + "px", "important"); }
+        if (Math.abs(nsy - sy) > 0.5) { b._g43y = Math.round(nsy); b.style.setProperty("margin-top", b._g43y + "px", "important"); }
+      });
+    } catch (e) {}
+  }
+  setInterval(tick, 120);
+})();
+
+/* 第43版f14：第1画面の吹き出しの右端が、おじさんの枠に入らないようにする（文字が伸びて枠をこえるときだけ、吹き出しの幅をその分せまくする。形・色は変えない） */
+(function () {
+  if (!document.body || !document.body.classList.contains("page-top")) return;
+  var lastW = innerWidth, restL = null;
+  function guard() {
+    try {
+      if (innerWidth >= 900) return;
+      var b = document.getElementById("bubble"), o = document.getElementById("ojisan");
+      if (!b || !o || b.offsetParent === null) return;
+      var pic = o.closest(".oji-pic") || o.parentElement, pr = pic.getBoundingClientRect();
+      if (!pr.width) return;
+      var lim = pr.left;
+      /* 止まっているときのおじさんの左端（音ボタンをよけて左へずれた分も入れる）を覚えておく */
+      if (!(o.getAnimations && o.getAnimations().some(function (a) { return a.playState === "running"; }))) { var orr = o.getBoundingClientRect(); if (orr.width) restL = orr.left; }
+      if (restL != null) lim = Math.min(lim, restL);
+      lim -= 5;
+      /* 「ポンと出る」途中でも、出きった大きさの右端で測る */
+      var op = b.offsetParent, right = op ? op.getBoundingClientRect().left + op.clientLeft + b.offsetLeft + b.offsetWidth : b.getBoundingClientRect().right;
+      var over = right - lim;
+      if (over > 0.5) b.style.setProperty("max-width", Math.max(120, b.offsetWidth - over) + "px", "important");
+    } catch (e) {}
+  }
+  setInterval(guard, 150);
+  document.addEventListener("oji:say", function () { [30, 250, 600].forEach(function (ms) { setTimeout(guard, ms); }); });
+  addEventListener("resize", function () { if (innerWidth !== lastW) { lastW = innerWidth; restL = null; var b = document.getElementById("bubble"); if (b) b.style.removeProperty("max-width"); } guard(); });
 })();
