@@ -633,6 +633,9 @@
       if (restL != null) lim = Math.min(lim, restL);
       lim -= 5;
       /* 「ポンと出る」途中でも、出きった大きさの右端で測る */
+      /* 第43版f20：幅を狭めるのは、そのとき枠をこえている間だけ。前回狭めた幅は外してから測り直す（以前は、おじさんが一瞬左へ寄ったときに狭めた幅が、そのまま残って吹き出しが189pxなどに細くなったままになることがあった） */
+      var had = b.style.getPropertyValue("max-width");
+      if (had) b.style.removeProperty("max-width");
       var op = b.offsetParent, right = op ? op.getBoundingClientRect().left + op.clientLeft + b.offsetLeft + b.offsetWidth : b.getBoundingClientRect().right;
       var over = right - lim;
       if (over > 0.5) b.style.setProperty("max-width", Math.max(120, b.offsetWidth - over) + "px", "important");

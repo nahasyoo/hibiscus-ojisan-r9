@@ -71,6 +71,27 @@
     if (best < 0) return [p];
     return splitLong(p.slice(0, best)).concat(splitLong(p.slice(best)));
   }
+  /* 第43版f20：言葉の途中では折り返さない。
+     ・カタカナの続き（「プランク／トン」「リュウキュ／ウマツ」「ヤエヤマセ／マルハコ…」）と、数字・カンマ・単位（「1,／000km」「4／00km」）は切らない。
+     ・「という」「として」「あたたかい」「すきとおる」など、途中で切ると読みにくくなる言葉（下の一覧）も切らない。
+     切れ目の位置が、これらの言葉の内側に当たるときは、そのまわりの文節をつなぐ。 */
+  var KEEPRE = /[\u30a1-\u30fa][\u30a1-\u30fa\u30fc]+|[0-9\uff10-\uff19]+(?:[,.\uff0c\uff0e][0-9\uff10-\uff19]+)*[a-zA-Z\uff21-\uff3a\uff41-\uff5a%\uff05]*|という|として|っていう|あたたかい|ならでは|およそ|へちま|とうがん|もどき|分かれ目|とろける|とじる|わき役|にぎわう|日ごろ|ませる|やすい|すきとおるのさー|すきとおる|おばあさん|いこう|のさー/g;
+  function protectMerge(arr, isSep) {
+    var segs = [], i;
+    for (i = 0; i < arr.length; i++) segs.push(arr[i]);
+    var txt = "", starts = [];
+    for (i = 0; i < segs.length; i++) { starts.push(txt.length); txt += isSep(segs[i]) ? "\u0003" : segs[i]; }
+    var bad = {}, m; KEEPRE.lastIndex = 0;
+    while ((m = KEEPRE.exec(txt))) { for (var k = m.index + 1; k < m.index + m[0].length; k++) bad[k] = 1; if (m[0].length === 0) KEEPRE.lastIndex++; }
+    var res = [];
+    for (i = 0; i < segs.length; i++) {
+      var sg = segs[i];
+      if (res.length && !isSep(sg) && !isSep(res[res.length - 1]) && bad[starts[i]]) res[res.length - 1] += sg;
+      else res.push(sg);
+    }
+    return res;
+  }
+  function isSepTok(x) { return x === "\u0001" || /^\s+$/.test(x); }
   function phrases(text, mx) {
     mx = mx || 8;  /* 第43版d：つなげる長さの上限（ふつう8字、吹き出しの太字の見出しは5字） */
     text = String(text);
@@ -113,7 +134,7 @@
       }
       res.forEach(function (r) { out.push(r); });
     });
-    return out;
+    return protectMerge(out, isSepTok);
   }
   /* 吹き出しの台詞：文節ごとの .bk（折り返さないまとまり）と <wbr> */
   function chunk(node, text, opt) {
@@ -186,7 +207,7 @@
     ph.forEach(function (c) { if (r.length && (NOSTART.indexOf(c.charAt(0)) >= 0 || SMALL.indexOf(c.charAt(0)) >= 0 || NOEND.indexOf(r[r.length - 1].slice(-1)) >= 0)) r[r.length - 1] += c; else r.push(c); });
     /* 1つにまとまったひらがなの多い文節（「旅じゃないから、」）は、「ない・から・けど・ので」の手前で分ける */
     if (r.length === 1) { var m = /^(.{2,}?)((?:ない|から|けど|ので).{0,6})$/.exec(t); if (m && HIRA.test(m[1].slice(-1))) r = [m[1], m[2]]; }
-    return r;
+    return protectMerge(r, function () { return false; }); /* 第43版f20：言葉の途中では切らない */
   }
   function fixLater(node) {
     var tries = [0, 120, 400, 1000];

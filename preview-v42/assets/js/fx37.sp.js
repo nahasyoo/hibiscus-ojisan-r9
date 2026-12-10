@@ -219,16 +219,20 @@
   /* ---------- B12：絵文字が第1画面に浮かぶ ／ B2：つぼみからおじさんが飛び出す ---------- */
   var hero = document.getElementById("hero"), placed = [];
   var buds = [], found = 0;
+  var noAutoUntil = 0; /* 第43版f20：タップで咲かせた直後は、8秒ごとの自動の咲きを止める（タップと自動が重なって同時に2つ咲いていた） */
+  var autoCloser = null; /* いま出ている自動のポップを引っこめる関数 */
   function popBud(b, auto) {
-    if (b._open) return; b._open = true; b.classList.add("is-open"); found++;
+    if (b._open) return;
+    if (!auto && autoCloser) { try { autoCloser(); } catch (e) {} } /* タップした瞬間に自動のポップが出ていたら、先にそちらを閉じて同時に2つ咲かせない */ b._open = true; b.classList.add("is-open"); found++;
     var r = b.getBoundingClientRect();
     var pop = el("span", "fx-budpop", b), im = el("img", "", pop); im.src = IMG.jump; im.alt = "";
     var budLine = pick(["ばあ！ 見つかった！", "えっ！ ここにいたの？", "みっけ！", "わあ！ びっくりした？", "はいさい！ つぼみの中から"]);
     var t = say(pop, budLine, "r");
+    if (!auto) noAutoUntil = Math.max(noAutoUntil, Date.now() + readMs(budLine) + 5000); /* ポップが出ている間＋その後5秒 */
     burst(r.left + r.width / 2, r.top + r.height / 2, reduce ? 0 : 22, { up: true, far: 180 });
     log("bud");
     /* 第43版f14：飛び出したおじさんが第1画面の吹き出しに重なる間は、その吹き出しを一時的に引っこめる（走るおじさんのときと同じ） */
-    var mb = document.getElementById("bubble"), hid = false, t0pop = Date.now();
+    var mb = document.getElementById("bubble"), hid = false, clear0 = 0, t0pop = Date.now();
     var gi = setInterval(function () {
       if (!pop.isConnected || !mb) { clearInterval(gi); return; }
       var q = im.getBoundingClientRect(), r2 = mb.getBoundingClientRect();
@@ -242,9 +246,19 @@
       }
       /* 第43版f19：絵と吹き出しが縦にも横にも0.5px以上かかったら、その吹き出しを引っこめる（以前は6px以上・出はじめの0.3秒は数えなかったので、かすめた分が「重なり」として残った）。おじさんの絵は消さない */
       var ovx = Math.min(q.right, r2.right) - Math.max(q.left, r2.left), ovy = Math.min(q.bottom, r2.bottom) - Math.max(q.top, r2.top);
-      if (!hid && q.width > 2 && ovx > 0.5 && ovy > 0.5) { hid = true; mb.classList.add("bud-hide43"); }
+      /* 第43版f20：引っこめるのは、重なっている間だけ。重ならなくなって0.25秒たったら、吹き出しを戻す（以前は飛び出しの間じゅう、吹き出しを隠したままにして、台詞が3秒ほど見えなかった） */
+      var ovl = q.width > 2 && ovx > 0.5 && ovy > 0.5;
+      if (ovl) { clear0 = 0; if (!hid) { hid = true; mb.classList.add("bud-hide43"); } }
+      else if (hid) { if (!clear0) clear0 = Date.now(); else if (Date.now() - clear0 > 250) { hid = false; clear0 = 0; mb.classList.remove("bud-hide43"); } }
     }, 16);
-    setTimeout(function () { b.classList.remove("is-open"); pop.remove(); b._open = false; clearInterval(gi); if (hid && mb) mb.classList.remove("bud-hide43"); }, readMs(budLine));
+    var closed = false, ovMs = 0, lastT = Date.now();
+    function onSay43() { setTimeout(function () { if (!closed && auto && hid) closePop(); }, 60); } /* 台詞が替わった直後に、新しい吹き出しに重なっていたら、すぐ引っこめる */
+    document.addEventListener("oji:say", onSay43);
+    function closePop() { if (closed) return; closed = true; if (autoCloser === closePop) autoCloser = null; document.removeEventListener("oji:say", onSay43); b.classList.remove("is-open"); pop.remove(); b._open = false; clearInterval(gi); if (hid && mb) mb.classList.remove("bud-hide43"); }
+    /* 第43版f20：自動で咲いたつぼみの飛び出しが、台詞が変わったあとの吹き出しに1.2秒以上重なり続けるときは、その飛び出しを早めに引っこめる（吹き出しが数秒隠れたままにならないように） */
+    if (auto) autoCloser = closePop;
+    var gi2 = setInterval(function () { if (closed) { clearInterval(gi2); return; } var nw = Date.now(); if (auto && hid) ovMs += nw - lastT; else ovMs = 0; lastT = nw; if (ovMs > 1200) { clearInterval(gi2); closePop(); } }, 100);
+    setTimeout(function () { clearInterval(gi2); closePop(); }, readMs(budLine));
   }
   window.__fx37.popBud = function (i) { if (buds[i]) popBud(buds[i]); return !!buds[i]; };
   function place() {
@@ -309,9 +323,16 @@
      （以前は「走っている間は開かない」で、スマホで通り道が出るようになってから回数が減っていた） */
   var lastAutoBud = 0;
   if (html.classList.contains("sp") && !reduce) setInterval(function () {
-    if (busyNow() || !heroVisible() || !buds.length || document.querySelector(".face-peek") || Date.now() - lastAutoBud < 8000) return;
+    if (busyNow() || !heroVisible() || !buds.length || document.querySelector(".face-peek") || document.querySelector(".fx-budpop") || Date.now() < noAutoUntil || Date.now() - lastAutoBud < 8000) return;
     var run = document.querySelector(".lane-runner img"), cand = buds;
-    if (run) { var rr = run.getBoundingClientRect(); cand = buds.filter(function (b) { var q = b.getBoundingClientRect(); return rr.left > q.right + 12 || rr.right < q.left - 300; }); }
+    /* 第43版f20：自動で咲かせるつぼみは、飛び出した絵が第1画面の吹き出しに重なる位置のものを選ばない（重なると吹き出しが数秒隠れていた） */
+    var mbA = document.getElementById("bubble");
+    if (mbA && mbA.offsetParent !== null) {
+      var mq = mbA.getBoundingClientRect();
+      var okc = cand.filter(function (b) { var q = b.getBoundingClientRect(), cx = q.left + q.width / 2; return !(cx + 50 > mq.left - 6 && cx - 50 < mq.right + 6 && q.bottom + 80 > mq.top - 6 && q.top - 50 < mq.bottom + 6); });
+      cand = okc;
+    }
+    if (run) { var rr = run.getBoundingClientRect(); cand = cand.filter(function (b) { var q = b.getBoundingClientRect(); return rr.left > q.right + 12 || rr.right < q.left - 300; }); }
     else if (flying) return;
     if (!cand.length) return;
     lastAutoBud = Date.now(); popBud(pick(cand), true);

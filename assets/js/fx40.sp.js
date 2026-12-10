@@ -60,11 +60,29 @@
       } catch (eH) {}
       /* 第43版f15：メインの吹き出しは、走るおじさんのために消さない。走る側（吹き出し）の方を、上の判定で消す。
          走るおじさんの絵が（余白なしで）メインの吹き出しに触れるときも、走る側の吹き出しを消す */
+      /* 第43版f20：つぼみから飛び出したおじさんと、走るおじさんの絵が（見えている範囲で）重ならないようにする。
+         走るおじさんは消さない。飛び出しの手前で待ち、飛び出しが引っこんだらまた走る。飛び出しと重なっていたときは、数十px だけ手前へ戻す */
+      try {
+        var hold = false;
+        [].forEach.call(document.querySelectorAll(".fx-budpop img"), function (pi) {
+          var q = pi.getBoundingClientRect(), ln0 = pi.closest && pi.closest(".run-lane");
+          if (ln0 && getComputedStyle(ln0).overflow !== "visible") { var lr0 = ln0.getBoundingClientRect(); q = { left: Math.max(q.left, lr0.left), right: Math.min(q.right, lr0.right), top: Math.max(q.top, lr0.top), bottom: Math.min(q.bottom, lr0.bottom) }; }
+          if (q.right - q.left < 2 || q.bottom - q.top < 2) return;
+          var ib2 = im.getBoundingClientRect();
+          if (!(ib2.right + 10 > q.left && ib2.left < q.right && ib2.bottom > q.top && ib2.top < q.bottom)) return;
+          var ovx = Math.min(ib2.right, q.right) - Math.max(ib2.left, q.left), ovy = Math.min(ib2.bottom, q.bottom) - Math.max(ib2.top, q.top);
+          if ((ib2.left + ib2.right) / 2 < (q.left + q.right) / 2) {
+            hold = true;
+            if (ovx > 0 && ovy > 0 && typeof a !== "undefined") { var spd = (innerWidth + 44 + (h * 313 / 440 + 150)) / Math.max(5200, readMs(laneText)); a.currentTime = Math.max(0, a.currentTime - (ovx + 12) / spd); }
+          } else if (ovx > 0 && ovy > 0 && typeof a !== "undefined") { var spd2 = (innerWidth + 44 + (h * 313 / 440 + 150)) / Math.max(5200, readMs(laneText)); a.currentTime = a.currentTime + (ovx + 12) / spd2; }
+        });
+        if (typeof a !== "undefined") { if (hold) { if (a.playState === "running") a.pause(); } else if (a.playState === "paused") a.play(); }
+      } catch (eP) {}
       requestAnimationFrame(tick);
     })();
     var w = h * 313 / 440 + 150;
     var a = r.animate([
-      { transform: "translateX(" + (-w) + "px)" },
+      { transform: "translateX(" + (-w - 34) + "px)" }, /* 第43版f20：出だしの絵の左が画面に34px出ていた（左端のつぼみのポップと重なる）ので、34px手前から走り出す */
       { transform: "translateX(" + (innerWidth + 10) + "px)" }
     ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
