@@ -15,6 +15,41 @@
   var LINES = ["いってきまーす！", "走るよー！", "沖縄まで、ひとっ走り！", "待っててねー！", "はいさーい！"];
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   var running = false;
+  /* 第43版f21：走るおじさんと、つぼみの飛び出しが重ならないようにする（順番を逆に：飛び出しを出す側が、走るおじさんの位置を先に見る）。
+     ・開いているつぼみ（.is-open）ごとに範囲（つぼみの左36px〜右10px、飛び出しの絵の箱があればその分も）を決める
+     ・毎フレーム（requestAnimationFrame）、走るおじさんの絵がその範囲の手前に着くまでは走らせ、着いたら一時停止。すでに範囲にかかっていたら、範囲の手前まで戻して止める
+     ・飛び出しが閉じたら（is-open が外れたら）また走らせる。おじさんは消さない */
+  var cur = null;
+  function budZone(bd, withPop) {
+    var r = bd.getBoundingClientRect(), l = r.left - 36, rt = r.right + 10;
+    if (withPop) [].forEach.call(bd.querySelectorAll(".fx-budpop"), function (pp) {
+      if (+getComputedStyle(pp).opacity < 0.05) return;
+      [pp, pp.querySelector("img")].forEach(function (e) { if (!e) return; var q = e.getBoundingClientRect(); if (q.width < 1) return; l = Math.min(l, q.left - 6); rt = Math.max(rt, q.right + 6); });
+    });
+    return { l: l, r: rt };
+  }
+  function guardRunner() {
+    var c = cur; if (!c || !c.a || !c.im.isConnected) return false;
+    var hold = false, ib = c.im.getBoundingClientRect(), now = performance.now();
+    var look = Math.min(300, Math.max(40, (now - (c.last || now)) * 1.5)); /* 前のフレームからの間隔の1.5倍ぶん先まで見る（重い端末で間隔があいても手前で止まる） */
+    c.last = now;
+    [].forEach.call(document.querySelectorAll(".fx-bud.is-open"), function (bd) {
+      var z = budZone(bd, true);
+      if (!(ib.left < z.r && ib.right + c.spd * look + 6 > z.l)) return;
+      hold = true;
+      if (ib.right + 2 > z.l) { c.a.currentTime = Math.max(0, c.a.currentTime - (ib.right - (z.l - 8)) / c.spd); c.held = null; ib = c.im.getBoundingClientRect(); }
+    });
+    /* 一時停止（pause）はすぐには効かず、次のフレームまで走りが進むことがある。止めている間は、止めた時間（held）を毎フレーム入れ直して、1pxも進ませない */
+    if (hold) { if (c.held == null) c.held = c.a.currentTime; c.a.currentTime = c.held; if (c.a.playState === "running") c.a.pause(); }
+    else { c.held = null; if (c.a.playState === "paused") c.a.play(); }
+    return hold;
+  }
+  /* つぼみ b の範囲に、走るおじさんが ms ミリ秒以内に入る（または入っている）か */
+  function runnerNear(b, ms) {
+    var c = cur; if (!c || !c.im.isConnected) return false;
+    var z = budZone(b, false), ib = c.im.getBoundingClientRect();
+    return ib.left < z.r && ib.right + c.spd * ms > z.l;
+  }
   function run(done, _w) {
     done = done || function () {};
     if (!lane || running || reduce) { done(); return; }
@@ -63,37 +98,25 @@
       /* 第43版f20：つぼみから飛び出したおじさんと、走るおじさんの絵が（見えている範囲で）重ならないようにする。
          走るおじさんは消さない。飛び出しの手前で待ち、飛び出しが引っこんだらまた走る。飛び出しと重なっていたときは、数十px だけ手前へ戻す */
       try {
-        var hold = false;
-        [].forEach.call(document.querySelectorAll(".fx-budpop img"), function (pi) {
-          var q = pi.getBoundingClientRect(), ln0 = pi.closest && pi.closest(".run-lane");
-          if (ln0 && getComputedStyle(ln0).overflow !== "visible") { var lr0 = ln0.getBoundingClientRect(); q = { left: Math.max(q.left, lr0.left), right: Math.min(q.right, lr0.right), top: Math.max(q.top, lr0.top), bottom: Math.min(q.bottom, lr0.bottom) }; }
-          if (q.right - q.left < 2 || q.bottom - q.top < 2) return;
-          var ib2 = im.getBoundingClientRect();
-          if (!(ib2.right + 10 > q.left && ib2.left < q.right && ib2.bottom > q.top && ib2.top < q.bottom)) return;
-          var ovx = Math.min(ib2.right, q.right) - Math.max(ib2.left, q.left), ovy = Math.min(ib2.bottom, q.bottom) - Math.max(ib2.top, q.top);
-          if ((ib2.left + ib2.right) / 2 < (q.left + q.right) / 2) {
-            hold = true;
-            if (ovx > 0 && ovy > 0 && typeof a !== "undefined") { var spd = (innerWidth + 44 + (h * 313 / 440 + 150)) / Math.max(5200, readMs(laneText)); a.currentTime = Math.max(0, a.currentTime - (ovx + 12) / spd); }
-          } else if (ovx > 0 && ovy > 0 && typeof a !== "undefined") { var spd2 = (innerWidth + 44 + (h * 313 / 440 + 150)) / Math.max(5200, readMs(laneText)); a.currentTime = a.currentTime + (ovx + 12) / spd2; }
-        });
-        if (typeof a !== "undefined") { if (hold) { if (a.playState === "running") a.pause(); } else if (a.playState === "paused") a.play(); }
+        guardRunner(); /* 第43版f21：毎フレーム、飛び出しの範囲に入らないよう見張る（下の guardRunner） */
       } catch (eP) {}
       requestAnimationFrame(tick);
     })();
-    var w = h * 313 / 440 + 150;
+    var w = Math.max(h * 313 / 440 + 150, r.offsetWidth || 0); /* 第43版f21：走る枠（吹き出し＋絵）の実際の幅。台詞が長いと150pxでは足りず、出だしで絵が画面に出ていた（左の飛び出しと重なっても戻る先がなかった） */
     var a = r.animate([
       { transform: "translateX(" + (-w - 34) + "px)" }, /* 第43版f20：出だしの絵の左が画面に34px出ていた（左端のつぼみのポップと重なる）ので、34px手前から走り出す */
       { transform: "translateX(" + (innerWidth + 10) + "px)" }
     ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
+    cur = { a: a, im: im, spd: (innerWidth + 44 + w) / Math.max(5200, readMs(laneText)) };
     a.onfinish = function () {
-      r.remove(); running = false;
+      r.remove(); running = false; cur = null;
       if (mainB) mainB.classList.remove("lane-hide42");
       done();
     };
   }
-  window.__fx40 = { run: run };
+  window.__fx40 = { run: run, guard: guardRunner, near: runnerNear };
   /* fx37 の大きな動き（のぞく・横切る・くるくる）を、スマホでは通り道を走る動きにかえる */
   function hookMoves() {
     var M = window.__fx37 && window.__fx37.moves;
@@ -335,7 +358,7 @@
     function search(fixedY) {
       var tier, si2, ti;
       /* 第43版f15：第1画面の吹き出しに重ねる最後の手段（tier 4）は、探し直しを何度か繰り返してもだめだったときだけ使う（メインの吹き出しを消す時間を減らす） */
-      for (tier = 0; tier < ((opt._retry || 0) >= 7 ? 5 : 4); tier++) {
+      for (tier = 0; tier < 4; tier++) { /* 第43版f21：メインの吹き出しに重ねる tier 4 は使わない（吹き出しを隠さないため） */
         for (si2 = 0; si2 < steps.length; si2++) {
           var s = Math.max(40, Math.round(s0 * steps[si2]));
           if (fixedS) s = fixedS;
@@ -413,7 +436,8 @@
     } catch (eA) {}
     st.removeProperty("opacity");
     peeking = { box: box, anim: a, w: bsz.w, h: bsz.h };
-    var stageB = ignoreStage ? stageBub : null;
+    /* 第43版f21：tier 4（メインの吹き出しに重ねる最後の手段）でも、メインの吹き出しは隠さない。重なったら、のぞく顔の側を引っこめて出し直す（下の peekOnStage） */
+    var stageB = null;
     if (stageB) stageB.classList.add("peek-hide43");
     a.onfinish = function () { box.remove(); peeking = null; if (stageB) stageB.classList.remove("peek-hide43"); };
     setTimeout(aimAll, 320);

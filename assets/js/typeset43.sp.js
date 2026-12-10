@@ -75,7 +75,7 @@
      ・カタカナの続き（「プランク／トン」「リュウキュ／ウマツ」「ヤエヤマセ／マルハコ…」）と、数字・カンマ・単位（「1,／000km」「4／00km」）は切らない。
      ・「という」「として」「あたたかい」「すきとおる」など、途中で切ると読みにくくなる言葉（下の一覧）も切らない。
      切れ目の位置が、これらの言葉の内側に当たるときは、そのまわりの文節をつなぐ。 */
-  var KEEPRE = /[\u30a1-\u30fa][\u30a1-\u30fa\u30fc]+|[0-9\uff10-\uff19]+(?:[,.\uff0c\uff0e][0-9\uff10-\uff19]+)*[a-zA-Z\uff21-\uff3a\uff41-\uff5a%\uff05]*|という|として|っていう|あたたかい|ならでは|およそ|へちま|とうがん|もどき|分かれ目|とろける|とじる|わき役|にぎわう|日ごろ|ませる|やすい|すきとおるのさー|すきとおる|おばあさん|いこう|のさー/g;
+  var KEEPRE = /[\u30a1-\u30fa][\u30a1-\u30fa\u30fc]+|[0-9\uff10-\uff19]+(?:[,.\uff0c\uff0e][0-9\uff10-\uff19]+)*[a-zA-Z\uff21-\uff3a\uff41-\uff5a%\uff05]*|という|として|っていう|あたたかい|ならでは|およそ|へちま|とうがん|もどき|分かれ目|とろける|とじる|わき役|にぎわう|日ごろ|ませる|やすい|すきとおるのさー|すきとおる|おばあさん|いこう|のさー|県の木|はえばるちょう|よなばるちょう|いぜなそん|めんそーれ|くわっちーさびたん|そのひゃんうたきいしもん|きびなご|びんがた|りゅうきゅうかすり|受けつがれ|[てで](?:いる|いた|いく|きた|きて|おいて|いて|る)|[るたな]んだ|ほど/g;
   function protectMerge(arr, isSep) {
     var segs = [], i;
     for (i = 0; i < arr.length; i++) segs.push(arr[i]);
@@ -134,7 +134,23 @@
       }
       res.forEach(function (r) { out.push(r); });
     });
-    return protectMerge(out, isSepTok);
+    out = protectMerge(out, isSepTok);
+    /* 第43版f21：1行に入りきらない長いかたまり（13字以上）は、ブラウザがかたまりの途中で折り返す（「使われてい／る」）ので、
+       助詞「が・を・は・の・に」のあと（言葉の切れ目）で、まん中に近いところで先に分ける */
+    var res2 = [];
+    out.forEach(function (p) {
+      if (p.length < 13 || isSepTok(p)) { res2.push(p); return; }
+      var best = -1, bs = 1e9, mid = p.length / 2;
+      for (var i = 3; i <= p.length - 3; i++) {
+        if ("がをはのに".indexOf(p.charAt(i - 1)) < 0 && p.slice(i - 3, i) !== "として") continue;
+        if (NOSTART.indexOf(p.charAt(i)) >= 0 || SMALL.indexOf(p.charAt(i)) >= 0) continue;
+        var sc = Math.abs(i - mid); if (sc < bs) { bs = sc; best = i; }
+      }
+      if (best < 0) { res2.push(p); return; }
+      var pm = protectMerge([p.slice(0, best), p.slice(best)], function () { return false; });
+      pm.forEach(function (x) { res2.push(x); });
+    });
+    return res2;
   }
   /* 吹き出しの台詞：文節ごとの .bk（折り返さないまとまり）と <wbr> */
   function chunk(node, text, opt) {

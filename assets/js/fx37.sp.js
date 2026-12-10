@@ -228,6 +228,7 @@
     var pop = el("span", "fx-budpop", b), im = el("img", "", pop); im.src = IMG.jump; im.alt = "";
     var budLine = pick(["ばあ！ 見つかった！", "えっ！ ここにいたの？", "みっけ！", "わあ！ びっくりした？", "はいさい！ つぼみの中から"]);
     var t = say(pop, budLine, "r");
+    try { if (window.__fx40 && window.__fx40.guard) window.__fx40.guard(); } catch (eG) {} /* 第43版f21：飛び出しを出したその場（描く前）で、走るおじさんが範囲にいたら手前へ戻して止める */
     if (!auto) noAutoUntil = Math.max(noAutoUntil, Date.now() + readMs(budLine) + 5000); /* ポップが出ている間＋その後5秒 */
     burst(r.left + r.width / 2, r.top + r.height / 2, reduce ? 0 : 22, { up: true, far: 180 });
     log("bud");
@@ -248,7 +249,8 @@
       var ovx = Math.min(q.right, r2.right) - Math.max(q.left, r2.left), ovy = Math.min(q.bottom, r2.bottom) - Math.max(q.top, r2.top);
       /* 第43版f20：引っこめるのは、重なっている間だけ。重ならなくなって0.25秒たったら、吹き出しを戻す（以前は飛び出しの間じゅう、吹き出しを隠したままにして、台詞が3秒ほど見えなかった） */
       var ovl = q.width > 2 && ovx > 0.5 && ovy > 0.5;
-      if (ovl) { clear0 = 0; if (!hid) { hid = true; mb.classList.add("bud-hide43"); } }
+      /* 第43版f21：メインの吹き出しは隠さない。重なったら、つぼみ側（飛び出し）を引っこめる（自動の咲きはすぐ、タップの咲きは出てから0.7秒たったら） */
+      if (ovl) { if (auto || Date.now() - t0pop > 700) { closePop(); return; } }
       else if (hid) { if (!clear0) clear0 = Date.now(); else if (Date.now() - clear0 > 250) { hid = false; clear0 = 0; mb.classList.remove("bud-hide43"); } }
     }, 16);
     var closed = false, ovMs = 0, lastT = Date.now();
@@ -332,7 +334,9 @@
       var okc = cand.filter(function (b) { var q = b.getBoundingClientRect(), cx = q.left + q.width / 2; return !(cx + 50 > mq.left - 6 && cx - 50 < mq.right + 6 && q.bottom + 80 > mq.top - 6 && q.top - 50 < mq.bottom + 6); });
       cand = okc;
     }
-    if (run) { var rr = run.getBoundingClientRect(); cand = cand.filter(function (b) { var q = b.getBoundingClientRect(); return rr.left > q.right + 12 || rr.right < q.left - 300; }); }
+    /* 第43版f21：走るおじさんが画面にいて、そのつぼみの範囲に1.5秒以内に入る・入っているなら、自動では咲かせない（通り過ぎてから咲かせる） */
+    if (run && window.__fx40 && window.__fx40.near) cand = cand.filter(function (b) { return !window.__fx40.near(b, 1500); });
+        if (run) { var rr = run.getBoundingClientRect(); cand = cand.filter(function (b) { var q = b.getBoundingClientRect(); return rr.left > q.right + 12 || rr.right < q.left - 300; }); }
     else if (flying) return;
     if (!cand.length) return;
     lastAutoBud = Date.now(); popBud(pick(cand), true);
