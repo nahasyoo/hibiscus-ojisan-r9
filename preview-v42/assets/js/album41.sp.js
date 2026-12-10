@@ -406,6 +406,7 @@
   /* 紙の角度 a（0＝右に伏せている／-180＝めくり終わり）。途中は紙が少したわみ（skew）、光と影が動く */
   function setA(lf, a) {
     lf.style.setProperty("--a", Number(a).toFixed(1)); /* 単位は付けない（CSS 側で * 1deg） */
+    lf.classList.toggle("av-flip", a < -90); /* 第43版f15：裏面を出す角度（WebKitは裏面を隠さないため、CSSで出し分ける） */
     if (liteFlip) {
       lf.style.setProperty("--g", "0"); lf.style.setProperty("--b", "0"); lf.style.setProperty("--s", "1");
       lf.style.setProperty("--rx", "0"); lf.style.setProperty("--rz", "0");

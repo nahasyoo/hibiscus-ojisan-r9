@@ -3402,7 +3402,7 @@ body.theme-on .er-sound { background: #fff3b0; color: #2b0840; }
   /* 8)14) 音ボタンは右上に小さく。題名と重ならない高さ */
   html body #sound-toggle { top: 8px !important; right: 8px !important; height: 40px !important; min-height: 0 !important; width: auto !important; padding: 0 12px 0 6px !important; font-size: 14px !important; }
   html body #sound-toggle svg, html body #sound-toggle .st-icon { width: 26px !important; height: 26px !important; }
-  html body .hero .sea-zone { margin-top: 14px !important; }
+  html body .hero .sea-zone { margin-top: 6px !important; }
   html body .hero .card-list::after { display: none !important; }
   html body .hero .card-list .cd-t { font-size: 11px !important; letter-spacing: -0.02em; white-space: nowrap !important; padding: 1px 4px !important; }
 }
@@ -3522,8 +3522,7 @@ html body .stage.v35-enter #ojisan.ojisan.oji-illust { animation: oji-in40 0.9s 
 }
 @media (max-width: 899px) { html body .hero .stage { margin-top: 24px !important; } }
 @media (max-width: 899px) and (max-height: 699px) {
-  /* 14) 低い画面（320×640など）：通り道は出さず、おじさんと吹き出しの場所を広く。「タップで次へ」は省く（タップで次へは同じく動く） */
-  html body .hero .run-lane { display: none !important; }
+  /* 14) 低い画面（320×640など）：おじさんと吹き出しの場所を広く。「タップで次へ」は省く（タップで次へは同じく動く）。通り道は、このファイル末尾の第43版f14の指定で出す */
   html body .hero .stage .bubble .bub-meta { display: none !important; }
   html body .hero .stage { margin-top: 18px !important; }
 }
@@ -3705,7 +3704,7 @@ html body .hero .dv41 .dv-v { flex-wrap: nowrap !important; }
 }
 /* 12) 実際に見える高さが低い時（320×500 など）：おじさんの場所を外し、数字と余白を詰めて一画面に */
 @media (max-width: 899px) and (max-height: 600px) {
-  html body .hero .stage, html body .hero .run-lane { display: none !important; }
+  html body .hero .stage { display: none !important; }  /* 通り道は、このファイル末尾の第43版f14の指定で出す */
   html body .hero .count-num { font-size: 30px !important; }
   html body .hero .count-label { font-size: 11px !important; margin: 0 !important; }
   html body .hero .card.card-sea { min-height: 54px !important; height: 54px !important; }
@@ -5199,7 +5198,7 @@ html.dn-nosun .page-episode .episode-hero .dn-stars::after { right: 26%; top: 14
 html body.page-top .dn-sun { display: none !important; }
 
 /* 第43版f14：一番下の段（LINEで送る・音ボタン）は、画面の下の操作バーの安全な余白の内側に置く（ふだんは0px） */
-html body .hero-toc { margin-bottom: env(safe-area-inset-bottom, 0px); }
+html body .hero .hero-toc { padding-bottom: env(safe-area-inset-bottom, 0px) !important; } /* 第43版f15：余白（margin）は上の方の !important に負けて効かなかったので、内側の余白（padding）で入れる */
 html body #bubble.peek-hide43 { opacity: 0 !important; visibility: hidden !important; transition: opacity .15s !important; }
 html body #bubble.bud-hide43 { opacity: 0 !important; visibility: hidden !important; transition: opacity .15s !important; }
 
@@ -5210,3 +5209,66 @@ html body #bubble.bud-hide43 { opacity: 0 !important; visibility: hidden !import
 }
 /* 第43版f14：上端の進み具合の点が、画面の上・左の端で少し切れていたので、画面の内側に収める */
 html body .progress .pg-dot { top: 3px; margin-left: 2px; }
+/* 第43版f15：一画面に収まるページ（スマホのホーム）では、章の点を出さない（全部が左端に重なって白い点に見えていた） */
+html body .progress.pg-flat .pg-dot { display: none !important; }
+
+/* ===== 第43版f15：スマホのホーム（見える高さ699px以下）を、430×746の画面とそろえる =====
+   「見たいところを押してください」・小カードの説明・LINEの「で送る」を、どの大きさでも出す。入りきらない分は文字と余白を詰める */
+@media (max-width: 899px) and (max-height: 699px) {
+  html:not(.flat-mode) body .hero .cs-lead { display: flex !important; margin: 0 0 2px !important; font-size: 12px !important; line-height: 1.1 !important; gap: 4px !important; }
+  html body .hero .cs-list .card:not(.card-sea):not(.card-list) .cd-place { display: block !important; }
+  html body .hero-toc .toc-line .tl-t { display: inline !important; }
+  html body .hero-toc .toc-line { padding: 0 10px !important; }
+}
+/* 見える高さ600〜699px（iPhone 390×664・393×659 など）：題名はロゴの下（ロゴの下端から4px以上あける）。上の分は、余白を詰めて取る */
+@media (max-width: 899px) and (min-height: 601px) and (max-height: 699px) {
+  html body .hero .hero-grid { padding-top: 43px !important; }
+  html body .hero .sea-zone { margin-top: 6px !important; }
+  html body .hero .stage { margin-top: 2px !important; }
+  html body .hero .run-lane { margin-top: 6px !important; flex: 0 0 40px !important; height: 40px !important; min-height: 40px !important; }
+  html body .hero .card.card-sea { height: 66px !important; padding: 5px 12px !important; }
+  html body .hero .cs-list .card:not(.card-sea):not(.card-list) { height: 48px !important; }
+  html body .hero .countdown .count-grid .count-cell .count-num { font-size: 31px !important; }
+  html body .hero .cs-lead { margin-bottom: 1px !important; }
+  html body .hero .stage { max-height: 96px !important; }  /* おじさんを大きくしすぎない（吹き出しの幅を残して「タップで次へ」を出す） */
+}
+/* 見える高さ600px以下（iPhone SE 375×553 など）：「今月のお届け」の見出しがカードの上の縁で欠けないよう、カードを少し高く（64px）し、上の余白を詰める */
+@media (max-width: 899px) and (max-height: 600px) {
+  html body .hero .hero-grid { padding-top: 46px !important; }
+  html body #hero .sea-zone { margin-top: 10px !important; }  /* 上のID指定（26px）より強く */
+  html body .hero .card.card-sea { height: 64px !important; min-height: 64px !important; }
+  html body .hero .run-lane { margin-top: 9px !important; margin-bottom: 0 !important; }  /* 通り道を音ボタン（LINEボタンの6px上）と同じ高さにそろえ、小カードの下の端にかからないように */
+}
+
+/* ===== 第43版f15：「今月のお届け」カードのクラッカーのおじさん（cd-emo）は、カードの右上、再生ボタンの左上の空きに小さく置く。
+   見出し・地名・説明の文字にも、再生ボタンにもかけない（カードの外にはみ出させない：カードの枠で切れるため） ===== */
+@media (max-width: 899px) {
+  html body .hero .card-sea .cd-emo { display: block !important; width: 28px !important; height: 28px !important; right: 56px !important; left: auto !important; top: 3px !important; bottom: auto !important; z-index: 3; }
+  html body .hero .card.card-sea .cd-play { bottom: 6px !important; }
+}
+@media (max-width: 899px) and (min-height: 700px) {
+  html body .hero .card-sea .cd-emo { width: 34px !important; height: 34px !important; right: 74px !important; top: 8px !important; }
+}
+
+/* ===== 第43版f15：つぼみから飛び出すおじさんは、通り道（つぼみの段）の中に収める。
+   以前は高さ約89pxで、上は第1画面の吹き出し、下は一番下の段（LINE・手書き文字）にまでかかり、そのたびに吹き出しを引っこめていた ===== */
+@media (max-width: 899px) {
+  html body .hero .run-lane .fx-budpop { top: -2px !important; bottom: auto !important; width: 40px !important; }
+  html body .hero .run-lane .fx-budpop > img { width: auto !important; height: 42px !important; max-width: none !important; margin: 0 auto; }
+}
+@media (max-width: 899px) and (min-height: 700px) {
+  html body .hero .run-lane .fx-budpop { top: 0 !important; width: 56px !important; }
+  html body .hero .run-lane .fx-budpop > img { height: 56px !important; }
+}
+
+/* 通り道の中の飛び出しは、はね上がり・回転をなくし、通り道の高さの中で出入りする（上の吹き出し・下の段にかけない） */
+@keyframes fx-budpop-lane { 0% { transform: translate(-50%, 35%) scale(.15); opacity: 0; } 16% { transform: translate(-50%, 0) scale(1); opacity: 1; } 86% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, 8%) scale(.85); opacity: 0; } }
+@media (max-width: 899px) {
+  html body .hero .run-lane .fx-budpop { animation: fx-budpop-lane 2.6s ease-out both !important; }
+}
+
+/* 第43版f15：絵日記（アルバム）。WebKit（iPhone・LINEの中のiPhone）では、3Dの裏面を隠す指定（backface-visibility）が効かず、表の頁の上に裏面（ベージュ）が重なって、表紙・各頁の中身が見えなかった（Androidでは見えていた）。
+   めくりの角度が -90° より小さいとき（av-flip）だけ裏面を出して表の頁を隠し、それ以外は裏面を出さない。見た目はAndroidと同じ */
+html.wk-engine body .alb-view .av-leaf > .av-back { display: none !important; }
+html.wk-engine body .alb-view .av-leaf.av-flip > .av-back { display: block !important; }
+html.wk-engine body .alb-view .av-leaf.av-flip > .av-page { visibility: hidden !important; }

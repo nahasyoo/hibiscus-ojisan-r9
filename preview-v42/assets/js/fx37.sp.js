@@ -219,7 +219,7 @@
   /* ---------- B12：絵文字が第1画面に浮かぶ ／ B2：つぼみからおじさんが飛び出す ---------- */
   var hero = document.getElementById("hero"), placed = [];
   var buds = [], found = 0;
-  function popBud(b) {
+  function popBud(b, auto) {
     if (b._open) return; b._open = true; b.classList.add("is-open"); found++;
     var r = b.getBoundingClientRect();
     var pop = el("span", "fx-budpop", b), im = el("img", "", pop); im.src = IMG.jump; im.alt = "";
@@ -228,11 +228,13 @@
     burst(r.left + r.width / 2, r.top + r.height / 2, reduce ? 0 : 22, { up: true, far: 180 });
     log("bud");
     /* 第43版f14：飛び出したおじさんが第1画面の吹き出しに重なる間は、その吹き出しを一時的に引っこめる（走るおじさんのときと同じ） */
-    var mb = document.getElementById("bubble"), hid = false;
+    var mb = document.getElementById("bubble"), hid = false, t0pop = Date.now();
     var gi = setInterval(function () {
       if (!pop.isConnected || !mb) { clearInterval(gi); return; }
       var q = im.getBoundingClientRect(), r2 = mb.getBoundingClientRect();
-      if (!hid && q.width > 2 && q.left < r2.right + 2 && q.right > r2.left - 2 && q.top < r2.bottom + 2 && q.bottom > r2.top - 2) { hid = true; mb.classList.add("bud-hide43"); }
+      /* 第43版f15：消すのは、絵と吹き出しが縦にも横にも6px以上かかったときだけ（かすめただけでは消さない）。出はじめの0.3秒は数えない */
+      var ovx = Math.min(q.right, r2.right) - Math.max(q.left, r2.left), ovy = Math.min(q.bottom, r2.bottom) - Math.max(q.top, r2.top);
+      if (!hid && q.width > 2 && Date.now() - t0pop > 300 && ovx > 6 && ovy > 6) { hid = true; mb.classList.add("bud-hide43"); }
     }, 50);
     setTimeout(function () { b.classList.remove("is-open"); pop.remove(); b._open = false; clearInterval(gi); if (hid && mb) mb.classList.remove("bud-hide43"); }, readMs(budLine));
   }
@@ -285,7 +287,17 @@
   }
   window.__fx37.place = place;
   /* スマホ版（ホバーがない）：ときどき、つぼみが勝手に開いておじさんが飛び出す */
-  if (html.classList.contains("sp") && !reduce) setInterval(function () { if (!busyNow() && heroVisible() && buds.length && !flying && !document.querySelector(".face-peek")) popBud(pick(buds)); }, 8000);
+  /* 第43版f15：勝手に開くつぼみは、8秒に1回（第41版と同じ回数）。走るおじさんが通りがかっている間も、走る側がすでに通り過ぎたつぼみ、または遠くにいる間なら開く
+     （以前は「走っている間は開かない」で、スマホで通り道が出るようになってから回数が減っていた） */
+  var lastAutoBud = 0;
+  if (html.classList.contains("sp") && !reduce) setInterval(function () {
+    if (busyNow() || !heroVisible() || !buds.length || document.querySelector(".face-peek") || Date.now() - lastAutoBud < 8000) return;
+    var run = document.querySelector(".lane-runner img"), cand = buds;
+    if (run) { var rr = run.getBoundingClientRect(); cand = buds.filter(function (b) { var q = b.getBoundingClientRect(); return rr.left > q.right + 12 || rr.right < q.left - 300; }); }
+    else if (flying) return;
+    if (!cand.length) return;
+    lastAutoBud = Date.now(); popBud(pick(cand), true);
+  }, 1000);
   var pt = 0;
   function schedulePlace() { clearTimeout(pt); pt = setTimeout(place, 900); }
   function schedulePlaceSoon() { clearTimeout(pt); pt = setTimeout(place, 60); }
