@@ -47,11 +47,11 @@
     var dots = chs.map(function (c, i) { var d = document.createElement("i"); d.className = "pg-dot"; d.setAttribute("data-ch", String(i + 1)); prog.appendChild(d); return d; });
     var place = function () {
       var max = document.documentElement.scrollHeight - window.innerHeight, y = window.pageYOffset, cur = -1;
-      /* 第43版f15：ページが一画面に収まっていて（スマホのホーム）位置の差が無いときは、点が左端に重なって「白い点」に見えるだけなので出さない */
+      /* 第43版f16：ページが一画面に収まっていて（スマホのホーム）位置の差が無いときも点は出す。左端に重ねず、線の上に等間隔で並べる */
       prog.classList.toggle("pg-flat", !(max > 0));
       chs.forEach(function (c, i) {
         var top = c.getBoundingClientRect().top + y;
-        dots[i].style.left = (max > 0 ? Math.min(100, Math.max(0, top / max * 100)) : 0).toFixed(2) + "%";
+        dots[i].style.left = (max > 0 ? Math.min(100, Math.max(0, top / max * 100)) : (chs.length > 1 ? 6 + i * 88 / (chs.length - 1) : 6)).toFixed(2) + "%";
         if (y + window.innerHeight * 0.5 >= top) cur = i;
       });
       dots.forEach(function (d, i) { d.classList.toggle("is-here", i === cur); d.classList.toggle("is-past", i < cur); });

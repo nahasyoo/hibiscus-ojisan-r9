@@ -34,7 +34,7 @@
   var body = document.body || root.appendChild(document.createElement("body"));
   var bg = document.createElement("div"); bg.id = "s43-bg";
   var v = document.createElement("video"); v.className = "s43-blur"; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("aria-hidden", "true");
-  v.poster = BASE + "assets/slots/hero_poster_v42i.webp"; v.src = BASE + "assets/slots/hero_loop_v43e.mp4";
+  v.poster = BASE + "assets/slots/hero_poster_v42i.webp?v=43f16"; v.src = BASE + "assets/slots/hero_loop_v43e.mp4?v=43f16";
   bg.appendChild(v);
   var col = document.createElement("div"); col.id = "s43-col";
   var fr = document.createElement("iframe"); fr.id = "s43-fr"; fr.title = document.title || "ハイビスカスおじさん";
