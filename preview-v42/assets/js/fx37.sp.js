@@ -262,10 +262,20 @@
     var hr = hero.getBoundingClientRect();
     avoidCache = null; avoidCache = avoidRects();
     var bspots = keepB.length < nB ? findSpots(hero, nB - keepB.length, bs, taken, SP ? 0 : 210) : [];
-    /* 狭い画面で見つからないときは、上から順に細かく探して1つは置く */
-    if (!bspots.length && !keepB.length) {
+    /* 狭い画面で見つからないときは、上から順に細かく探して置く。
+       第43版f16：ランダムな探し方で1つしか見つからなかったときも、足りない分（毎回2個）を、すでにあるつぼみから離れた空きに置く */
+    if (bspots.length + keepB.length < nB) {
       var top = Math.max(hr.top, 0) + bs / 2, bot = Math.min(hr.bottom, innerHeight) - bs / 2;
-      for (var yy = top; yy < bot && !bspots.length; yy += 6) for (var xx = innerWidth - bs / 2 - 2; xx > bs / 2; xx -= 6) if (freeBox(xx, yy, bs - 4)) { bspots.push([xx - hr.left, yy - hr.top]); break; }
+      var have = taken.concat(bspots.map(function (q) { return [q[0] + hr.left, q[1] + hr.top]; }));
+      for (var gap = bs * 2.2; gap >= bs * 1.05 && bspots.length + keepB.length < nB; gap *= 0.8) {
+        for (var yy = top; yy < bot && bspots.length + keepB.length < nB; yy += 6) for (var xx = innerWidth - bs / 2 - 2; xx > bs / 2; xx -= 6) {
+          if (!freeBox(xx, yy, bs - 4)) continue;
+          var farB = true; have.forEach(function (q) { if (Math.hypot(q[0] - xx, q[1] - yy) < gap) farB = false; });
+          if (farB) { bspots.push([xx - hr.left, yy - hr.top]); have.push([xx, yy]); break; }
+        }
+      }
+      /* スマホでは、つぼみは通り道の中へ移される（fx40）ので、空きが見つからなくても数は減らさない */
+      while (SP && bspots.length + keepB.length < nB) bspots.push([hr.width / 2 + (bspots.length + keepB.length) * bs, hr.height - bs]);
     }
     bspots.forEach(function (p) {
       var b = el("button", "fx-bud", hero); b.type = "button"; b.setAttribute("aria-label", "つぼみ（押すと、おじさんが飛び出す）");

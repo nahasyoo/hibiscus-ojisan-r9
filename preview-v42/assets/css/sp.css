@@ -5209,8 +5209,7 @@ html body #bubble.bud-hide43 { opacity: 0 !important; visibility: hidden !import
 }
 /* 第43版f14：上端の進み具合の点が、画面の上・左の端で少し切れていたので、画面の内側に収める */
 html body .progress .pg-dot { top: 3px; margin-left: 2px; }
-/* 第43版f15：一画面に収まるページ（スマホのホーム）では、章の点を出さない（全部が左端に重なって白い点に見えていた） */
-html body .progress.pg-flat .pg-dot { display: none !important; }
+/* 第43版f16：一画面に収まるページ（スマホのホーム）でも章の点は出す。位置の差が無いので、左端に重ねず、線の上に等間隔で並べる（位置はJSが入れる） */
 
 /* ===== 第43版f15：スマホのホーム（見える高さ699px以下）を、430×746の画面とそろえる =====
    「見たいところを押してください」・小カードの説明・LINEの「で送る」を、どの大きさでも出す。入りきらない分は文字と余白を詰める */
@@ -5253,18 +5252,18 @@ html body .progress.pg-flat .pg-dot { display: none !important; }
 /* ===== 第43版f15：つぼみから飛び出すおじさんは、通り道（つぼみの段）の中に収める。
    以前は高さ約89pxで、上は第1画面の吹き出し、下は一番下の段（LINE・手書き文字）にまでかかり、そのたびに吹き出しを引っこめていた ===== */
 @media (max-width: 899px) {
-  html body .hero .run-lane .fx-budpop { top: -2px !important; bottom: auto !important; width: 40px !important; }
-  html body .hero .run-lane .fx-budpop > img { width: auto !important; height: 42px !important; max-width: none !important; margin: 0 auto; }
+  html body .hero .run-lane .fx-budpop { top: 6px !important; bottom: auto !important; width: 40px !important; }  /* 第43版f16：はね上がる分が上の吹き出し・カードにかからないよう、通り道の下寄りに置く */
+  html body .hero .run-lane .fx-budpop > img { width: auto !important; height: 36px !important; max-width: none !important; margin: 0 auto; }  /* 第43版f16：はね上がる分（拡大1.12倍・上へ）も通り道の中に収まるよう、絵は36px */
 }
 @media (max-width: 899px) and (min-height: 700px) {
-  html body .hero .run-lane .fx-budpop { top: 0 !important; width: 56px !important; }
-  html body .hero .run-lane .fx-budpop > img { height: 56px !important; }
+  html body .hero .run-lane .fx-budpop { top: 8px !important; width: 56px !important; }
+  html body .hero .run-lane .fx-budpop > img { height: 44px !important; }
 }
 
-/* 通り道の中の飛び出しは、はね上がり・回転をなくし、通り道の高さの中で出入りする（上の吹き出し・下の段にかけない） */
-@keyframes fx-budpop-lane { 0% { transform: translate(-50%, 35%) scale(.15); opacity: 0; } 16% { transform: translate(-50%, 0) scale(1); opacity: 1; } 86% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, 8%) scale(.85); opacity: 0; } }
+/* 第43版f16：通り道の中の飛び出しも、第43版f14までと同じく、はね上がって少し回りながら出入りする（大きさは通り道の高さの中。上の吹き出し・下の段にはかけない） */
+@keyframes fx-budpop-lane { 0% { transform: translate(-50%, 6%) scale(.1) rotate(0deg); opacity: 0; } 18% { transform: translate(-50%, -3%) scale(1.04) rotate(-8deg); opacity: 1; } 30% { transform: translate(-50%, 0) scale(1) rotate(4deg); } 85% { transform: translate(-50%, 0) scale(1) rotate(0deg); opacity: 1; } 100% { transform: translate(-50%, 6%) scale(.1); opacity: 0; } }
 @media (max-width: 899px) {
-  html body .hero .run-lane .fx-budpop { animation: fx-budpop-lane 2.6s ease-out both !important; }
+  html body .hero .run-lane .fx-budpop { animation: fx-budpop-lane 2.6s cubic-bezier(.2,1.6,.4,1) both !important; }
 }
 
 /* 第43版f15：絵日記（アルバム）。WebKit（iPhone・LINEの中のiPhone）では、3Dの裏面を隠す指定（backface-visibility）が効かず、表の頁の上に裏面（ベージュ）が重なって、表紙・各頁の中身が見えなかった（Androidでは見えていた）。
@@ -5272,3 +5271,23 @@ html body .progress.pg-flat .pg-dot { display: none !important; }
 html.wk-engine body .alb-view .av-leaf > .av-back { display: none !important; }
 html.wk-engine body .alb-view .av-leaf.av-flip > .av-back { display: block !important; }
 html.wk-engine body .alb-view .av-leaf.av-flip > .av-page { visibility: hidden !important; }
+
+/* ===== 第43版f16 ===== */
+/* 絵日記「おわり」の吹き出し：二つの文の切れ目（さー！／来月も）は <br>、文の中は文節の <wbr> の所でだけ折り返す（album41.sp.js）。
+   折り返しの調整（text-wrap: pretty）はiPhoneとAndroidで行の分け方が違って5行になるので、この吹き出しでは使わない */
+html body .alb-view .al-bub { white-space: normal; word-break: keep-all; line-break: strict; overflow-wrap: break-word; text-wrap: wrap; }
+/* 絵日記の各頁の中の「1 / 5」は、上の「2 / 6」（絵日記全体の頁）と数字が2つ並んで迷うので出さない */
+html body .alb-view .ap-no { display: none !important; }
+
+/* 「今月のお届け（海の入り口）」のポップアップ：本文の最後の行が下の「前へ／次へ」の段の下に入って読めなかった。
+   見える高さが699px以下では、見出しの文字をひと回り小さく、600px以下（375×553 など）ではおじさんと吹き出しの上の余白・おじさんの大きさ・本文の文字も詰めて、
+   本文が「前へ／次へ」の段より上で終わるようにする（iPhoneもAndroidも同じ指定） */
+@media (max-width: 899px) and (max-height: 699px) {
+  html:not(.flat-mode) #story.is-pop #ch-sea .ch-title { font-size: 30px; line-height: 1.25; }
+}
+@media (max-width: 899px) and (max-height: 600px) {
+  html:not(.flat-mode) #story.is-pop #ch-sea.pop-on .oj-stand.oj-abs { --oh: 110px; margin-top: 36px; }
+  html:not(.flat-mode) #story.is-pop #ch-sea.pop-on .ch-body { padding-top: 48px; }
+  html:not(.flat-mode) #story.is-pop #ch-sea .ch-title { font-size: 28px; line-height: 1.2; margin-top: 2px; }
+  html:not(.flat-mode) #story.is-pop #ch-sea .ch-lead { font-size: 17px; line-height: 1.7; }
+}

@@ -271,7 +271,10 @@
   /* ---------- 大きく見る：表紙つきの本が出てきて開き、1ページに1枚。紙をめくる（CSS 3D・外部ライブラリなし） ----------
      ページの中身は album40.js の、その月の garden.items（1行足すとページが1枚ふえる）。最後のページはおじさんのひとこと */
   var LAST_OJI = "assets/img/quiz/oji_q10_cheer.webp";
-  var LAST_SAY = "また、絵日記も更新するさー！ 来月もたのしみにしててね〜";
+  /* 第43版f16：二つの文の切れ目（「さー！」と「来月も」の間）で必ず改行し、文の中は文節（「絵日記も」と「更新するさー！」など）の切れ目でだけ折り返す。
+     「さー！」だけが行に残ったり、iPhoneとAndroidで行の分け方が変わったりしないよう、折り返しの位置はここで決める（自動の区切り ts43 は使わない） */
+  var LAST_SAY_LINES = [["また、絵日記も", "更新するさー！"], ["来月もたのしみに", "しててね〜"]];
+  var LAST_SAY = LAST_SAY_LINES.map(function (l) { return l.join(""); }).join(" ");
   var COVER_OJI = "assets/img/quiz/oji_q09_perfect.webp"; /* 表紙：歯のきれいなおじさん（クイズ用の新しい絵） */
   var WD = ["日", "月", "火", "水", "木", "金", "土"];
   var view = null, pages = [], at = 0, opener = null, anim = null, openT = 0, peeking = false, peekGen = 0;
@@ -393,7 +396,7 @@
       el("span", "ap-no", pg, myNo + " / " + total); }); });
     });
     /* 最後のページ：おじさんのひとこと（しっぽはおじさんへ） */
-    pages.push(function (pg) { pg.classList.add("is-last"); var b = el("p", "al-bub", pg, LAST_SAY); b.setAttribute("data-tail", "b"); var o = el("img", "al-oji", pg); o.src = LAST_OJI; o.alt = "手をあげるおじさん"; });
+    pages.push(function (pg) { pg.classList.add("is-last"); var b = el("p", "al-bub ts43-skip", pg); b.setAttribute("aria-label", LAST_SAY); LAST_SAY_LINES.forEach(function (ln, i) { if (i) b.appendChild(document.createElement("br")); ln.forEach(function (t, j) { if (j) b.appendChild(document.createElement("wbr")); b.appendChild(document.createTextNode(t)); }); }); b.setAttribute("data-tail", "b"); var o = el("img", "al-oji", pg); o.src = LAST_OJI; o.alt = "手をあげるおじさん"; });
     pages.forEach(function (fill, i) {
       var leaf = el("div", "av-leaf", book); leaf.style.zIndex = String(pages.length - i); leaf.setAttribute("data-i", i);
       var front = el("div", "av-page", leaf); fill(front);
