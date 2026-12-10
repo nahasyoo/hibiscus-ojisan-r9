@@ -3,7 +3,10 @@
   "use strict";
   var ua = (navigator.userAgent || "") + " " + (navigator.vendor || "");
   var isLine = /Line\//i.test(ua);
-  var lite = isLine || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+  /* 第43版f13：iPhoneのSafariは、端末の速さに関係なく navigator.hardwareConcurrency を小さい数（2など）に固定して返すため、
+     全部のiPhoneが「軽い版（hp-lite）」になり、ボタンの最小44px・吹き出しの出方などがAndroidとずれていた。iPhone（ios-wk）だけ、この数では判定しない */
+  var iosWk = document.documentElement.classList.contains("ios-wk");
+  var lite = isLine || (!iosWk && navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
     (navigator.connection && (navigator.connection.saveData || /2g/i.test(navigator.connection.effectiveType || "")));
   try {
@@ -30,7 +33,9 @@
 
   try {
     var vp = document.querySelector('meta[name="viewport"]');
-    if (vp && vp.content && vp.content.indexOf("viewport-fit") < 0) {
+    /* 第43版f13：iPhone（ios-wk）では viewport-fit=cover を足さない。足すと横向きでノッチ・角の下まで中身が広がり（Androidにはない余白の計算）、
+       Safariがふつうに取る安全な余白を使えなくなるため。Android・LINEの中は今までどおり */
+    if (vp && vp.content && vp.content.indexOf("viewport-fit") < 0 && !iosWk) {
       vp.content = vp.content.replace(/\s+$/, "") + ", viewport-fit=cover";
     }
   } catch (e2) {}
