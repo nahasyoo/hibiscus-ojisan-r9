@@ -544,7 +544,7 @@
    Android・PC・LINEは何も変えない。 */
 (function () {
   var de = document.documentElement;
-  if (!de.classList.contains("ios-wk")) return;
+  if (!de.classList.contains("ios-wk") && !de.classList.contains("wk-engine")) return;
   function fixW() {
     try {
       var pic = document.querySelector(".hero .stage .oji-pic");

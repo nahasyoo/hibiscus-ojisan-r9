@@ -47,6 +47,8 @@
     var dots = chs.map(function (c, i) { var d = document.createElement("i"); d.className = "pg-dot"; d.setAttribute("data-ch", String(i + 1)); prog.appendChild(d); return d; });
     var place = function () {
       var max = document.documentElement.scrollHeight - window.innerHeight, y = window.pageYOffset, cur = -1;
+      /* 第43版f15：ページが一画面に収まっていて（スマホのホーム）位置の差が無いときは、点が左端に重なって「白い点」に見えるだけなので出さない */
+      prog.classList.toggle("pg-flat", !(max > 0));
       chs.forEach(function (c, i) {
         var top = c.getBoundingClientRect().top + y;
         dots[i].style.left = (max > 0 ? Math.min(100, Math.max(0, top / max * 100)) : 0).toFixed(2) + "%";

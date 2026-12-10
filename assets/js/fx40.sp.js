@@ -53,16 +53,13 @@
       try {
         var sbHit = ["sound-toggle", "ojisan", "bubble"].some(function (id) { var e = document.getElementById(id); if (!e || e.offsetParent === null && id !== "sound-toggle") return false; if (id === "bubble" && (e.classList.contains("peek-hide43") || e.classList.contains("bud-hide43"))) return false; var q = e.getBoundingClientRect(); return q.width > 2 && sb.right + 14 > q.left && sb.left < q.right + 3 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; }); /* 右向きのしっぽの分（約14px）も入れる */
         if (!sbHit) sbHit = [].some.call(document.querySelectorAll(".fx-budpop img, .face-peek img"), function (e) { var q = e.getBoundingClientRect(); return q.width > 2 && sb.right + 14 > q.left && sb.left < q.right + 3 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; }); /* 右向きのしっぽの分（約14px）も入れる */
+        /* 第43版f15：メインの吹き出しは、走るおじさんのために消さない。走る側の吹き出しの方を消す（走るおじさんの絵が、余白なしでメインの吹き出しに触れるときも） */
+        if (!sbHit && mainB && mainB.offsetParent !== null) { var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect(); sbHit = ib.right > mb.left && ib.left < mb.right && ib.bottom > mb.top && ib.top < mb.bottom; }
         var want = sbHit ? "0" : "";
         if (s.style.opacity !== want) { s.style.transition = "opacity .12s"; s.style.opacity = want; s.style.visibility = sbHit ? "hidden" : ""; }
       } catch (eH) {}
-      /* 走る間、上のメイン吹き出しと重なるあいだだけ、メインを一時的に引っ込める（走り終わると戻る） */
-      if (mainB) {
-        var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect();
-        var hit = sb.right > mb.left - 6 && sb.left < mb.right + 6 && sb.bottom > mb.top - 6 && sb.top < mb.bottom + 6;
-        var hit2 = ib.right > mb.left - 6 && ib.left < mb.right + 6 && ib.bottom > mb.top - 6 && ib.top < mb.bottom + 6;
-        mainB.classList.toggle("lane-hide42", hit2); /* 第43版f14：走るおじさんの吹き出しが当たるときは、メインではなく走る側の吹き出しを消す（メインの台詞が消えっぱなしにならない） */ void hit;
-      }
+      /* 第43版f15：メインの吹き出しは、走るおじさんのために消さない。走る側（吹き出し）の方を、上の判定で消す。
+         走るおじさんの絵が（余白なしで）メインの吹き出しに触れるときも、走る側の吹き出しを消す */
       requestAnimationFrame(tick);
     })();
     var w = h * 313 / 440 + 150;
@@ -319,7 +316,8 @@
     var fixedS = opt.s, fixedSide = opt.side;
     function search(fixedY) {
       var tier, si2, ti;
-      for (tier = 0; tier < 5; tier++) {
+      /* 第43版f15：第1画面の吹き出しに重ねる最後の手段（tier 4）は、探し直しを何度か繰り返してもだめだったときだけ使う（メインの吹き出しを消す時間を減らす） */
+      for (tier = 0; tier < ((opt._retry || 0) >= 7 ? 5 : 4); tier++) {
         for (si2 = 0; si2 < steps.length; si2++) {
           var s = Math.max(40, Math.round(s0 * steps[si2]));
           if (fixedS) s = fixedS;
@@ -348,7 +346,7 @@
     if (!chosen) {
       /* 空きが無いときは重ねて出さない。回数を減らさないよう、すぐ別の機会に探し直す（0.7秒ごと・最大6回） */
       box.remove();
-      if ((opt._retry || 0) < 6) {
+      if ((opt._retry || 0) < 8) {
         setTimeout(function () {
           if (document.hidden || document.body.classList.contains("pop-open")) return;
           var o2 = {}; for (var k2 in opt) o2[k2] = opt[k2]; o2._retry = (opt._retry || 0) + 1; peekFace(o2);
@@ -403,6 +401,7 @@
     setTimeout(aimAll, 320);
     /* 第43版a：ポップアップが開く途中に場所を決めると、あとから出てくる✕や「前へ・次へ」に重なることがある。
        止まった所で確かめ、重なっていたら引っこめて、すぐ別の場所から出し直す（回数は減らさない） */
+    var peekOnStage = false;
     var t0 = Date.now(), chk = setInterval(function () {
       if (!box.isConnected) { clearInterval(chk); return; }
       var keep = [].slice.call(document.querySelectorAll(".pop-close, .av-close, .pop-nav, .av-nav, .oj-bub, .ch-title, .ch-lead, .months, .dl-card")).filter(function (e) { var c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden" && e.getClientRects().length; });
@@ -412,7 +411,7 @@
         if (sb && !stageB) {
           var q2 = sb.getBoundingClientRect();
           var ov = [box.querySelector("img"), say].some(function (m) { var r = m.getBoundingClientRect(); return r.width > 0 && r.left < q2.right + 2 && r.right > q2.left - 2 && r.top < q2.bottom + 2 && r.bottom > q2.top - 2; });
-          if (ov) { stageB = sb; sb.classList.add("peek-hide43"); }
+          if (ov) peekOnStage = true; /* 第43版f15：メインの吹き出しを消さず、のぞく顔の側を引っこめて別の場所から出し直す */
         }
       } catch (eS) {}
       /* 第43版f14：顔が止まって吹き出しが見えている間に、吹き出しが画面の左右の端から少しでも出ていたら、内側へ寄せる */
@@ -425,12 +424,12 @@
         }
       } catch (eE) {}
       var mine = [box.querySelector("img"), say];
-      var bad = keep.some(function (k) { var q = k.getBoundingClientRect(); return mine.some(function (m) { var r = m.getBoundingClientRect(); return r.width > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }); });
+      var bad = peekOnStage || keep.some(function (k) { var q = k.getBoundingClientRect(); return mine.some(function (m) { var r = m.getBoundingClientRect(); return r.width > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }); });
       if (!bad) return;
       clearInterval(chk);
       try { a.cancel(); } catch (eC) {}
       box.remove(); if (peeking && peeking.box === box) peeking = null; if (stageB) stageB.classList.remove("peek-hide43");
-      if (Date.now() - t0 < peekDur * 0.5 && (opt._retry || 0) < 6) { var o3 = {}; for (var k3 in opt) o3[k3] = opt[k3]; o3._retry = (opt._retry || 0) + 1; o3.text = peekText; delete o3.y; setTimeout(function () { peekFace(o3); }, 250); }
+      if ((Date.now() - t0 < peekDur * 0.5 || peekOnStage) && (opt._retry || 0) < 8) { var o3 = {}; for (var k3 in opt) o3[k3] = opt[k3]; o3._retry = (opt._retry || 0) + 1; o3.text = peekText; delete o3.y; setTimeout(function () { peekFace(o3); }, 250); }
     }, 30);
     return a;
   }
