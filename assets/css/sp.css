@@ -5249,22 +5249,8 @@ html body .progress .pg-dot { top: 3px; margin-left: 2px; }
   html body .hero .card-sea .cd-emo { width: 34px !important; height: 34px !important; right: 74px !important; top: 8px !important; }
 }
 
-/* ===== 第43版f15：つぼみから飛び出すおじさんは、通り道（つぼみの段）の中に収める。
-   以前は高さ約89pxで、上は第1画面の吹き出し、下は一番下の段（LINE・手書き文字）にまでかかり、そのたびに吹き出しを引っこめていた ===== */
-@media (max-width: 899px) {
-  html body .hero .run-lane .fx-budpop { top: 6px !important; bottom: auto !important; width: 40px !important; }  /* 第43版f16：はね上がる分が上の吹き出し・カードにかからないよう、通り道の下寄りに置く */
-  html body .hero .run-lane .fx-budpop > img { width: auto !important; height: 36px !important; max-width: none !important; margin: 0 auto; }  /* 第43版f16：はね上がる分（拡大1.12倍・上へ）も通り道の中に収まるよう、絵は36px */
-}
-@media (max-width: 899px) and (min-height: 700px) {
-  html body .hero .run-lane .fx-budpop { top: 8px !important; width: 56px !important; }
-  html body .hero .run-lane .fx-budpop > img { height: 44px !important; }
-}
-
-/* 第43版f16：通り道の中の飛び出しも、第43版f14までと同じく、はね上がって少し回りながら出入りする（大きさは通り道の高さの中。上の吹き出し・下の段にはかけない） */
-@keyframes fx-budpop-lane { 0% { transform: translate(-50%, 6%) scale(.1) rotate(0deg); opacity: 0; } 18% { transform: translate(-50%, -3%) scale(1.04) rotate(-8deg); opacity: 1; } 30% { transform: translate(-50%, 0) scale(1) rotate(4deg); } 85% { transform: translate(-50%, 0) scale(1) rotate(0deg); opacity: 1; } 100% { transform: translate(-50%, 6%) scale(.1); opacity: 0; } }
-@media (max-width: 899px) {
-  html body .hero .run-lane .fx-budpop { animation: fx-budpop-lane 2.6s cubic-bezier(.2,1.6,.4,1) both !important; }
-}
+/* ===== 第43版f17：つぼみから飛び出すおじさんの跳ね・大きさは、第43版f14と同じに戻す（f15・f16で小さくしていた指定と、通り道用の弱い跳ね fx-budpop-lane は外した）。
+   通り道（.run-lane）は overflow:hidden なので、絵が通り道より大きくても、見えるのは通り道の中だけ。上の吹き出し・下の段には見えている絵はかからない ===== */
 
 /* 第43版f15：絵日記（アルバム）。WebKit（iPhone・LINEの中のiPhone）では、3Dの裏面を隠す指定（backface-visibility）が効かず、表の頁の上に裏面（ベージュ）が重なって、表紙・各頁の中身が見えなかった（Androidでは見えていた）。
    めくりの角度が -90° より小さいとき（av-flip）だけ裏面を出して表の頁を隠し、それ以外は裏面を出さない。見た目はAndroidと同じ */
@@ -5291,3 +5277,8 @@ html body .alb-view .ap-no { display: none !important; }
   html:not(.flat-mode) #story.is-pop #ch-sea .ch-title { font-size: 28px; line-height: 1.2; margin-top: 2px; }
   html:not(.flat-mode) #story.is-pop #ch-sea .ch-lead { font-size: 17px; line-height: 1.7; }
 }
+
+/* ===== 第43版f17 ===== */
+/* 今月のお届けの本文：text-wrap: pretty だと「ここから11月の沖縄まで、」の後の改行がiPhone（WebKit）とAndroid（Chromium）で違った。
+   balance にすると、375・390・393・430のどれも両エンジンで「ここから11月の沖縄まで、／おじさんと一緒に歩いていこう。」になる */
+html body #story p.ch-lead.ts43, html body #ch-sea p.ch-lead { text-wrap: balance; }

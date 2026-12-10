@@ -232,6 +232,14 @@
     var gi = setInterval(function () {
       if (!pop.isConnected || !mb) { clearInterval(gi); return; }
       var q = im.getBoundingClientRect(), r2 = mb.getBoundingClientRect();
+      /* 第43版f17：通り道（.run-lane、overflow:hidden）の中の飛び出しは、通り道の外には見えない。見えている範囲（通り道で切り取った矩形）だけで重なりを見る。
+         以前は絵の箱ぜんぶで見ていたので、f14の大きさに戻すと、見えていない部分で吹き出しを引っこめていた */
+      var ln = pop.closest && pop.closest(".run-lane");
+      if (ln && getComputedStyle(ln).overflow !== "visible") {
+        var lr = ln.getBoundingClientRect();
+        q = { left: Math.max(q.left, lr.left), right: Math.min(q.right, lr.right), top: Math.max(q.top, lr.top), bottom: Math.min(q.bottom, lr.bottom) };
+        q.width = Math.max(0, q.right - q.left);
+      }
       /* 第43版f15：消すのは、絵と吹き出しが縦にも横にも6px以上かかったときだけ（かすめただけでは消さない）。出はじめの0.3秒は数えない */
       var ovx = Math.min(q.right, r2.right) - Math.max(q.left, r2.left), ovy = Math.min(q.bottom, r2.bottom) - Math.max(q.top, r2.top);
       if (!hid && q.width > 2 && Date.now() - t0pop > 300 && ovx > 6 && ovy > 6) { hid = true; mb.classList.add("bud-hide43"); }
