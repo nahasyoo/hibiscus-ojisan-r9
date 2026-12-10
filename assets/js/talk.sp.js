@@ -235,13 +235,14 @@
       setTimeout(function () { clamp(t); }, 60);
       setTimeout(function () { clamp(t); if (window.__fx37 && window.__fx37.place) try { window.__fx37.place(); } catch (e1) {} }, 220);
       try { if (window.__fx37 && window.__fx37.place) window.__fx37.place(); } catch (e0) {}
-      /* 第43版f18：ホームの吹き出し「聞いて！ 悩みは、ここでぐるぐるかき回していってね」は、text-wrap: balance の分け方が WebKit と Chromium で違った
-         （WebKit「…ぐるぐるかき／回していってね」、Chromium「…ここで／ぐるぐるかき回していってね」）。
-         「ここで」と「ぐるぐる」の間の <wbr> を <br> にして、両方とも意味の切れ目で折り返す。
-         吹き出しは width:max-content なので、<br> で縮まないよう、入れる前の幅を min-width にする。文字の箱は align-self:stretch で吹き出しの幅いっぱいにする */
-      if (t.ch === "hero") {
-        [1200, 2400].forEach(function (ms) { setTimeout(function () { try { fixGuruguru(t); } catch (eG) {} }, ms); });
-      }
+      /* 第43版f19：表示した最初のフレームから最終の改行にする。
+         これまでは、2字だけの行を直す処理（TS43.fix）を0〜1000ms後に、「ぐるぐる」の改行を1200ms・2400ms後に動かしていたので、最初は古い改行で出てしまった。
+         ここで同じ順番に今すぐ動かす（直したあと、もう一度直す）。吹き出しの幅は、拡大の動きの途中でも変わらない offsetWidth で測る */
+      try { if (window.TS43 && window.TS43.fix) window.TS43.fix(t.text); } catch (eF0) {}
+      if (t.ch === "hero") { try { fixGuruguru(t); } catch (eG) {} }
+      /* ホームの吹き出しは、場所に入りきらないとき文字を少し小さくする（fx40 の fitBubble）。これも30ms後ではなく今動かす */
+      try { if (t.ch === "hero" && window.__fx40 && window.__fx40.aimAll) window.__fx40.aimAll(); } catch (eA) {}
+      try { if (window.TS43 && window.TS43.fix) window.TS43.fix(t.text); } catch (eF1) {}
       t.said = (t.said || 0) + 1;
       if (t.said > 1 || t.forceMove) { try { document.dispatchEvent(new CustomEvent("oji:say", { detail: { talker: t, n: n, total: len, line: line, count: t.said } })); } catch (e) {} }
     };
@@ -262,7 +263,7 @@
     if (i < 1) return;
     var pv = bks[i].previousSibling;
     if (pv && pv.nodeName === "BR") return;
-    var b = t.bubble, w0 = b.getBoundingClientRect().width;
+    var b = t.bubble, w0 = b.offsetWidth;
     if (w0 > 2) { b.style.setProperty("min-width", Math.ceil(w0) + "px", "important"); b._gw18 = 1; }
     var br = document.createElement("br");
     if (pv && pv.nodeType === 1 && pv.nodeName === "WBR") pv.parentNode.replaceChild(br, pv); else bks[i].parentNode.insertBefore(br, bks[i]);

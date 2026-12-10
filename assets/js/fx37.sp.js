@@ -240,10 +240,10 @@
         q = { left: Math.max(q.left, lr.left), right: Math.min(q.right, lr.right), top: Math.max(q.top, lr.top), bottom: Math.min(q.bottom, lr.bottom) };
         q.width = Math.max(0, q.right - q.left);
       }
-      /* 第43版f15：消すのは、絵と吹き出しが縦にも横にも6px以上かかったときだけ（かすめただけでは消さない）。出はじめの0.3秒は数えない */
+      /* 第43版f19：絵と吹き出しが縦にも横にも0.5px以上かかったら、その吹き出しを引っこめる（以前は6px以上・出はじめの0.3秒は数えなかったので、かすめた分が「重なり」として残った）。おじさんの絵は消さない */
       var ovx = Math.min(q.right, r2.right) - Math.max(q.left, r2.left), ovy = Math.min(q.bottom, r2.bottom) - Math.max(q.top, r2.top);
-      if (!hid && q.width > 2 && Date.now() - t0pop > 300 && ovx > 6 && ovy > 6) { hid = true; mb.classList.add("bud-hide43"); }
-    }, 50);
+      if (!hid && q.width > 2 && ovx > 0.5 && ovy > 0.5) { hid = true; mb.classList.add("bud-hide43"); }
+    }, 16);
     setTimeout(function () { b.classList.remove("is-open"); pop.remove(); b._open = false; clearInterval(gi); if (hid && mb) mb.classList.remove("bud-hide43"); }, readMs(budLine));
   }
   window.__fx37.popBud = function (i) { if (buds[i]) popBud(buds[i]); return !!buds[i]; };

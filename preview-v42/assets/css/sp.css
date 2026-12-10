@@ -503,7 +503,7 @@ html:not([data-local]) .local-notice { display: none; }
 .hd-flower.is-in { transform: rotate(0); animation: decoSway 5.5s ease-in-out 1s infinite; }
 .hd-flower svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 3px 0 rgba(43, 8, 64, 0.5)); }
 /* 吹き出し：言葉の途中で折れない */
-.bubble p { text-wrap: balance; line-break: strict; }
+.bubble p { text-wrap: wrap; line-break: strict; } /* 第43版f19：balance は WebKit と Chromium で行の分け方が違うので使わない */
 .bubble .bk { display: inline-block; white-space: nowrap; }
 .bubble { width: max-content; }
 @media (min-width: 900px) { .bubble { max-width: 78%; } }
@@ -2627,7 +2627,7 @@ html.gate-on .gate {
   font-size: 15px; line-height: 1.5; pointer-events: auto; cursor: pointer;
   translate: var(--bx, 0px) 0; transform-origin: 50% 100%;
 }
-.oj-bub p { text-wrap: balance; line-break: strict; }
+.oj-bub p { text-wrap: wrap; line-break: strict; } /* 第43版f19：balance をやめる（頁ポップアップの吹き出しも iPhone と Android で同じ改行にする） */
 .oj-bub-l { right: 30%; }
 .oj-bub-l::after { left: auto; right: 1.2rem; }
 .oj-bub-r { left: 30%; }
@@ -5298,3 +5298,12 @@ html body #story p.ch-lead.ts43, html body #ch-sea p.ch-lead { text-wrap: balanc
 }
 /* つぼみ（button.fx-bud）の中の絵（svg.fb-bud / svg.fb-open とその <use>）は、タップを受けない。タップはつぼみのボタンが受ける */
 html body .fx-bud svg, html body .fx-bud svg use { pointer-events: none; }
+
+/* ===== 第43版f19 ===== */
+/* 吹き出し（ホーム・頁のポップアップ・第1回ページ・クイズなど）の台詞：
+   折り返しの調整（text-wrap: pretty / balance）は WebKit（iPhone）と Chromium（Android）で行の分け方が違ったので、吹き出しの中では使わない。
+   行を分ける所は、文節の <wbr>、<br>、吹き出しの幅だけにする */
+html body :is(.bubble, .oj-bub, .qz-bub, .ep-bubble, .peek-say, .fx-say, .lane-say, .al-bub, .guide-bubble),
+html body :is(.bubble, .oj-bub, .qz-bub, .ep-bubble, .peek-say, .fx-say, .lane-say, .al-bub, .guide-bubble) * { text-wrap: wrap !important; }
+/* クイズの問題・解説：文節のかたまり（.bk）は吹き出しの .bk と同じ指定 */
+html body .qz-q .bk { display: inline-block; white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }

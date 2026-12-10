@@ -86,7 +86,7 @@
       var ph = P.parse(s), res = [], i;
       for (i = 0; i < ph.length; i++) {
         var cur = ph[i];
-        if (res.length && NOSTART.indexOf(cur.charAt(0)) >= 0) { res[res.length - 1] += cur; continue; }
+        if (res.length && (NOSTART.indexOf(cur.charAt(0)) >= 0 || SMALL.indexOf(cur.charAt(0)) >= 0)) { res[res.length - 1] += cur; continue; }
         if (res.length && NOEND.indexOf(res[res.length - 1].slice(-1)) >= 0) { res[res.length - 1] += cur; continue; }
         if (res.length && /[0-9０-９〜～~・.．]$/.test(res[res.length - 1]) && /^[0-9０-９〜～~]/.test(cur)) { res[res.length - 1] += cur; continue; }
         res.push(cur);
@@ -183,7 +183,7 @@
   function subs(t) {
     if (!P) return [t];
     var ph = P.parse(t), r = [];
-    ph.forEach(function (c) { if (r.length && (NOSTART.indexOf(c.charAt(0)) >= 0 || NOEND.indexOf(r[r.length - 1].slice(-1)) >= 0)) r[r.length - 1] += c; else r.push(c); });
+    ph.forEach(function (c) { if (r.length && (NOSTART.indexOf(c.charAt(0)) >= 0 || SMALL.indexOf(c.charAt(0)) >= 0 || NOEND.indexOf(r[r.length - 1].slice(-1)) >= 0)) r[r.length - 1] += c; else r.push(c); });
     /* 1つにまとまったひらがなの多い文節（「旅じゃないから、」）は、「ない・から・けど・ので」の手前で分ける */
     if (r.length === 1) { var m = /^(.{2,}?)((?:ない|から|けど|ので).{0,6})$/.exec(t); if (m && HIRA.test(m[1].slice(-1))) r = [m[1], m[2]]; }
     return r;
@@ -238,7 +238,7 @@
   function later(root) {
     if (pending) return; pending = setTimeout(function () { pending = null; scan(document.body); }, 120);
   }
-  window.TS43 = { phrases: phrases, chunk: chunk, scan: scan };
+  window.TS43 = { phrases: phrases, chunk: chunk, scan: scan, fix: fix2 };
   function start() {
     scan(document.body);
     try { new MutationObserver(function (ms) { if (!busy) later(); }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}

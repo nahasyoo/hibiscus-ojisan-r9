@@ -79,7 +79,7 @@ window.HP_SWITCH = {
    切り出しのコマンドと秒の表は README.md の「長尺動画の差し込み」を参照。 */
 window.HP_SLOTS = {
   /* ① 第1画面の背景ループ（無音・ループ。スマホ／低速回線では読み込まない） */
-  heroLoop: { src: "assets/slots/hero_loop_v43e.mp4?v=43f18" },
+  heroLoop: { src: "assets/slots/hero_loop_v43e.mp4?v=43f19" },
   /* ② カウントダウン横の、おじさんの小窓（無音・ループ・正方形） */
   window:   { src: "" },  /* 第32版：写真のおじさんの小窓は出さない（HPのおじさんはイラストにするため）。戻すときは "assets/slots/window.mp4" */
   /* ④ 花の演出の合間の1〜2秒の挿入（無音・ループ） */

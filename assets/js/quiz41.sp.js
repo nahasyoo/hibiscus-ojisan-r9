@@ -61,6 +61,15 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
   var oj = el("img", "qz-oji", stage); oj.alt = ""; oj.decoding = "async"; oj.src = img("ask");
   var bub = el("div", "qz-bub", stage); bub.setAttribute("data-tail", "l"); bub.setAttribute("aria-live", "polite");
   var bl = el("p", "qz-lead", bub), bq = el("p", "qz-q", bub);
+  /* 第43版f19：問題・解説の文は、吹き出しと同じ文節ごとのかたまり（.bk）で入れる。
+     これまでは、ふつうの文字として入れたあと0.1秒ほどで文節の区切りが入っていたので、最初の改行が違った。
+     WebKit（iPhone）は keep-all のとき「50.5％／、ちょうど」のように「、」だけを次の行へ送ることがあったが、かたまり（.bk）の中では折り返さないので、行頭に「、。」が来ない */
+  function setQ(node, text) {
+    if (window.TS43 && window.TS43.chunk) {
+      try { window.TS43.chunk(node, String(text)); if (window.TS43.fix) window.TS43.fix(node); return; } catch (eQ) {}
+    }
+    node.textContent = text;
+  }
   var genre = el("p", "qz-genre", stage);
   var ch = el("div", "qz-choices", body); ch.setAttribute("role", "group"); ch.setAttribute("aria-label", "答えをえらぶ");
   var foot = el("div", "qz-foot", body);
@@ -122,7 +131,7 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     else setOji(k % 2 ? "think" : "ask");  /* 問題ごとに ask と think を交互 */
     bgmMode("play"); snd(k === 0 && cheerNext === false && deco._cont ? "cont" : "don"); deco._cont = false; fillDeco("ask");
     bl.innerHTML = ""; var no = el("span", "qz-no", bl, "第" + (k + 1) + "問"); el("span", "qz-furi", bl, pick((Q.furi && Q.furi[String(k + 1)]) || ["いくよ〜！"]));
-    bq.textContent = q.q;
+    setQ(bq, q.q);
     genre.textContent = q.genre + (q.level ? "・" + q.level : "");
     ch.innerHTML = ""; ch.hidden = false;
     q.choices.forEach(function (c, i) {
@@ -158,7 +167,7 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     setTimeout(function () { if (answered && res.hidden && set[k] === q) { setOji("explain"); snd("explain"); fit(); } }, 1600);
     bub.classList.add(ok ? "is-ok" : "is-ng");
     bl.textContent = pick(ok ? Q.call_ok : Q.call_ng);
-    bq.textContent = ok ? q.explain_ok : q.explain_ng;
+    setQ(bq, ok ? q.explain_ok : q.explain_ng);
     if (ok) { burst(btn, 18); burst(buds[k], 8); }
     nextB.textContent = k < N - 1 ? "次の問題へ ▶" : "結果を見る ▶"; nextB.hidden = false;
     requestAnimationFrame(fit); setTimeout(fit, 120);
@@ -183,7 +192,7 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
     setOji(perfect ? "perfect" : (score === 0 ? "sad" : (score <= 2 ? "shy" : "clap")));
     if (perfect || ms0) { clearTimeout(thinkT); thinkT = setTimeout(function () { if (!res.hidden) { setOji(ms0 && !perfect ? "cheer" : "dance"); fit(); } }, perfect ? 3200 : 2400); }
     bl.textContent = perfect ? "全問正解〜！" : "けっか発表〜！";
-    bq.textContent = pick(Q.result[String(score)] || ["またあそぼうね〜！"]);
+    setQ(bq, pick(Q.result[String(score)] || ["またあそぼうね〜！"]));
     if (msHit && window.QZ_MILESTONE[msHit]) { var ms = el("span", "qz-ms", null, pick(window.QZ_MILESTONE[msHit])); bq.appendChild(document.createElement("br")); bq.appendChild(ms); msHit = null; }
     bub.classList.remove("is-ok", "is-ng");
     res.hidden = false; res.innerHTML = "";
