@@ -243,9 +243,13 @@
     var s = Lx.sp.map(function (c) { return c.textContent; }).join("").replace(/[\s、。！？!?」』）]/g, ""), w = s.replace(/[〜ー…]/g, "");
     return w.length <= 3 || (w.length <= 4 && /^[ぁ-ゖ〜ー…]+$/.test(s));
   }
+  function qend(L, i) { /* f25：前の行が「。」で終わり、最後の行が「？」で終わる一文（「覚えた？」など）は、文の切れ目の自然な改行としてしっぽに数えない */
+    var t = function (x) { return x.sp.map(function (c) { return c.textContent; }).join("").replace(/\s+$/, ""); };
+    return i > 0 && /。$/.test(t(L[i - 1])) && /[？?]$/.test(t(L[i]));
+  }
   function widow(node) {
     var L = lines(node), n = L.length;
-    if (n < 2 || !tail(L[n - 1])) return false;
+    if (n < 2 || !tail(L[n - 1]) || qend(L, n - 1)) return false;
     var pl = L[n - 2], last = pl.sp[pl.sp.length - 1];
     function ok2() { var L2 = lines(node); return L2.length === n && !tail(L2[n - 1]) && len(L2[n - 2]) > 3; }
     if (pl.sp.length >= 2) {
