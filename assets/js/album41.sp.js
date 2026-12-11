@@ -530,6 +530,9 @@
     }
     setTimeout(function () { try { view.querySelector(".av-close").focus({ preventScroll: true }); } catch (e) {} }, 40);
   }
+  /* 第43版f25：開いた時に×へ移す focus の枠は、キーボードで操作している時（Tab・Enter・矢印など）だけ出す。指・マウスで開いた時は、WebKitの青い枠・Chromiumの白い縁を出さない（sp.css 末尾の .av-close:focus） */
+  document.addEventListener("keydown", function (e) { if (e.key === "Tab" || e.key === "Enter" || e.key === " " || e.key === "Escape" || String(e.key).indexOf("Arrow") === 0) document.documentElement.classList.add("kb43"); }, true);
+  document.addEventListener("pointerdown", function () { document.documentElement.classList.remove("kb43"); }, true);
   /* 開いたまま月をまたいだら、その月のページを本の後ろに足す（今のページはそのまま） */
   var bookKey = "";
   setInterval(function () {

@@ -173,6 +173,9 @@
       /* 第43版f23：「…」のあとに1〜3字だけ付いた長いかたまり（「「そのひゃんうたきいしもん」と」）は、閉じかっこのあとで分ける（行に入りきらず、「と」だけの行ができていた） */
       var qt = /^(.*[」』）])([^」』）、。！？\s]{1,3})$/.exec(p);
       if (qt && qt[1].length >= 10 && NOSTART.indexOf(qt[2].charAt(0)) < 0 && SMALL.indexOf(qt[2].charAt(0)) < 0) { res2.push(qt[1]); carry = qt[2]; return; } /* 残りの1〜3字は、次の文節の頭へつなぐ（「と読むよ〜。」） */
+      /* 第43版f25：「…」のあとに4字以上の言い終わり（「「園比屋武御嶽石門」だったよ〜。」）が付いた長いかたまりは、閉じかっこのあとで2つに分ける（1つのままだと、かたまりの中で折れて、しっぽだけの行を見つけられなかった） */
+      var qt2 = /^(.*[」』）])([^」』）\s]{4,9})$/.exec(p);
+      if (qt2 && qt2[1].length >= 8 && NOSTART.indexOf(qt2[2].charAt(0)) < 0 && SMALL.indexOf(qt2[2].charAt(0)) < 0) { res2.push(qt2[1]); res2.push(qt2[2]); return; }
       var best = -1, bs = 1e9, mid = p.length / 2;
       for (var i = 3; i <= p.length - 3; i++) {
         if ("がをはのに".indexOf(p.charAt(i - 1)) < 0 && p.slice(i - 3, i) !== "として") continue;
@@ -235,11 +238,16 @@
   }
   /* 第43版f23：最後の行が3字以下（「／月は？」「／ね〜。」など）のときは、1つ前の行の最後のかたまりを最後の行へ下ろす。
      下ろすと行が増える・前の行が3字以下になるときは、元に戻す */
+  /* 第43版f25：最後の行が「しっぽ」だけ（3字以下、または「だったよ〜。」「ものだよ〜。」のような、かなだけで4字以下〈「〜」「ー」・句読点は数えない〉）か */
+  function tail(Lx) {
+    var s = Lx.sp.map(function (c) { return c.textContent; }).join("").replace(/[\s、。！？!?」』）]/g, ""), w = s.replace(/[〜ー…]/g, "");
+    return w.length <= 3 || (w.length <= 4 && /^[ぁ-ゖ〜ー…]+$/.test(s));
+  }
   function widow(node) {
     var L = lines(node), n = L.length;
-    if (n < 2 || len(L[n - 1]) > 3) return false;
+    if (n < 2 || !tail(L[n - 1])) return false;
     var pl = L[n - 2], last = pl.sp[pl.sp.length - 1];
-    function ok2() { var L2 = lines(node); return L2.length === n && len(L2[n - 1]) > 3 && len(L2[n - 2]) > 3; }
+    function ok2() { var L2 = lines(node); return L2.length === n && !tail(L2[n - 1]) && len(L2[n - 2]) > 3; }
     if (pl.sp.length >= 2) {
       var w = last.previousSibling;
       var br = document.createElement("br"); br.className = "ts43br";
@@ -259,6 +267,35 @@
       if (ok2()) return true;
       br2.remove(); tl.remove(); fill(last, t); last.__full = null;
     }
+    if (squeeze(node, n - 1)) return true;
+    return false;
+  }
+  /* 第43版f25：途中の行がしっぽだけ（「だったよ〜。」）のとき、前の行の最後のかたまり（「「琉球絣」」）をその行へ下ろす。行が増える・前の行が3字以下になる・下ろした先が入らないときは元に戻す */
+  function pulldown(node, i) {
+    var L = lines(node), n0 = L.length; if (i < 1 || i >= n0) return false;
+    var pl = L[i - 1]; if (pl.sp.length < 2) return false;
+    var last = pl.sp[pl.sp.length - 1], first = L[i].sp[0], w = last.previousSibling;
+    var br = document.createElement("br"); br.className = "ts43br";
+    if (w && w.nodeName === "WBR") node.replaceChild(br, w); else node.insertBefore(br, last);
+    var L2 = lines(node), j = -1;
+    for (var q = 0; q < L2.length; q++) if (L2[q].sp.indexOf(last) >= 0) { j = q; break; }
+    if (L2.length <= n0 && j > 0 && L2[j].sp.indexOf(first) >= 0 && len(L2[j - 1]) > 3 && !tail(L2[j - 1])) return true;
+    node.replaceChild(document.createElement("wbr"), br);
+    return false;
+  }
+  /* 第43版f25：しっぽだけの行（i行目）を、前の行と同じ行に収める。字の間をほんの少しだけ詰めて（最大0.06em）、前の行に入るか試す。入らなければ元に戻す */
+  function squeeze(node, i) {
+    var L = lines(node); if (i < 1 || i >= L.length) return false;
+    var sp = L[i - 1].sp.concat(L[i].sp), n0 = L.length, top0 = L[i - 1].top;
+    var base = sp.map(function (c) { return parseFloat(getComputedStyle(c).letterSpacing) || 0; });
+    var fs = parseFloat(getComputedStyle(sp[0]).fontSize) || 16;
+    var steps = [0.02, 0.04, 0.06];
+    for (var k = 0; k < steps.length; k++) {
+      sp.forEach(function (c, j) { c.style.letterSpacing = (base[j] - steps[k] * fs).toFixed(2) + "px"; c.__ls43 = 1; });
+      var L2 = lines(node);
+      if (L2.length === n0 - 1 && L[i].sp[0].offsetTop === L[i - 1].sp[0].offsetTop) return true;
+    }
+    sp.forEach(function (c) { c.style.letterSpacing = ""; c.__ls43 = 0; });
     return false;
   }
   /* 第43版f24：fix2 は、測るたびに、作ったときの文字・改行に戻してからやり直す（前に測ったときの幅・文字の読み込み途中の状態が、あとに残らないように）。
@@ -268,6 +305,7 @@
     [].forEach.call(node.children, function (c) {
       if (!c.classList || !c.classList.contains("bk")) return;
       c.__t2 = 0;
+      if (c.__ls43) { c.style.letterSpacing = ""; c.__ls43 = 0; } /* 第43版f25：詰めた字間も戻してから測る */
       if (c.__o != null && c.textContent !== c.__o) fill(c, c.__o);
     });
   }
@@ -296,7 +334,7 @@
     node.__w43 = node.offsetWidth;
     for (var guard = 0; guard < 6; guard++) {
       var L = lines(node), hit = -1;
-      for (var i = 0; i < L.length - 1; i++) if (len(L[i]) <= 3 && !L[i].sp[L[i].sp.length - 1].__t2) { hit = i; break; } /* 第43版f23：2字→3字以下の行も（「首里の／…」） */
+      for (var i = 0; i < L.length - 1; i++) if ((len(L[i]) <= 3 || (i > 0 && tail(L[i]))) && !L[i].sp[L[i].sp.length - 1].__t2) { hit = i; break; } /* 第43版f23：2字→3字以下の行も（「首里の／…」）。f25：途中の行が「だったよ〜。」のようなしっぽだけのときも（1行目の「あたり〜！」などは除く） */
       if (hit < 0) break;
       var a = L[hit].sp[L[hit].sp.length - 1], b = L[hit + 1].sp[0], bt = b.textContent, at = a.textContent;
       var sub = subs(bt);
@@ -311,12 +349,16 @@
         else { fill(a, at); fill(b, bt); }
         if (!ok) break;  /* 前半だけでも入らないなら、もっと長くしても入らない */
       }
+      if (!ok && hit > 0 && tail(L[hit]) && (pulldown(node, hit) || squeeze(node, hit))) ok = true;
       if (ok) done = true; else a.__t2 = 1;
     }
     try { if (widow(node)) done = true; } catch (eW) {}
+    /* 第43版f25：最後の行を直したあとで、1つ前の行がしっぽだけ（「どちらも」）になったときは、その前の行の最後のかたまりを下ろす */
+    try { var L3 = lines(node), m3 = L3.length; if (m3 >= 3 && tail(L3[m3 - 2]) && (pulldown(node, m3 - 2) || squeeze(node, m3 - 2))) done = true; } catch (eM) {}
     return done;
   }
   /* 次の行の最初のかたまりを、BudouXの文節の切れ目だけで分ける（語の途中では分けない） */
+  var READS = { "そのひゃんうたきいしもん": ["そのひゃん", "うたき", "いしもん"] };
   function subs(t) {
     if (!P) return [t];
     var ph = P.parse(t), r = [];
@@ -327,7 +369,10 @@
     });
     /* 1つにまとまったひらがなの多い文節（「旅じゃないから、」）は、「ない・から・けど・ので」の手前で分ける */
     if (r.length === 1) { var m = /^(.{2,}?)((?:ない|から|けど|ので).{0,6})$/.exec(t); if (m && HIRA.test(m[1].slice(-1))) r = [m[1], m[2]]; }
-    return protectMerge(r, function () { return false; }); /* 第43版f20：言葉の途中では切らない */
+    /* 第43版f25：ひらがなだけの長い読み（「そのひゃんうたきいしもん」＝園比屋武・御嶽・石門）は、語の切れ目でだけ分けられるようにする（入りきらずに、前の行が「だったよ〜。」だけになっていた） */
+    r = protectMerge(r, function () { return false; }); /* 第43版f20：言葉の途中では切らない */
+    for (var rk in READS) { var ri = -1, rj = -1; for (var q = 0; q < r.length; q++) { ri = r[q].indexOf(rk); if (ri >= 0) { rj = q; break; } } if (rj < 0) continue; var rp = READS[rk].slice(); rp[0] = r[rj].slice(0, ri) + rp[0]; rp[rp.length - 1] += r[rj].slice(ri + rk.length); r = r.slice(0, rj).concat(rp, r.slice(rj + 1)); break; }
+    return r;
   }
   function fixLater(node) {
     var tries = [0, 120, 400, 1000, 2500];

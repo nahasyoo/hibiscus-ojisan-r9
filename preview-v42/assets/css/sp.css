@@ -2873,9 +2873,9 @@ html.seen-cards .cs-lead { display: none; }
 .footer-flat { display: none !important; }
 
 /* ===== 第37版 B5・B10・B12：台詞の字・吹き出しの形・字体 ===== */
-@font-face { font-family: "Mochiy Pop One"; src: url("../fonts/MochiyPopOne-Regular-sub.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Yusei Magic"; src: url("../fonts/YuseiMagic-Regular-sub.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Hachi Maru Pop"; src: url("../fonts/HachiMaruPop-Regular-sub.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Mochiy Pop One"; src: url("../fonts/MochiyPopOne-Regular-sub.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Yusei Magic"; src: url("../fonts/YuseiMagic-Regular-sub.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Hachi Maru Pop"; src: url("../fonts/HachiMaruPop-Regular-sub.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 :root { --f-pop: "Mochiy Pop One", "Zen Maru Gothic", sans-serif; --f-hand: "Yusei Magic", "Zen Maru Gothic", sans-serif; --f-cute: "Hachi Maru Pop", "Zen Maru Gothic", sans-serif; }
 /* 書き出しの一言：大きく・太く・ポップな字 */
 .bubble .bl-lead { display: block; font-family: var(--f-pop); font-size: 1.32em; line-height: 1.25; color: #d81b60; letter-spacing: .02em; margin-bottom: 2px;
@@ -5336,3 +5336,11 @@ html body .oj-s1 > img { transform-origin: 50% 100% !important; animation: oj-wa
 @keyframes oj-wave-img { 0%, 100% { rotate: -2.2deg; translate: 0 0; } 50% { rotate: 3.4deg; translate: 0 -1.2%; } }
 /* 第43版f22：クイズの選択肢も、折り返しの調整（text-wrap: pretty）を使わない（WebKit と Chromium で行の分け方が違うことがあるため。文節の <wbr> で折る） */
 html body .qz-c .qz-ct { text-wrap: wrap !important; }
+/* 第43版f25：Mochiy Pop One・Yusei Magic・Hachi Maru Pop（@font-face は2876行目付近）は400の1種類だけ。太字（700〜900）を当てるとブラウザが合成太字を作り、「聞」「曜」「議」など画数の多い字の中が潰れていた（両エンジン）。font-weight を 400〜900 の範囲で登録して合成をやめ、太さは同じ色の細い縁取りで足す（縁取りが元からある所はそのまま） */
+html body .bubble .bl-lead { -webkit-text-stroke: .45px currentColor; }
+html body .alb-view .ac-label .ac-t { -webkit-text-stroke: .35px currentColor; }
+html body .alb-view .ac-label .ac-t b { -webkit-text-stroke: .7px currentColor; }
+/* 第43版f25：絵日記の×。開いた時に×へ focus を移すと、WebKitは青い枠・Chromiumは白い縁を出し、見え方がエンジンで違った。指で開いた時は枠を出さず（縁は元の黄色2pxだけ）、キーボード操作の時（html.kb43。album41.sp.js）だけ黄色の枠を両エンジン同じに出す */
+html body .alb-view .av-close { -webkit-tap-highlight-color: transparent; }
+html body .alb-view .av-close:focus { outline: none; }
+html.kb43 body .alb-view .av-close:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
