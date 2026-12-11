@@ -77,7 +77,7 @@
      切れ目の位置が、これらの言葉の内側に当たるときは、そのまわりの文節をつなぐ。 */
   var KEEPRE = /[\u30a1-\u30fa][\u30a1-\u30fa\u30fc]+|[0-9\uff10-\uff19]+(?:[,.\uff0c\uff0e][0-9\uff10-\uff19]+)*[a-zA-Z\uff21-\uff3a\uff41-\uff5a%\uff05]*|という|として|っていう|あたたかい|ならでは|およそ|へちま|とうがん|もどき|分かれ目|とろける|とじる|わき役|にぎわう|日ごろ|ませる|やすい|すきとおるのさー|すきとおる|おばあさん|いこう|のさー|県の木|はえばるちょう|よなばるちょう|いぜなそん|めんそーれ|くわっちーさびたん|そのひゃんうたきいしもん|きびなご|びんがた|りゅうきゅうかすり|受けつがれ|[てで](?:いる|いた|いく|きた|きて|おいて|いて|る)|[るたな]んだ|ほど/g;
   /* 第43版f22：平仮名・カタカナの言葉の途中で折り返さない言葉の一覧（形態素解析で、クイズ・台詞の全文の切れ目を調べて足した） */
-  var KEEPW = new RegExp("なんくるない|もとになった|ちむどんどん|すがすがしい|とよみじょう|あたえなはら|しまくとぅば|あったかい|はいらない|お届けもの|なぐさめる|ちょーでー|がちまやー|ひとっとび|なつかしい|みなみかぜ|くわっちー|ありがとう|とみぐすく|きょうだい|ちばりよー|ゆいレール|お気に入り|てだこ浦西|やわらかい|しのばせる|ゆいまーる|いちゃりば|めんそーれ|あったかく|ほどほど|ととのえ|のびのび|まちがえ|読みかえ|たいへん|できそう|はえばる|なんとか|にぎやか|いそがし|たいせつ|なあって|これから|わくわく|はいさい|とみしろ|かぼちゃ|こつこつ|かわいい|ごろごろ|さわやか|なかった|透きとお|とちゅう|ぽかぽか|つやつや|見のがし|はえはら|おつかれ|のびそう|うれしい|あったか|話しかけ|つみとら|わんぱく|くわしく|ちゃおう|ふりかえ|夜ふかし|やさしく|うふんな|ぐるぐる|かしこい|月明かり|ひと休み|よなげん|むずかし|那覇空港|おみやげ|にふぇー|いいもん|赤がわら|ひんやり|やわらか|かけがえ|おはよう|ふかふか|でーびる|すかすか|のんびり|とびきり|くらい|におい|きのう|かけて|よろこ|がんば|どこの|だった|どおり|いもの|うふふ|にくく|のびる|ゆるさ|もずく|のびた|は虫類|のぞき|たい肥|ほうふ|のぞい|背のび|うるま|のこっ|結婚式|たぶん|かえす|かざり|かぎり|とれる|がわり|はさも|でしょ|あそぼ|のぼろ|さがし|のりし|はじめ|夜空|かも|か国|か月|あげ|笑顔|から|うそ|ああ", "g");
+  var KEEPW = new RegExp("なんくるない|もとになった|ちむどんどん|すがすがしい|とよみじょう|あたえなはら|しまくとぅば|あったかい|はいらない|お届けもの|なぐさめる|ちょーでー|がちまやー|ひとっとび|なつかしい|みなみかぜ|くわっちー|ありがとう|とみぐすく|きょうだい|ちばりよー|ゆいレール|お気に入り|てだこ浦西|やわらかい|しのばせる|ゆいまーる|いちゃりば|めんそーれ|あったかく|ほどほど|ととのえ|のびのび|まちがえ|読みかえ|たいへん|できそう|はえばる|なんとか|にぎやか|いそがし|たいせつ|なあって|これから|わくわく|はいさい|とみしろ|かぼちゃ|こつこつ|かわいい|ごろごろ|さわやか|なかった|透きとお|とちゅう|ぽかぽか|つやつや|見のがし|はえはら|おつかれ|のびそう|うれしい|あったか|話しかけ|つみとら|わんぱく|くわしく|ちゃおう|ふりかえ|夜ふかし|やさしく|うふんな|ぐるぐる|かしこい|月明かり|ひと休み|よなげん|むずかし|那覇空港|おみやげ|にふぇー|いいもん|赤がわら|ひんやり|やわらか|かけがえ|おはよう|ふかふか|でーびる|すかすか|のんびり|とびきり|くらい|におい|きのう|かけて|よろこ|がんば|どこの|だった|どおり|いもの|うふふ|にくく|のびる|ゆるさ|もずく|のびた|のびて|は虫類|のぞき|たい肥|ほうふ|のぞい|背のび|うるま|のこっ|結婚式|たぶん|かえす|かざり|かぎり|とれる|がわり|はさも|でしょ|あそぼ|のぼろ|さがし|のりし|はじめ|夜空|かも|か国|か月|あげ|笑顔|から|うそ|ああ", "g");
   /* 第43版f22：切れ目が言葉の内側に当たるときは、その言葉の頭の前が助詞・句読点なら、切れ目を言葉の頭へ動かす。それ以外は前とつなぐ。
      （つなぐだけだと「ゆいレールがのびた新しい」のような長いかたまりになり、行の分け方が不自然になった） */
   var SHIFTOK = "がをはにのへやもと、。！？";
@@ -132,7 +132,12 @@
       for (i = 0; i < ph.length; i++) {
         var cur = ph[i];
         if (res.length && (NOSTART.indexOf(cur.charAt(0)) >= 0 || SMALL.indexOf(cur.charAt(0)) >= 0)) { res[res.length - 1] += cur; continue; }
-        if (res.length && NOEND.indexOf(res[res.length - 1].slice(-1)) >= 0) { res[res.length - 1] += cur; continue; }
+        if (res.length && NOEND.indexOf(res[res.length - 1].slice(-1)) >= 0) {
+          /* 第43版f23：文節の終わりが「（「」などの開きかっこのときは、前へつなげず、かっこを次の文節の頭へ移す（「ことばで「がちまやー」は、」が1つの長いかたまりになり、1行目が「首里の」だけになっていた） */
+          var ob = /^(.*?)([（「『【〔［｛〈《]+)$/.exec(res[res.length - 1]);
+          if (ob && ob[1] && NOSTART.indexOf(cur.charAt(0)) < 0) { res[res.length - 1] = ob[1]; res.push(ob[2] + cur); continue; }
+          res[res.length - 1] += cur; continue;
+        }
         if (res.length && /[0-9０-９〜～~・.．]$/.test(res[res.length - 1]) && /^[0-9０-９〜～~]/.test(cur)) { res[res.length - 1] += cur; continue; }
         res.push(cur);
       }
@@ -161,9 +166,13 @@
     out = protectMerge(out, isSepTok);
     /* 第43版f21：1行に入りきらない長いかたまり（13字以上）は、ブラウザがかたまりの途中で折り返す（「使われてい／る」）ので、
        助詞「が・を・は・の・に」のあと（言葉の切れ目）で、まん中に近いところで先に分ける */
-    var res2 = [];
+    var res2 = [], carry = "";
     out.forEach(function (p) {
+      if (carry && !isSepTok(p)) { p = carry + p; carry = ""; }
       if (p.length < 13 || isSepTok(p)) { res2.push(p); return; }
+      /* 第43版f23：「…」のあとに1〜3字だけ付いた長いかたまり（「「そのひゃんうたきいしもん」と」）は、閉じかっこのあとで分ける（行に入りきらず、「と」だけの行ができていた） */
+      var qt = /^(.*[」』）])([^」』）、。！？\s]{1,3})$/.exec(p);
+      if (qt && qt[1].length >= 10 && NOSTART.indexOf(qt[2].charAt(0)) < 0 && SMALL.indexOf(qt[2].charAt(0)) < 0) { res2.push(qt[1]); carry = qt[2]; return; } /* 残りの1〜3字は、次の文節の頭へつなぐ（「と読むよ〜。」） */
       var best = -1, bs = 1e9, mid = p.length / 2;
       for (var i = 3; i <= p.length - 3; i++) {
         if ("がをはのに".indexOf(p.charAt(i - 1)) < 0 && p.slice(i - 3, i) !== "として") continue;
@@ -175,6 +184,7 @@
       var pm = protectMerge([p.slice(0, best), p.slice(best)], function () { return false; });
       pm.forEach(function (x) { res2.push(x); });
     });
+    if (carry) res2.push(carry);
     return res2;
   }
   /* 吹き出しの台詞：文節ごとの .bk（折り返さないまとまり）と <wbr> */
@@ -217,12 +227,46 @@
     return L;
   }
   function len(L) { return L.sp.reduce(function (a, c) { return a + c.textContent.replace(/[\s、。！？!?」』）]/g, "").length; }, 0); }
+  /* 第43版f23：前に入れた「改行（br.ts43br）」は、測り直す前に外して、元の <wbr> に戻す（幅が変わったときに古い改行が残らないように） */
+  function unbreak(node) {
+    [].slice.call(node.querySelectorAll("br.ts43br")).forEach(function (br) { br.parentNode.replaceChild(document.createElement("wbr"), br); });
+    [].slice.call(node.querySelectorAll("span.bk.ts43tail")).forEach(function (t) { var a = t.previousSibling; while (a && !(a.classList && a.classList.contains("bk"))) a = a.previousSibling; if (a && a.__full != null) { fill(a, a.__full); a.__full = null; } t.remove(); });
+  }
+  /* 第43版f23：最後の行が3字以下（「／月は？」「／ね〜。」など）のときは、1つ前の行の最後のかたまりを最後の行へ下ろす。
+     下ろすと行が増える・前の行が3字以下になるときは、元に戻す */
+  function widow(node) {
+    var L = lines(node), n = L.length;
+    if (n < 2 || len(L[n - 1]) > 3) return false;
+    var pl = L[n - 2], last = pl.sp[pl.sp.length - 1];
+    function ok2() { var L2 = lines(node); return L2.length === n && len(L2[n - 1]) > 3 && len(L2[n - 2]) > 3; }
+    if (pl.sp.length >= 2) {
+      var w = last.previousSibling;
+      var br = document.createElement("br"); br.className = "ts43br";
+      if (w && w.nodeName === "WBR") node.replaceChild(br, w); else node.insertBefore(br, last);
+      if (ok2()) return true;
+      node.replaceChild(document.createElement("wbr"), br);
+    }
+    /* 前の行が1つの長いかたまりなら、その後ろの文節だけを下ろす（言葉の途中では分けない） */
+    var t = last.textContent, sub = subs(t);
+    for (var k = sub.length - 1; k >= 1; k--) {
+      var head = sub.slice(0, k).join(""), rest = sub.slice(k).join("");
+      if (head.replace(/[、。！？!?」』）]/g, "").length < 4) break;
+      var tl = document.createElement("span"); tl.className = "bk ts43tail"; fill(tl, rest);
+      var br2 = document.createElement("br"); br2.className = "ts43br";
+      last.__full = t; fill(last, head);
+      node.insertBefore(tl, last.nextSibling); node.insertBefore(br2, tl);
+      if (ok2()) return true;
+      br2.remove(); tl.remove(); fill(last, t); last.__full = null;
+    }
+    return false;
+  }
   function fix2(node) {
     if (!node.isConnected || !node.offsetParent) return false;
     var done = false;
+    unbreak(node);
     for (var guard = 0; guard < 6; guard++) {
       var L = lines(node), hit = -1;
-      for (var i = 0; i < L.length - 1; i++) if (len(L[i]) <= 2 && !L[i].sp[L[i].sp.length - 1].__t2) { hit = i; break; }
+      for (var i = 0; i < L.length - 1; i++) if (len(L[i]) <= 3 && !L[i].sp[L[i].sp.length - 1].__t2) { hit = i; break; } /* 第43版f23：2字→3字以下の行も（「首里の／…」） */
       if (hit < 0) break;
       var a = L[hit].sp[L[hit].sp.length - 1], b = L[hit + 1].sp[0], bt = b.textContent, at = a.textContent;
       var sub = subs(bt);
@@ -239,13 +283,18 @@
       }
       if (ok) done = true; else a.__t2 = 1;
     }
+    try { if (widow(node)) done = true; } catch (eW) {}
     return done;
   }
   /* 次の行の最初のかたまりを、BudouXの文節の切れ目だけで分ける（語の途中では分けない） */
   function subs(t) {
     if (!P) return [t];
     var ph = P.parse(t), r = [];
-    ph.forEach(function (c) { if (r.length && (NOSTART.indexOf(c.charAt(0)) >= 0 || SMALL.indexOf(c.charAt(0)) >= 0 || NOEND.indexOf(r[r.length - 1].slice(-1)) >= 0)) r[r.length - 1] += c; else r.push(c); });
+    ph.forEach(function (c) {
+      if (r.length && (NOSTART.indexOf(c.charAt(0)) >= 0 || SMALL.indexOf(c.charAt(0)) >= 0)) { r[r.length - 1] += c; return; }
+      if (r.length && NOEND.indexOf(r[r.length - 1].slice(-1)) >= 0) { var ob = /^(.*?)([（「『【〔［｛〈《]+)$/.exec(r[r.length - 1]); if (ob && ob[1]) { r[r.length - 1] = ob[1]; r.push(ob[2] + c); } else r[r.length - 1] += c; return; } /* 第43版f23：開きかっこは次へ */
+      r.push(c);
+    });
     /* 1つにまとまったひらがなの多い文節（「旅じゃないから、」）は、「ない・から・けど・ので」の手前で分ける */
     if (r.length === 1) { var m = /^(.{2,}?)((?:ない|から|けど|ので).{0,6})$/.exec(t); if (m && HIRA.test(m[1].slice(-1))) r = [m[1], m[2]]; }
     return protectMerge(r, function () { return false; }); /* 第43版f20：言葉の途中では切らない */

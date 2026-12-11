@@ -28,49 +28,67 @@
     });
     return { l: l, r: rt };
   }
-  /* 第43版f22：走るおじさんは止めない・戻さない。先を読んで、速さだけを変える。
-     ・開いているつぼみの飛び出し（範囲 z）が前にあるとき、飛び出しが引っこむ時刻（b._pop.closeAt）までに範囲へ着かない速さまで、なめらかに落とす（歩く速さ、いちばん遅くて MINR 倍）
-     ・いちばん遅くしても間に合わないときは、飛び出しの方を、おじさんが着く少し前に引っこめる（b._pop.closeBy）
-     ・おじさんがすでに範囲の中・すぐ手前にいるときに咲いたつぼみは、飛び出しを見えないまま待たせ、おじさんが通り過ぎてから出す（b._pop.wait）
-     ・遅れた分は、飛び出しが無くなってから少し速く走って取りもどす（走り終わる時刻・回数を減らさない）
-     以前（f21）は手前で一時停止（その場で跳ねて待つ）し、範囲にかかると currentTime を戻していた（iPhone で数十px 戻って見えた） */
-  var MINR = 0.35, MAXR = 1.3;
+  /* 第43版f23：タップした飛び出しは、すぐに文字を出して、ふつうの長さ（readMs）だけ見せる。待たせない・早めに引っこめない。
+     よけるのは走るおじさんの側：
+     ・飛び出しが引っこむまでに範囲へ着かない速さまで、なめらかに落とす（いちばん遅くて MINR 倍）
+     ・それでも間に合わないとき：まだ画面の外（左）にいるなら、画面の外で出番を待つ（見えている所では止まらない）
+       画面に出ているなら、向きを変えて（絵を左右反転）左へ歩いて引き返し、画面の外で待つ。飛び出しが引っこんだら、また右向きで走る
+       もう範囲に半分以上入っているときは、引き返さずに前を向いたまま駆け足で抜ける
+     ・咲いた瞬間に、おじさんの絵がもう範囲にかかっているときだけ、駆け足で抜けるまでのほんの一瞬（長くても0.6秒）出すのを待ち、抜けたらすぐ出して、そこからふつうの長さだけ見せる
+     ・その場で止まる・前を向いたまま後ろへ下がる動きはしない
+     ・速さの変え方は、1フレームではなく時間あたりで決める（iPhone で重いときもゆっくり変わりすぎない）
+     以前（f22）は、飛び出しを見えないまま待たせたり、早めに引っこめたりしていたので、タップしても文字が出ないことがあった */
+  var MINR = 0.35, MAXR = 1.3, BACKR = -0.9, DASHF = 4;
   function setRate(c, r) {
     if (Math.abs(c.a.playbackRate - r) < 0.005) return;
     try { if (c.a.updatePlaybackRate) c.a.updatePlaybackRate(r); else c.a.playbackRate = r; } catch (e) { c.a.playbackRate = r; }
-    try { if (c.bob) c.bob.playbackRate = Math.max(0.5, Math.min(1.2, r)); } catch (e2) {}
+    try { if (c.bob) { if (Math.abs(r) < 0.02) c.bob.pause(); else { c.bob.playbackRate = Math.max(0.5, Math.min(1.2, Math.abs(r))); if (c.bob.playState === "paused") c.bob.play(); } } } catch (e2) {}
+  }
+  function face(c, back) {
+    if (c.back === back) return; c.back = back;
+    c.im.style.scale = back ? "-1 1" : "";
   }
   function guardRunner(fresh) {
     var c = cur; if (!c || !c.a || !c.im.isConnected) return false;
-    var ib = c.im.getBoundingClientRect(), now = performance.now(), want = 1, slow = false;
-    var rate = c.a.playbackRate || 1;
+    var ib = c.im.getBoundingClientRect(), fr = c.fr.getBoundingClientRect(), now = performance.now(), want = 1, slow = false, block = false, fwd = false;
+    var dt = Math.max(0, Math.min(250, now - (c.lastG || now))); c.lastG = now;
+    var rate = c.a.playbackRate; if (rate == null || isNaN(rate)) rate = 1;
+    var off = fr.right <= -2;                         /* 吹き出しも絵も、画面の左の外 */
     [].forEach.call(document.querySelectorAll(".fx-bud.is-open"), function (bd) {
       var P = bd._pop; if (!P || P.closed) return;
       var z = budZone(bd, true);
-      if (ib.left >= z.r) return;                     /* もう通り過ぎた */
+      if (ib.left >= z.r) { if (P.waiting && P.show) P.show(); return; } /* もう通り過ぎた */
       var d = z.l - ib.right - 4;                     /* 範囲の手前まで、あと何px */
-      if (P.waiting) { if (ib.left >= z.r - 2) P.show(); return; }
-      if (d <= c.spd * MINR * 900) {                  /* すぐ手前・中：飛び出しを待たせる（咲いたばかりのとき）か、着く前に引っこめる */
-        if (now - P.t0 < 120 && P.wait) { P.wait(); return; }
-        P.closeBy(now + Math.max(0, d) / (c.spd * Math.max(MINR, rate)) - 60); return;
-      }
-      var rem = P.closeAt - now + 200;               /* 引っこむまでの残り（少し余裕） */
+      var inz = ib.right > Math.max(z.l, 0) + 0.5;    /* おじさんの絵が、いま飛び出しの範囲にかかっている */
+      if (P.waiting && P.show && (!inz || now - (P.wt || now) > 600)) P.show(); /* 抜けたら（長くても0.6秒で）すぐ出す。出してからふつうの長さだけ見せる */
+      if (inz && !P.waiting && P.wait && now - P.t0 < 120) { P.wait(); P.wt = now; } /* 咲いた瞬間に絵がかかっているときだけ、抜けるまでのほんの一瞬（駆け足で0.1秒ほど）出すのを待つ */
+      if (c.back) { block = true; return; }           /* 引き返している間は、飛び出しが引っこむまで右へ向かない */
+      if (c.dash) { fwd = true; return; }             /* 駆け抜けている途中：範囲を抜けるまで前へ */
+      var rem = P.closeAt - now + 200;
       if (rem <= 0) return;
-      var need = d / (c.spd * rem);                   /* この速さなら、着く前に引っこむ */
+      var need = d / (c.spd * rem);
       if (need >= 1) return;
       slow = true;
-      if (need >= MINR) want = Math.min(want, need);
-      else { want = Math.min(want, MINR); P.closeBy(now + d / (c.spd * MINR) - 60); }
+      if (d > 0 && need >= MINR) { want = Math.min(want, need); return; }
+      block = true;                                   /* ゆっくりでも間に合わない */
+      if (d < 0 && z.r - ib.left < ib.right - z.l) fwd = true; /* もう範囲に半分以上入っている：引き返すより、前へ駆け抜けるほうが早く抜けられる */
     });
-    if (!slow) {                                      /* 前に飛び出しが無い：遅れていれば少し速く */
-      var lag = (now - c.t0) - (c.a.currentTime || 0);
-      want = lag > 40 ? MAXR : 1;
+    var nr;
+    if (fwd) {                                       /* 前を向いたまま、駆け足で範囲を抜ける（止まらない・戻らない） */
+      c.dash = true; face(c, false); nr = DASHF; c.hold = true;
+    } else if (block) {
+      if (off) { face(c, false); nr = 0; }            /* 画面の外：そこで出番を待つ（見えない） */
+      else { if (!c.back) c.backT = now; face(c, true); var bt = now - c.backT; nr = bt < 150 ? BACKR * 6.5 : (bt < 400 ? BACKR * 4 : (bt < 800 ? BACKR * 2 : BACKR)); } /* その場でくるっと向きを変え、はじめは駆け足（0.15秒はとくに速く）、0.8秒までは小走りで離れ、そのあと歩いて左へ（止まらない） */
+      c.hold = true;
+    } else {
+      if (c.hold) { c.hold = false; c.dash = false; face(c, false); }
+      if (!slow) { var lag = (now - c.t0) - (c.a.currentTime || 0); want = lag > 40 ? MAXR : 1; }
+      if (rate <= 0.05) nr = Math.max(MINR, Math.min(want, 1));   /* 待っていたところから、すぐ歩き出す */
+      else if (fresh) nr = want;
+      else { nr = rate + Math.max(-4 * dt / 1000, Math.min(2 * dt / 1000, want - rate)); if (want < rate && nr < want) nr = want; }
     }
-    /* なめらかに（いきなり止まって見えないよう、1フレームで変える量を小さく） */
-    var nr = fresh ? want : rate + Math.max(-0.12, Math.min(0.06, want - rate));
-    if (want < rate && nr < want) nr = want;
     setRate(c, nr);
-    return slow;
+    return slow || block;
   }
   /* つぼみ b の範囲に、走るおじさんが ms ミリ秒以内に入る（または入っている）か */
   function runnerNear(b, ms) {
@@ -137,7 +155,7 @@
     ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
     var bob = im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
-    cur = { a: a, im: im, bob: bob, t0: performance.now(), spd: (innerWidth + 44 + w) / Math.max(5200, readMs(laneText)) };
+    cur = { a: a, im: im, fr: r, bob: bob, t0: performance.now(), spd: (innerWidth + 44 + w) / Math.max(5200, readMs(laneText)) };
     try { guardRunner(true); } catch (eS) {} /* 第43版f22：走り出す時点で、開いている飛び出しがあれば速さを先に決める */
     a.onfinish = function () {
       r.remove(); running = false; cur = null;
