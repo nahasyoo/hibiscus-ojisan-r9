@@ -200,12 +200,13 @@
       }
       var sp = document.createElement("span"); sp.className = "bk";
       /* 第43版d：かたまりが行に入りきらず途中で折れるときも、「！」「。」だけが次の行へ落ちないよう、終わりの2字と記号はくっつけておく */
-      fill(sp, p);
+      fill(sp, p); sp.__o = p; /* 第43版f24：作ったときの文字を覚えておく（fix2 は毎回これに戻してから測る） */
       node.appendChild(sp);
       first = false; pendingSpace = false; forced = false;
     });
     node.setAttribute("data-ts43", "1");
     node.__ts43src = text; node.__ts43opt = opt || null;
+    watchW(node);
     fixLater(node);
   }
   function fill(sp, p) {
@@ -260,10 +261,39 @@
     }
     return false;
   }
+  /* 第43版f24：fix2 は、測るたびに、作ったときの文字・改行に戻してからやり直す（前に測ったときの幅・文字の読み込み途中の状態が、あとに残らないように）。
+     これで、いつ測っても、そのときの幅と文字だけで決まる（時間で行数が変わらない） */
+  function reset(node) {
+    unbreak(node);
+    [].forEach.call(node.children, function (c) {
+      if (!c.classList || !c.classList.contains("bk")) return;
+      c.__t2 = 0;
+      if (c.__o != null && c.textContent !== c.__o) fill(c, c.__o);
+    });
+  }
+  /* 幅が変わったとき（吹き出しの広がり・画面の回転・文字の読み込み完了のあとの再配置）は、すぐ測り直す */
+  var roQ = null;
+  function watchW(node) {
+    if (node.__w43ro) return; node.__w43ro = 1;
+    try {
+      if (!window.ResizeObserver) return;
+      if (!roQ) roQ = new ResizeObserver(function (es) {
+        es.forEach(function (e) {
+          var n = e.target;
+          if (!n.isConnected || !n.offsetParent || n.offsetWidth === n.__w43) return;
+          n.__w43 = n.offsetWidth;
+          requestAnimationFrame(function () { try { fix2(n); } catch (e2) {} });
+        });
+      });
+      roQ.observe(node);
+    } catch (eR) {}
+  }
+  try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { [].forEach.call(document.querySelectorAll("[data-ts43]"), function (n) { try { fix2(n); } catch (e) {} }); }); } catch (eF) {}
   function fix2(node) {
     if (!node.isConnected || !node.offsetParent) return false;
     var done = false;
-    unbreak(node);
+    reset(node);
+    node.__w43 = node.offsetWidth;
     for (var guard = 0; guard < 6; guard++) {
       var L = lines(node), hit = -1;
       for (var i = 0; i < L.length - 1; i++) if (len(L[i]) <= 3 && !L[i].sp[L[i].sp.length - 1].__t2) { hit = i; break; } /* 第43版f23：2字→3字以下の行も（「首里の／…」） */
@@ -300,7 +330,7 @@
     return protectMerge(r, function () { return false; }); /* 第43版f20：言葉の途中では切らない */
   }
   function fixLater(node) {
-    var tries = [0, 120, 400, 1000];
+    var tries = [0, 120, 400, 1000, 2500];
     tries.forEach(function (ms) { setTimeout(function () { try { fix2(node); } catch (e) {} }, ms); });
   }
   /* 画面の幅が変わったら、2字だけの行をもう一度見る（中身は作り直さない） */

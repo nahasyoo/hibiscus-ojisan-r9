@@ -20,26 +20,25 @@
      ・毎フレーム（requestAnimationFrame）、走るおじさんの絵がその範囲の手前に着くまでは走らせ、着いたら一時停止。すでに範囲にかかっていたら、範囲の手前まで戻して止める
      ・飛び出しが閉じたら（is-open が外れたら）また走らせる。おじさんは消さない */
   var cur = null;
-  function budZone(bd, withPop) {
+  function budZone(bd, withPop, force) {
     var r = bd.getBoundingClientRect(), l = r.left - 36, rt = r.right + 10;
     if (withPop) [].forEach.call(bd.querySelectorAll(".fx-budpop"), function (pp) {
-      if (+getComputedStyle(pp).opacity < 0.05) return;
+      if (!force && +getComputedStyle(pp).opacity < 0.05) return;
       [pp, pp.querySelector("img")].forEach(function (e) { if (!e) return; var q = e.getBoundingClientRect(); if (q.width < 1) return; l = Math.min(l, q.left - 6); rt = Math.max(rt, q.right + 6); });
     });
     return { l: l, r: rt };
   }
-  /* 第43版f23：タップした飛び出しは、すぐに文字を出して、ふつうの長さ（readMs）だけ見せる。待たせない・早めに引っこめない。
-     よけるのは走るおじさんの側：
+  /* 第43版f24：走るおじさんの速さは、ふだん（1倍）の 1.5 倍までにする。向きを変えるときも、速さをなめらかに変える（瞬間移動しない・止まらない・向きと逆に動かない）。
+     ・タップした飛び出しは、おじさんが近くにいなければすぐ出して、ふつうの長さ（readMs）だけ見せる。
      ・飛び出しが引っこむまでに範囲へ着かない速さまで、なめらかに落とす（いちばん遅くて MINR 倍）
-     ・それでも間に合わないとき：まだ画面の外（左）にいるなら、画面の外で出番を待つ（見えている所では止まらない）
-       画面に出ているなら、向きを変えて（絵を左右反転）左へ歩いて引き返し、画面の外で待つ。飛び出しが引っこんだら、また右向きで走る
-       もう範囲に半分以上入っているときは、引き返さずに前を向いたまま駆け足で抜ける
-     ・咲いた瞬間に、おじさんの絵がもう範囲にかかっているときだけ、駆け足で抜けるまでのほんの一瞬（長くても0.6秒）出すのを待ち、抜けたらすぐ出して、そこからふつうの長さだけ見せる
-     ・その場で止まる・前を向いたまま後ろへ下がる動きはしない
+     ・それでも間に合わないとき：まだ画面の外（左）にいるなら、画面の外で出番を待つ。画面に出ているなら、なめらかに向きを変え（絵を左右反転）、ふつうの歩きで左へ引き返して、画面の外で待つ。飛び出しが引っこんだら、また右向きで走る
+     ・咲いた瞬間に、おじさんがもう範囲にいる（またはすぐ手前で止まりきれない）ときは、速さを上げて避けるのではなく、飛び出しを出す側を、おじさんが範囲を出るまで待たせる（長くても 1.8 秒。出したあとは、ふつうの長さだけ見せる）。
+       範囲に半分以上入っているおじさんは、前を向いたまま 1.5 倍までで抜け、そうでないおじさんは引き返す
      ・速さの変え方は、1フレームではなく時間あたりで決める（iPhone で重いときもゆっくり変わりすぎない）
-     以前（f22）は、飛び出しを見えないまま待たせたり、早めに引っこめたりしていたので、タップしても文字が出ないことがあった */
-  var MINR = 0.35, MAXR = 1.3, BACKR = -0.9, DASHF = 4;
+     以前（f23）は、引き返しの出だしを 5.85 倍・駆け抜けを 4 倍にして避けたため、左へ一気に飛んで見えた */
+  var MINR = 0.35, MAXR = 1.3, FWDR = 1.5, BACKR = -1, ACC = 6, ACCUP = 3, WAITMAX = 1800;
   function setRate(c, r) {
+    c.rate = r;
     if (Math.abs(c.a.playbackRate - r) < 0.005) return;
     try { if (c.a.updatePlaybackRate) c.a.updatePlaybackRate(r); else c.a.playbackRate = r; } catch (e) { c.a.playbackRate = r; }
     try { if (c.bob) { if (Math.abs(r) < 0.02) c.bob.pause(); else { c.bob.playbackRate = Math.max(0.5, Math.min(1.2, Math.abs(r))); if (c.bob.playState === "paused") c.bob.play(); } } } catch (e2) {}
@@ -48,47 +47,68 @@
     if (c.back === back) return; c.back = back;
     c.im.style.scale = back ? "-1 1" : "";
   }
+  /* 待たせていた飛び出しを出す。飛び出しの出る動き（CSS の fx-budpop、2.6秒）は待っている間も進んでしまうので、出すときに最初からやり直す */
+  function showPop(bd, P) {
+    if (!P.show) return; P.show();
+    var pp = bd.querySelector(".fx-budpop");
+    if (pp) { pp.style.animation = "none"; void pp.offsetWidth; pp.style.animation = ""; }
+  }
   function guardRunner(fresh) {
     var c = cur; if (!c || !c.a || !c.im.isConnected) return false;
-    var ib = c.im.getBoundingClientRect(), fr = c.fr.getBoundingClientRect(), now = performance.now(), want = 1, slow = false, block = false, fwd = false;
+    var ib = c.im.getBoundingClientRect(), fr = c.fr.getBoundingClientRect(), now = performance.now(), want = 1, slow = false, esc = null;
     var dt = Math.max(0, Math.min(250, now - (c.lastG || now))); c.lastG = now;
-    var rate = c.a.playbackRate; if (rate == null || isNaN(rate)) rate = 1;
+    var rate = c.rate; if (rate == null || isNaN(rate)) { rate = c.a.playbackRate; if (rate == null || isNaN(rate)) rate = 1; }
     var off = fr.right <= -2;                         /* 吹き出しも絵も、画面の左の外 */
+    var ds = rate > 0 ? rate * rate / (2 * ACC) * c.spd * 1000 : 0; /* いまの速さからなめらかに止まるまでに進む距離 */
     [].forEach.call(document.querySelectorAll(".fx-bud.is-open"), function (bd) {
       var P = bd._pop; if (!P || P.closed) return;
-      var z = budZone(bd, true);
-      if (ib.left >= z.r) { if (P.waiting && P.show) P.show(); return; } /* もう通り過ぎた */
-      var d = z.l - ib.right - 4;                     /* 範囲の手前まで、あと何px */
-      var inz = ib.right > Math.max(z.l, 0) + 0.5;    /* おじさんの絵が、いま飛び出しの範囲にかかっている */
-      if (P.waiting && P.show && (!inz || now - (P.wt || now) > 600)) P.show(); /* 抜けたら（長くても0.6秒で）すぐ出す。出してからふつうの長さだけ見せる */
-      if (inz && !P.waiting && P.wait && now - P.t0 < 120) { P.wait(); P.wt = now; } /* 咲いた瞬間に絵がかかっているときだけ、抜けるまでのほんの一瞬（駆け足で0.1秒ほど）出すのを待つ */
-      if (c.back) { block = true; return; }           /* 引き返している間は、飛び出しが引っこむまで右へ向かない */
-      if (c.dash) { fwd = true; return; }             /* 駆け抜けている途中：範囲を抜けるまで前へ */
+      var z = budZone(bd, true, true);
+      if (ib.left >= z.r) { if (P.waiting) showPop(bd, P); return; } /* もう通り過ぎた */
+      var d = z.l - ib.right - 4 - ds;                /* 範囲の手前まで、止まれる余裕を引いて、あと何px */
+      if (c.esc) esc = c.esc;
+      else if (d <= 0 && (P.waiting || now - P.t0 < 250)) {   /* 咲いた瞬間に、もう範囲の中・すぐ手前 */
+        if (!P.waiting && !P.wt && P.wait) { P.wait(); P.wt = now; }
+        esc = (z.r - ib.left < ib.right + ds - z.l) ? "fwd" : "back";
+      }
+      if (P.waiting) {
+        if ((d > 0 && esc === "back") || off || (P.wt && now - P.wt > WAITMAX)) { showPop(bd, P); }
+        else return;
+      }
+      if (esc) return;
       var rem = P.closeAt - now + 200;
       if (rem <= 0) return;
+      if (d <= 0) { esc = (z.r - ib.left < ib.right + ds - z.l) ? "fwd" : "back"; return; }   /* 範囲へかかってしまう：なめらかに避ける */
       var need = d / (c.spd * rem);
       if (need >= 1) return;
       slow = true;
-      if (d > 0 && need >= MINR) { want = Math.min(want, need); return; }
-      block = true;                                   /* ゆっくりでも間に合わない */
-      if (d < 0 && z.r - ib.left < ib.right - z.l) fwd = true; /* もう範囲に半分以上入っている：引き返すより、前へ駆け抜けるほうが早く抜けられる */
+      if (need >= MINR) { want = Math.min(want, need); return; }
+      esc = "back";                                   /* ゆっくりでも間に合わない */
     });
-    var nr;
-    if (fwd) {                                       /* 前を向いたまま、駆け足で範囲を抜ける（止まらない・戻らない） */
-      c.dash = true; face(c, false); nr = DASHF; c.hold = true;
-    } else if (block) {
-      if (off) { face(c, false); nr = 0; }            /* 画面の外：そこで出番を待つ（見えない） */
-      else { if (!c.back) c.backT = now; face(c, true); var bt = now - c.backT; nr = bt < 150 ? BACKR * 6.5 : (bt < 400 ? BACKR * 4 : (bt < 800 ? BACKR * 2 : BACKR)); } /* その場でくるっと向きを変え、はじめは駆け足（0.15秒はとくに速く）、0.8秒までは小走りで離れ、そのあと歩いて左へ（止まらない） */
-      c.hold = true;
-    } else {
-      if (c.hold) { c.hold = false; c.dash = false; face(c, false); }
+    c.esc = esc;
+    var target, nr;
+    if (esc === "fwd") { target = FWDR; }
+    else if (esc === "back") { target = off ? 0 : BACKR; }
+    else {
       if (!slow) { var lag = (now - c.t0) - (c.a.currentTime || 0); want = lag > 40 ? MAXR : 1; }
-      if (rate <= 0.05) nr = Math.max(MINR, Math.min(want, 1));   /* 待っていたところから、すぐ歩き出す */
-      else if (fresh) nr = want;
-      else { nr = rate + Math.max(-4 * dt / 1000, Math.min(2 * dt / 1000, want - rate)); if (want < rate && nr < want) nr = want; }
+      target = want;
     }
+    if (fresh) nr = target;
+    else if (off && esc === "back") nr = 0;           /* 画面の外：そこで出番を待つ（見えない） */
+    else if (off && rate <= 0.05) nr = Math.max(MINR, Math.min(target, 1)); /* 待っていたところから、すぐ歩き出す（まだ画面の外） */
+    else {
+      var up = (target > rate && rate > 0.05) ? ACCUP : ACC;
+      nr = rate + Math.max(-ACC * dt / 1000, Math.min(up * dt / 1000, target - rate));
+      if (target < rate && nr < target) nr = target;
+      if (target > rate && nr > target) nr = target;
+    }
+    nr = Math.max(BACKR * 1.5, Math.min(FWDR, nr));   /* 速さの上限：ふだんの 1.5 倍 */
+    if (nr < 0) {                                     /* 逆向きに走って、走り出しの位置（画面の外）まで戻ったら、そこで止める（走り出しの位置を過ぎると、走りが終わってしまう）。次のフレームまでに過ぎないよう、残りの時間で速さを抑える */
+      var room = (c.a.currentTime || 0) - 30;
+      nr = room <= 0 ? 0 : Math.max(nr, -room / Math.max(dt, 16));
+    }
+    face(c, nr < -0.01 || (c.back && nr < 0.01));      /* 向きは、動く向きに合わせて、止まるあたり（速さ0）で替える */
     setRate(c, nr);
-    return slow || block;
+    return slow || !!esc;
   }
   /* つぼみ b の範囲に、走るおじさんが ms ミリ秒以内に入る（または入っている）か */
   function runnerNear(b, ms) {
