@@ -28,27 +28,55 @@
     });
     return { l: l, r: rt };
   }
-  function guardRunner() {
+  /* 第43版f22：走るおじさんは止めない・戻さない。先を読んで、速さだけを変える。
+     ・開いているつぼみの飛び出し（範囲 z）が前にあるとき、飛び出しが引っこむ時刻（b._pop.closeAt）までに範囲へ着かない速さまで、なめらかに落とす（歩く速さ、いちばん遅くて MINR 倍）
+     ・いちばん遅くしても間に合わないときは、飛び出しの方を、おじさんが着く少し前に引っこめる（b._pop.closeBy）
+     ・おじさんがすでに範囲の中・すぐ手前にいるときに咲いたつぼみは、飛び出しを見えないまま待たせ、おじさんが通り過ぎてから出す（b._pop.wait）
+     ・遅れた分は、飛び出しが無くなってから少し速く走って取りもどす（走り終わる時刻・回数を減らさない）
+     以前（f21）は手前で一時停止（その場で跳ねて待つ）し、範囲にかかると currentTime を戻していた（iPhone で数十px 戻って見えた） */
+  var MINR = 0.35, MAXR = 1.3;
+  function setRate(c, r) {
+    if (Math.abs(c.a.playbackRate - r) < 0.005) return;
+    try { if (c.a.updatePlaybackRate) c.a.updatePlaybackRate(r); else c.a.playbackRate = r; } catch (e) { c.a.playbackRate = r; }
+    try { if (c.bob) c.bob.playbackRate = Math.max(0.5, Math.min(1.2, r)); } catch (e2) {}
+  }
+  function guardRunner(fresh) {
     var c = cur; if (!c || !c.a || !c.im.isConnected) return false;
-    var hold = false, ib = c.im.getBoundingClientRect(), now = performance.now();
-    var look = Math.min(300, Math.max(40, (now - (c.last || now)) * 1.5)); /* 前のフレームからの間隔の1.5倍ぶん先まで見る（重い端末で間隔があいても手前で止まる） */
-    c.last = now;
+    var ib = c.im.getBoundingClientRect(), now = performance.now(), want = 1, slow = false;
+    var rate = c.a.playbackRate || 1;
     [].forEach.call(document.querySelectorAll(".fx-bud.is-open"), function (bd) {
+      var P = bd._pop; if (!P || P.closed) return;
       var z = budZone(bd, true);
-      if (!(ib.left < z.r && ib.right + c.spd * look + 6 > z.l)) return;
-      hold = true;
-      if (ib.right + 2 > z.l) { c.a.currentTime = Math.max(0, c.a.currentTime - (ib.right - (z.l - 8)) / c.spd); c.held = null; ib = c.im.getBoundingClientRect(); }
+      if (ib.left >= z.r) return;                     /* もう通り過ぎた */
+      var d = z.l - ib.right - 4;                     /* 範囲の手前まで、あと何px */
+      if (P.waiting) { if (ib.left >= z.r - 2) P.show(); return; }
+      if (d <= c.spd * MINR * 900) {                  /* すぐ手前・中：飛び出しを待たせる（咲いたばかりのとき）か、着く前に引っこめる */
+        if (now - P.t0 < 120 && P.wait) { P.wait(); return; }
+        P.closeBy(now + Math.max(0, d) / (c.spd * Math.max(MINR, rate)) - 60); return;
+      }
+      var rem = P.closeAt - now + 200;               /* 引っこむまでの残り（少し余裕） */
+      if (rem <= 0) return;
+      var need = d / (c.spd * rem);                   /* この速さなら、着く前に引っこむ */
+      if (need >= 1) return;
+      slow = true;
+      if (need >= MINR) want = Math.min(want, need);
+      else { want = Math.min(want, MINR); P.closeBy(now + d / (c.spd * MINR) - 60); }
     });
-    /* 一時停止（pause）はすぐには効かず、次のフレームまで走りが進むことがある。止めている間は、止めた時間（held）を毎フレーム入れ直して、1pxも進ませない */
-    if (hold) { if (c.held == null) c.held = c.a.currentTime; c.a.currentTime = c.held; if (c.a.playState === "running") c.a.pause(); }
-    else { c.held = null; if (c.a.playState === "paused") c.a.play(); }
-    return hold;
+    if (!slow) {                                      /* 前に飛び出しが無い：遅れていれば少し速く */
+      var lag = (now - c.t0) - (c.a.currentTime || 0);
+      want = lag > 40 ? MAXR : 1;
+    }
+    /* なめらかに（いきなり止まって見えないよう、1フレームで変える量を小さく） */
+    var nr = fresh ? want : rate + Math.max(-0.12, Math.min(0.06, want - rate));
+    if (want < rate && nr < want) nr = want;
+    setRate(c, nr);
+    return slow;
   }
   /* つぼみ b の範囲に、走るおじさんが ms ミリ秒以内に入る（または入っている）か */
   function runnerNear(b, ms) {
     var c = cur; if (!c || !c.im.isConnected) return false;
     var z = budZone(b, false), ib = c.im.getBoundingClientRect();
-    return ib.left < z.r && ib.right + c.spd * ms > z.l;
+    return ib.left < z.r && ib.right + c.spd * Math.max(1, c.a.playbackRate || 1) * ms > z.l;
   }
   function run(done, _w) {
     done = done || function () {};
@@ -107,9 +135,10 @@
       { transform: "translateX(" + (-w - 34) + "px)" }, /* 第43版f20：出だしの絵の左が画面に34px出ていた（左端のつぼみのポップと重なる）ので、34px手前から走り出す */
       { transform: "translateX(" + (innerWidth + 10) + "px)" }
     ], { duration: Math.max(5200, readMs(laneText)), easing: "linear" });
-    im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
+    var bob = im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
-    cur = { a: a, im: im, spd: (innerWidth + 44 + w) / Math.max(5200, readMs(laneText)) };
+    cur = { a: a, im: im, bob: bob, t0: performance.now(), spd: (innerWidth + 44 + w) / Math.max(5200, readMs(laneText)) };
+    try { guardRunner(true); } catch (eS) {} /* 第43版f22：走り出す時点で、開いている飛び出しがあれば速さを先に決める */
     a.onfinish = function () {
       r.remove(); running = false; cur = null;
       if (mainB) mainB.classList.remove("lane-hide42");
@@ -548,6 +577,11 @@
     }
   }
   /* 14) スマホ：吹き出しが場所（.stage）に入りきらないときだけ、文字を少し小さくする */
+  function lay(el) {
+    var x = 0, y = 0, e = el;
+    while (e) { x += e.offsetLeft || 0; y += e.offsetTop || 0; e = e.offsetParent; }
+    return { left: x, top: y, right: x + el.offsetWidth, bottom: y + el.offsetHeight, width: el.offsetWidth, height: el.offsetHeight };
+  }
   function fitBubble() {
     if (!mob()) return;
     var st = document.getElementById("stage"), b = document.getElementById("bubble"), tx = document.getElementById("bubble-text");
@@ -561,7 +595,9 @@
     var oj = document.getElementById("ojisan");
     function over() {
       if (b.offsetHeight > st.clientHeight + 1 || b.scrollWidth > st.clientWidth + 1) return true;
-      if (oj) { var orr = oj.getBoundingClientRect(), brr = b.getBoundingClientRect(); if (orr.width > 4 && brr.right > orr.left - 1 && brr.left < orr.left) return true; }
+      /* 第43版f22：おじさんの踊り・吹き出しの拡大の動き（transform）の途中で測ると、そのときの形で字の大きさが決まり、
+         台詞を速く替えたときにエンジンごとに字の大きさ（改行）が変わった。動きを含まない配置の位置（offsetLeft の合計）で比べる */
+      if (oj) { var orr = lay(oj), brr = lay(b); if (orr.width > 4 && brr.right > orr.left - 1 && brr.left < orr.left) return true; }
       return false;
     }
     var meta = b.querySelector(".bub-meta"); if (meta) meta.style.removeProperty("display");

@@ -141,6 +141,8 @@ window.QZ_MILESTONE = window.QZ_MILESTONE || {
       b.style.animationDelay = (0.12 + i * 0.07) + "s";
       b.addEventListener("click", function () { answer(i, b); });
     });
+    /* 第43版f22：選択肢の文も、出したその場で文節に分ける（これまでは0.12秒後に分けていたので、重い端末では最初の改行が言葉の途中になり、iPhone と Android で違った） */
+    try { if (window.TS43 && window.TS43.scan) window.TS43.scan(ch); } catch (eS) {}
     nextB.hidden = true; res.hidden = true; bub.classList.remove("is-ok", "is-ng");
     bub.classList.remove("qz-pop"); void bub.offsetWidth; bub.classList.add("qz-pop");
     requestAnimationFrame(fit); setTimeout(fit, 120);

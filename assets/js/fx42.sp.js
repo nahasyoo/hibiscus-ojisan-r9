@@ -499,6 +499,11 @@
   if (t && body.classList.contains("page-top")) {
     var avoidBusy = false;
     function rc(e) { return e ? e.getBoundingClientRect() : null; }
+    function layRect(e) {
+      var op = e.offsetParent; if (!op) return null;
+      var q = op.getBoundingClientRect(), L = q.left + op.clientLeft + e.offsetLeft, T = q.top + op.clientTop + e.offsetTop;
+      return { left: L, top: T, right: L + e.offsetWidth, bottom: T + e.offsetHeight, width: e.offsetWidth, height: e.offsetHeight };
+    }
     function avoidSound() {
       if (avoidBusy) return; avoidBusy = true;
       try {
@@ -506,9 +511,17 @@
         var a = rc(t); if (!a || !a.width) return;
         var st = o.style;
         var had = st.getPropertyValue("translate") || st.getPropertyValue("scale");
-        st.removeProperty("translate"); st.removeProperty("scale");
-        var r = rc(o);
-        if (!r.width || !r.height) return;
+        st.removeProperty("translate"); st.removeProperty("scale"); st.removeProperty("inset");
+        /* 第43版f22：当たりの判定は、動き（oji-m-*）の途中の位置ではなく、配置の位置と大きさで行う（動きの途中で測ると、ずらす量が切替のたびに変わり、iPhoneとAndroidで吹き出しの幅・改行が食い違っていた） */
+        var r = layRect(o);
+        if (!r || !r.width || !r.height) return;
+        /* 第43版f22：音ボタンがおじさんのすぐ下にあるとき（393幅など）、手をふる・ズームの動きで足もとが数px下へふくらみ、ボタンの上の縁に1〜3px重なっていた。
+           動きは止めずに、おじさんの枠ごと数pxだけ上へ上げて、動いても重ならない間をあける（大きさ・横の位置は変えない） */
+        var E = 5;
+        if (r.right > a.left - 6 && r.left < a.right + 6 && r.bottom <= a.top + 2) {
+          var lift = Math.ceil(r.bottom + E - (a.top - 1));
+          if (lift > 0 && lift <= 8) { st.setProperty("inset", (-lift) + "px 0px " + lift + "px 0px", "important"); r = { left: r.left, right: r.right, width: r.width, height: r.height, top: r.top - lift, bottom: r.bottom - lift }; }
+        }
         var G = 6, hit = r.right > a.left - G && r.left < a.right + G && r.bottom > a.top - 2 && r.top < a.bottom + G; /* 第43版f14：上下は2pxの近さまでは「当たり」にしない（すぐ上に立っているだけで縮めない） */
         if (!hit) { return; }
         var limit = a.left - G;
@@ -526,10 +539,11 @@
           var room = (limit - 2) - (bRight + 6);            /* 吹き出しの右端〜音ボタンの左 */
           if (room < r.width) sc = Math.max(0.5, room / r.width);
         }
-        st.setProperty("translate", (-dx) + "px 0", "important");
+        /* 縮めたときの右端も、配置の位置から計算して音ボタンの左にそろえる */
+        var ox = parseFloat((getComputedStyle(o).transformOrigin || "0").split(/\s+/)[0]); if (!(ox >= 0)) ox = r.width / 2;
+        var tx = limit - (r.left + ox * (1 - sc) + sc * r.width);
+        st.setProperty("translate", tx + "px 0", "important");
         if (sc < 1) st.setProperty("scale", String(sc), "important");
-        var r2 = rc(o), fix = r2.right - limit;
-        if (Math.abs(fix) > 0.5) st.setProperty("translate", (-(dx + fix)) + "px 0", "important");
       } finally { avoidBusy = false; }
     }
     setInterval(avoidSound, 200); addEventListener("resize", avoidSound);
@@ -620,6 +634,16 @@
 (function () {
   if (!document.body || !document.body.classList.contains("page-top")) return;
   var lastW = innerWidth, restL = null;
+  function restLeft(o) {
+    try {
+      var op = o.offsetParent; if (!op || !o.offsetWidth) return null;
+      var x = op.getBoundingClientRect().left + op.clientLeft + o.offsetLeft;
+      var st = o.style, tr = (st.getPropertyValue("translate") || "").trim(), sc = parseFloat(st.getPropertyValue("scale"));
+      if (tr && tr !== "none") x += parseFloat(tr) || 0;
+      if (sc > 0 && sc !== 1) { var ox = parseFloat((getComputedStyle(o).transformOrigin || "0").split(/\s+/)[0]) || 0; x += ox * (1 - sc); }
+      return x;
+    } catch (e) { return null; }
+  }
   function guard() {
     try {
       if (innerWidth >= 900) return;
@@ -629,7 +653,8 @@
       if (!pr.width) return;
       var lim = pr.left;
       /* 止まっているときのおじさんの左端（音ボタンをよけて左へずれた分も入れる）を覚えておく */
-      if (!(o.getAnimations && o.getAnimations().some(function (a) { return a.playState === "running"; }))) { var orr = o.getBoundingClientRect(); if (orr.width) restL = orr.left; }
+      /* 第43版f22：止まっているときの左端は、動き（oji-m-*）の途中かどうかに頼らず、配置の位置＋音ボタンよけのずれ（style の translate / scale）から計算する（以前は、動きの合間に左へ寄った位置を覚えてしまい、iPhoneで吹き出しが189pxに細くなったままになることがあった） */
+      var orr = restLeft(o); if (orr != null) restL = orr;
       if (restL != null) lim = Math.min(lim, restL);
       lim -= 5;
       /* 「ポンと出る」途中でも、出きった大きさの右端で測る */

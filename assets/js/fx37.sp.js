@@ -221,14 +221,31 @@
   var buds = [], found = 0;
   var noAutoUntil = 0; /* 第43版f20：タップで咲かせた直後は、8秒ごとの自動の咲きを止める（タップと自動が重なって同時に2つ咲いていた） */
   var autoCloser = null; /* いま出ている自動のポップを引っこめる関数 */
+  var anyCloser = null; /* 第43版f22：いま出ている飛び出し（自動・タップとも）を引っこめる関数 */
   function popBud(b, auto) {
     if (b._open) return;
-    if (!auto && autoCloser) { try { autoCloser(); } catch (e) {} } /* タップした瞬間に自動のポップが出ていたら、先にそちらを閉じて同時に2つ咲かせない */ b._open = true; b.classList.add("is-open"); found++;
+    if (!auto && autoCloser) { try { autoCloser(); } catch (e) {} } /* タップした瞬間に自動のポップが出ていたら、先にそちらを閉じて同時に2つ咲かせない */
+    if (anyCloser) { try { anyCloser(); } catch (eA) {} } /* 第43版f22：タップで咲いた飛び出しが残っているときも、先に閉じる（飛び出しは同時に1つだけ） */ b._open = true; b.classList.add("is-open"); found++;
     var r = b.getBoundingClientRect();
     var pop = el("span", "fx-budpop", b), im = el("img", "", pop); im.src = IMG.jump; im.alt = "";
     var budLine = pick(["ばあ！ 見つかった！", "えっ！ ここにいたの？", "みっけ！", "わあ！ びっくりした？", "はいさい！ つぼみの中から"]);
     var t = say(pop, budLine, "r");
-    try { if (window.__fx40 && window.__fx40.guard) window.__fx40.guard(); } catch (eG) {} /* 第43版f21：飛び出しを出したその場（描く前）で、走るおじさんが範囲にいたら手前へ戻して止める */
+    /* 第43版f22：飛び出しの予定（引っこむ時刻）を、走るおじさんの側から読めるようにする。おじさんは止めず、速さを変えるか、飛び出しを待たせる・早めに引っこめる */
+    var P = b._pop = { t0: performance.now(), closeAt: performance.now() + readMs(budLine), closed: false, waiting: false };
+    var endT = 0;
+    function schedClose(ms) { clearTimeout(endT); endT = setTimeout(function () { clearInterval(gi2); closePop(); }, Math.max(0, ms)); }
+    P.closeBy = function (tAt) { if (P.closed || tAt >= P.closeAt) return; P.closeAt = tAt; schedClose(tAt - performance.now()); };
+    P.wait = function () {
+      if (P.waiting || P.closed) return; P.waiting = true; pop.style.visibility = "hidden"; pop.style.opacity = "0"; clearTimeout(endT);
+      var wi = setInterval(function () { if (P.closed) { clearInterval(wi); return; } if (!document.querySelector(".lane-runner")) { clearInterval(wi); P.show(); } }, 60);
+      P._wi = wi;
+    };
+    P.show = function () {
+      if (!P.waiting || P.closed) return; P.waiting = false; clearInterval(P._wi); pop.style.visibility = ""; pop.style.opacity = "";
+      t0pop = Date.now(); P.t0 = performance.now(); P.closeAt = P.t0 + readMs(budLine); schedClose(readMs(budLine));
+    };
+    var myCloser = function () { closePop(); }; anyCloser = myCloser;
+    try { if (window.__fx40 && window.__fx40.guard) window.__fx40.guard(); } catch (eG) {} /* 第43版f22：飛び出しを出したその場で、走るおじさんとの順番を決める（おじさんの速さ・飛び出しを待たせる） */
     if (!auto) noAutoUntil = Math.max(noAutoUntil, Date.now() + readMs(budLine) + 5000); /* ポップが出ている間＋その後5秒 */
     burst(r.left + r.width / 2, r.top + r.height / 2, reduce ? 0 : 22, { up: true, far: 180 });
     log("bud");
@@ -236,6 +253,7 @@
     var mb = document.getElementById("bubble"), hid = false, clear0 = 0, t0pop = Date.now();
     var gi = setInterval(function () {
       if (!pop.isConnected || !mb) { clearInterval(gi); return; }
+      if (P.waiting) return;
       var q = im.getBoundingClientRect(), r2 = mb.getBoundingClientRect();
       /* 第43版f17：通り道（.run-lane、overflow:hidden）の中の飛び出しは、通り道の外には見えない。見えている範囲（通り道で切り取った矩形）だけで重なりを見る。
          以前は絵の箱ぜんぶで見ていたので、f14の大きさに戻すと、見えていない部分で吹き出しを引っこめていた */
@@ -256,11 +274,11 @@
     var closed = false, ovMs = 0, lastT = Date.now();
     function onSay43() { setTimeout(function () { if (!closed && auto && hid) closePop(); }, 60); } /* 台詞が替わった直後に、新しい吹き出しに重なっていたら、すぐ引っこめる */
     document.addEventListener("oji:say", onSay43);
-    function closePop() { if (closed) return; closed = true; if (autoCloser === closePop) autoCloser = null; document.removeEventListener("oji:say", onSay43); b.classList.remove("is-open"); pop.remove(); b._open = false; clearInterval(gi); if (hid && mb) mb.classList.remove("bud-hide43"); }
+    function closePop() { if (closed) return; closed = true; P.closed = true; clearTimeout(endT); clearInterval(P._wi); if (b._pop === P) b._pop = null; if (anyCloser === myCloser) anyCloser = null; if (autoCloser === closePop) autoCloser = null; document.removeEventListener("oji:say", onSay43); b.classList.remove("is-open"); pop.remove(); b._open = false; clearInterval(gi); if (hid && mb) mb.classList.remove("bud-hide43"); }
     /* 第43版f20：自動で咲いたつぼみの飛び出しが、台詞が変わったあとの吹き出しに1.2秒以上重なり続けるときは、その飛び出しを早めに引っこめる（吹き出しが数秒隠れたままにならないように） */
     if (auto) autoCloser = closePop;
     var gi2 = setInterval(function () { if (closed) { clearInterval(gi2); return; } var nw = Date.now(); if (auto && hid) ovMs += nw - lastT; else ovMs = 0; lastT = nw; if (ovMs > 1200) { clearInterval(gi2); closePop(); } }, 100);
-    setTimeout(function () { clearInterval(gi2); closePop(); }, readMs(budLine));
+    if (!P.waiting && !closed) schedClose(P.closeAt - performance.now());
   }
   window.__fx37.popBud = function (i) { if (buds[i]) popBud(buds[i]); return !!buds[i]; };
   function place() {
@@ -335,7 +353,7 @@
       cand = okc;
     }
     /* 第43版f21：走るおじさんが画面にいて、そのつぼみの範囲に1.5秒以内に入る・入っているなら、自動では咲かせない（通り過ぎてから咲かせる） */
-    if (run && window.__fx40 && window.__fx40.near) cand = cand.filter(function (b) { return !window.__fx40.near(b, 1500); });
+    if (run && window.__fx40 && window.__fx40.near) cand = cand.filter(function (b) { return !window.__fx40.near(b, 4400); }); /* 第43版f22：飛び出しが出ている間（最長約4秒）に走るおじさんが着くつぼみは選ばない */
         if (run) { var rr = run.getBoundingClientRect(); cand = cand.filter(function (b) { var q = b.getBoundingClientRect(); return rr.left > q.right + 12 || rr.right < q.left - 300; }); }
     else if (flying) return;
     if (!cand.length) return;

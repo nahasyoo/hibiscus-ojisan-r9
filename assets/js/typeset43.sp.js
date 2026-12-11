@@ -76,27 +76,51 @@
      ・「という」「として」「あたたかい」「すきとおる」など、途中で切ると読みにくくなる言葉（下の一覧）も切らない。
      切れ目の位置が、これらの言葉の内側に当たるときは、そのまわりの文節をつなぐ。 */
   var KEEPRE = /[\u30a1-\u30fa][\u30a1-\u30fa\u30fc]+|[0-9\uff10-\uff19]+(?:[,.\uff0c\uff0e][0-9\uff10-\uff19]+)*[a-zA-Z\uff21-\uff3a\uff41-\uff5a%\uff05]*|という|として|っていう|あたたかい|ならでは|およそ|へちま|とうがん|もどき|分かれ目|とろける|とじる|わき役|にぎわう|日ごろ|ませる|やすい|すきとおるのさー|すきとおる|おばあさん|いこう|のさー|県の木|はえばるちょう|よなばるちょう|いぜなそん|めんそーれ|くわっちーさびたん|そのひゃんうたきいしもん|きびなご|びんがた|りゅうきゅうかすり|受けつがれ|[てで](?:いる|いた|いく|きた|きて|おいて|いて|る)|[るたな]んだ|ほど/g;
+  /* 第43版f22：平仮名・カタカナの言葉の途中で折り返さない言葉の一覧（形態素解析で、クイズ・台詞の全文の切れ目を調べて足した） */
+  var KEEPW = new RegExp("なんくるない|もとになった|ちむどんどん|すがすがしい|とよみじょう|あたえなはら|しまくとぅば|あったかい|はいらない|お届けもの|なぐさめる|ちょーでー|がちまやー|ひとっとび|なつかしい|みなみかぜ|くわっちー|ありがとう|とみぐすく|きょうだい|ちばりよー|ゆいレール|お気に入り|てだこ浦西|やわらかい|しのばせる|ゆいまーる|いちゃりば|めんそーれ|あったかく|ほどほど|ととのえ|のびのび|まちがえ|読みかえ|たいへん|できそう|はえばる|なんとか|にぎやか|いそがし|たいせつ|なあって|これから|わくわく|はいさい|とみしろ|かぼちゃ|こつこつ|かわいい|ごろごろ|さわやか|なかった|透きとお|とちゅう|ぽかぽか|つやつや|見のがし|はえはら|おつかれ|のびそう|うれしい|あったか|話しかけ|つみとら|わんぱく|くわしく|ちゃおう|ふりかえ|夜ふかし|やさしく|うふんな|ぐるぐる|かしこい|月明かり|ひと休み|よなげん|むずかし|那覇空港|おみやげ|にふぇー|いいもん|赤がわら|ひんやり|やわらか|かけがえ|おはよう|ふかふか|でーびる|すかすか|のんびり|とびきり|くらい|におい|きのう|かけて|よろこ|がんば|どこの|だった|どおり|いもの|うふふ|にくく|のびる|ゆるさ|もずく|のびた|は虫類|のぞき|たい肥|ほうふ|のぞい|背のび|うるま|のこっ|結婚式|たぶん|かえす|かざり|かぎり|とれる|がわり|はさも|でしょ|あそぼ|のぼろ|さがし|のりし|はじめ|夜空|かも|か国|か月|あげ|笑顔|から|うそ|ああ", "g");
+  /* 第43版f22：切れ目が言葉の内側に当たるときは、その言葉の頭の前が助詞・句読点なら、切れ目を言葉の頭へ動かす。それ以外は前とつなぐ。
+     （つなぐだけだと「ゆいレールがのびた新しい」のような長いかたまりになり、行の分け方が不自然になった） */
+  var SHIFTOK = "がをはにのへやもと、。！？";
   function protectMerge(arr, isSep) {
-    var segs = [], i;
-    for (i = 0; i < arr.length; i++) segs.push(arr[i]);
-    var txt = "", starts = [];
-    for (i = 0; i < segs.length; i++) { starts.push(txt.length); txt += isSep(segs[i]) ? "\u0003" : segs[i]; }
-    var bad = {}, m; KEEPRE.lastIndex = 0;
-    while ((m = KEEPRE.exec(txt))) { for (var k = m.index + 1; k < m.index + m[0].length; k++) bad[k] = 1; if (m[0].length === 0) KEEPRE.lastIndex++; }
-    var res = [];
-    for (i = 0; i < segs.length; i++) {
-      var sg = segs[i];
-      if (res.length && !isSep(sg) && !isSep(res[res.length - 1]) && bad[starts[i]]) res[res.length - 1] += sg;
-      else res.push(sg);
+    var out = [], run = [];
+    function flush() {
+      if (!run.length) return;
+      var txt = run.join(""), B = [], pos = 0, i, m, k;
+      for (i = 0; i < run.length - 1; i++) { pos += run[i].length; B.push(pos); }
+      var bad = {};
+      [KEEPRE, KEEPW].forEach(function (re) {
+        re.lastIndex = 0;
+        while ((m = re.exec(txt))) { for (k = m.index + 1; k < m.index + m[0].length; k++) if (!bad[k]) bad[k] = m.index; if (m[0].length === 0) re.lastIndex++; }
+      });
+      var keep = [], prev = 0;
+      for (i = 0; i < B.length; i++) {
+        var q = B[i];
+        if (bad[q] != null) {
+          var w0 = bad[q];
+          q = (w0 > prev + 1 && bad[w0] == null && SHIFTOK.indexOf(txt.charAt(w0 - 1)) >= 0 && NOSTART.indexOf(txt.charAt(w0)) < 0 && SMALL.indexOf(txt.charAt(w0)) < 0) ? w0 : -1;
+        }
+        if (q > prev && q < txt.length) { keep.push(q); prev = q; }
+      }
+      prev = 0;
+      keep.forEach(function (q) { out.push(txt.slice(prev, q)); prev = q; });
+      out.push(txt.slice(prev));
+      run = [];
     }
-    return res;
+    for (var j = 0; j < arr.length; j++) { if (isSep(arr[j])) { flush(); out.push(arr[j]); } else run.push(arr[j]); }
+    flush();
+    return out;
+  }
+  function inKeep(t, i) {
+    var m, hit = false;
+    [KEEPRE, KEEPW].forEach(function (re) { re.lastIndex = 0; while (!hit && (m = re.exec(t))) { if (m.index < i && i < m.index + m[0].length) hit = true; if (m[0].length === 0) re.lastIndex++; } });
+    return hit;
   }
   function isSepTok(x) { return x === "\u0001" || /^\s+$/.test(x); }
   function phrases(text, mx) {
     mx = mx || 8;  /* 第43版d：つなげる長さの上限（ふつう8字、吹き出しの太字の見出しは5字） */
     text = String(text);
     /* 第43版d：BudouXが語の途中で切るしまくとぅば（「に／ふぇーでーびる」）は、こちらで切れ目を決める */
-    text = text.replace(/にふぇーでーびる/g, "にふぇー|でーびる");
+    text = text.replace(/([^\s|、。！？])にふぇーでーびる/g, "$1|にふぇーでーびる").replace(/にふぇーでーびる/g, "にふぇー|でーびる");  /* 第43版f22：「くれて｜にふぇー」の手前でも切る（「くれてに／ふぇー」を防ぐ） */
     var out = [];
     if (!P || !jp(text)) return [text];
     var parts = text.replace(/\|/g, "\u0001").split(/(\s+|\u0001)/);
@@ -143,6 +167,7 @@
       var best = -1, bs = 1e9, mid = p.length / 2;
       for (var i = 3; i <= p.length - 3; i++) {
         if ("がをはのに".indexOf(p.charAt(i - 1)) < 0 && p.slice(i - 3, i) !== "として") continue;
+        if (inKeep(p, i)) continue;  /* 第43版f22：言葉の内側（「の／びた」など）では分けない。分けられないと、長いかたまりのまま残っていた */
         if (NOSTART.indexOf(p.charAt(i)) >= 0 || SMALL.indexOf(p.charAt(i)) >= 0) continue;
         var sc = Math.abs(i - mid); if (sc < bs) { bs = sc; best = i; }
       }
