@@ -5635,3 +5635,13 @@ html.dev-pc body #ch-sea#ch-sea.pop-on:not(.dl-on) .dl-open43 { display: block; 
 html.dev-pc body #ch-sea#ch-sea.pop-on.dl-on .dl-back43 { display: block; }
 html.dev-pc body #hero #cards-strip .cs-list > li:nth-child(2) { grid-column: 1 / -1 !important; grid-row: 1 !important; }
 html.dev-pc body #hero #cards-strip .cs-list > li:nth-child(2) .card-sea { width: 100% !important; }
+/* 見本tate1（PC）：4項目を同じ幅・同じ高さで横一列に、項目名を大きく */
+html.dev-pc body #hero #cards-strip .cs-list { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-auto-rows: auto !important; }
+html.dev-pc body #hero #cards-strip .cs-list > li, html.dev-pc body #hero #cards-strip .cs-list > li:nth-child(2) { grid-column: auto !important; grid-row: 1 !important; height: auto !important; }
+html.dev-pc body #hero #cards-strip .cs-list > li:nth-child(2) { order: -1; }
+html.dev-pc body #hero #cards-strip .cs-list > li > .card { width: 100% !important; height: 104px !important; min-height: 104px !important; max-height: 104px !important; }
+html.dev-pc body #hero #cards-strip .card .cd-t, html.dev-pc body #hero #cards-strip .card .cd-big { font-size: 25px !important; line-height: 1.2 !important; }
+html.dev-pc body #hero #cards-strip .card .cd-no, html.dev-pc body #hero #cards-strip .card .cd-place, html.dev-pc body #hero #cards-strip .card .cd-ep, html.dev-pc body #hero #cards-strip .card .cd-big-place, html.dev-pc body #hero #cards-strip .card .cd-badge { font-size: 16px !important; }
+html.dev-pc body #hero #cards-strip .cs-list.cs-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+html.dev-pc body #hero #cards-strip .cs-list > li, html.dev-pc body #hero #cards-strip .cs-list > li:nth-child(2) { grid-row: auto !important; }
+html.dev-pc body #hero #cards-strip .cs-list > li > .card.card { height: 92px !important; min-height: 92px !important; max-height: 92px !important; }

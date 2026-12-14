@@ -5382,3 +5382,11 @@ html body #ch-sea .deliveries { padding-bottom: 150px !important; }
 html body #ch-sea .deliveries { background: transparent !important; }
 /* 見本tate1：まとめた一覧のおじさんは、一覧の中（カードの並びの最後）に置き、「今月のお届け」の本文に重ねない */
 html.dev-sp body #ch-sea #oj-dl2#oj-dl2 { position: relative !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important; transform: none !important; }
+/* 見本tate1：4項目を同じ幅・同じ高さ・同じ字の大きさにそろえる（高齢の方にも読みやすく） */
+html.dev-sp body #hero #event-date, html.dev-sp body #hero #event-venue, html.dev-sp body #hero .dv41, html.dev-sp body #hero .dv41 * { font-size: 17px !important; }
+html.dev-sp body #hero #event-venue .mv-btn, html.dev-sp body #hero #event-venue .mv-btn * { font-size: 15px !important; }
+html.dev-sp body #hero #cards-strip .cs-list > li > .card { height: 86px !important; min-height: 86px !important; max-height: 86px !important; padding: 8px 16px !important; justify-content: center !important; align-items: flex-start !important; gap: 2px !important; }
+html.dev-sp body #hero #cards-strip .card .cd-t, html.dev-sp body #hero #cards-strip .card .cd-big { font-size: 23px !important; line-height: 1.2 !important; text-shadow: 0 1px 3px rgba(0,0,0,.6) !important; }
+html.dev-sp body #hero #cards-strip .card .cd-place, html.dev-sp body #hero #cards-strip .card .cd-no, html.dev-sp body #hero #cards-strip .card .cd-ep, html.dev-sp body #hero #cards-strip .card .cd-big-place, html.dev-sp body #hero #cards-strip .card .cd-badge, html.dev-sp body #hero #cards-strip .card .cd-s { font-size: 15px !important; line-height: 1.25 !important; text-shadow: 0 1px 3px rgba(0,0,0,.6) !important; }
+html.dev-sp body #hero #cards-strip .cs-lead, html.dev-sp body #hero #cards-strip .cs-lead * { font-size: 16px !important; }
+html.dev-sp body #hero .dv41 .dv-v { flex-wrap: wrap !important; row-gap: 4px; }
