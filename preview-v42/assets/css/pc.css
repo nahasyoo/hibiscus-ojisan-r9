@@ -5501,3 +5501,10 @@ html.dev-pc body #pop-quiz .qz-choices .qz-ct .qz-ph { display: inline-block; ma
 html body .bubble .bl-lead { -webkit-text-stroke: .45px currentColor; }
 html body .alb-view .ac-label .ac-t { -webkit-text-stroke: .35px currentColor; }
 html body .alb-view .ac-label .ac-t b { -webkit-text-stroke: .7px currentColor; }
+
+/* 第43版f26：PCのホームのおじさんの吹き出し。折り返しの調整（balance / pretty）はWebKitとChromiumで吹き出しの幅の計算が違う（WebKit 247px・Chromium 257px）ので使わない。語のまとまり（.bk）は nowrap のまま、折り返しは ふつうの wrap で決める */
+html body .hero .stage .bubble p,
+html body .hero .stage .bubble #bubble-text,
+html body .hero .stage .bubble .ts43 { text-wrap: wrap !important; }
+/* 第43版f26：吹き出しの幅をブラウザまかせにしない（WebKitだけ幅が約9px狭く計算され、折り返しと おじさんの位置がずれた）。PCのホームの吹き出しは幅を数字で固定する */
+html body .hero .stage #bubble.bubble { width: 312px !important; min-width: 312px !important; max-width: 312px !important; box-sizing: border-box; }
