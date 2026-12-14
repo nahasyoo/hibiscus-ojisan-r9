@@ -5390,3 +5390,110 @@ html.dev-sp body #hero #cards-strip .card .cd-t, html.dev-sp body #hero #cards-s
 html.dev-sp body #hero #cards-strip .card .cd-place, html.dev-sp body #hero #cards-strip .card .cd-no, html.dev-sp body #hero #cards-strip .card .cd-ep, html.dev-sp body #hero #cards-strip .card .cd-big-place, html.dev-sp body #hero #cards-strip .card .cd-badge, html.dev-sp body #hero #cards-strip .card .cd-s { font-size: 15px !important; line-height: 1.25 !important; text-shadow: 0 1px 3px rgba(0,0,0,.6) !important; }
 html.dev-sp body #hero #cards-strip .cs-lead, html.dev-sp body #hero #cards-strip .cs-lead * { font-size: 16px !important; }
 html.dev-sp body #hero .dv41 .dv-v { flex-wrap: wrap !important; row-gap: 4px; }
+/* 見本tate2：スマホは4項目を2×2のマスにし、スクロールなしで一画面に収める（収まらない端末ではスクロールできる） */
+html.dev-sp body #hero#hero { height: auto !important; min-height: var(--app-vh, 100svh) !important; }
+html.dev-sp body #hero#hero .hero-grid { padding-bottom: 0 !important; }
+html.dev-sp body #hero#hero #event-name .en-l1 { font-size: 17px !important; }
+html.dev-sp body #hero#hero #event-name .en-l2 { font-size: clamp(22px, 6.6vw, 27px) !important; }
+html.dev-sp body #hero#hero #event-date, html.dev-sp body #hero#hero #event-venue { margin: 2px 0 0 !important; min-height: 0 !important; height: auto !important; }
+html.dev-sp body #hero#hero .dv41, html.dev-sp body #hero#hero .dv41 * { font-size: 15px !important; line-height: 1.35 !important; }
+html.dev-sp body #hero#hero .dv41.dv-date { display: flex !important; align-items: flex-start !important; }
+html.dev-sp body #hero#hero .dv41 .dv-g { display: block !important; }
+html.dev-sp body #hero#hero .dv41 .dv-g > span { display: inline !important; margin: 0 2px 0 0 !important; padding: 0 !important; }
+html.dev-sp body #hero#hero .dv41 .dv-g > .dv-s + .dv-m::before { content: ""; }
+html.dev-sp body #hero#hero .dv41 .dv-v { flex-wrap: nowrap !important; align-items: center !important; }
+html.dev-sp body #hero#hero #event-venue .mv-btn { margin: -10px 0 -10px 4px !important; }
+html.dev-sp body #hero#hero .sea-zone { margin-top: 4px !important; }
+html.dev-sp body #hero#hero .countdown { padding-top: 0 !important; padding-bottom: 2px !important; }
+html.dev-sp body #hero#hero .count-head { height: auto !important; min-height: 0 !important; padding: 4px 0 0 !important; }
+html.dev-sp body #hero#hero #stage { height: clamp(88px, calc(var(--app-vh, 100svh) - 470px), 120px) !important; min-height: 88px !important; margin: 6px 0 2px !important; }
+html.dev-sp body #hero#hero #cards-strip { margin-top: 4px !important; }
+html.dev-sp body #hero#hero #cards-strip .cs-lead { font-size: 15px !important; margin: 0 0 4px !important; }
+html.dev-sp body #hero#hero #cards-strip .cs-list { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+html.dev-sp body #hero#hero #cards-strip .cs-list > li { order: 0 !important; }
+html.dev-sp body #hero#hero #cards-strip .cs-list > li:nth-child(2) { order: -1 !important; }
+html.dev-sp body #hero#hero #cards-strip .cs-list > li > .card { height: 66px !important; min-height: 66px !important; max-height: 66px !important; padding: 6px 10px !important; display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: center !important; text-align: center !important; gap: 1px !important; overflow: hidden !important; }
+html.dev-sp body #hero#hero #cards-strip .card .cd-t, html.dev-sp body #hero#hero #cards-strip .card .cd-big { font-size: 20px !important; line-height: 1.2 !important; margin: 0 !important; padding: 1px 6px !important; white-space: nowrap !important; position: static !important; transform: none !important; }
+html.dev-sp body #hero#hero #cards-strip .card .cd-place, html.dev-sp body #hero#hero #cards-strip .card .cd-big-place { display: block !important; font-size: 15px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap !important; position: static !important; transform: none !important; }
+html.dev-sp body #hero#hero #cards-strip .card .cd-no, html.dev-sp body #hero#hero #cards-strip .card .cd-s, html.dev-sp body #hero#hero #cards-strip .card .cd-ep, html.dev-sp body #hero#hero #cards-strip .card .cd-badge, html.dev-sp body #hero#hero #cards-strip .card .cd-play { display: none !important; }
+html.dev-sp body #hero#hero #cards-strip .card-sea .cd-emo { position: absolute !important; right: 4px !important; top: 4px !important; left: auto !important; bottom: auto !important; width: 26px !important; height: 26px !important; }
+html.dev-sp body #hero#hero .run-lane { height: 30px !important; margin-top: 2px !important; }
+html.dev-sp body #hero#hero #cards-strip .cs-list > li { grid-column: auto !important; grid-row: auto !important; width: auto !important; min-width: 0 !important; max-width: none !important; height: auto !important; }
+html.dev-sp body #hero#hero #cards-strip .cs-list > li > .card { width: 100% !important; min-width: 0 !important; max-width: none !important; }
+html.dev-sp body #hero#hero #cards-strip .card-sea .cd-big-place { display: none !important; }
+html.dev-sp body #hero#hero #cards-strip .card-sea .cd-place { display: block !important; }
+html.dev-sp body #hero#hero .dv41, html.dev-sp body #hero#hero .dv41 .dv-g { white-space: normal !important; flex-wrap: wrap !important; overflow: visible !important; max-height: none !important; }
+html.dev-sp body #hero#hero .dv41 .dv-g > span { white-space: nowrap !important; }
+/* 見本tate3：太陽と月（同じ場所で切り替え）。おじさんの後ろの太陽・月は出さない */
+html body .hero .stage::before, html body .hero .stage::after, html body .hero .stage .oji-pic::before { display: none !important; }
+html body .hero .stage .dn-moon, html body .dn-sun { display: none !important; }
+html body #hero .m43-sky { position: absolute; z-index: 2; pointer-events: none; width: 44px; height: 44px; top: 4px; right: 64px; }
+html body #hero .m43-sky i { position: absolute; inset: 0; border-radius: 50%; transition: opacity 1.6s ease; }
+html body #hero .m43-sky .m43-rays { inset: -46%; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 214, 64, .95) 0deg 7deg, rgba(255, 214, 64, 0) 7deg 22.5deg); -webkit-mask-image: radial-gradient(circle, transparent 0 34%, #000 35% 62%, transparent 72%); mask-image: radial-gradient(circle, transparent 0 34%, #000 35% 62%, transparent 72%); animation: m43spin 24s linear infinite; }
+html body #hero .m43-sky .m43-sun { background: radial-gradient(circle at 40% 38%, #fffbe0 0%, #ffe35a 32%, #ffb21e 70%, #ff8a00 100%); box-shadow: 0 0 14px 6px rgba(255, 190, 40, .75), 0 0 34px 14px rgba(255, 160, 20, .35); }
+html body #hero .m43-sky .m43-moon { opacity: 0; background: radial-gradient(circle at 38% 44%, #fffef4 0%, #fff4c8 38%, #ffe598 70%, #f6d272 100%); -webkit-mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); filter: drop-shadow(0 0 8px rgba(255, 240, 180, .8)); }
+html[data-tod="night"] body #hero .m43-sky .m43-sun, html[data-tod="night"] body #hero .m43-sky .m43-rays { opacity: 0; }
+html[data-tod="night"] body #hero .m43-sky .m43-moon { opacity: 1; }
+@keyframes m43spin { to { transform: rotate(360deg); } }
+/* 月の飾り：上の縁の飾りと、背景にゆっくり落ちるもの */
+html body #hero .m43-garland { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 18px; display: flex; justify-content: space-around; align-items: flex-start; pointer-events: none; font-size: 14px; line-height: 1; }
+html body #hero .m43-garland .m43-g { display: inline-block; animation: m43sway 3.2s ease-in-out infinite; transform-origin: 50% 0; }
+html body #hero .m43-garland .m43-shisa { display: none; }
+@keyframes m43sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+html body #hero .m43-fall { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+html body #hero .m43-fall i { position: absolute; top: -24px; font-style: normal; opacity: .55; animation: m43fall linear infinite; will-change: transform; }
+@keyframes m43fall { 0% { transform: translate3d(0, 0, 0) rotate(0); } 100% { transform: translate3d(18px, calc(var(--app-vh, 100vh) + 40px), 0) rotate(300deg); } }
+/* 端からのぞく・登場して去るおじさん（押す邪魔をしない） */
+.m43-guests { position: fixed; inset: 0; z-index: 7000; pointer-events: none; overflow: hidden; }
+.m43-guest { position: absolute; object-fit: contain; pointer-events: none !important; will-change: transform; animation-duration: 4.2s; animation-timing-function: cubic-bezier(.3, .7, .3, 1); animation-fill-mode: both; }
+.m43-peekL { animation-name: m43peekL; } .m43-peekR { animation-name: m43peekR; } .m43-upB { animation-name: m43upB; } .m43-dropT { animation-name: m43dropT; }
+.m43-runL { animation-name: m43runL; animation-timing-function: linear; } .m43-runR { animation-name: m43runR; animation-timing-function: linear; }
+@keyframes m43peekL { 0% { transform: translateX(-100%) rotate(12deg); } 18%, 78% { transform: translateX(-38%) rotate(12deg); } 100% { transform: translateX(-100%) rotate(12deg); } }
+@keyframes m43peekR { 0% { transform: translateX(var(--W)) rotate(-12deg); } 18%, 78% { transform: translateX(calc(var(--W) - var(--gw) * .62)) rotate(-12deg); } 100% { transform: translateX(var(--W)) rotate(-12deg); } }
+@keyframes m43upB { 0% { transform: translateY(100%); } 20%, 75% { transform: translateY(42%); } 100% { transform: translateY(100%); } }
+@keyframes m43dropT { 0% { transform: translateY(-100%) rotate(180deg); } 20%, 75% { transform: translateY(-40%) rotate(180deg); } 100% { transform: translateY(-100%) rotate(180deg); } }
+@keyframes m43runL { 0% { transform: translateX(var(--W)) scaleX(-1); } 100% { transform: translateX(calc(var(--gw) * -1)) scaleX(-1); } }
+@keyframes m43runR { 0% { transform: translateX(calc(var(--gw) * -1)); } 100% { transform: translateX(var(--W)); } }
+@media (prefers-reduced-motion: reduce) { .m43-guests, html body #hero .m43-fall { display: none; } html body #hero .m43-sky .m43-rays, html body #hero .m43-garland .m43-g { animation: none; } }
+/* 見本tate3（スマホ）：メイン画面は項目タイルを置かず、大きな「メニューを見る」ボタン。スクロールなしで一画面 */
+html.dev-sp.m43-menu body #hero#hero #cards-strip .cs-list { position: absolute !important; left: 0 !important; right: 0 !important; top: 0 !important; visibility: hidden !important; pointer-events: none !important; z-index: -1 !important; }
+html.dev-sp.m43-menu body #hero#hero #cards-strip .cs-lead { display: none !important; }
+html.dev-sp.m43-menu body #hero#hero #cards-strip { position: relative !important; margin-top: 8px !important; }
+html.dev-sp.m43-menu body #hero#hero #stage { height: clamp(96px, calc(var(--app-vh, 100svh) - 430px), 150px) !important; }
+html.dev-sp body .menu43-open { position: relative; display: grid; grid-template-columns: 44px 1fr 36px; grid-template-rows: auto auto; align-items: center; width: 100%; min-height: 84px; padding: 8px 12px; border: 4px solid #fff3b0; border-radius: 22px; background: linear-gradient(180deg, #ff4d6d 0%, #e3123f 55%, #b5002f 100%); color: #fff; font-family: inherit; text-align: left; cursor: pointer; box-shadow: 0 6px 0 #7a0020, 0 10px 22px rgba(0,0,0,.35); animation: m43pulse 2.6s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+html.dev-sp body .menu43-open:active { transform: translateY(4px); box-shadow: 0 2px 0 #7a0020, 0 6px 14px rgba(0,0,0,.3); }
+html.dev-sp body .menu43-open .mo-fin { grid-row: 1 / 3; font-size: 30px; animation: m43tap 1.3s ease-in-out infinite; }
+html.dev-sp body .menu43-open .mo-t { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: .04em; text-shadow: 0 2px 0 rgba(120,0,30,.6); }
+html.dev-sp body .menu43-open .mo-s { grid-column: 2; font-size: 15px; line-height: 1.25; opacity: .95; }
+html.dev-sp body .menu43-open .mo-ar { grid-column: 3; grid-row: 1 / 3; font-size: 26px; text-align: center; }
+@keyframes m43pulse { 0%, 100% { box-shadow: 0 6px 0 #7a0020, 0 10px 22px rgba(0,0,0,.35), 0 0 0 0 rgba(255,240,150,0); } 50% { box-shadow: 0 6px 0 #7a0020, 0 10px 22px rgba(0,0,0,.35), 0 0 0 8px rgba(255,240,150,.45); } }
+@keyframes m43tap { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+html.dev-sp body #menu43 { position: fixed; inset: 0; z-index: 9500; display: flex; flex-direction: column; gap: 10px; padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(14px, env(safe-area-inset-bottom, 0px)); height: var(--app-vh, 100svh); box-sizing: border-box; background: linear-gradient(180deg, #4b1d6b 0%, #b8285a 55%, #f39a3a 100%); overflow-y: auto; }
+html.dev-sp body #menu43[hidden] { display: none !important; }
+html.dev-sp body #menu43 .m4-head { display: flex; flex-direction: column; color: #fff; }
+html.dev-sp body #menu43 .m4-title { font-size: 30px; font-weight: 800; line-height: 1.2; }
+html.dev-sp body #menu43 .m4-note { font-size: 17px; line-height: 1.3; }
+html.dev-sp body #menu43 .m4-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+html.dev-sp body #menu43 .m4-item { flex: 1 1 0; min-height: 72px; max-height: 120px; display: grid; grid-template-columns: 52px 1fr 30px; align-items: center; gap: 6px; padding: 8px 12px; border: 3px solid #ffe7a0; border-radius: 20px; background: linear-gradient(180deg, #fffdf6 0%, #ffe9f0 100%); color: #5a1235; font-family: inherit; text-align: left; box-shadow: 0 5px 0 rgba(90,18,53,.55); cursor: pointer; }
+html.dev-sp body #menu43 .m4-item:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(90,18,53,.55); }
+html.dev-sp body #menu43 .m4-ico { font-size: 34px; text-align: center; }
+html.dev-sp body #menu43 .m4-tx { display: flex; flex-direction: column; }
+html.dev-sp body #menu43 .m4-t { font-size: 26px; font-weight: 800; line-height: 1.2; }
+html.dev-sp body #menu43 .m4-s { font-size: 16px; line-height: 1.3; color: #7a2a4e; }
+html.dev-sp body #menu43 .m4-ar { font-size: 24px; color: #e3123f; text-align: center; }
+html.dev-sp body #menu43 .m4-back { flex: none; min-height: 60px; border: 3px solid #fff; border-radius: 999px; background: #3b1450; color: #fff; font-size: 22px; font-weight: 800; font-family: inherit; cursor: pointer; }
+html.dev-sp body #hero .m43-sky { right: 60px; }
+html.dev-sp body #hero#hero .m43-sky { width: 34px; height: 34px; top: 3px; right: 62px; }
+html.dev-sp body #hero#hero#hero .dv41 .dv-g, html.dev-sp body #hero#hero#hero .dv41 .dv-g > span, html.dev-sp body #hero#hero#hero .dv41 .dv-h, html.dev-sp body #hero#hero#hero .dv41 .dv-vn { font-size: 17px !important; }
+html.dev-sp body #hero#hero#hero .dv41 .dv-v { flex-wrap: nowrap !important; white-space: nowrap !important; }
+html.dev-sp.m43-menu body #hero#hero #stage { height: clamp(90px, calc(var(--app-vh, 100svh) - 470px), 150px) !important; min-height: 90px !important; }
+@media (max-height: 600px) { html.dev-sp body .menu43-open { min-height: 72px; padding: 5px 12px; } html.dev-sp body .menu43-open .mo-t { font-size: 26px; } }
+html.dev-sp body #hero#hero#hero .dv41 { display: block !important; }
+html.dev-sp body #hero#hero#hero .dv41 .dv-h { display: inline !important; }
+html.dev-sp body #hero#hero#hero .dv41 .dv-g, html.dev-sp body #hero#hero#hero .dv41 .dv-v { display: inline !important; }
+html.dev-sp body #hero#hero#hero .dv41 .dv-v > * { display: inline-block; vertical-align: middle; }
+html.dev-sp body #hero .m43-garland { height: 13px; font-size: 11px; }
+html body #hero#hero #stage#stage::before, html body #hero#hero #stage#stage::after, html body #hero#hero #stage .oji-pic::before, html body #hero#hero #stage .oji-pic::after { display: none !important; content: none !important; background: none !important; box-shadow: none !important; animation: none !important; }
+html.dev-sp body #hero#hero#hero .dv41 .dv-vn { font-size: 16px !important; }
+html.dev-sp body #hero#hero#hero #event-venue .mv-btn { font-size: 13px !important; padding: 3px 8px !important; margin-left: 4px !important; white-space: nowrap; }
+html body #hero#hero #stage .oji-pic { background: none !important; box-shadow: none !important; }

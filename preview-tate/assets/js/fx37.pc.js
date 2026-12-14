@@ -170,7 +170,7 @@
   window.__fx37.bigMove = bigMove;
   if (!reduce) {
     setTimeout(function () { if (!busyNow() && heroVisible()) bigMove("peek"); }, 2600);
-    setInterval(function () { if (!busyNow() && heroVisible()) bigMove(); }, SP ? 11000 : 9000);
+    setInterval(function () { if (!busyNow() && heroVisible()) bigMove(); }, SP ? 6500 : 6000);
   }
 
   /* ---------- 空いている所を探す（文字・ボタン・吹き出し・おじさん・カウントダウンにかからない） ---------- */

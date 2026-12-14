@@ -5645,3 +5645,40 @@ html.dev-pc body #hero #cards-strip .card .cd-no, html.dev-pc body #hero #cards-
 html.dev-pc body #hero #cards-strip .cs-list.cs-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 html.dev-pc body #hero #cards-strip .cs-list > li, html.dev-pc body #hero #cards-strip .cs-list > li:nth-child(2) { grid-row: auto !important; }
 html.dev-pc body #hero #cards-strip .cs-list > li > .card.card { height: 92px !important; min-height: 92px !important; max-height: 92px !important; }
+/* 見本tate3：太陽と月（同じ場所で切り替え）。おじさんの後ろの太陽・月は出さない */
+html body .hero .stage::before, html body .hero .stage::after, html body .hero .stage .oji-pic::before { display: none !important; }
+html body .hero .stage .dn-moon, html body .dn-sun { display: none !important; }
+html body #hero .m43-sky { position: absolute; z-index: 2; pointer-events: none; width: 44px; height: 44px; top: 4px; right: 64px; }
+html body #hero .m43-sky i { position: absolute; inset: 0; border-radius: 50%; transition: opacity 1.6s ease; }
+html body #hero .m43-sky .m43-rays { inset: -46%; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 214, 64, .95) 0deg 7deg, rgba(255, 214, 64, 0) 7deg 22.5deg); -webkit-mask-image: radial-gradient(circle, transparent 0 34%, #000 35% 62%, transparent 72%); mask-image: radial-gradient(circle, transparent 0 34%, #000 35% 62%, transparent 72%); animation: m43spin 24s linear infinite; }
+html body #hero .m43-sky .m43-sun { background: radial-gradient(circle at 40% 38%, #fffbe0 0%, #ffe35a 32%, #ffb21e 70%, #ff8a00 100%); box-shadow: 0 0 14px 6px rgba(255, 190, 40, .75), 0 0 34px 14px rgba(255, 160, 20, .35); }
+html body #hero .m43-sky .m43-moon { opacity: 0; background: radial-gradient(circle at 38% 44%, #fffef4 0%, #fff4c8 38%, #ffe598 70%, #f6d272 100%); -webkit-mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); mask-image: radial-gradient(circle at 72% 30%, transparent 0 45%, #000 46.5%); filter: drop-shadow(0 0 8px rgba(255, 240, 180, .8)); }
+html[data-tod="night"] body #hero .m43-sky .m43-sun, html[data-tod="night"] body #hero .m43-sky .m43-rays { opacity: 0; }
+html[data-tod="night"] body #hero .m43-sky .m43-moon { opacity: 1; }
+@keyframes m43spin { to { transform: rotate(360deg); } }
+/* 月の飾り：上の縁の飾りと、背景にゆっくり落ちるもの */
+html body #hero .m43-garland { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 18px; display: flex; justify-content: space-around; align-items: flex-start; pointer-events: none; font-size: 14px; line-height: 1; }
+html body #hero .m43-garland .m43-g { display: inline-block; animation: m43sway 3.2s ease-in-out infinite; transform-origin: 50% 0; }
+html body #hero .m43-garland .m43-shisa { display: none; }
+@keyframes m43sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+html body #hero .m43-fall { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+html body #hero .m43-fall i { position: absolute; top: -24px; font-style: normal; opacity: .55; animation: m43fall linear infinite; will-change: transform; }
+@keyframes m43fall { 0% { transform: translate3d(0, 0, 0) rotate(0); } 100% { transform: translate3d(18px, calc(var(--app-vh, 100vh) + 40px), 0) rotate(300deg); } }
+/* 端からのぞく・登場して去るおじさん（押す邪魔をしない） */
+.m43-guests { position: fixed; inset: 0; z-index: 7000; pointer-events: none; overflow: hidden; }
+.m43-guest { position: absolute; object-fit: contain; pointer-events: none !important; will-change: transform; animation-duration: 4.2s; animation-timing-function: cubic-bezier(.3, .7, .3, 1); animation-fill-mode: both; }
+.m43-peekL { animation-name: m43peekL; } .m43-peekR { animation-name: m43peekR; } .m43-upB { animation-name: m43upB; } .m43-dropT { animation-name: m43dropT; }
+.m43-runL { animation-name: m43runL; animation-timing-function: linear; } .m43-runR { animation-name: m43runR; animation-timing-function: linear; }
+@keyframes m43peekL { 0% { transform: translateX(-100%) rotate(12deg); } 18%, 78% { transform: translateX(-38%) rotate(12deg); } 100% { transform: translateX(-100%) rotate(12deg); } }
+@keyframes m43peekR { 0% { transform: translateX(var(--W)) rotate(-12deg); } 18%, 78% { transform: translateX(calc(var(--W) - var(--gw) * .62)) rotate(-12deg); } 100% { transform: translateX(var(--W)) rotate(-12deg); } }
+@keyframes m43upB { 0% { transform: translateY(100%); } 20%, 75% { transform: translateY(42%); } 100% { transform: translateY(100%); } }
+@keyframes m43dropT { 0% { transform: translateY(-100%) rotate(180deg); } 20%, 75% { transform: translateY(-40%) rotate(180deg); } 100% { transform: translateY(-100%) rotate(180deg); } }
+@keyframes m43runL { 0% { transform: translateX(var(--W)) scaleX(-1); } 100% { transform: translateX(calc(var(--gw) * -1)) scaleX(-1); } }
+@keyframes m43runR { 0% { transform: translateX(calc(var(--gw) * -1)); } 100% { transform: translateX(var(--W)); } }
+@media (prefers-reduced-motion: reduce) { .m43-guests, html body #hero .m43-fall { display: none; } html body #hero .m43-sky .m43-rays, html body #hero .m43-garland .m43-g { animation: none; } }
+html.dev-pc body #hero .m43-sky { width: 54px; height: 54px; top: 12px; right: auto; left: calc(50% + 40px); }
+html.dev-pc body #hero .m43-garland { font-size: 20px; height: 24px; }
+html body #hero#hero #stage#stage::before, html body #hero#hero #stage#stage::after, html body #hero#hero #stage .oji-pic::before, html body #hero#hero #stage .oji-pic::after { display: none !important; content: none !important; background: none !important; box-shadow: none !important; animation: none !important; }
+html body #hero#hero #stage .oji-pic { background: none !important; box-shadow: none !important; }
+html.dev-pc body #hero#hero .m43-sky { left: calc(50% + 54px) !important; }
+html.dev-pc body #hero#hero .m43-garland { left: 300px !important; height: 20px; }

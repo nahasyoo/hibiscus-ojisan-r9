@@ -204,3 +204,107 @@
     if (map[h] && !root.classList.contains("flat-mode")) window.__ojiPop.open(map[h]);
   });
 })();
+/* 見本tate3：メニュー方式・太陽と月・月ごとの飾り・おじさんの登場（スマホ・PC共通。PCではメニューは使わない） */
+(function () {
+  "use strict";
+  var H = document.documentElement, SP = H.classList.contains("dev-sp"), PC = H.classList.contains("dev-pc");
+  if (!SP && !PC) return;
+  if (document.body.classList.contains("page-episode")) return;
+  var reduce = false; try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var B = (window.__B || "");
+  function el(t, c, p) { var e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  /* 月：日本時間の月。?month=1〜12 で上書き */
+  var M = 0; try { var q = /[?&]month=(\d{1,2})/.exec(location.search); if (q) M = Math.min(12, Math.max(1, +q[1])); } catch (e) {}
+  if (!M) { try { M = +new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", month: "numeric" }).format(new Date()); } catch (e) { M = new Date().getMonth() + 1; } }
+  H.setAttribute("data-m43", M);
+  var IMG = "assets/img/";
+  var DECO = {
+    1: { g: ["🎍", "🌅", "🎌", "🌺", "🎍"], f: "✨", t: "謹賀新年" }, 2: { g: ["👹", "🫘", "💝", "🌺", "💝"], f: "💗", t: "節分・バレンタイン" },
+    3: { g: ["🎎", "🌸", "🍑", "🌺", "🎎"], f: "🌸", t: "ひな祭り" }, 4: { g: ["🌸", "🎒", "🌷", "🌺", "🌸"], f: "🌸", t: "春・入学" },
+    5: { g: ["🎏", "🌿", "🎏", "🌺", "🎏"], f: "🍃", t: "こどもの日" }, 6: { g: ["🌿", "💠", "☂️", "🌺", "💠"], f: "💧", t: "梅雨明け・あじさい" },
+    7: { g: ["🎋", "⭐", "🌌", "🌺", "🎋"], f: "⭐", t: "七夕" }, 8: { g: ["🥁", "🏮", "🌺", "🥁", "🏮"], f: "✨", t: "旧盆・エイサー" },
+    9: { g: ["🎑", "🌕", "🐇", "🌺", "🎑"], f: "✨", t: "十五夜" }, 10: { g: ["🎃", "🦇", "👻", "🌺", "🎃"], f: "🍂", t: "ハロウィン" },
+    11: { g: ["🍁", "🌾", "🍠", "🌺", "🍁"], f: "🍁", t: "秋" }, 12: { g: ["🎄", "🎅", "🔔", "🌺", "⛄"], f: "❄️", t: "クリスマス" }
+  };
+  var VAR = { 12: ["dec1", "dec2", "dec3", "dec4"], 1: ["jan1", "jan2", "jan3", "jan4"] };
+  var hero = document.getElementById("hero");
+  /* ---- 月の飾り（まわりの飾りと、背景にゆっくり落ちるもの） ---- */
+  function deco() {
+    if (!hero) return;
+    var d = DECO[M]; var lay = el("div", "m43-garland", hero); lay.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < (SP ? 9 : 22); i++) { var s = el("span", "m43-g", lay); s.textContent = d.g[i % d.g.length]; s.style.animationDelay = (-i * 0.37) + "s"; }
+    var sh = el("img", "m43-shisa", lay); sh.src = B + IMG + "emoji/emo_shisa.webp"; sh.alt = "";
+    var fl = el("div", "m43-fall", hero); fl.setAttribute("aria-hidden", "true");
+    if (!reduce) for (var k = 0; k < (SP ? 10 : 18); k++) { var p = el("i", "", fl); p.textContent = d.f; p.style.left = rnd(0, 100) + "%"; p.style.animationDuration = rnd(9, 16) + "s"; p.style.animationDelay = (-rnd(0, 16)) + "s"; p.style.fontSize = rnd(10, 18) + "px"; }
+  }
+  /* ---- 太陽と月（同じ場所で切り替わる。おじさんの後ろの太陽は出さない） ---- */
+  function sky() {
+    if (!hero) return;
+    var s = el("div", "m43-sky", hero); s.setAttribute("aria-hidden", "true");
+    el("i", "m43-rays", s); el("i", "m43-sun", s); el("i", "m43-moon", s);
+  }
+  /* ---- 吹き出しのおじさん：月の衣装（かぶり物・持ち物）を表示のたびに切り替え ---- */
+  function costume() {
+    var v = VAR[M]; if (!v) return;
+    var img = document.getElementById("ojisan"); if (!img) return;
+    var pic = img.closest("picture"), n = Math.floor(Math.random() * v.length), cnt = 0;
+    function set() { var u = B + IMG + "m43/oji_" + v[n % v.length] + ".webp"; if (pic) [].forEach.call(pic.querySelectorAll("source"), function (x) { x.srcset = u; }); img.src = u; }
+    set();
+    var t = document.getElementById("bubble-text");
+    if (t) try { new MutationObserver(function () { cnt++; if (cnt % 4 === 0) { n++; set(); } }).observe(t, { childList: true }); } catch (e) {}
+    window.__m43 = window.__m43 || {}; window.__m43.costume = function () { return img.getAttribute("src"); };
+  }
+  /* ---- 画面の端からのぞく・登場して去るおじさん（数秒で消える。押す邪魔をしない） ---- */
+  function guests() {
+    var L = [["wave", "oji_wave_anim.webp", 0.46], ["jump", "oji_jump_anim.webp", 0.6], ["scatter", "oji_scatter_anim.webp", 0.62], ["walk", "oji_illust_anim.webp", 0.52], ["run", "oji_illust_run.webp", 0.71],
+      ["dance", "quiz/oji_q12_dance.webp", 0.41], ["cheer", "quiz/oji_q10_cheer.webp", 0.45], ["clap", "quiz/oji_q08_clap.webp", 0.45], ["surprise", "quiz/oji_q07_surprise.webp", 0.45], ["face", "oji_face_illust.webp", 1]];
+    (VAR[M] || []).forEach(function (k) { L.push([k, "m43/oji_" + k + ".webp", 0.97]); });
+    var MOV = ["peekL", "peekR", "upB", "runL", "runR", "dropT"];
+    var n = 0, layer = el("div", "m43-guests", document.body); layer.setAttribute("aria-hidden", "true");
+    window.__m43 = window.__m43 || {}; window.__m43.kinds = L.map(function (x) { return x[0]; }); window.__m43.moves = MOV; window.__m43.log = [];
+    function busy() { return H.classList.contains("pop-open") || document.body.classList.contains("pop-open") || document.querySelector("#menu43.is-on"); }
+    function one() {
+      if (busy() || document.hidden) return;
+      var k = L[n % L.length]; n++; var mv = pick(MOV); if (k[0] === "face") mv = pick(["peekL", "peekR", "dropT"]);
+      var W = innerWidth, Hh = innerHeight, h = SP ? rnd(96, 128) : rnd(130, 180), w = h * k[2];
+      var st = document.getElementById("stage"), sr = st ? st.getBoundingClientRect() : null;
+      var y; for (var tr = 0; tr < 8; tr++) { y = rnd(Hh * 0.18, Hh - h - (SP ? 60 : 70)); if (!sr || y + h < sr.top - 4 || y > sr.bottom + 4) break; }
+      var g = el("img", "m43-guest m43-" + mv, layer); g.src = B + IMG + k[1]; g.alt = "";
+      g.style.height = h + "px"; g.style.width = w + "px"; g.style.top = (mv === "dropT" ? 0 : (mv === "upB" ? Hh - h : y)) + "px";
+      g.style.left = (mv === "upB" || mv === "dropT" ? rnd(W * 0.05, W * 0.95 - w) : 0) + "px";
+      g.style.setProperty("--gw", w + "px"); g.style.setProperty("--W", W + "px");
+      window.__m43.log.push([k[0], mv, Date.now()]);
+      setTimeout(function () { g.remove(); }, 4300);
+    }
+    if (reduce) return;
+    setTimeout(one, 2500);
+    (function loop() { setTimeout(function () { one(); loop(); }, rnd(5200, 8200)); })();
+  }
+  /* ---- スマホ：メイン画面は大きな「メニューを見る」ボタン、押すと全画面のメニュー ---- */
+  function menu() {
+    if (!SP) return;
+    var strip = document.getElementById("cards-strip"); if (!strip) return;
+    H.classList.add("m43-menu");
+    var b = el("button", "menu43-open"); b.type = "button";
+    b.innerHTML = '<span class="mo-fin" aria-hidden="true">👉</span><span class="mo-t">メニューを見る</span><span class="mo-s">今月のお届け・日時と会場 など</span><span class="mo-ar" aria-hidden="true">▶</span>';
+    strip.appendChild(b);
+    var ov = el("div", "", document.body); ov.id = "menu43"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "メニュー"); ov.hidden = true;
+    var hd = el("div", "m4-head", ov); hd.innerHTML = '<span class="m4-title">メニュー</span><span class="m4-note">見たいところを押してください</span>';
+    var list = el("div", "m4-list", ov);
+    [["card-sea", "今月のお届け", "海の入り口・これまでのお届け", "🎬"], ["card-info", "日時と会場", "いつ・どこ・ホテル", "📅"], ["card-garden", "毎月咲く花", "古宇利の花畑", "🌺"], ["card-quiz", "おじさんと遊ぶ", "4択・5問のクイズ", "🎵"]].forEach(function (it) {
+      var x = el("button", "m4-item " + it[0], list); x.type = "button";
+      x.innerHTML = '<span class="m4-ico" aria-hidden="true">' + it[3] + '</span><span class="m4-tx"><span class="m4-t">' + it[1] + '</span><span class="m4-s">' + it[2] + '</span></span><span class="m4-ar" aria-hidden="true">▶</span>';
+      x.addEventListener("click", function () { close(); var c = document.querySelector("#cards-strip ." + it[0]); setTimeout(function () { if (c) c.click(); }, 60); });
+    });
+    var bk = el("button", "m4-back", ov); bk.type = "button"; bk.innerHTML = '<span aria-hidden="true">◀</span> もどる';
+    function open() { ov.hidden = false; requestAnimationFrame(function () { ov.classList.add("is-on"); }); H.classList.add("menu43-on"); }
+    function close() { ov.classList.remove("is-on"); ov.hidden = true; H.classList.remove("menu43-on"); }
+    b.addEventListener("click", open); bk.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !ov.hidden) close(); });
+    window.__m43 = window.__m43 || {}; window.__m43.openMenu = open; window.__m43.closeMenu = close;
+  }
+  function go() { try { menu(); } catch (e) {} try { sky(); } catch (e) {} try { deco(); } catch (e) {} try { costume(); } catch (e) {} try { guests(); } catch (e) {} }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();
