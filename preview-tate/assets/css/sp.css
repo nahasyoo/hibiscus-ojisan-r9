@@ -5380,3 +5380,5 @@ html body #ch-sea .deliveries { padding-bottom: 150px !important; }
 @media (max-width: 899px) { html body #ch-sea #oj-dl2 { visibility: visible !important; opacity: 1 !important; } }
 @media (max-width: 899px) { html body #ch-sea #dl-grid > .dl-card.is-oji { min-height: 0 !important; margin-top: .5rem; } }
 html body #ch-sea .deliveries { background: transparent !important; }
+/* 見本tate1：まとめた一覧のおじさんは、一覧の中（カードの並びの最後）に置き、「今月のお届け」の本文に重ねない */
+html.dev-sp body #ch-sea #oj-dl2#oj-dl2 { position: relative !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important; transform: none !important; }
