@@ -9,11 +9,23 @@
   "use strict";
   var D = document, H = D.documentElement, W = window;
   var probe = null, on = false, on2 = false;
+  /* 43t12：文字の倍率は、いくつかの測り方の一番大きい値をとる。
+     ①100pxの文字の計算値（文字だけを大きくする仕組みが計算値に出る場合）
+     ②同じ文字の実際の高さ（計算値は100pxのままでも、描くときに大きくする仕組みの場合＝LINEの中のブラウザの textZoom など）
+     ③ブラウザの「標準の文字の大きさ」（font-size: medium と rem。ふつうは16px。設定で大きくすると変わる）
+     どれでも測れない環境では、幅（360未満）の条件で守る */
+  var mprobe = null;
   function scale() {
+    var f = 1;
     try {
       if (!probe || !probe.isConnected) { probe = D.createElement("span"); probe.id = "tz-probe"; probe.setAttribute("aria-hidden", "true"); probe.style.cssText = "position:absolute;left:-999px;top:0;visibility:hidden;font-size:100px;line-height:1;white-space:nowrap"; probe.textContent = "あ"; (D.body || H).appendChild(probe); }
-      var f = parseFloat(getComputedStyle(probe).fontSize) / 100; return f > 0 ? f : 1;
-    } catch (e) { return 1; }
+      if (!mprobe || !mprobe.isConnected) { mprobe = D.createElement("span"); mprobe.id = "tz-probe-m"; mprobe.setAttribute("aria-hidden", "true"); mprobe.style.cssText = "position:absolute;left:-999px;top:0;visibility:hidden;font-size:medium;line-height:1;white-space:nowrap"; mprobe.textContent = "あ"; (D.body || H).appendChild(mprobe); }
+      var cs = parseFloat(getComputedStyle(probe).fontSize) / 100; if (cs > 0) f = Math.max(f, cs);
+      var rh = probe.getBoundingClientRect().height / 100; if (rh > 0 && rh < 4) f = Math.max(f, rh);
+      var md = parseFloat(getComputedStyle(mprobe).fontSize) / 16; if (md > 0 && md < 4) f = Math.max(f, md);
+      var rt = parseFloat(getComputedStyle(H).fontSize) / 16; if (rt > 0 && rt < 4 && !H.style.fontSize) f = Math.max(f, rt);
+    } catch (e) {}
+    return f;
   }
   function overflowHome() {
     try {
@@ -45,7 +57,7 @@
     if (w >= 900) { if (on) { H.classList.remove("tz", "tz2"); unphrase(); on = on2 = false; } return; }
     var big = w < 360 || f >= 1.12;
     var big2 = big && (w < 300 || f >= 1.45);
-    if (big !== on) { H.classList.toggle("tz", big); on = big; if (!big) { unphrase(); unGap(); var g = D.querySelector(".hero .count-grid.tz-cd2"); if (g) g.classList.remove("tz-cd2"); } }
+    if (big !== on) { H.classList.toggle("tz", big); on = big; if (!big) { unphrase(); unGap(); try { bubUnder(); } catch (e) {} [].forEach.call(D.querySelectorAll(".tz-brk"), function (e) { e.classList.remove("tz-brk"); }); var g = D.querySelector(".hero .count-grid.tz-cd2"); if (g) g.classList.remove("tz-cd2"); } }
     if (big2 !== on2) { H.classList.toggle("tz2", big2); on2 = big2; }
     H.style.setProperty("--tzf", String(Math.round(f * 100) / 100));
     if (on) { phrase(PH); guard(); }
@@ -69,7 +81,7 @@
   }
   /* 章（今月のお届けなど）の上のおじさんの吹き出しが大きくなって下の見出しにかかるときは、かかる分だけ下の本文を下げる（増やすだけ・閉じたら戻す） */
   function standGap() {
-    var st = D.querySelectorAll(".chapter .oj-stand.oj-abs");
+    var st = D.querySelectorAll(".chapter .oj-stand, .pop-pane .oj-stand");
     for (var i = 0; i < st.length; i++) {
       var s = st[i], b = s.querySelector(".oj-bub"), nx = s.nextElementSibling;
       if (!b || !nx || !s.getClientRects().length || s.id === "pi-stand") { if (s.hasAttribute("data-tzmb")) { s.style.removeProperty("margin-bottom"); s.removeAttribute("data-tzmb"); } continue; }
@@ -78,8 +90,47 @@
       if (need > cur) { s.setAttribute("data-tzmb", need); s.style.setProperty("margin-bottom", need + "px", "important"); }
     }
   }
+  /* 43t12：とても狭いとき（tz2）は、横の吹き出しが1〜2文字幅になり本文やナビに重なるので、吹き出しをおじさんの真下に画面幅で出す */
+  function bubUnder() {
+    var two = H.classList.contains("tz2"), st = D.querySelectorAll(".chapter .oj-stand.oj-abs, .dl-card .oj-stand.oj-dl2");
+    for (var i = 0; i < st.length; i++) {
+      var s = st[i], b = s.querySelector(".oj-bub"); if (!b) continue;
+      if (!two || !s.getClientRects().length) { if (b.hasAttribute("data-tzu")) { ["left", "right", "top", "bottom", "width", "max-width"].forEach(function (k) { b.style.removeProperty(k); }); b.removeAttribute("data-tzu"); s.classList.remove("tz-under"); } continue; }
+      var sr = s.getBoundingClientRect(), box = s.closest(".dl-card") || s.parentElement, cr = box.getBoundingClientRect();
+      var L = Math.max(8, cr.left + 6), R = Math.min(innerWidth - 8, cr.right - 6);
+      b.style.setProperty("left", Math.round(L - sr.left) + "px", "important");
+      b.style.setProperty("right", "auto", "important");
+      b.style.setProperty("top", Math.round(sr.height + 4) + "px", "important");
+      b.style.setProperty("bottom", "auto", "important");
+      b.style.setProperty("width", Math.round(R - L) + "px", "important");
+      b.style.setProperty("max-width", "none", "important");
+      b.setAttribute("data-tzu", 1); s.classList.add("tz-under");
+      var need = Math.ceil(b.getBoundingClientRect().height + 12), host = s.closest(".dl-card") ? s.closest(".dl-card") : s;
+      if (s.closest(".dl-card")) { host.style.setProperty("padding-bottom", need + "px", "important"); host.setAttribute("data-tzpb", 1); }
+      else if (+(s.getAttribute("data-tzmb") || 0) < need + sr.height) { s.setAttribute("data-tzmb", need + Math.round(sr.height)); s.style.setProperty("margin-bottom", (need) + "px", "important"); }
+    }
+    if (!two) [].forEach.call(D.querySelectorAll("[data-tzpb]"), function (e) { e.style.removeProperty("padding-bottom"); e.removeAttribute("data-tzpb"); });
+  }
   function unGap() { var l = D.querySelectorAll("[data-tzmb]"); for (var i = 0; i < l.length; i++) { l[i].style.removeProperty("margin-bottom"); l[i].removeAttribute("data-tzmb"); } }
+  /* 43t12：言葉のかたまりが入れ物より広いときだけ、その中でも折り返す。下のナビと×ボタンの大きさを CSS に渡す */
+  function fitChunks() {
+    var l = D.querySelectorAll(".tz-nw, .dl-card .ph, .qz-furi");
+    for (var i = 0; i < l.length; i++) {
+      var e = l[i], p = e.parentElement; if (!p || !e.getClientRects().length) continue;
+      if (e.classList.contains("tz-brk")) continue;
+      var w = e.getBoundingClientRect().width, pw = p.getBoundingClientRect().width, vw = innerWidth;
+      var r = e.getBoundingClientRect();
+      var cb = e.closest(".dl-card, li, p, div"), cbr = cb ? cb.getBoundingClientRect() : { left: 0, right: vw };
+      if (w > pw + 1 || r.right > Math.min(vw, cbr.right) - 2 || r.left < Math.max(0, cbr.left) + 1) e.classList.add("tz-brk");
+    }
+    try {
+      var nav = D.getElementById("pop-nav"); if (nav && nav.getClientRects().length) H.style.setProperty("--tznav", Math.ceil(nav.getBoundingClientRect().height) + "px");
+      var x = D.querySelector(".pop-close"); if (x && x.getClientRects().length) H.style.setProperty("--tzx", Math.ceil(x.getBoundingClientRect().width) + "px");
+    } catch (e2) {}
+  }
   function guard() {
+    try { fitChunks(); } catch (e) {}
+    try { bubUnder(); } catch (e) {}
     fitCount(); pushTitle(); try { if (D.body.classList.contains("pop-open") || D.querySelector("#story.is-pop")) standGap(); else unGap(); } catch (e) {}
     if (!W.__tzGuard) return;
     var stands = D.querySelectorAll(".pop-pane .oj-stand");

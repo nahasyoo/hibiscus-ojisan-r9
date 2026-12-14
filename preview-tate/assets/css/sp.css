@@ -5697,3 +5697,24 @@ html.tz body #pop-info .dv41 .dv-v, html.tz body .gate-q .dv41 .dv-v, html.tz bo
 html.tz body #pop-info .dv41 .dv-vn, html.tz body .gate-q .dv41 .dv-vn, html.tz body .goal-sign .dv41 .dv-vn { white-space: normal !important; }
 /* 43t11：とても大きい文字（tz2）では、章の上のおじさんの吹き出しを画面の幅いっぱいまで広げて、1文字ずつの折り返しにしない */
 html.tz2 body .chapter .oj-stand.oj-abs .oj-bub { width: calc(100vw - 110px) !important; max-width: none !important; }
+/* 43t12：文字を大きくしたとき（tz）の追加の直し（係長の43t11検算） */
+/* カウントダウンの「開催まで」と数字を重ねない */
+html.tz body #hero .count-head { height: auto !important; margin-bottom: 8px !important; }
+html.tz body #hero .count-grid { margin-top: 0 !important; }
+/* 会場名（ホテルの名前のリンク）は、狭いときは折り返す */
+html.tz body #hero#hero .dv41 .dv-v, html.tz body .dv41 .dv-v { flex-wrap: wrap !important; min-width: 0 !important; max-width: 100% !important; }
+html.tz body #hero#hero .dv41 .dv-vn, html.tz body .dv41 .dv-vn { white-space: normal !important; min-width: 0 !important; max-width: 100% !important; }
+/* 言葉のかたまり（.tz-nw・.ph・ふりがなつきの文）が1行に入らないときだけ、その中でも折り返す（JS が tz-brk を付ける） */
+html.tz .tz-brk { white-space: normal !important; word-break: break-all !important; display: inline !important; }
+html.tz .dl-card .ph, html.tz .qz-furi { max-width: 100%; }
+/* 吹き出しは「、」「。」で行が始まらないように（tz のときだけ、どこでも折る設定を外して禁則を効かせる） */
+html.tz body .bubble p, html.tz body .oj-bub p, html.tz body .oj-bub, html.tz body .qz-bub { overflow-wrap: break-word !important; word-break: normal !important; line-break: strict !important; hanging-punctuation: allow-end; }
+/* 章の上のおじさんの吹き出しは、tz では画面の右端近くまで広げる（細くしない） */
+html.tz body .chapter .oj-stand.oj-abs .oj-bub { width: calc(100vw - 110px) !important; max-width: none !important; }
+/* 下の固定ナビ（前へ・次へ）に本文が隠れないよう、ナビの高さ＋余白を下に取る（--tznav は JS が測る） */
+html.tz body #story.is-pop .chapter .ch-body, html.tz body .pop-pane .pi-body, html.tz body .pop-pane > :last-child { padding-bottom: calc(var(--tznav, 80px) + 28px) !important; }
+html.tz body #story.is-pop, html.tz body .pop-pane, html.tz body #story.is-pop .chapter { scroll-padding-bottom: calc(var(--tznav, 80px) + 28px) !important; }
+/* 画面の上の題（「ごあんない　日時と会場」など）が右上の×ボタンの下に入らないよう、右に×の幅をあける */
+html.tz body .pop-pane .ch-step, html.tz body #story.is-pop .chapter .ch-step { padding-right: calc(var(--tzx, 56px) + 6px) !important; }
+/* 43t12：とても狭いとき（tz2）は、お届けカードの言葉のかたまりも折り返してよい（カードの端で切れないように） */
+html.tz2 body .dl-card .ph { white-space: normal !important; display: inline !important; }

@@ -11,10 +11,10 @@
 (function () {
   "use strict";
   var D = document, H = D.documentElement, W = window;
-  var B = (W.__B != null ? W.__B : (/\/episodes\//.test(location.pathname) ? "../../" : "")), IMG = B + "assets/img/", V = "?v=43t11";
+  var B = (W.__B != null ? W.__B : (/\/episodes\//.test(location.pathname) ? "../../" : "")), IMG = B + "assets/img/", V = "?v=43t12";
   var reduce = false; try { reduce = W.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var layer = null, token = 0, log = [], lastPane = "", anims = [], REV = false;
-  var BASE = 280, DUR = 280, K = 1, lastMenuClose = -1e9, CAP = 300;
+  var BASE = 200, DUR = 200, K = 1, lastMenuClose = -1e9, CAP = 220;
   var EO = "cubic-bezier(.22,1,.36,1)", EI = "cubic-bezier(.55,0,.75,.2)", ES = "cubic-bezier(.45,0,.2,1)";
   var SRC = { hib: IMG + "emoji/emo_hibiscus.webp" + V, tex: IMG + "flower-mark.webp" + V, run: IMG + "oji_illust_run.webp" + V, sea: IMG + "v10/s1_sea.webp" + V };
   function L() { if (!layer || !layer.isConnected) { layer = D.createElement("div"); layer.id = "tr43"; layer.setAttribute("aria-hidden", "true"); D.body.appendChild(layer); } return layer; }
@@ -22,12 +22,16 @@
   function box(e, x, y, w, h) { e.style.left = (x - w / 2) + "px"; e.style.top = (y - h / 2) + "px"; e.style.width = w + "px"; if (h != null) e.style.height = h + "px"; return e; }
   function clear() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; if (layer) layer.innerHTML = ""; }
   var vw = function () { return innerWidth; }, vh = function () { return innerHeight; };
+  /* 43t12：遅れ（dl）は元の0.44秒を基準に縮め、遅れ＋長さが全体（DUR）を超えない・マイナスにならないように抑える。作れなかった部品はその場で外す */
   function A(e, frames, o) {
     o = o || {};
-    var a = e.animate(frames, { duration: (o.d || BASE) * K, delay: (o.dl || 0) * K, easing: o.e || "linear", fill: "both", direction: REV ? "reverse" : "normal" });
-    /* 画面が重くて描き始めが遅れても、作った時刻から数える（遅れた分は先へ飛ばす＝0.5秒を超えない） */
-    try { if (D.timeline && D.timeline.currentTime != null) a.startTime = D.timeline.currentTime; } catch (e) {}
-    anims.push(a); return a;
+    var dl = Math.max(0, (o.dl || 0) * DUR / 440); dl = Math.min(dl, DUR * .6);
+    var d = o.d != null ? +o.d : BASE; if (!(d > 0)) d = BASE; d = Math.max(40, Math.min(d, DUR - dl));
+    try {
+      var a = e.animate(frames, { duration: d, delay: dl, easing: o.e || "linear", fill: "both", direction: REV ? "reverse" : "normal" });
+      try { if (D.timeline && D.timeline.currentTime != null) a.startTime = D.timeline.currentTime; } catch (e1) {}
+      anims.push(a); return a;
+    } catch (e2) { try { e.remove(); } catch (e3) {} return null; }
   }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   /* 共通の部品：光のフラッシュ・光の輪・光の粒・花びら・うすい色の膜 */
@@ -132,28 +136,24 @@
     } catch (e) {}
   }
   function play(kind, rev, why) {
-    try {
-      var my = ++token; clear(); L(); REV = !!rev;
-      /* メニューを閉じた直後に画面が開くときは、押してから全部で0.5秒に収まるよう、残りの時間に縮める */
-      /* 43t11：全体を約0.28秒に縮め、0.3秒で必ず最後の形まで進めて終わらせる（重い画面でも0.5秒を超えない）。
-         メニューの項目を押して閉じたときは、閉じる演出と音tanは出さず、項目の演出と音だけにする。 */
-      K = 1;
-      if (why === "menu-close" && W.__m43 && W.__m43.itemAt && performance.now() - W.__m43.itemAt < 400) { clear(); return; }
-      sound(kind);
-      /* 43t11：画面を開いた直後の重い1コマ（新しい画面を描くコマ）が終わってから動きを始める。音はすぐ鳴らす */
-      requestAnimationFrame(function () { requestAnimationFrame(function () { if (my !== token) return; try { build(); } catch (e) {} }); });
-      function build() {
-        if (reduce) fade(); else (FX[kind] || FX.menu)();
-        var t0 = performance.now(); var rec = [why || kind, reduce ? "fade" : kind + (rev ? "-rev" : ""), Math.round(t0)]; log.push(rec);
-        var mine = anims.slice();
-        Promise.all(mine.map(function (a) { return a.finished; })).then(function () { if (my === token) { rec.push(Math.round(performance.now() - t0)); clear(); } }, function () {});
-        var endAll = function () { if (my === token) mine.forEach(function (a) { try { if (a.playState !== "finished") a.finish(); } catch (e) {} }); };
-        setTimeout(endAll, reduce ? 220 : CAP);
-        /* 43t11：画面が重くて1コマが長いときは、次のコマを待つと0.5秒を超えそうな時点で、そのコマのうちに最後の形にして終わらせる */
-        var lastF = t0, gapF = 0;
-        (function watch() { requestAnimationFrame(function () { if (my !== token) return; var n = performance.now(); gapF = Math.max(gapF, n - lastF); lastF = n; if (n - t0 + gapF > 470 || n - t0 > (reduce ? 220 : CAP)) { endAll(); return; } watch(); }); })();
-      }
-    } catch (e) {}
+    var my = ++token;
+    try { clear(); } catch (e0) {} if (layer) layer.style.visibility = "";
+    /* 43t12：メニューの項目を押して閉じたときは、閉じる演出と音tanは出さず、項目の演出と音だけにする */
+    if (why === "menu-close" && W.__m43 && W.__m43.itemAt && performance.now() - W.__m43.itemAt < 400) return;
+    REV = !!rev; K = 1;
+    try { sound(kind); } catch (e1) {}
+    /* 43t12：画面はすでに切り替わっている（この関数は切り替わったあとに呼ばれる）。演出はその上に重ねるだけで、待たずにすぐ作る。
+       全体 DUR（スマホ0.28秒・PC0.2秒）、CAP で必ず最後の形にして消す。1コマが長いときは、次のコマを待つと0.47秒を超える時点でそのコマのうちに終える */
+    var t0 = performance.now(), rec = [why || kind, reduce ? "fade" : kind + (rev ? "-rev" : ""), Math.round(t0)]; log.push(rec);
+    try { L(); if (reduce) fade(); else (FX[kind] || FX.menu)(); } catch (e2) {}
+    var mine = anims.slice(), done = false;
+    function end() { if (done || my !== token) return; done = true; mine.forEach(function (a) { try { if (a.playState !== "finished") a.finish(); } catch (e) {} }); rec.push(Math.round(performance.now() - t0)); anims = []; if (layer) layer.innerHTML = ""; /* finish() のあとは cancel() せず、部品をその場で外す */ }
+    if (!mine.length) { end(); return; }
+    try { Promise.all(mine.map(function (a) { return a.finished; })).then(end, end); } catch (e3) {}
+    setTimeout(end, reduce ? 220 : CAP);
+    setTimeout(function () { if (my === token && layer && layer.children.length && !anims.length) layer.innerHTML = ""; }, (reduce ? 220 : CAP) + 400); /* 念のため：残った部品を外す */
+    var lastF = t0, gapF = 0;
+    (function watch() { requestAnimationFrame(function () { if (done || my !== token) return; var n = performance.now(); gapF = Math.max(gapF, n - lastF); lastF = n; if (n - t0 + gapF > 470 || n - t0 > (reduce ? 220 : CAP)) { end(); return; } watch(); }); })();
   }
   /* 点検用：動きを指定の時刻で止める（見本の画像を撮るため） */
   function freeze(f) { var end = 0; anims.forEach(function (a) { try { end = Math.max(end, a.effect.getComputedTiming().endTime); } catch (e) {} }); anims.forEach(function (a) { try { a.pause(); a.currentTime = f * end; } catch (e) {} }); return Math.round(f * end); }
