@@ -473,8 +473,7 @@
     if (!document.documentElement.classList.contains("dev-pc")) return;
     busy = true;
     try {
-      var gone = []; [].forEach.call(t.querySelectorAll("br.ts43br, br.fit43, wbr"), function (x) { gone.push([x, x.parentNode, x.nextSibling]); x.parentNode.removeChild(x); }); /* wbr は white-space:nowrap でも Chromium が切れ目にするので、行は br.fit43 だけで決める */
-      var keepW = ["width", "min-width", "max-width"].map(function (k) { return b.style.getPropertyValue(k); });
+      [].forEach.call(t.querySelectorAll("br.ts43br, br.fit43, wbr"), function (x) { x.parentNode.removeChild(x); }); /* wbr は white-space:nowrap でも Chromium が切れ目にするので、行は br.fit43 だけで決める */
       b.style.removeProperty("width"); b.style.removeProperty("min-width"); b.style.removeProperty("max-width");
       var res = atEnd(b, function () {
         var bks = [].filter.call(t.querySelectorAll(".bk"), function (e) { return !e.parentNode.closest(".bk"); });
@@ -492,7 +491,7 @@
         var nx = b.querySelector(".bm-next"); var mw = 0; if (nx) { var q = nx.getBoundingClientRect(); mw = q.width; }
         return { out: out, w: Math.max(wmax, mw) };
       });
-      if (!res) { gone.reverse().forEach(function (g) { try { g[1].insertBefore(g[0], g[2]); } catch (eG) {} }); ["width", "min-width", "max-width"].forEach(function (k, i) { if (keepW[i]) b.style.setProperty(k, keepW[i], "important"); }); try { if (obs) obs.takeRecords(); } catch (eR) {} busy = false; return; } /* 測り直しを見送るときは、前の幅を戻す（幅が空のまま残らないように） */
+      if (!res) { busy = false; return; }
       res.out.forEach(function (o) { o.L.forEach(function (ln, k) { if (k === 0) return; var u = o.g[ln[0]]; u.parentNode.insertBefore(Object.assign(document.createElement("br"), { className: "fit43" }), u); }); });
       var W = Math.ceil((res.w + pad(b) + pad(t)) * 2) / 2 + 0.5;
       ["width", "min-width", "max-width"].forEach(function (k) { b.style.setProperty(k, W + "px", "important"); });
