@@ -5684,7 +5684,7 @@ html.tz body .pop-pane { scroll-padding-bottom: 96px; }
 html.tz.dev-sp body #hero#hero .stage#stage { --ojh: 118px !important; }
 html.tz.dev-sp body #hero#hero .stage .bubble, html.tz.dev-sp body #hero#hero .stage #bubble { max-width: none !important; }
 /* 43t11：とても大きい文字（tz2）では、左上の会の名前を言葉の途中でも折り返して切らない。画面の端からのぞくおじさんは少し小さく（消さない） */
-html.tz2 #hero .brand .tz-nw, html.tz2 .brand .tz-nw { white-space: normal; display: inline; word-break: break-all; }
+html.tz2 .brand .tz-nw { white-space: nowrap; display: inline-block; }
 html.tz .m43-guest { scale: .8; }
 html.tz2 .m43-guest { scale: .62; }
 /* 43t11：ごあんない（日時と会場）や入口の日時の表は、文字が大きいと横にはみ出すので、tz のときは「日時：」を1行目にして、中身は言葉ごとに折り返す */
@@ -5718,3 +5718,67 @@ html.tz body #story.is-pop, html.tz body .pop-pane, html.tz body #story.is-pop .
 html.tz body .pop-pane .ch-step, html.tz body #story.is-pop .chapter .ch-step { padding-right: calc(var(--tzx, 56px) + 6px) !important; }
 /* 43t12：とても狭いとき（tz2）は、お届けカードの言葉のかたまりも折り返してよい（カードの端で切れないように） */
 html.tz2 body .dl-card .ph { white-space: normal !important; display: inline !important; }
+/* 43t13：文字1.5倍・2倍（tz2）と幅320の見出し・ホームの並びの直し */
+/* 上の会の名前：音ボタンの下の行に、画面の幅いっぱいで出す（1文字ずつの縦並びにしない） */
+html.tz2 body .brand { top: 56px !important; left: 14px !important; right: 14px !important; width: auto !important; max-width: none !important; display: flex !important; flex-direction: row !important; align-items: flex-start !important; gap: 6px !important; height: auto !important; }
+html.tz2 body .brand .brand-name { max-width: none !important; width: auto !important; flex: 1 1 auto !important; min-width: 0 !important; }
+/* 会場の名前（リンク）は、言葉ごとに行を折り返す（flexの列に分けない） */
+html.tz body #hero#hero #event-venue a.dv-vn, html.tz body #pop-info a.dv-vn, html.tz body .goal-sign a.dv-vn, html.tz body #gate a.dv-vn, html.tz body .dv41 a.dv-vn { display: inline-block !important; white-space: normal !important; max-width: 100% !important; min-width: 0 !important; vertical-align: top; }
+/* 言葉の途中でどうしても折るときも、「ー」「、」で行を始めない */
+html.tz .tz-brk { line-break: strict; overflow-wrap: anywhere; word-break: normal !important; }
+/* ホームの常駐の吹き出し：文字が大きいとき（tz2）は、おじさんの上に画面の幅で出す（細い縦長にしない）。しっぽは自動でおじさんの向きになる */
+html.tz2.dev-sp body #hero#hero .stage#stage { display: flex !important; flex-direction: column !important; align-items: stretch !important; grid-template-columns: none !important; height: auto !important; max-height: none !important; }
+html.tz2.dev-sp body #hero#hero .stage#stage .bubble#bubble { width: auto !important; max-width: none !important; min-width: 0 !important; translate: none !important; margin: 4px 6px 14px !important; align-self: stretch !important; height: auto !important; max-height: none !important; }
+html.tz2.dev-sp body #hero#hero .stage#stage .oji-pic { align-self: flex-end !important; margin-right: 6px !important; }
+/* 下線のある会場リンクは、言葉ごとの箱の中にも下線を付ける */
+html.tz a.dv-vn .tz-nw, html.tz a.gv-link .tz-nw { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* 文字2倍付近（tz2）のクイズの吹き出し：おじさんの横ではなく下に、画面の幅で出す */
+html.tz2 body .qz-stage { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+html.tz2 body .qz-stage .qz-bub { width: auto !important; max-width: none !important; margin-left: 6px !important; margin-right: 6px !important; }
+/* 全画面メニューの小さい説明文は、2倍付近でも1行に収まる大きさに */
+html.tz2 body #menu43 .m4-ico { font-size: 20px !important; }
+html.tz2 body #menu43 .m4-item { column-gap: 4px !important; }
+html.tz .dl-l3 b { white-space: nowrap; display: inline-block; }
+/* 文字が大きいときは、「？」「！」「、」「。」で行を始めない（どこでも折る設定は、はみ出すときだけ） */
+html.tz body .pop-pane, html.tz body #menu43, html.tz body #hero, html.tz body .chapter, html.tz body .qz-stage { line-break: strict; }
+html.tz .pop-pane h2, html.tz .pop-pane h3, html.tz .pop-pane p { overflow-wrap: break-word; }
+html.tz [data-tzs] { white-space: nowrap !important; }
+html.tz .ch-step .ch-place, html.tz .ch-place { display: block; }
+/* 43t13：とても狭い（幅200前後以下）ときのメニュー：題を少し小さくし、矢印を細くして、題を言葉の途中で折らない */
+@media (max-width: 215px) {
+  html.tz2 body #menu43 .m4-t { font-size: .84em !important; }
+  html.tz2 body #menu43 .m4-item > span:last-child { font-size: 12px !important; width: auto !important; min-width: 0 !important; padding: 0 !important; }
+  html.tz2 body #menu43 .m4-item { padding-left: 6px !important; padding-right: 6px !important; }
+}
+/* 43t13：文字2倍付近（tz2）のお届けの画面：左右の余白を詰めて枠を広げ、「第1回を見る」「ひらく」は1行に */
+html.tz2 body .feature-link .feature-body { flex-wrap: wrap !important; }
+html.tz2 body .feature-link .ep-more { margin-left: 0 !important; white-space: nowrap !important; padding-left: 12px !important; padding-right: 12px !important; }
+html.tz .dl-cta, html.tz .dl-open .dl-cta { white-space: nowrap !important; }
+@media (max-width: 215px) {
+  html.tz2 body #ch-sea.chapter { padding-left: 10px !important; padding-right: 10px !important; }
+  html.tz2 body #deliveries.deliveries { padding-left: 4px !important; padding-right: 4px !important; }
+}
+html.tz .dl-card .ph:not([data-tzp]) { white-space: nowrap; display: inline-block; }
+html.tz body #hero#hero #event-venue a.dv-vn, html.tz body #pop-info a.dv-vn, html.tz body .goal-sign a.dv-vn, html.tz body #gate a.dv-vn, html.tz body .dv41 a.dv-vn { margin-top: 0 !important; margin-bottom: 0 !important; min-height: 0 !important; padding-top: 2px; padding-bottom: 2px; }
+
+/* ===== 第43版t13：ホームの縦の並びを均等にする（題・日時・会場｜海｜おじさん｜メニュー｜通り道｜LINE） =====
+   ・会場の「ホテルを見る」（高さ44pxの押す範囲）が海に被らないよう、下に押す範囲ぶんの余白を持たせる
+   ・ブロックの間は row-gap（最小）＋ margin-top:auto（余った高さを等分）で、どの画面の高さでも同じ間隔にする */
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid { --hg: 10px; row-gap: var(--hg) !important; justify-content: flex-start !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid::after { content: ""; display: block; order: 99; flex: 0 0 0; margin-top: auto; margin-bottom: -6px; height: 0; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid #event-date { margin-top: calc(2px - var(--hg)) !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid #event-venue { margin-top: calc(2px - var(--hg)) !important; margin-bottom: 10px !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid > .sea-zone,
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid > #stage,
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid #cards-strip,
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid > .run-lane { margin-top: auto !important; margin-bottom: 0 !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid > .run-lane { height: 30px !important; min-height: 30px !important; flex: 0 0 30px !important; }
+@media (max-height: 640px) { html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid { --hg: 4px; } html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid > .run-lane { height: 22px !important; min-height: 22px !important; flex: 0 0 22px !important; } }
+html.tz.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid { --hg: 12px; }
+html.tz.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid > .run-lane { height: 30px !important; min-height: 30px !important; flex: 0 0 30px !important; }
+/* 第43版t13：とても大きい文字（tz2）では「メニューを見る」の指・文字・▶を横に並べず、1行目＝指と▶、2行目＝見出し、3行目＝説明に積む（ボタンの外へはみ出さない） */
+html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open { display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; justify-items: center !important; align-content: center !important; row-gap: 2px !important; column-gap: 8px !important; text-align: center !important; padding: 8px 8px !important; height: auto !important; max-height: none !important; }
+html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-fin { grid-column: 1 !important; grid-row: 1 !important; justify-self: end !important; font-size: 26px !important; }
+html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-ar { grid-column: 2 !important; grid-row: 1 !important; justify-self: start !important; font-size: 22px !important; }
+html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t { grid-column: 1 / 3 !important; grid-row: 2 !important; font-size: 21px !important; min-width: 0 !important; max-width: 100% !important; text-align: center !important; }
+html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-s { grid-column: 1 / 3 !important; grid-row: 3 !important; min-width: 0 !important; max-width: 100% !important; text-align: center !important; }
