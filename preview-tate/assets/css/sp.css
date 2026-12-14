@@ -5515,3 +5515,14 @@ html.dev-sp.m43-menu body #hero#hero .run-lane { margin-top: 12px !important; ov
   html.dev-sp body #hero#hero#hero #event-venue .mv-btn .mv-btn-in, html.dev-sp body #hero#hero#hero #event-venue .mv-btn * { font-size: 12px !important; padding-left: 0 !important; padding-right: 0 !important; }
   html.dev-sp body #hero#hero#hero #event-venue .mv-btn { padding: 3px 5px !important; }
 }
+/* 43t6：太陽と月は、元の背景の月と同じ場所（右上 right:14px / top:10px / 46px）。夜は元の月だけを出し、新しい月は出さない */
+html.dev-sp body #hero#hero#hero .m43-sky { width: 46px; height: 46px; top: 10px; right: 14px; left: auto; }
+html.dev-sp body #hero#hero#hero .m43-sky .m43-moon { display: none !important; }
+html.dev-sp body:not(.pop-open) #sound-toggle#sound-toggle#sound-toggle { right: 68px !important; }
+/* 43t6：かぶり物のある絵は上に余白50pxを足してある（292×352）。顔と体は元の絵（292×302）と同じ大きさで出すため、枠の高さを 352/302 倍にする */
+html.dev-sp.m43-menu.m43-cost body #hero#hero .stage#stage { height: calc(clamp(90px, calc(var(--app-vh, 100svh) - 534px), 134px) * 1.16556) !important; min-height: calc(90px * 1.16556) !important; }
+@media (min-height: 700px) { html.dev-sp.m43-menu.m43-cost body #hero#hero .stage#stage { height: calc(clamp(90px, calc(var(--app-vh, 100svh) - 534px), 170px) * 1.16556) !important; } }
+html.dev-sp.m43-cost body #hero#hero #stage .oji-pic { aspect-ratio: 292 / 352 !important; }
+/* 43t6：枠が大きくなったぶん、375×553 と 430×746 で下にはみ出さないよう、メニューボタン前後の余白をつめる */
+@media (max-height: 599px) { html.dev-sp.m43-menu.m43-cost body #hero#hero .run-lane { margin-top: 4px !important; } html.dev-sp.m43-menu.m43-cost body #hero#hero #cards-strip { margin-top: 4px !important; } }
+@media (min-height: 700px) { html.dev-sp.m43-menu.m43-cost body #hero#hero #cards-strip { margin-top: 34px !important; } }

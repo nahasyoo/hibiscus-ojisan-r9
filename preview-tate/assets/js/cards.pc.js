@@ -259,6 +259,7 @@
     var v = VAR[M]; if (!v) return;
     var img = document.getElementById("ojisan"); if (!img) return;
     var pic = img.closest("picture"), n = Math.floor(Math.random() * v.length), cnt = 0;
+    H.classList.add("m43-cost");
     function set() { var u = B + IMG + "m43/oji_" + v[n % v.length] + ".webp"; if (pic) [].forEach.call(pic.querySelectorAll("source"), function (x) { x.srcset = u; }); img.src = u; }
     set();
     var t = document.getElementById("bubble-text");
@@ -269,7 +270,7 @@
   function guests() {
     var L = [["wave", "oji_wave_anim.webp", 0.46], ["jump", "oji_jump_anim.webp", 0.6], ["scatter", "oji_scatter_anim.webp", 0.62], ["walk", "oji_illust_anim.webp", 0.52], ["run", "oji_illust_run.webp", 0.71],
       ["dance", "quiz/oji_q12_dance.webp", 0.41], ["cheer", "quiz/oji_q10_cheer.webp", 0.45], ["clap", "quiz/oji_q08_clap.webp", 0.45], ["surprise", "quiz/oji_q07_surprise.webp", 0.45], ["face", "oji_face_illust.webp", 1]];
-    (VAR[M] || []).forEach(function (k) { L.push([k, "m43/oji_" + k + ".webp", 0.97]); });
+    (VAR[M] || []).forEach(function (k) { L.push([k, "m43/oji_" + k + ".webp", 292 / 352, 352 / 302]); /* 43t6：絵の上に帽子のぶんの余白（50px）を足してあるので、高さを 352/302 倍にして顔と体を元の大きさにそろえる */ });
     var MOV = ["peekL", "peekR", "upB", "runL", "runR", "dropT"];
     var n = 0, layer = el("div", "m43-guests", document.body); layer.setAttribute("aria-hidden", "true");
     window.__m43 = window.__m43 || {}; window.__m43.kinds = L.map(function (x) { return x[0]; }); window.__m43.moves = MOV; window.__m43.log = [];
@@ -277,7 +278,7 @@
     function one() {
       if (busy() || document.hidden) return;
       var k = L[n % L.length]; n++; var mv = pick(MOV); if (k[0] === "face") mv = pick(["peekL", "peekR", "dropT"]);
-      var W = innerWidth, Hh = innerHeight, h = SP ? rnd(96, 128) : rnd(130, 180), w = h * k[2];
+      var W = innerWidth, Hh = innerHeight, h = SP ? rnd(96, 128) : rnd(130, 180), w; if (k[3]) h = h * k[3]; w = h * k[2];
       var st = document.getElementById("stage"), sr = st ? st.getBoundingClientRect() : null;
       var y; for (var tr = 0; tr < 8; tr++) { y = rnd(Hh * 0.18, Hh - h - (SP ? 60 : 70)); if (!sr || y + h < sr.top - 4 || y > sr.bottom + 4) break; }
       var g = el("img", "m43-guest m43-" + mv, layer); g.src = B + IMG + k[1]; g.alt = "";

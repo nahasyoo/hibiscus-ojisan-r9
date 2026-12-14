@@ -5682,3 +5682,6 @@ html body #hero#hero #stage#stage::before, html body #hero#hero #stage#stage::af
 html body #hero#hero #stage .oji-pic { background: none !important; box-shadow: none !important; }
 html.dev-pc body #hero#hero .m43-sky { left: calc(50% + 54px) !important; }
 html.dev-pc body #hero#hero .m43-garland { left: 300px !important; height: 20px; }
+/* 43t6：PCでも太陽と月は、元の背景の月と同じ場所（右上 right:14px / top:10px / 46px）。夜は元の月だけを出し、新しい月は出さない */
+html.dev-pc body #hero#hero#hero .m43-sky { width: 46px; height: 46px; top: 10px; right: 14px; left: auto !important; }
+html.dev-pc body #hero#hero#hero .m43-sky .m43-moon { display: none !important; }

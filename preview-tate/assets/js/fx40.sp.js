@@ -156,6 +156,8 @@
         if (!sbHit) sbHit = [].some.call(document.querySelectorAll(".fx-budpop img, .face-peek img"), function (e) { var q = e.getBoundingClientRect(); return q.width > 2 && sb.right + 14 > q.left && sb.left < q.right + 3 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; }); /* 右向きのしっぽの分（約14px）も入れる */
         /* 第43版f15：メインの吹き出しは、走るおじさんのために消さない。走る側の吹き出しの方を消す（走るおじさんの絵が、余白なしでメインの吹き出しに触れるときも） */
         if (!sbHit && mainB && mainB.offsetParent !== null) { var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect(); sbHit = ib.right > mb.left && ib.left < mb.right && ib.bottom > mb.top && ib.top < mb.bottom; }
+        /* 43t6：吹き出しが画面の左右の端で切れる間は、吹き出しだけを消す（おじさんが先に出たあと、吹き出しだけが右端で切れて残らない） */
+        if (!sbHit) sbHit = sb.left < 10 || sb.right > innerWidth - 10;
         var want = sbHit ? "0" : "";
         if (s.style.opacity !== want) { s.style.transition = "opacity .12s"; s.style.opacity = want; s.style.visibility = sbHit ? "hidden" : ""; }
       } catch (eH) {}
