@@ -11,10 +11,10 @@
 (function () {
   "use strict";
   var D = document, H = D.documentElement, W = window;
-  var B = (W.__B != null ? W.__B : (/\/episodes\//.test(location.pathname) ? "../../" : "")), IMG = B + "assets/img/", V = "?v=43t13";
+  var B = (W.__B != null ? W.__B : (/\/episodes\//.test(location.pathname) ? "../../" : "")), IMG = B + "assets/img/", V = "?v=43t14";
   var reduce = false; try { reduce = W.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var layer = null, token = 0, log = [], lastPane = "", anims = [], REV = false;
-  var BASE = 200, DUR = 200, K = 1, lastMenuClose = -1e9, CAP = 220;
+  var BASE = 160, DUR = 160, K = 1, lastMenuClose = -1e9, CAP = 180;
   var EO = "cubic-bezier(.22,1,.36,1)", EI = "cubic-bezier(.55,0,.75,.2)", ES = "cubic-bezier(.45,0,.2,1)";
   var SRC = { hib: IMG + "emoji/emo_hibiscus.webp" + V, tex: IMG + "flower-mark.webp" + V, run: IMG + "oji_illust_run.webp" + V, sea: IMG + "v10/s1_sea.webp" + V };
   function L() { if (!layer || !layer.isConnected) { layer = D.createElement("div"); layer.id = "tr43"; layer.setAttribute("aria-hidden", "true"); D.body.appendChild(layer); } return layer; }
@@ -153,7 +153,7 @@
     setTimeout(end, reduce ? 220 : CAP);
     setTimeout(function () { if (my === token && layer && layer.children.length && !anims.length) layer.innerHTML = ""; }, (reduce ? 220 : CAP) + 400); /* 念のため：残った部品を外す */
     var lastF = t0, gapF = 0;
-    (function watch() { requestAnimationFrame(function () { if (done || my !== token) return; var n = performance.now(); gapF = Math.max(gapF, n - lastF); lastF = n; if (n - t0 + gapF > 470 || n - t0 > (reduce ? 220 : CAP)) { end(); return; } watch(); }); })();
+    (function watch() { requestAnimationFrame(function () { if (done || my !== token) return; var n = performance.now(); gapF = Math.max(gapF, n - lastF); lastF = n; if (n - t0 + gapF > 360 || n - t0 > (reduce ? 220 : CAP)) { end(); return; } watch(); }); })();
   }
   /* 点検用：動きを指定の時刻で止める（見本の画像を撮るため） */
   function freeze(f) { var end = 0; anims.forEach(function (a) { try { end = Math.max(end, a.effect.getComputedTiming().endTime); } catch (e) {} }); anims.forEach(function (a) { try { a.pause(); a.currentTime = f * end; } catch (e) {} }); return Math.round(f * end); }

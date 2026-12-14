@@ -187,9 +187,9 @@
   function pickPhoto() {
     var c = []; for (var i = 0; i < PHOTOS.length; i++) if (i !== lastPhoto) c.push(i);
     lastPhoto = c[Math.floor(Math.random() * c.length)];
-    return IMG + PHOTOS[lastPhoto] + "?v=43t13";
+    return IMG + PHOTOS[lastPhoto] + "?v=43t14";
   }
-  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t13"; } catch (e) {} });
+  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t14"; } catch (e) {} });
   /* 11 自撮り。カシャ→白く光る→実写の笑顔を一瞬 */
   G[11] = function () {
     var o = oji(); if (!o) return false;

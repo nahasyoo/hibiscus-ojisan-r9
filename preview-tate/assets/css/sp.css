@@ -5728,8 +5728,8 @@ html.tz body #hero#hero #event-venue a.dv-vn, html.tz body #pop-info a.dv-vn, ht
 html.tz .tz-brk { line-break: strict; overflow-wrap: anywhere; word-break: normal !important; }
 /* ホームの常駐の吹き出し：文字が大きいとき（tz2）は、おじさんの上に画面の幅で出す（細い縦長にしない）。しっぽは自動でおじさんの向きになる */
 html.tz2.dev-sp body #hero#hero .stage#stage { display: flex !important; flex-direction: column !important; align-items: stretch !important; grid-template-columns: none !important; height: auto !important; max-height: none !important; }
-html.tz2.dev-sp body #hero#hero .stage#stage .bubble#bubble { width: auto !important; max-width: none !important; min-width: 0 !important; translate: none !important; margin: 4px 6px 14px !important; align-self: stretch !important; height: auto !important; max-height: none !important; }
-html.tz2.dev-sp body #hero#hero .stage#stage .oji-pic { align-self: flex-end !important; margin-right: 6px !important; }
+html.tz2.dev-sp body #hero#hero .stage#stage .bubble#bubble { width: auto !important; max-width: none !important; min-width: 0 !important; translate: none !important; margin: 4px 0 14px !important; align-self: stretch !important; height: auto !important; max-height: none !important; }
+html.tz2.dev-sp body #hero#hero .stage#stage .oji-pic { align-self: flex-end !important; margin-right: 0 !important; }
 /* 下線のある会場リンクは、言葉ごとの箱の中にも下線を付ける */
 html.tz a.dv-vn .tz-nw, html.tz a.gv-link .tz-nw { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 /* 文字2倍付近（tz2）のクイズの吹き出し：おじさんの横ではなく下に、画面の幅で出す */
@@ -5782,3 +5782,33 @@ html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-fin { grid-column: 1 !im
 html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-ar { grid-column: 2 !important; grid-row: 1 !important; justify-self: start !important; font-size: 22px !important; }
 html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t { grid-column: 1 / 3 !important; grid-row: 2 !important; font-size: 21px !important; min-width: 0 !important; max-width: 100% !important; text-align: center !important; }
 html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-s { grid-column: 1 / 3 !important; grid-row: 3 !important; min-width: 0 !important; max-width: 100% !important; text-align: center !important; }
+
+/* ===== 第43版t14 ===== */
+/* 1. tz2：おじさんの絵の大きさを数字で決める（高さ100%のままだと、高さautoの縦並びで0×0になる） */
+html.tz2.dev-sp.dev-sp body #hero#hero .stage#stage .oji-pic { flex: 0 0 auto !important; width: 145px !important; min-width: 145px !important; height: 150px !important; min-height: 150px !important; max-height: none !important; aspect-ratio: auto !important; align-self: flex-end !important; }
+html.tz2.dev-sp.dev-sp body #hero#hero .stage#stage .oji-pic #ojisan, html.tz2.dev-sp.dev-sp body #hero#hero .stage#stage .oji-pic img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain !important; }
+/* 2. 文字拡大（tz）：会場リンクの押せる高さを44px以上に */
+html.tz.dev-sp.dev-sp body #hero#hero #event-venue a.dv-vn { min-height: 44px !important; padding-top: 9px !important; padding-bottom: 9px !important; box-sizing: border-box !important; }
+/* 5・6. ホームの見た目（文字・絵の端）の間隔と左右の余白をそろえる（ふつうの文字） */
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid { padding-top: var(--bal-pt, 48px) !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid #event-name { margin-top: auto !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid #event-venue { margin-bottom: 4px !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero #event-venue .mv-btn { padding-left: 0 !important; padding-right: 0 !important; margin-left: 2px !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero #event-venue .mv-btn .mv-btn-in { padding-left: 4px !important; padding-right: 4px !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid > .run-lane { height: 44px !important; min-height: 44px !important; flex: 0 0 44px !important; margin-left: 0 !important; margin-right: 0 !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .run-lane .fx-bud { top: 0 !important; }
+html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-toc { padding-left: 14px !important; padding-right: 14px !important; margin-bottom: 16px !important; }
+@media (max-height: 640px) {
+  html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-grid > .run-lane { height: 30px !important; min-height: 30px !important; flex: 0 0 30px !important; }
+  html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .run-lane .fx-bud { width: 30px !important; height: 30px !important; }
+  html.dev-sp.dev-sp.dev-sp.dev-sp body #hero#hero .hero-toc { margin-bottom: 10px !important; }
+}
+/* 3. カウントダウンの単位（日・時間・分・秒）は、数字の「カチッ」と動く拡大に隠れないよう、数字より上に描き、文字拡大では少し離す */
+html.dev-sp body #hero .count-cell .count-unit { position: relative !important; z-index: 3 !important; }
+html.tz.dev-sp body #hero#hero .count-cell .count-unit { margin-top: 6px !important; }
+/* 4. 吹き出し・本文の言葉のかたまり（span.bk）は、かたまりの途中で折らない（「見/に」「の/？」「ねえ/。」をなくす）。入らないときは tz43 が縮める */
+html.dev-sp body span.bk, html.dev-sp body span.bk .kin41 { white-space: nowrap !important; }
+html.dev-sp body span.bk.tz-brk { white-space: normal !important; }
+html.tz body .phr > .ph, html.tz body .phrase-keep { white-space: nowrap !important; }
+html.tz body .phr > .ph.tz-brk { white-space: normal !important; }
+html.tz.dev-sp.dev-sp body#top a.dv-vn, html.tz.dev-sp.dev-sp body #pop-info#pop-info a.dv-vn, html.tz.dev-sp.dev-sp body .goal-sign#goal-x a.dv-vn, html.tz.dev-sp.dev-sp body #gate#gate a.dv-vn, html.tz.dev-sp.dev-sp body #story a.dv-vn, html.tz.dev-sp.dev-sp body #hero#hero a.dv-vn { display: inline-block !important; min-height: 44px !important; padding-top: 9px !important; padding-bottom: 9px !important; box-sizing: border-box !important; }

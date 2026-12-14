@@ -81,7 +81,7 @@
       } else if (e.matches(".ch-title, .ch-step, .pi-title, .pq-title, .gs-year, .wait-tease")) {
         /* <br> や <small> を含む見出し：直下の文だけ言葉ごとに分ける（<br> と <small> はそのまま） */
         var kids = [].slice.call(e.childNodes), did = false, html = e.innerHTML;
-        kids.forEach(function (n) { if (n.nodeType !== 3 || n.textContent.trim().length < 4) return; var o = tok(n.textContent); if (!o) return; spans(o, e, n); e.removeChild(n); did = true; });
+        kids.forEach(function (n) { if (n.nodeType !== 3 || n.textContent.trim().length < 3) return; var o = tok(n.textContent) || [n.textContent.trim()]; /* 43t14：分けられない短い行（「おじさんからの」）も1つのかたまりにして、途中で折らない */ spans(o, e, n); e.removeChild(n); did = true; });
         if (did) e.setAttribute("data-tzh", html);
       }
     }
@@ -111,6 +111,7 @@
     var br = D.querySelector(".brand"), t = D.querySelector("#hero .event-name-vis"); if (!br || !t) return;
     var m0 = parseFloat(t.getAttribute("data-tzm0")); if (isNaN(m0)) { m0 = parseFloat(getComputedStyle(t).marginTop) || 0; t.setAttribute("data-tzm0", m0); }
     var cur = parseFloat(getComputedStyle(t).marginTop) || 0;
+    if (W.__bal14) { if (cur) t.style.removeProperty("margin-top"); return; } /* 第43版t14：上の帯との間は __bal14（hero-grid の padding-top）で決める */
     var need = br.getBoundingClientRect().bottom + 4 - (t.getBoundingClientRect().top - cur);
     var mt = Math.max(m0, Math.round(need));
     if (Math.abs(mt - cur) > 1) t.style.setProperty("margin-top", mt + "px", "important");
@@ -149,8 +150,49 @@
   }
   function unGap() { var l = D.querySelectorAll("[data-tzmb]"); for (var i = 0; i < l.length; i++) { l[i].style.removeProperty("margin-bottom"); l[i].removeAttribute("data-tzmb"); } }
   /* 43t12：言葉のかたまりが入れ物より広いときだけ、その中でも折り返す。下のナビと×ボタンの大きさを CSS に渡す */
+  /* 43t14：行の頭に「、。？！）」ー」が来ないよう、かたまりの頭の記号は前のかたまりの終わりへ移す。「タップ ▶」の ▶ だけが次の行に行かないよう、つなげる */
+  function kinso() {
+    var l = D.querySelectorAll("span.bk, .tz-nw"), i;
+    for (i = 0; i < l.length; i++) {
+      var e = l[i], f = e.firstChild; if (!f || f.nodeType !== 3) continue;
+      var m = /^[、。，．！？）」』ー]+/.exec(f.textContent); if (!m) continue;
+      var pv = e.previousSibling; while (pv && pv.nodeType === 3 && !pv.textContent.trim()) pv = pv.previousSibling;
+      if (!pv || pv.nodeType !== 1 || !(pv.matches("span.bk, .tz-nw"))) continue;
+      f.textContent = f.textContent.slice(m[0].length); pv.appendChild(D.createTextNode(m[0]));
+    }
+    /* かたまりのすぐ後ろの「、」「。」などは、かたまりの中に入れる（「沖縄まで／、おじさんと」をなくす） */
+    var kp = D.querySelectorAll(".phrase-keep, span.bk, .tz-nw, .phr > .ph");
+    for (i = 0; i < kp.length; i++) {
+      var y = kp[i], nx = y.nextSibling; if (!nx || nx.nodeType !== 3) continue;
+      var mm = /^[、。，．！？）」』]+/.exec(nx.textContent); if (!mm) continue;
+      nx.textContent = nx.textContent.slice(mm[0].length); y.appendChild(D.createTextNode(mm[0]));
+    }
+    var a = D.querySelectorAll(".dl-l3");
+    for (i = 0; i < a.length; i++) {
+      var x = a[i], lt = x.lastChild; if (!lt || lt.nodeType !== 3 || lt.textContent.trim() !== "▶") continue;
+      var b = lt.previousSibling; while (b && b.nodeType === 3 && !b.textContent.trim()) b = b.previousSibling;
+      if (!b || b.nodeType !== 1 || b.tagName !== "B" || b.parentElement.classList.contains("tz-nw2")) continue;
+      var w = D.createElement("span"); w.className = "tz-nw2"; w.style.whiteSpace = "nowrap"; x.insertBefore(w, b); w.appendChild(b); w.appendChild(D.createTextNode("\u00a0")); w.appendChild(D.createTextNode("▶")); x.removeChild(lt);
+    }
+  }
+  /* 43t14：1つのかたまりを、言葉の単位の小さいかたまりに分ける。中に要素があるもの（吹き出しの禁則の span など）は分けない */
+  function subSplit(e) {
+    if (!SEG || e.children.length || e.closest("#bubble-text, .qz-q, .oj-bub")) return false;
+    var t = e.textContent; if (!t || t.length < 3) return false;
+    var a = [], it, q; try { it = SEG.segment(t)[Symbol.iterator](); for (q = it.next(); !q.done; q = it.next()) a.push(q.value.segment); } catch (x) { return false; }
+    var out = [];
+    a.forEach(function (g) {
+      var prev = out.length ? out[out.length - 1] : null;
+      if (prev != null && (g.length <= 1 || /^[、。，．！？ー）」』]/.test(g) || /^[0-9０-９]+$/.test(prev) || /[（「『]$/.test(prev))) out[out.length - 1] = prev + g; else out.push(g);
+    });
+    if (out.length < 2) return false;
+    var host = e.parentElement; if (!host) return false;
+    /* もとに戻せるように：サイトの .ph などは data-tzp に元の文を残す（tz-nw は親が元を持っている） */
+    if (!e.classList.contains("tz-nw")) { if (!e.getAttribute("data-tzp")) e.setAttribute("data-tzp", t); e.textContent = ""; spans(out, e); return true; }
+    spans(out, host, e); host.removeChild(e); return true;
+  }
   function fitChunks() {
-    var l = D.querySelectorAll(".tz-nw, .dl-card .ph:not([data-tzp]), .qz-furi, .dl-l3 b"), i, e, k, need = [];
+    kinso(); var l = D.querySelectorAll(".tz-nw, .dl-card .ph:not([data-tzp]), .phr > .ph:not([data-tzp]), .qz-furi, .dl-l3 b, span.bk"), i, e, k, need = [];
     /* いったん全部の「縮める・折る」を外して、ほんとうの幅で測り直す（途中の一瞬の幅で決めない）。画面には描かない（同じ処理の中で戻す） */
     for (i = 0; i < l.length; i++) { if (l[i].classList.contains("tz-brk")) l[i].classList.remove("tz-brk"); if (l[i].hasAttribute("data-tzs")) { l[i].style.removeProperty("font-size"); l[i].removeAttribute("data-tzs"); } }
     /* 1行に並べたときの、ほんとうの幅を測るため、一時的に折り返しを止める */
@@ -170,7 +212,11 @@
     for (k = 0; k < need.length; k++) {
       var n = need[k], ratio = n[1] / n[2];
       /* 少し縮めれば入るときは縮める（言葉の途中で折らない）。縮めても入らない（7割より小さくなる）ときだけ折る */
-      if (ratio >= .7 && ratio > 0) { n[0].style.setProperty("font-size", (Math.floor(ratio * 1000) / 10) + "%", "important"); n[0].setAttribute("data-tzs", 1); }
+      if (ratio >= .7 && ratio > 0) { n[0].style.setProperty("font-size", (Math.floor(ratio * 1000) / 10) + "%", "important"); n[0].setAttribute("data-tzs", 1); continue; }
+      /* 43t14：縮めても入らないときは、まず言葉の単位（Intl.Segmenter）で小さいかたまりに分け直す（1文字・助詞は前につなぐ）。次の測り直しで、それぞれを測る */
+      if (subSplit(n[0])) continue;
+      /* 分けられない1語（カタカナの長い言葉など）は、55%まで縮める。それでも入らないときだけ折る */
+      if (ratio >= .55) { n[0].style.setProperty("font-size", (Math.floor(ratio * 1000) / 10) + "%", "important"); n[0].setAttribute("data-tzs", 1); }
       else n[0].classList.add("tz-brk");
     }
     try {
@@ -204,4 +250,52 @@
   if (W.visualViewport) W.visualViewport.addEventListener("resize", apply);
   setInterval(apply, 400);
   W.__tz43 = { apply: apply, scale: scale };
+})();
+/* 第43版t14：ホームの縦の並びを「文字・絵の端」でそろえる。
+   上の帯（協議会の名前）の文字の下の端→題、題・日時・会場→海、海→おじさんと吹き出し、→メニュー、→通り道、→LINE の間を同じにする。
+   箱の間は CSS（row-gap＋margin-top:auto）で等分し、箱と中の文字・絵の端のずれの分だけ、各ブロックの margin-bottom で打ち消す。 */
+(function () {
+  var D = document, H = D.documentElement, W = window;
+  if (!H.classList.contains("dev-sp")) return;
+  function U(a, b) { if (!a) return b; if (!b) return a; return { t: Math.min(a.t, b.t), b: Math.max(a.b, b.b) }; }
+  function box(e) { if (!e || !e.getClientRects().length) return null; var c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden") return null; var r = e.getBoundingClientRect(); if (r.width < .5 || r.height < .5) return null; return { t: r.top, b: r.bottom }; }
+  function txt(e) {
+    if (!e) return null; var r = null, tw = D.createTreeWalker(e, NodeFilter.SHOW_TEXT), n;
+    while ((n = tw.nextNode())) { if (!n.textContent.trim()) continue; var p = n.parentElement; if (!p || !p.getClientRects().length || p.closest(".sr-only,[aria-hidden=true]")) continue; var cs = getComputedStyle(p); if (cs.visibility === "hidden" || +cs.opacity === 0) continue; var rg = D.createRange(); rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) { var x = rs[i]; if (x.width < .5 || x.left < -500) continue; r = U(r, { t: x.top, b: x.bottom }); } }
+    var im = e.querySelectorAll("img"); for (var j = 0; j < im.length; j++) r = U(r, box(im[j]));
+    return r;
+  }
+  var q = function (s) { return D.querySelector(s); }, last = null;
+  function fit() {
+    try {
+      if (innerWidth >= 900) return;
+      var g = q("#hero .hero-grid"), br = q(".brand"); if (!g || !br) return;
+      var hg = parseFloat(getComputedStyle(g).rowGap) || 0, gt = g.getBoundingClientRect().top;
+      var tn = q("#event-name"), tb = box(tn), ti = txt(tn) || tb, bk = txt(br) || box(br);
+      var B = [
+        { el: q("#event-venue"), base: 0, ink: U(U(txt(q("#event-venue")), box(q("#event-venue .mv-btn-in"))), null) },
+        { el: q("#hero .sea-zone"), base: 0 },
+        { el: q("#stage"), base: 0, ink: U(box(q("#stage .bubble")), box(q("#stage .oji-pic"))) },
+        { el: q("#cards-strip"), base: 0, ink: box(q("#hero .menu43-open")) },
+        { el: q("#hero .run-lane"), base: 0, ink: U(box(q("#hero .run-lane")), box(q("#hero .run-lane .fx-bud"))) },
+        { el: q("#hero .hero-toc"), base: null, ink: U(box(q("#hero .hero-toc .toc-line")), box(q("#hero .hero-toc .toc-smile"))) }
+      ];
+      var want = { pt: null, mb: [] };
+      if (bk && tb && ti) want.pt = Math.round(bk.b - gt + hg - (ti.t - tb.t));
+      for (var i = 0; i < B.length; i++) { var x = B[i]; x.bx = box(x.el); if (!x.ink) x.ink = x.bx; }
+      for (var k = 0; k < B.length - 1; k++) {
+        var a = B[k], b = B[k + 1]; if (!a.bx || !b.bx || !a.ink || !b.ink) { want.mb.push(null); continue; }
+        var dB = a.bx.b - a.ink.b, dT = b.ink.t - b.bx.t;
+        /* もとの margin（base）から、ずれの分だけ足し引きする（今の値に重ねない） */
+        want.mb.push(Math.round((a.base - (dB + dT)) * 2) / 2);
+      }
+      /* 動きの途中で測った値は使わない：値ごとに、2回続けて（1px以内で）同じときだけ入れる */
+      var pv = last || { pt: null, mb: [] }; last = want;
+      if (want.pt != null && pv.pt != null && Math.abs(want.pt - pv.pt) <= 1 && want.pt > 0 && want.pt < 400) { var cp = parseFloat(H.style.getPropertyValue("--bal-pt")); if (isNaN(cp) || Math.abs(cp - want.pt) >= 1) H.style.setProperty("--bal-pt", want.pt + "px"); }
+      for (var m = 0; m < want.mb.length; m++) { var v = want.mb[m], v0 = pv.mb[m]; if (v == null || v0 == null || Math.abs(v - v0) > 1 || Math.abs(v) > 60) continue; var e = B[m].el, c = parseFloat(getComputedStyle(e).marginBottom) || 0; if (Math.abs(c - v) >= 1) e.style.setProperty("margin-bottom", v + "px", "important"); }
+    } catch (e) { W.__bal14err = String(e); }
+  }
+  fit(); D.addEventListener("DOMContentLoaded", fit); addEventListener("load", fit); addEventListener("resize", function () { last = null; fit(); });
+  setInterval(fit, 300);
+  W.__bal14 = fit;
 })();
