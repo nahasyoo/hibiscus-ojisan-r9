@@ -252,7 +252,7 @@
   function sky() {
     if (!hero) return;
     var s = el("div", "m43-sky", hero); s.setAttribute("aria-hidden", "true");
-    el("i", "m43-rays", s); el("i", "m43-sun", s); el("i", "m43-moon", s);
+    el("i", "m43-rays", el("i", "m43-rw", s)); /* 43t8：光の線は回らない枠（m43-rw）の中で回す。枠の右側をぼかして、画面の右端で縦に切れて見えないようにする */ el("i", "m43-sun", s); el("i", "m43-moon", s);
   }
   /* ---- 吹き出しのおじさん：月の衣装（かぶり物・持ち物）を表示のたびに切り替え ---- */
   function costume() {

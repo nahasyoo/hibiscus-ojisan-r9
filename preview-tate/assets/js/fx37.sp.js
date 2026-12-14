@@ -354,7 +354,7 @@
     }
     /* 第43版f21：走るおじさんが画面にいて、そのつぼみの範囲に1.5秒以内に入る・入っているなら、自動では咲かせない（通り過ぎてから咲かせる） */
     if (run && window.__fx40 && window.__fx40.near) cand = cand.filter(function (b) { return !window.__fx40.near(b, 4400); }); /* 第43版f22：飛び出しが出ている間（最長約4秒）に走るおじさんが着くつぼみは選ばない */
-        if (run) { var rr = run.getBoundingClientRect(); cand = cand.filter(function (b) { var q = b.getBoundingClientRect(); return rr.left > q.right + 12 || rr.right < q.left - 300; }); }
+        if (run) { var rr = run.getBoundingClientRect(), rsay = run.parentNode && run.parentNode.querySelector(".lane-say"), sq = rsay ? rsay.getBoundingClientRect() : null; cand = cand.filter(function (b) { var q = b.getBoundingClientRect(); return (rr.left > q.right + 12 && (!sq || sq.width < 3 || sq.left > q.right + 60)) || rr.right < q.left - 300; }); } /* 43t8：後ろに付いている吹き出しも通り過ぎてから咲かせる（吹き出しが出てすぐ消えるのを防ぐ） */
     else if (flying) return;
     if (!cand.length) return;
     lastAutoBud = Date.now(); popBud(pick(cand), true);

@@ -5528,8 +5528,76 @@ html.dev-sp.m43-cost body #hero#hero #stage .oji-pic { aspect-ratio: 292 / 352 !
 @media (min-height: 700px) { html.dev-sp.m43-menu.m43-cost body #hero#hero #cards-strip { margin-top: 34px !important; } }
 
 /* 43t7：太陽の光の線（と太陽のにじみ）を、画面の右端で切らないよう画面の内側までに収める（太陽の位置は変えない） */
-html.dev-sp body #hero#hero#hero .m43-sky { -webkit-clip-path: inset(-150% 0px -150% -150%); clip-path: inset(-150% 0px -150% -150%); }
 /* 43t7：17:00の切り替えで、太陽が消えるのと同時に月が出るようにする（月は元の月と同じ位置・同じ見た目で、星の層の遅れに左右されない .m43-sky の中に描く） */
 html body.page-top .dn-stars::after { content: none !important; }
 html.dev-sp body #hero#hero#hero .m43-sky .m43-moon { display: block !important; opacity: 0; transition: opacity 1.6s ease; }
 html.dev-sp[data-tod="night"] body #hero#hero#hero .m43-sky .m43-moon { opacity: 1; }
+
+/* ===== 43t8：数十秒おきに起きる仕掛け（一時的。押す邪魔をしない） ===== */
+#g43 { position: fixed; inset: 0; z-index: 7600; pointer-events: none !important; overflow: hidden; }
+#g43 * { pointer-events: none !important; }
+#g43 .g43 { position: absolute; left: 0; top: 0; }
+#g43 .g43-say { transform: translate(-50%, -100%); white-space: nowrap; padding: 4px 10px; border-radius: 14px; background: linear-gradient(180deg, #fff 0%, #ffeef5 100%); color: #5a1846; border: 2px solid #ff9ec4; font: 800 14px/1.25 var(--readable, sans-serif); box-shadow: 0 2px 6px rgba(80, 0, 40, .25); animation: g43pop .25s ease-out both; }
+#g43 .g43-say-l { transform: translate(-100%, -100%); }
+@keyframes g43pop { 0% { opacity: 0; scale: .6; } 100% { opacity: 1; scale: 1; } }
+#g43 .g43-finger { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.count-num.g43-drop { display: inline-block; animation: g43drop 1s cubic-bezier(.3,.7,.3,1) both; transform-origin: 50% 0; }
+@keyframes g43drop { 0% { transform: none; } 30% { transform: translateY(10px) rotate(18deg); } 48% { transform: translateY(16px) rotate(26deg); } 70% { transform: translateY(-3px) rotate(-6deg); } 85% { transform: rotate(3deg); } 100% { transform: none; } }
+#g43 .g43-memo { padding: 2px 6px; border-radius: 8px; background: #fffdf6; color: #5a1846; font: 800 15px/1.4 var(--readable, sans-serif); box-shadow: 0 1px 4px rgba(0,0,0,.18); overflow: hidden; height: 28px; animation: g43pop .25s ease-out both; }
+#g43 .g43-memo .g43-w { position: absolute; left: 8px; top: 3px; white-space: nowrap; transition: opacity .35s ease; }
+#g43 .g43-memo .g43-w2 { opacity: 0; color: #c2185b; }
+#g43 .g43-memo.g43-fixed .g43-w1 { opacity: 0; } #g43 .g43-memo.g43-fixed .g43-w2 { opacity: 1; }
+#g43 .g43-memo.g43-erase .g43-w1 { opacity: .25; }
+#g43 .g43-memo .g43-eraser { position: absolute; top: 4px; left: 70px; width: 26px; height: 16px; border-radius: 4px; background: linear-gradient(90deg, #ff8fb1 0 45%, #3f7dd8 45% 100%); opacity: 0; }
+#g43 .g43-memo.g43-erase .g43-eraser { opacity: 1; animation: g43rub .25s ease-in-out 4 alternate; }
+#g43 .g43-memo.g43-fixed .g43-eraser { opacity: 0; transition: opacity .3s; }
+@keyframes g43rub { from { transform: translateX(-14px) rotate(-8deg); } to { transform: translateX(14px) rotate(8deg); } }
+#g43 .g43-note { font: 900 26px/1 serif; color: #c2185b; text-shadow: 0 0 4px #fff, 0 0 8px #fff; }
+#g43 .g43-note-big { font-size: 30px; color: #7a1fa2; }
+#g43 .g43-petal { width: 16px; height: 22px; border-radius: 80% 0 80% 0; background: radial-gradient(circle at 30% 30%, #ff6b6b, #d81b3c 70%); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+#ojisan.g43-shake { animation: g43shake .4s ease-in-out both !important; }
+@keyframes g43shake { 0%,100% { translate: 0 0; } 25% { translate: -3px 0; } 50% { translate: 3px 0; } 75% { translate: -2px 0; } }
+.g43-ch { display: inline-block; transform-origin: 50% 90%; transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.g43-ch.g43-tilt { transform: rotate(24deg) translateY(2px); }
+.g43-ch.g43-tilt.g43-untilt { transform: none; }
+#g43 .g43-mini img { width: 34px; height: auto; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+#g43 .g43-yawn { width: 16px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #6b1d2a 0 55%, #3a0b14 70%); }
+.m43-sky.g43-skyyawn { animation: g43skyyawn 1.6s ease-in-out both; }
+@keyframes g43skyyawn { 0%,100% { transform: none; } 40%,70% { transform: scale(1.06, .9); } }
+#g43 .g43-snack img { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+#g43 .g43-eyes, #g43 .g43-stick { font-size: 28px; line-height: 1; }
+#g43 .g43-stare { font: 900 16px/1 sans-serif; color: #222; letter-spacing: 6px; animation: g43pop .2s both; }
+#g43 .g43-buddy img { width: 100%; height: 100%; object-fit: contain; display: block; }
+#g43 .g43-clap, #g43 .g43-bang { font: 900 18px/1 var(--readable, sans-serif); color: #c2185b; text-shadow: 0 0 4px #fff, 0 0 8px #fff; white-space: nowrap; animation: g43pop .2s both; }
+#g43 .g43-bang { transform: translateX(-50%); font-size: 22px; }
+#ojisan.g43-hide, #bubble.g43-hide { opacity: 0 !important; transition: opacity .25s ease !important; }
+#ojisan.g43-duck { opacity: 0 !important; scale: .92; transition: opacity .35s ease, scale .35s ease !important; }
+#g43 .g43-glass { width: 68px; height: 68px; }
+#g43 .g43-glass i { position: absolute; left: 0; top: 0; width: 52px; height: 52px; border-radius: 50%; border: 6px solid #7a4a1d; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.7), rgba(200,230,255,.18) 60%); box-sizing: border-box; }
+#g43 .g43-glass i::after { content: ""; position: absolute; left: 42px; top: 42px; width: 26px; height: 9px; border-radius: 4px; background: #7a4a1d; transform: rotate(45deg); transform-origin: 0 50%; }
+.count-num.g43-mag { display: inline-block; transform: scale(1.3); transition: transform .35s ease; }
+#g43 .g43-shisa { position: absolute; left: auto; }
+#g43 .g43-shisa img { width: 100%; height: 100%; display: block; object-fit: contain; transform: scaleX(-1); filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+#g43 .g43-shisa-l img { transform: none; }
+#g43 .g43-flash { position: fixed; inset: 0; background: #fff; animation: g43flash .5s ease-out both; }
+@keyframes g43flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+#g43 .g43-photo { position: fixed; inset: 0; background: #fff; }
+#g43 .g43-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+#g43 .g43-balloon { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 8%, #ffc2da 22%, #ff6fa5 70%, #e0407e 100%); box-shadow: 0 4px 10px rgba(120,0,60,.3); }
+#g43 .g43-bit { width: 8px; height: 8px; border-radius: 2px; background: #ff6fa5; }
+#g43 .g43-shout { width: 260px; text-align: center; font: 900 20px/1.2 var(--readable, sans-serif); color: #fff; background: linear-gradient(90deg, #ff5f9e, #ff9a3c); border-radius: 18px; padding: 6px 4px; box-shadow: 0 3px 10px rgba(120,0,60,.35); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  #g43 .g43 { animation-duration: .6s !important; }
+  .g43-ch { transition: none; } .count-num.g43-drop { animation: none; } #ojisan.g43-shake { animation: none !important; }
+}
+/* 43t8：375×553（見える高さ599px以下）で、3行の吹き出しがメニューボタンの上の縁に約1px触れていたので、吹き出しを枠の上寄せにする（カウントダウンとの間は残す） */
+@media (max-height: 599px) { html.dev-sp.m43-menu body #hero#hero #stage #bubble { align-self: start !important; margin-top: -4px !important; } }
+/* 43t8：古い入口カードは、m43-menu が付く前から隠す（開いた直後の一瞬も出さない）。メニューの項目がこのカードを押すので、消さずに残す */
+html.dev-sp:not(.flat-mode) body #hero#hero #cards-strip .cs-list { position: absolute !important; left: 0 !important; right: 0 !important; top: 0 !important; visibility: hidden !important; pointer-events: none !important; z-index: -1 !important; }
+html.dev-sp:not(.flat-mode) body #hero#hero #cards-strip .cs-lead { display: none !important; }
+
+/* 43t8：太陽の光の線の右側は、縦にまっすぐ切らず、画面の右端の手前でぼかして消す（回らない枠 .m43-rw に横向きのぼかしをかける） */
+html body #hero .m43-sky .m43-rw { position: absolute; inset: -60%; border-radius: 0 !important; background: none !important; pointer-events: none; transition: opacity 1.6s ease;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 66%, rgba(0,0,0,.35) 78%, transparent 85%); mask-image: linear-gradient(90deg, #000 0%, #000 66%, rgba(0,0,0,.35) 78%, transparent 85%); }
+html body #hero .m43-sky .m43-rw .m43-rays { inset: 6.36% !important; }
+html[data-tod="night"] body #hero .m43-sky .m43-rw { opacity: 0; }

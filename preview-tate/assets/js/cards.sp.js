@@ -243,7 +243,7 @@
   function sky() {
     if (!hero) return;
     var s = el("div", "m43-sky", hero); s.setAttribute("aria-hidden", "true");
-    el("i", "m43-rays", s); el("i", "m43-sun", s); el("i", "m43-moon", s);
+    el("i", "m43-rays", el("i", "m43-rw", s)); /* 43t8：光の線は回らない枠（m43-rw）の中で回す。枠の右側をぼかして、画面の右端で縦に切れて見えないようにする */ el("i", "m43-sun", s); el("i", "m43-moon", s);
   }
   /* ---- 吹き出しのおじさん：月の衣装（かぶり物・持ち物）を表示のたびに切り替え ---- */
   function costume() {
@@ -288,9 +288,11 @@
     if (!SP) return;
     var strip = document.getElementById("cards-strip"); if (!strip) return;
     H.classList.add("m43-menu");
-    var b = el("button", "menu43-open"); b.type = "button";
-    b.innerHTML = '<span class="mo-fin" aria-hidden="true">👉</span><span class="mo-t">メニューを見る</span><span class="mo-s">今月のお届け・日時と会場 など</span><span class="mo-ar" aria-hidden="true">▶</span>';
-    strip.appendChild(b);
+    /* 43t8：ボタンは index.html に最初から書いてある。あればそれを使い、無いときだけ作る */
+    var b = strip.querySelector(".menu43-open");
+    if (!b) { b = el("button", "menu43-open"); b.type = "button";
+      b.innerHTML = '<span class="mo-fin" aria-hidden="true">👉</span><span class="mo-t">メニューを見る</span><span class="mo-s">今月のお届け・日時と会場 など</span><span class="mo-ar" aria-hidden="true">▶</span>';
+      strip.appendChild(b); }
     var ov = el("div", "", document.body); ov.id = "menu43"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "メニュー"); ov.hidden = true;
     var hd = el("div", "m4-head", ov); hd.innerHTML = '<span class="m4-title">メニュー</span><span class="m4-note">見たいところを押してください</span>';
     var list = el("div", "m4-list", ov);
