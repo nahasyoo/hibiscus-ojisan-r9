@@ -175,6 +175,17 @@
         return g;
       });
     }
+    /* 43t7：衣装（帽子などのため上に余白を足した絵）の月は、第1画面のおじさんの動きの上の端を下げる（上へずらさない・大きくしない・傾けない）。
+       大きさ・顔・位置は変えず、動きの種類も減らさない（跳ねは下向きに、回転は小さな揺れに置きかえる） */
+    if (el.id === "ojisan" && window.innerWidth < 900 && html.classList.contains("m43-cost")) {
+      frames = frames.map(function (f) {
+        var g = {}; for (var q in f) g[q] = f[q];
+        if (g.translate != null) { var v = pv(g, "translate", 0); g.translate = v[0] + "px " + (v[1] < 0 ? -v[1] : v[1]) + "px"; }
+        if (g.scale != null) { var w = pv(g, "scale", 1); g.scale = Math.min(1, w[0]) + " " + Math.min(1, w[1]); }
+        if (g.rotate != null) { var r = pv(g, "rotate", 0)[0]; if (Math.abs(r) < 300) g.rotate = Math.max(-2, Math.min(2, r)) + "deg"; else g.rotate = "0deg"; }
+        return g;
+      });
+    }
     frames = limitFrames(el, frames);
     /* 第43版f14：第1画面のおじさんは、音ボタンをよけるために左へずらし・少し小さくしていることがある（style の translate / scale）。
        動きはその位置・大きさを土台に重ねる（動く間だけ元の大きさ・位置に戻って吹き出しに入るのを防ぐ） */

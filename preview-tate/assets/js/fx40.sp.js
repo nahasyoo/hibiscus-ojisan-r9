@@ -158,8 +158,20 @@
         if (!sbHit && mainB && mainB.offsetParent !== null) { var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect(); sbHit = ib.right > mb.left && ib.left < mb.right && ib.bottom > mb.top && ib.top < mb.bottom; }
         /* 43t6：吹き出しが画面の左右の端で切れる間は、吹き出しだけを消す（おじさんが先に出たあと、吹き出しだけが右端で切れて残らない） */
         if (!sbHit) sbHit = sb.left < 10 || sb.right > innerWidth - 10;
+        /* 43t7：消え方を約0.3秒でなめらかに。端で切れないよう、0.3秒後に端の近くへ来る見込みなら先に消し始める。
+           端の近くで出始めた（見えている時間が0.6秒に満たない）吹き出しは、この回は出さない */
+        var lspd = (cur && cur.spd > 0) ? cur.spd : (innerWidth + 300) / 5200, lead = lspd * 380 + 12;
+        if (!sbHit && (sb.right - sb.left) > 4 && (sb.left < 10 + lead || sb.right > innerWidth - 10 - lead)) sbHit = true;
+        if (s.__hid0 == null) s.__hid0 = true;
+        if (!sbHit && s.__hid0 && s.__everShown !== true) {
+          var tEdge = Math.min(sb.left - 10, innerWidth - 10 - sb.right) / lspd / 1000;
+          if (tEdge < 0.6) sbHit = true; else s.__everShown = true;
+        }
         var want = sbHit ? "0" : "";
-        if (s.style.opacity !== want) { s.style.transition = "opacity .12s"; s.style.opacity = want; s.style.visibility = sbHit ? "hidden" : ""; }
+        if (sbHit && s.__hid0) { s.style.transition = "none"; s.style.opacity = "0"; }
+        else if (s.style.opacity !== want) { s.style.transition = "opacity .3s ease"; s.style.opacity = want; }
+        if (!sbHit) s.__hid0 = false;
+        s.style.visibility = "";
       } catch (eH) {}
       /* 第43版f15：メインの吹き出しは、走るおじさんのために消さない。走る側（吹き出し）の方を、上の判定で消す。
          走るおじさんの絵が（余白なしで）メインの吹き出しに触れるときも、走る側の吹き出しを消す */

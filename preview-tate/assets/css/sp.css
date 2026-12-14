@@ -5497,16 +5497,16 @@ html body #hero#hero #stage#stage::before, html body #hero#hero #stage#stage::af
 html.dev-sp body #hero#hero#hero .dv41 .dv-vn { font-size: 16px !important; }
 html.dev-sp body #hero#hero#hero #event-venue .mv-btn { font-size: 13px !important; padding: 3px 8px !important; margin-left: 4px !important; white-space: nowrap; }
 html body #hero#hero #stage .oji-pic { background: none !important; box-shadow: none !important; }
-/* 43t5：おじさんと吹き出しを少し大きくし、メニューボタンとLINEの間の空きを詰める */
+/* 43t6以前：おじさんと吹き出しを少し大きくし、メニューボタンとLINEの間の空きを詰める */
 html.dev-sp.m43-menu body #hero#hero .stage#stage { max-height: none !important; height: clamp(90px, calc(var(--app-vh, 100svh) - 534px), 134px) !important; min-height: 90px !important; }
 @media (min-height: 600px) { html.dev-sp.m43-menu body #hero#hero #cards-strip { margin-top: 30px !important; } }
 @media (min-height: 700px) {
   html.dev-sp.m43-menu body #hero#hero .stage#stage { height: clamp(90px, calc(var(--app-vh, 100svh) - 534px), 170px) !important; }
   html.dev-sp.m43-menu body #hero#hero #cards-strip { margin-top: 44px !important; }
 }
-/* 43t5：通り道の小さい吹き出し（飾り含む）をメニューボタンに重ねない */
+/* 43t6以前：通り道の小さい吹き出し（飾り含む）をメニューボタンに重ねない */
 html.dev-sp.m43-menu body #hero#hero .run-lane { margin-top: 12px !important; overflow: visible !important; }
-/* 43t5：375幅で「ホテルを見る」ボタンが右端で切れていたのを収める */
+/* 43t6以前：375幅で「ホテルを見る」ボタンが右端で切れていたのを収める */
 @media (max-width: 380px) {
   html.dev-sp body #hero#hero#hero #event-venue .mv-btn { font-size: 12px !important; padding: 3px 6px !important; margin-left: 3px !important; }
   html.dev-sp body #hero#hero#hero .dv41 .dv-vn { font-size: 15px !important; }
@@ -5526,3 +5526,10 @@ html.dev-sp.m43-cost body #hero#hero #stage .oji-pic { aspect-ratio: 292 / 352 !
 /* 43t6：枠が大きくなったぶん、375×553 と 430×746 で下にはみ出さないよう、メニューボタン前後の余白をつめる */
 @media (max-height: 599px) { html.dev-sp.m43-menu.m43-cost body #hero#hero .run-lane { margin-top: 4px !important; } html.dev-sp.m43-menu.m43-cost body #hero#hero #cards-strip { margin-top: 4px !important; } }
 @media (min-height: 700px) { html.dev-sp.m43-menu.m43-cost body #hero#hero #cards-strip { margin-top: 34px !important; } }
+
+/* 43t7：太陽の光の線（と太陽のにじみ）を、画面の右端で切らないよう画面の内側までに収める（太陽の位置は変えない） */
+html.dev-sp body #hero#hero#hero .m43-sky { -webkit-clip-path: inset(-150% 0px -150% -150%); clip-path: inset(-150% 0px -150% -150%); }
+/* 43t7：17:00の切り替えで、太陽が消えるのと同時に月が出るようにする（月は元の月と同じ位置・同じ見た目で、星の層の遅れに左右されない .m43-sky の中に描く） */
+html body.page-top .dn-stars::after { content: none !important; }
+html.dev-sp body #hero#hero#hero .m43-sky .m43-moon { display: block !important; opacity: 0; transition: opacity 1.6s ease; }
+html.dev-sp[data-tod="night"] body #hero#hero#hero .m43-sky .m43-moon { opacity: 1; }
