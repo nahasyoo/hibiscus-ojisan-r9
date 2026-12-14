@@ -309,7 +309,7 @@
       [".event-name", ".meta-date", ".meta-venue", ".brand-name", ".catchphrase"].forEach(function (sel) {
         [].forEach.call(document.querySelectorAll(sel), function (el) { boxes = boxes.concat(textBoxes(el, pad)); });
       });
-      [".count-num", ".count-unit", ".count-label", ".countdown", ".toc-smile", ".goal-sign", ".gs-date", ".gs-venue", ".cards-strip .card", ".cs-lead", ".hero-toc a", ".toc-line", "#sound-toggle", ".sound-toggle",
+      [".menu43-open", ".count-num", ".count-unit", ".count-label", ".countdown", ".toc-smile", ".goal-sign", ".gs-date", ".gs-venue", ".cards-strip .card", ".cs-lead", ".hero-toc a", ".toc-line", "#sound-toggle", ".sound-toggle",
        "a[href*='line.me']", ".btn-line", "#share-line", ".line-share", ".mv-btn", ".btn-hotel", ".brand img", ".brand .logo", ".oji-ticker", "#oji-ticker", "#ot-track", ".ot-track", ".pop-close", ".av-close", ".av-nav", ".pop-nav", ".pane-nav", ".ch-title", ".ch-lead", ".months", ".oj-bub", ".oj-stand img", ".pi-stand img"].forEach(function (sel) {
         [].forEach.call(document.querySelectorAll(sel), function (el) {
           if (el.closest && el.closest(".face-peek, .lane-runner")) return;
