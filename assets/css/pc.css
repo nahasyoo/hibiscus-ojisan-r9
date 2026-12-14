@@ -5507,4 +5507,5 @@ html body .hero .stage .bubble p,
 html body .hero .stage .bubble #bubble-text,
 html body .hero .stage .bubble .ts43 { text-wrap: wrap !important; }
 /* 第43版f26：吹き出しの幅をブラウザまかせにしない（WebKitだけ幅が約9px狭く計算され、折り返しと おじさんの位置がずれた）。PCのホームの吹き出しは幅を数字で固定する */
-html body .hero .stage #bubble.bubble { width: 312px !important; min-width: 312px !important; max-width: 312px !important; box-sizing: border-box; }
+/* 第43版f27：PCのホームの吹き出しは、行の切れ目を typeset43.pc.js（br.fit43）が決めるので、ブラウザは折り返さない。幅は同じ js が px で入れる */
+html.dev-pc body .hero .stage #bubble #bubble-text { white-space: nowrap !important; }

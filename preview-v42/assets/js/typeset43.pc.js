@@ -71,11 +71,56 @@
     if (best < 0) return [p];
     return splitLong(p.slice(0, best)).concat(splitLong(p.slice(best)));
   }
+  /* 第43版f20：言葉の途中では折り返さない。
+     ・カタカナの続き（「プランク／トン」「リュウキュ／ウマツ」「ヤエヤマセ／マルハコ…」）と、数字・カンマ・単位（「1,／000km」「4／00km」）は切らない。
+     ・「という」「として」「あたたかい」「すきとおる」など、途中で切ると読みにくくなる言葉（下の一覧）も切らない。
+     切れ目の位置が、これらの言葉の内側に当たるときは、そのまわりの文節をつなぐ。 */
+  var KEEPRE = /[\u30a1-\u30fa][\u30a1-\u30fa\u30fc]+|[0-9\uff10-\uff19]+(?:[,.\uff0c\uff0e][0-9\uff10-\uff19]+)*[a-zA-Z\uff21-\uff3a\uff41-\uff5a%\uff05]*|という|として|っていう|あたたかい|ならでは|およそ|へちま|とうがん|もどき|分かれ目|とろける|とじる|わき役|にぎわう|日ごろ|ませる|やすい|すきとおるのさー|すきとおる|おばあさん|いこう|のさー|県の木|はえばるちょう|よなばるちょう|いぜなそん|めんそーれ|くわっちーさびたん|そのひゃんうたきいしもん|きびなご|びんがた|りゅうきゅうかすり|受けつがれ|[てで](?:いる|いた|いく|きた|きて|おいて|いて|る)|[るたな]んだ|ほど/g;
+  /* 第43版f22：平仮名・カタカナの言葉の途中で折り返さない言葉の一覧（形態素解析で、クイズ・台詞の全文の切れ目を調べて足した） */
+  var KEEPW = new RegExp("なんくるない|もとになった|ちむどんどん|すがすがしい|とよみじょう|あたえなはら|しまくとぅば|あったかい|はいらない|お届けもの|なぐさめる|ちょーでー|がちまやー|ひとっとび|なつかしい|みなみかぜ|くわっちー|ありがとう|とみぐすく|きょうだい|ちばりよー|ゆいレール|お気に入り|てだこ浦西|やわらかい|しのばせる|ゆいまーる|いちゃりば|めんそーれ|あったかく|ほどほど|ととのえ|のびのび|まちがえ|読みかえ|たいへん|できそう|はえばる|なんとか|にぎやか|いそがし|たいせつ|なあって|これから|わくわく|はいさい|とみしろ|かぼちゃ|こつこつ|かわいい|ごろごろ|さわやか|なかった|透きとお|とちゅう|ぽかぽか|つやつや|見のがし|はえはら|おつかれ|のびそう|うれしい|あったか|話しかけ|つみとら|わんぱく|くわしく|ちゃおう|ふりかえ|夜ふかし|やさしく|うふんな|ぐるぐる|かしこい|月明かり|ひと休み|よなげん|むずかし|那覇空港|おみやげ|にふぇー|いいもん|赤がわら|ひんやり|やわらか|かけがえ|おはよう|ふかふか|でーびる|すかすか|のんびり|とびきり|くらい|におい|きのう|かけて|よろこ|がんば|どこの|だった|どおり|いもの|うふふ|にくく|のびる|ゆるさ|もずく|のびた|のびて|は虫類|のぞき|たい肥|ほうふ|のぞい|背のび|うるま|のこっ|結婚式|たぶん|かえす|かざり|かぎり|とれる|がわり|はさも|でしょ|あそぼ|のぼろ|さがし|のりし|はじめ|夜空|かも|か国|か月|あげ|笑顔|から|うそ|ああ", "g");
+  /* 第43版f22：切れ目が言葉の内側に当たるときは、その言葉の頭の前が助詞・句読点なら、切れ目を言葉の頭へ動かす。それ以外は前とつなぐ。
+     （つなぐだけだと「ゆいレールがのびた新しい」のような長いかたまりになり、行の分け方が不自然になった） */
+  var SHIFTOK = "がをはにのへやもと、。！？";
+  function protectMerge(arr, isSep) {
+    var out = [], run = [];
+    function flush() {
+      if (!run.length) return;
+      var txt = run.join(""), B = [], pos = 0, i, m, k;
+      for (i = 0; i < run.length - 1; i++) { pos += run[i].length; B.push(pos); }
+      var bad = {};
+      [KEEPRE, KEEPW].forEach(function (re) {
+        re.lastIndex = 0;
+        while ((m = re.exec(txt))) { for (k = m.index + 1; k < m.index + m[0].length; k++) if (!bad[k]) bad[k] = m.index; if (m[0].length === 0) re.lastIndex++; }
+      });
+      var keep = [], prev = 0;
+      for (i = 0; i < B.length; i++) {
+        var q = B[i];
+        if (bad[q] != null) {
+          var w0 = bad[q];
+          q = (w0 > prev + 1 && bad[w0] == null && SHIFTOK.indexOf(txt.charAt(w0 - 1)) >= 0 && NOSTART.indexOf(txt.charAt(w0)) < 0 && SMALL.indexOf(txt.charAt(w0)) < 0) ? w0 : -1;
+        }
+        if (q > prev && q < txt.length) { keep.push(q); prev = q; }
+      }
+      prev = 0;
+      keep.forEach(function (q) { out.push(txt.slice(prev, q)); prev = q; });
+      out.push(txt.slice(prev));
+      run = [];
+    }
+    for (var j = 0; j < arr.length; j++) { if (isSep(arr[j])) { flush(); out.push(arr[j]); } else run.push(arr[j]); }
+    flush();
+    return out;
+  }
+  function inKeep(t, i) {
+    var m, hit = false;
+    [KEEPRE, KEEPW].forEach(function (re) { re.lastIndex = 0; while (!hit && (m = re.exec(t))) { if (m.index < i && i < m.index + m[0].length) hit = true; if (m[0].length === 0) re.lastIndex++; } });
+    return hit;
+  }
+  function isSepTok(x) { return x === "\u0001" || /^\s+$/.test(x); }
   function phrases(text, mx) {
     mx = mx || 8;  /* 第43版d：つなげる長さの上限（ふつう8字、吹き出しの太字の見出しは5字） */
     text = String(text);
     /* 第43版d：BudouXが語の途中で切るしまくとぅば（「に／ふぇーでーびる」）は、こちらで切れ目を決める */
-    text = text.replace(/にふぇーでーびる/g, "にふぇー|でーびる");
+    text = text.replace(/([^\s|、。！？])にふぇーでーびる/g, "$1|にふぇーでーびる").replace(/にふぇーでーびる/g, "にふぇー|でーびる");  /* 第43版f22：「くれて｜にふぇー」の手前でも切る（「くれてに／ふぇー」を防ぐ） */
     var out = [];
     if (!P || !jp(text)) return [text];
     var parts = text.replace(/\|/g, "\u0001").split(/(\s+|\u0001)/);
@@ -86,8 +131,13 @@
       var ph = P.parse(s), res = [], i;
       for (i = 0; i < ph.length; i++) {
         var cur = ph[i];
-        if (res.length && NOSTART.indexOf(cur.charAt(0)) >= 0) { res[res.length - 1] += cur; continue; }
-        if (res.length && NOEND.indexOf(res[res.length - 1].slice(-1)) >= 0) { res[res.length - 1] += cur; continue; }
+        if (res.length && (NOSTART.indexOf(cur.charAt(0)) >= 0 || SMALL.indexOf(cur.charAt(0)) >= 0)) { res[res.length - 1] += cur; continue; }
+        if (res.length && NOEND.indexOf(res[res.length - 1].slice(-1)) >= 0) {
+          /* 第43版f23：文節の終わりが「（「」などの開きかっこのときは、前へつなげず、かっこを次の文節の頭へ移す（「ことばで「がちまやー」は、」が1つの長いかたまりになり、1行目が「首里の」だけになっていた） */
+          var ob = /^(.*?)([（「『【〔［｛〈《]+)$/.exec(res[res.length - 1]);
+          if (ob && ob[1] && NOSTART.indexOf(cur.charAt(0)) < 0) { res[res.length - 1] = ob[1]; res.push(ob[2] + cur); continue; }
+          res[res.length - 1] += cur; continue;
+        }
         if (res.length && /[0-9０-９〜～~・.．]$/.test(res[res.length - 1]) && /^[0-9０-９〜～~]/.test(cur)) { res[res.length - 1] += cur; continue; }
         res.push(cur);
       }
@@ -113,7 +163,32 @@
       }
       res.forEach(function (r) { out.push(r); });
     });
-    return out;
+    out = protectMerge(out, isSepTok);
+    /* 第43版f21：1行に入りきらない長いかたまり（13字以上）は、ブラウザがかたまりの途中で折り返す（「使われてい／る」）ので、
+       助詞「が・を・は・の・に」のあと（言葉の切れ目）で、まん中に近いところで先に分ける */
+    var res2 = [], carry = "";
+    out.forEach(function (p) {
+      if (carry && !isSepTok(p)) { p = carry + p; carry = ""; }
+      if (p.length < 13 || isSepTok(p)) { res2.push(p); return; }
+      /* 第43版f23：「…」のあとに1〜3字だけ付いた長いかたまり（「「そのひゃんうたきいしもん」と」）は、閉じかっこのあとで分ける（行に入りきらず、「と」だけの行ができていた） */
+      var qt = /^(.*[」』）])([^」』）、。！？\s]{1,3})$/.exec(p);
+      if (qt && qt[1].length >= 10 && NOSTART.indexOf(qt[2].charAt(0)) < 0 && SMALL.indexOf(qt[2].charAt(0)) < 0) { res2.push(qt[1]); carry = qt[2]; return; } /* 残りの1〜3字は、次の文節の頭へつなぐ（「と読むよ〜。」） */
+      /* 第43版f25：「…」のあとに4字以上の言い終わり（「「園比屋武御嶽石門」だったよ〜。」）が付いた長いかたまりは、閉じかっこのあとで2つに分ける（1つのままだと、かたまりの中で折れて、しっぽだけの行を見つけられなかった） */
+      var qt2 = /^(.*[」』）])([^」』）\s]{4,9})$/.exec(p);
+      if (qt2 && qt2[1].length >= 8 && NOSTART.indexOf(qt2[2].charAt(0)) < 0 && SMALL.indexOf(qt2[2].charAt(0)) < 0) { res2.push(qt2[1]); res2.push(qt2[2]); return; }
+      var best = -1, bs = 1e9, mid = p.length / 2;
+      for (var i = 3; i <= p.length - 3; i++) {
+        if ("がをはのに".indexOf(p.charAt(i - 1)) < 0 && p.slice(i - 3, i) !== "として") continue;
+        if (inKeep(p, i)) continue;  /* 第43版f22：言葉の内側（「の／びた」など）では分けない。分けられないと、長いかたまりのまま残っていた */
+        if (NOSTART.indexOf(p.charAt(i)) >= 0 || SMALL.indexOf(p.charAt(i)) >= 0) continue;
+        var sc = Math.abs(i - mid); if (sc < bs) { bs = sc; best = i; }
+      }
+      if (best < 0) { res2.push(p); return; }
+      var pm = protectMerge([p.slice(0, best), p.slice(best)], function () { return false; });
+      pm.forEach(function (x) { res2.push(x); });
+    });
+    if (carry) res2.push(carry);
+    return res2;
   }
   /* 吹き出しの台詞：文節ごとの .bk（折り返さないまとまり）と <wbr> */
   function chunk(node, text, opt) {
@@ -128,12 +203,13 @@
       }
       var sp = document.createElement("span"); sp.className = "bk";
       /* 第43版d：かたまりが行に入りきらず途中で折れるときも、「！」「。」だけが次の行へ落ちないよう、終わりの2字と記号はくっつけておく */
-      fill(sp, p);
+      fill(sp, p); sp.__o = p; /* 第43版f24：作ったときの文字を覚えておく（fix2 は毎回これに戻してから測る） */
       node.appendChild(sp);
       first = false; pendingSpace = false; forced = false;
     });
     node.setAttribute("data-ts43", "1");
     node.__ts43src = text; node.__ts43opt = opt || null;
+    watchW(node);
     fixLater(node);
   }
   function fill(sp, p) {
@@ -155,12 +231,115 @@
     return L;
   }
   function len(L) { return L.sp.reduce(function (a, c) { return a + c.textContent.replace(/[\s、。！？!?」』）]/g, "").length; }, 0); }
+  /* 第43版f23：前に入れた「改行（br.ts43br）」は、測り直す前に外して、元の <wbr> に戻す（幅が変わったときに古い改行が残らないように） */
+  function unbreak(node) {
+    [].slice.call(node.querySelectorAll("br.ts43br")).forEach(function (br) { br.parentNode.replaceChild(document.createElement("wbr"), br); });
+    [].slice.call(node.querySelectorAll("span.bk.ts43tail")).forEach(function (t) { var a = t.previousSibling; while (a && !(a.classList && a.classList.contains("bk"))) a = a.previousSibling; if (a && a.__full != null) { fill(a, a.__full); a.__full = null; } t.remove(); });
+  }
+  /* 第43版f23：最後の行が3字以下（「／月は？」「／ね〜。」など）のときは、1つ前の行の最後のかたまりを最後の行へ下ろす。
+     下ろすと行が増える・前の行が3字以下になるときは、元に戻す */
+  /* 第43版f25：最後の行が「しっぽ」だけ（3字以下、または「だったよ〜。」「ものだよ〜。」のような、かなだけで4字以下〈「〜」「ー」・句読点は数えない〉）か */
+  function tail(Lx) {
+    var s = Lx.sp.map(function (c) { return c.textContent; }).join("").replace(/[\s、。！？!?」』）]/g, ""), w = s.replace(/[〜ー…]/g, "");
+    return w.length <= 3 || (w.length <= 4 && /^[ぁ-ゖ〜ー…]+$/.test(s));
+  }
+  function qend(L, i) { /* f25：前の行が「。」で終わり、最後の行が「？」で終わる一文（「覚えた？」など）は、文の切れ目の自然な改行としてしっぽに数えない */
+    var t = function (x) { return x.sp.map(function (c) { return c.textContent; }).join("").replace(/\s+$/, ""); };
+    return i > 0 && /。$/.test(t(L[i - 1])) && /[？?]$/.test(t(L[i]));
+  }
+  function widow(node) {
+    var L = lines(node), n = L.length;
+    if (n < 2 || !tail(L[n - 1]) || qend(L, n - 1)) return false;
+    var pl = L[n - 2], last = pl.sp[pl.sp.length - 1];
+    function ok2() { var L2 = lines(node); return L2.length === n && !tail(L2[n - 1]) && len(L2[n - 2]) > 3; }
+    if (pl.sp.length >= 2) {
+      var w = last.previousSibling;
+      var br = document.createElement("br"); br.className = "ts43br";
+      if (w && w.nodeName === "WBR") node.replaceChild(br, w); else node.insertBefore(br, last);
+      if (ok2()) return true;
+      node.replaceChild(document.createElement("wbr"), br);
+    }
+    /* 前の行が1つの長いかたまりなら、その後ろの文節だけを下ろす（言葉の途中では分けない） */
+    var t = last.textContent, sub = subs(t);
+    for (var k = sub.length - 1; k >= 1; k--) {
+      var head = sub.slice(0, k).join(""), rest = sub.slice(k).join("");
+      if (head.replace(/[、。！？!?」』）]/g, "").length < 4) break;
+      var tl = document.createElement("span"); tl.className = "bk ts43tail"; fill(tl, rest);
+      var br2 = document.createElement("br"); br2.className = "ts43br";
+      last.__full = t; fill(last, head);
+      node.insertBefore(tl, last.nextSibling); node.insertBefore(br2, tl);
+      if (ok2()) return true;
+      br2.remove(); tl.remove(); fill(last, t); last.__full = null;
+    }
+    if (squeeze(node, n - 1)) return true;
+    return false;
+  }
+  /* 第43版f25：途中の行がしっぽだけ（「だったよ〜。」）のとき、前の行の最後のかたまり（「「琉球絣」」）をその行へ下ろす。行が増える・前の行が3字以下になる・下ろした先が入らないときは元に戻す */
+  function pulldown(node, i) {
+    var L = lines(node), n0 = L.length; if (i < 1 || i >= n0) return false;
+    var pl = L[i - 1]; if (pl.sp.length < 2) return false;
+    var last = pl.sp[pl.sp.length - 1], first = L[i].sp[0], w = last.previousSibling;
+    var br = document.createElement("br"); br.className = "ts43br";
+    if (w && w.nodeName === "WBR") node.replaceChild(br, w); else node.insertBefore(br, last);
+    var L2 = lines(node), j = -1;
+    for (var q = 0; q < L2.length; q++) if (L2[q].sp.indexOf(last) >= 0) { j = q; break; }
+    if (L2.length <= n0 && j > 0 && L2[j].sp.indexOf(first) >= 0 && len(L2[j - 1]) > 3 && !tail(L2[j - 1])) return true;
+    node.replaceChild(document.createElement("wbr"), br);
+    return false;
+  }
+  /* 第43版f25：しっぽだけの行（i行目）を、前の行と同じ行に収める。字の間をほんの少しだけ詰めて（最大0.06em）、前の行に入るか試す。入らなければ元に戻す */
+  function squeeze(node, i) {
+    var L = lines(node); if (i < 1 || i >= L.length) return false;
+    var sp = L[i - 1].sp.concat(L[i].sp), n0 = L.length, top0 = L[i - 1].top;
+    var base = sp.map(function (c) { return parseFloat(getComputedStyle(c).letterSpacing) || 0; });
+    var fs = parseFloat(getComputedStyle(sp[0]).fontSize) || 16;
+    var steps = [0.02, 0.04, 0.06];
+    for (var k = 0; k < steps.length; k++) {
+      sp.forEach(function (c, j) { c.style.letterSpacing = (base[j] - steps[k] * fs).toFixed(2) + "px"; c.__ls43 = 1; });
+      var L2 = lines(node);
+      if (L2.length === n0 - 1 && L[i].sp[0].offsetTop === L[i - 1].sp[0].offsetTop) return true;
+    }
+    sp.forEach(function (c) { c.style.letterSpacing = ""; c.__ls43 = 0; });
+    return false;
+  }
+  /* 第43版f24：fix2 は、測るたびに、作ったときの文字・改行に戻してからやり直す（前に測ったときの幅・文字の読み込み途中の状態が、あとに残らないように）。
+     これで、いつ測っても、そのときの幅と文字だけで決まる（時間で行数が変わらない） */
+  function reset(node) {
+    unbreak(node);
+    [].forEach.call(node.children, function (c) {
+      if (!c.classList || !c.classList.contains("bk")) return;
+      c.__t2 = 0;
+      if (c.__ls43) { c.style.letterSpacing = ""; c.__ls43 = 0; } /* 第43版f25：詰めた字間も戻してから測る */
+      if (c.__o != null && c.textContent !== c.__o) fill(c, c.__o);
+    });
+  }
+  /* 幅が変わったとき（吹き出しの広がり・画面の回転・文字の読み込み完了のあとの再配置）は、すぐ測り直す */
+  var roQ = null;
+  function watchW(node) {
+    if (node.__w43ro) return; node.__w43ro = 1;
+    try {
+      if (!window.ResizeObserver) return;
+      if (!roQ) roQ = new ResizeObserver(function (es) {
+        es.forEach(function (e) {
+          var n = e.target;
+          if (!n.isConnected || !n.offsetParent || n.offsetWidth === n.__w43) return;
+          n.__w43 = n.offsetWidth;
+          requestAnimationFrame(function () { try { fix2(n); } catch (e2) {} });
+        });
+      });
+      roQ.observe(node);
+    } catch (eR) {}
+  }
+  try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { [].forEach.call(document.querySelectorAll("[data-ts43]"), function (n) { try { fix2(n); } catch (e) {} }); }); } catch (eF) {}
   function fix2(node) {
+    if (node.id === "bubble-text" && window.__fit43) return false; /* 第43版f27：PCのホームの吹き出しの行と幅は、下の fit43 が決める */
     if (!node.isConnected || !node.offsetParent) return false;
     var done = false;
+    reset(node);
+    node.__w43 = node.offsetWidth;
     for (var guard = 0; guard < 6; guard++) {
       var L = lines(node), hit = -1;
-      for (var i = 0; i < L.length - 1; i++) if (len(L[i]) <= 2 && !L[i].sp[L[i].sp.length - 1].__t2) { hit = i; break; }
+      for (var i = 0; i < L.length - 1; i++) if ((len(L[i]) <= 3 || (i > 0 && tail(L[i]))) && !L[i].sp[L[i].sp.length - 1].__t2) { hit = i; break; } /* 第43版f23：2字→3字以下の行も（「首里の／…」）。f25：途中の行が「だったよ〜。」のようなしっぽだけのときも（1行目の「あたり〜！」などは除く） */
       if (hit < 0) break;
       var a = L[hit].sp[L[hit].sp.length - 1], b = L[hit + 1].sp[0], bt = b.textContent, at = a.textContent;
       var sub = subs(bt);
@@ -175,21 +354,33 @@
         else { fill(a, at); fill(b, bt); }
         if (!ok) break;  /* 前半だけでも入らないなら、もっと長くしても入らない */
       }
+      if (!ok && hit > 0 && tail(L[hit]) && (pulldown(node, hit) || squeeze(node, hit))) ok = true;
       if (ok) done = true; else a.__t2 = 1;
     }
+    try { if (widow(node)) done = true; } catch (eW) {}
+    /* 第43版f25：最後の行を直したあとで、1つ前の行がしっぽだけ（「どちらも」）になったときは、その前の行の最後のかたまりを下ろす */
+    try { var L3 = lines(node), m3 = L3.length; if (m3 >= 3 && tail(L3[m3 - 2]) && (pulldown(node, m3 - 2) || squeeze(node, m3 - 2))) done = true; } catch (eM) {}
     return done;
   }
   /* 次の行の最初のかたまりを、BudouXの文節の切れ目だけで分ける（語の途中では分けない） */
+  var READS = { "そのひゃんうたきいしもん": ["そのひゃん", "うたき", "いしもん"] };
   function subs(t) {
     if (!P) return [t];
     var ph = P.parse(t), r = [];
-    ph.forEach(function (c) { if (r.length && (NOSTART.indexOf(c.charAt(0)) >= 0 || NOEND.indexOf(r[r.length - 1].slice(-1)) >= 0)) r[r.length - 1] += c; else r.push(c); });
+    ph.forEach(function (c) {
+      if (r.length && (NOSTART.indexOf(c.charAt(0)) >= 0 || SMALL.indexOf(c.charAt(0)) >= 0)) { r[r.length - 1] += c; return; }
+      if (r.length && NOEND.indexOf(r[r.length - 1].slice(-1)) >= 0) { var ob = /^(.*?)([（「『【〔［｛〈《]+)$/.exec(r[r.length - 1]); if (ob && ob[1]) { r[r.length - 1] = ob[1]; r.push(ob[2] + c); } else r[r.length - 1] += c; return; } /* 第43版f23：開きかっこは次へ */
+      r.push(c);
+    });
     /* 1つにまとまったひらがなの多い文節（「旅じゃないから、」）は、「ない・から・けど・ので」の手前で分ける */
     if (r.length === 1) { var m = /^(.{2,}?)((?:ない|から|けど|ので).{0,6})$/.exec(t); if (m && HIRA.test(m[1].slice(-1))) r = [m[1], m[2]]; }
+    /* 第43版f25：ひらがなだけの長い読み（「そのひゃんうたきいしもん」＝園比屋武・御嶽・石門）は、語の切れ目でだけ分けられるようにする（入りきらずに、前の行が「だったよ〜。」だけになっていた） */
+    r = protectMerge(r, function () { return false; }); /* 第43版f20：言葉の途中では切らない */
+    for (var rk in READS) { var ri = -1, rj = -1; for (var q = 0; q < r.length; q++) { ri = r[q].indexOf(rk); if (ri >= 0) { rj = q; break; } } if (rj < 0) continue; var rp = READS[rk].slice(); rp[0] = r[rj].slice(0, ri) + rp[0]; rp[rp.length - 1] += r[rj].slice(ri + rk.length); r = r.slice(0, rj).concat(rp, r.slice(rj + 1)); break; }
     return r;
   }
   function fixLater(node) {
-    var tries = [0, 120, 400, 1000];
+    var tries = [0, 120, 400, 1000, 2500];
     tries.forEach(function (ms) { setTimeout(function () { try { fix2(node); } catch (e) {} }, ms); });
   }
   /* 画面の幅が変わったら、2字だけの行をもう一度見る（中身は作り直さない） */
@@ -238,11 +429,85 @@
   function later(root) {
     if (pending) return; pending = setTimeout(function () { pending = null; scan(document.body); }, 120);
   }
-  window.TS43 = { phrases: phrases, chunk: chunk, scan: scan };
+  window.TS43 = { phrases: phrases, chunk: chunk, scan: scan, fix: fix2 };
   function start() {
     scan(document.body);
     try { new MutationObserver(function (ms) { if (!busy) later(); }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
   }
   if (window.__TS43_NOSTART) return;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+/* 第43版f27：PCのホームのおじさんの吹き出し（#bubble）の行と幅を、ブラウザの折り返し計算にまかせず、台詞ごとにここで決める。
+   ・語のまとまり（.bk）の幅を、動き（拡大・回転）を一瞬終わりの状態にして測る → 1行に入る分だけ前から詰めて行を決める（この文字の並びは WebKit と Chromium で同じ）
+   ・行の切れ目に br.fit43 を入れ、文字は折り返さない（white-space:nowrap）。吹き出しの幅は「いちばん長い行＋余白」を px で入れる
+   ・最後の行が3字以下（しっぽ）になるときは、前の行の最後のまとまりを下ろす */
+(function () {
+  var MAXOUT = 312, busy = false, tmr = [], obs = null;
+  window.__fit43 = true;
+  function atEnd(b, fn) {
+    var an = [], sv = [];
+    try { an = b.getAnimations({ subtree: true }).filter(function (a) { var e = a.effect && a.effect.getComputedTiming().endTime; return isFinite(e); }); } catch (e) {}
+    sv = an.map(function (a) { return a.currentTime; });
+    an.forEach(function (a) { try { a.currentTime = a.effect.getComputedTiming().endTime; } catch (e) {} });
+    try { return fn(); } finally { an.forEach(function (a, i) { try { a.currentTime = sv[i]; } catch (e) {} }); }
+  }
+  function tailLine(txt) { var s = txt.replace(/[\s、。！？!?」』）]/g, ""), w = s.replace(/[〜ー…]/g, ""); return w.length <= 3 || (w.length <= 4 && /^[ぁ-ゖ〜ー…]+$/.test(s)); }
+  function pad(el) { var cs = getComputedStyle(el); return parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth || 0) + parseFloat(cs.borderRightWidth || 0); }
+  function layout(g, inner, X) { /* g: .bk の並び。X[i] = [left, right]。1行に入る分だけ前から詰める */
+    var L = [], s = 0, i;
+    for (i = 1; i <= g.length; i++) { if (i === g.length || X[i][1] - X[s][0] > inner + 0.01) { L.push([s, i - 1]); s = i; } }
+    var n = L.length;
+    for (var k = 0; k < 4 && n >= 2; k++) { /* しっぽ（最後の行が3字以下）なら、前の行の最後のまとまりを下ろす */
+      var a = L[n - 2], z = L[n - 1], zt = g.slice(z[0], z[1] + 1).map(function (e) { return e.textContent; }).join("");
+      if (!tailLine(zt) || a[1] - a[0] < 1) break;
+      var at = g.slice(a[0], a[1]).map(function (e) { return e.textContent; }).join("");
+      if (tailLine(at) || X[z[1]][1] - X[a[1]][0] > inner + 0.01) break;
+      a[1]--; z[0]--;
+    }
+    return L;
+  }
+  function fit() {
+    var b = document.getElementById("bubble"), t = document.getElementById("bubble-text");
+    if (!b || !t || !t.firstChild || !(b.offsetWidth || b.offsetHeight)) return;
+    if (!document.documentElement.classList.contains("dev-pc")) return;
+    busy = true;
+    try {
+      [].forEach.call(t.querySelectorAll("br.ts43br, br.fit43, wbr"), function (x) { x.parentNode.removeChild(x); }); /* wbr は white-space:nowrap でも Chromium が切れ目にするので、行は br.fit43 だけで決める */
+      b.style.removeProperty("width"); b.style.removeProperty("min-width"); b.style.removeProperty("max-width");
+      var res = atEnd(b, function () {
+        var bks = [].filter.call(t.querySelectorAll(".bk"), function (e) { return !e.parentNode.closest(".bk"); });
+        if (!bks.length) return null;
+        for (var q0 = 0; q0 < bks.length; q0++) { var r0 = bks[q0].getBoundingClientRect(); if (Math.abs(r0.width - bks[q0].offsetWidth) > 1.2) return null; } /* 動き（拡大・回転）が終わりきっていない測り方は使わない（あとでもう一度測る） */
+        var lead = bks.filter(function (e) { return e.closest(".bl-lead"); }), body = bks.filter(function (e) { return !e.closest(".bl-lead"); });
+        var inner = MAXOUT - pad(b) - pad(t);
+        var X = function (g) { return g.map(function (e) { var r = e.getBoundingClientRect(); return [r.left, r.right]; }); };
+        var groups = [lead, body].filter(function (g) { return g.length; }), out = [], wmax = 0;
+        groups.forEach(function (g) {
+          var xs = X(g), L = layout(g, inner, xs);
+          L.forEach(function (ln) { wmax = Math.max(wmax, xs[ln[1]][1] - xs[ln[0]][0]); });
+          out.push({ g: g, L: L });
+        });
+        var nx = b.querySelector(".bm-next"); var mw = 0; if (nx) { var q = nx.getBoundingClientRect(); mw = q.width; }
+        return { out: out, w: Math.max(wmax, mw) };
+      });
+      if (!res) { busy = false; return; }
+      res.out.forEach(function (o) { o.L.forEach(function (ln, k) { if (k === 0) return; var u = o.g[ln[0]]; u.parentNode.insertBefore(Object.assign(document.createElement("br"), { className: "fit43" }), u); }); });
+      var W = Math.ceil((res.w + pad(b) + pad(t)) * 2) / 2 + 0.5;
+      ["width", "min-width", "max-width"].forEach(function (k) { b.style.setProperty(k, W + "px", "important"); });
+    } catch (e) {}
+    try { if (obs) obs.takeRecords(); } catch (e2) {}
+    busy = false;
+  }
+  function later() {
+    tmr.forEach(clearTimeout); tmr = [0, 120, 450, 1200, 2200, 3600].map(function (ms) { return setTimeout(fit, ms); });
+  }
+  function start() {
+    var t = document.getElementById("bubble-text"); if (!t) return;
+    try { obs = new MutationObserver(function () { if (!busy) later(); }); obs.observe(t, { childList: true, characterData: true, subtree: true }); } catch (e) {}
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { later(); }); if (document.fonts) document.fonts.addEventListener("loadingdone", function () { later(); }); } catch (e3) {}
+    window.addEventListener("resize", function () { later(); });
+    later();
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

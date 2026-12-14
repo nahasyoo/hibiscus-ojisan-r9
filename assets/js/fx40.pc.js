@@ -553,6 +553,7 @@
     if (!mob()) return;
     var st = document.getElementById("stage"), b = document.getElementById("bubble"), tx = document.getElementById("bubble-text");
     if (!st || !b || !tx) return;
+    if (window.__fit43 && document.documentElement.classList.contains("dev-pc")) { tx.style.fontSize = ""; b.style.fontSize = ""; return; } /* 第43版f27：PCのホームの吹き出しは typeset43.pc.js が行と幅を決める。文字は小さくしない */
     var key = tx.textContent + "|" + innerWidth + "x" + innerHeight;
     if (b._fitKey === key) return; b._fitKey = key;
     tx.style.fontSize = ""; b.style.fontSize = "";

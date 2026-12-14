@@ -535,3 +535,22 @@
   }
 
 })();
+
+/* 第43版f27：PCのホームのおじさんの枠（.oji-pic）の幅を、WebKitは自動の列で105.8px、Chromiumは94.6pxと計算して、おじさんがWebKitだけ約11px左へ寄った
+   （幅・自動、高さは数字、縦横比つきの枠を、並べ方の計算が両エンジンで違う読み方をする）。枠の高さ×絵の縦横比（292:560）の数字を幅に入れて、計算にまかせない */
+(function () {
+  var de = document.documentElement;
+  function fixPic() {
+    try {
+      if (!de.classList.contains("dev-pc")) return;
+      var pic = document.querySelector(".hero .stage .oji-pic");
+      if (!pic) return;
+      var h = pic.getBoundingClientRect().height;
+      if (!h) return;
+      var w = (Math.round(h * 292 / 560 * 100) / 100) + "px";
+      if (pic.style.getPropertyValue("width") !== w) { pic.style.setProperty("width", w, "important"); pic.style.setProperty("min-width", w, "important"); }
+    } catch (e) {}
+  }
+  fixPic(); document.addEventListener("DOMContentLoaded", fixPic); addEventListener("load", fixPic); addEventListener("resize", fixPic);
+  setInterval(fixPic, 250);
+})();
