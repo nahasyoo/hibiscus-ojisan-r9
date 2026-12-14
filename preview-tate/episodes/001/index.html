@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja" class="sp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2b0840">
+  <meta name="description" content="第1回。プロモーション映像の全編と圏域の短い抜粋です。">
+  <title>第1回｜かき回せ、悩みなんて。</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch.png">
+  <script>
+/* 第42版 boot：①LINEのアプリ内ブラウザ(UAに Line/)なら、同じURLに openExternalBrowser=1 を付けて開き直し、外部ブラウザ(Chrome/Safari)へ。
+   既に付いているのにLINE内なら飛ばさない(無限ループ防止)。飛べなかった時は軽いLINE版(html.line-inapp)のまま。
+   ②UAでスマホブラウザ版(sp)とPC版(pc)を自動判定し、別のCSS/JSを読む。判定に失敗したらスマホ版。?ui=pc / ?ui=sp で手動指定も可。
+   出典：LINE Developers「LINE URLスキームでLINEの機能を使う」→「URLを外部ブラウザで開く」(openExternalBrowser=1) */
+(function () {
+  var B = "../../", dev = "sp";
+  try {
+    var ua = navigator.userAgent || "";
+    if (/\bLine\//i.test(ua) && !/[?&]openExternalBrowser=/.test(location.search)) {
+      var base = location.href.replace(/#.*$/, ""), hash = location.hash || "";
+      location.replace(base + (base.indexOf("?") < 0 ? "?" : "&") + "openExternalBrowser=1" + hash);
+    }
+    var forced = /[?&]ui=(pc|sp)\b/.exec(location.search);
+    var touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    var mob = /Android|iPhone|iPad|iPod|Mobile|Silk|webOS|BlackBerry|IEMobile|Opera Mini|\bLine\//i.test(ua) || touchMac;
+    var desk = /Windows NT|Macintosh|X11|CrOS/i.test(ua) && !mob;
+    dev = forced ? forced[1] : (desk ? "pc" : "sp");
+  } catch (e) { dev = "sp"; }
+  window.__DEV = dev;
+  /* 第43版a：PCの上の階（枠）では、スマホ版と同じ縦長の列を中央に置く外枠だけを出す。列の中（iframe）では普通にPC用ファイル（スマホ版の配置の写し）を読む。 */
+  var inFrame = false; try { inFrame = window.top !== window; } catch (eF) { inFrame = true; }
+  if (dev === "pc" && !inFrame) {
+    window.__B = B; window.__ORIG = location.pathname + location.search + location.hash;
+    document.documentElement.className += " dev-shell";
+    window.__ld = function () {};
+    document.write('<link rel="stylesheet" href="' + B + 'assets/css/shell43.pc.css?v=43t1"><script src="' + B + 'assets/js/shell43.pc.js?v=43t1"><\/script><plaintext id="s43-rest"></plaintext>');
+    return;
+  }
+  document.documentElement.className += " dev-" + dev;
+  try { if (dev === "sp" && /iPhone|iPod/.test(navigator.userAgent || "") && !/\bLine\//i.test(navigator.userAgent || "")) document.documentElement.className += " ios-wk ios-safari"; } catch (eI) {}
+  /* 第43版f15：WebKit（iPhone・iPadのSafari・LINEの中）には wk-engine を付ける。WebKitの並べ方の計算の違い（おじさんの枠の幅）の直しだけに使う。LINEの中は ios-wk を付けない（軽い版のまま）が、枠の幅の直しは同じく効かせる */
+  try { if (dev === "sp" && /iPhone|iPod|iPad/.test(navigator.userAgent || "")) document.documentElement.className += " wk-engine"; } catch (eW) {}
+  window.__ld = function (n) { document.write('<script src="' + B + 'assets/js/' + n + "." + dev + '.js?v=' + "43t1" + '"><\/script>'); };
+  document.write('<link rel="stylesheet" href="' + B + 'assets/css/' + dev + '.css?v=' + "43t1" + '">');
+})();
+</script>
+  <script>__ld("quiet41")</script>
+  <script>__ld("line42")</script>
+  <script>__ld("typeset43")</script>
+  <script src="../../episodes-data.js?v=43t1"></script>
+  <script src="../../hp-config.js?v=43t1"></script>
+  <script src="../../assets/js/clock.js?v=43t1"></script>
+  <noscript><style>
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .sound-hint { display: none !important; }
+  </style></noscript>
+</head>
+<body class="page-episode" data-episode="001">
+  <div class="brand">
+    <img src="../../assets/img/flower-mark.webp" alt="" width="22" height="22">
+    <span class="brand-name">沖縄県農業委員会女性協議会</span>
+  </div>
+  <button type="button" class="sound-toggle is-off" id="sound-toggle" aria-label="音を出す" title="音を出す">
+    <span class="st-ico" aria-hidden="true">
+      <svg class="icon-sound-on" viewBox="0 0 24 24">
+        <path d="M3.2 9.2v5.6h3.4L12 20.2V3.8L6.6 9.2H3.2z"/>
+        <path d="M15.6 7.6a5.2 5.2 0 0 1 0 8.8"/>
+        <path d="M18.2 5.2a8.4 8.4 0 0 1 0 13.6"/>
+      </svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24">
+        <path d="M3.2 9.2v5.6h3.4L12 20.2V3.8L6.6 9.2H3.2z"/>
+        <path d="M15.6 7.6a5.2 5.2 0 0 1 0 8.8"/>
+        <path d="M18.2 5.2a8.4 8.4 0 0 1 0 13.6"/>
+        <path d="M4.2 4.2l15.6 15.6"/>
+      </svg>
+    </span>
+    <span class="st-cap" id="st-cap" aria-hidden="true">♪ 音を出す</span>
+  </button>
+
+  <button type="button" class="back-top" id="back-top" hidden aria-label="はじめに戻る"><span class="bt-arrow" aria-hidden="true">↑</span><span class="bt-text">はじめに戻る</span></button>
+  <p class="sound-hint" id="sound-hint" hidden>♪ <span class="nw">タップで</span><span class="nw">音楽スタート</span></p>
+  <button type="button" class="sound-dock" id="sound-dock" hidden aria-label="音を出す" title="音を出す"><span class="sd-note" aria-hidden="true">♪</span><span class="sd-cap">音を出す</span></button>
+
+  <main>
+    <section class="episode-hero">
+      <p class="ep-index" id="ep-label">第1回</p>
+      <p class="ep-month" id="ep-month" hidden></p>
+      <h1 id="ep-title">41市町村の風景</h1>
+      <img class="ep-ojisan" src="../../assets/img/oji_illust_upper_still.webp" width="292" height="302" alt="" loading="lazy">
+      <p class="section-lead" id="ep-lead">全編（約2分41秒）と、<wbr><span class="phrase-keep">5つの圏域の抜粋。</span></p>
+    </section>
+
+    <section class="full-pv reveal" id="full-pv-section" aria-label="映像">
+      <div class="main-player" id="main-player">
+        <video id="episode-main" muted playsinline preload="none"
+               poster="media/poster_nc.webp"
+               data-src="media/main_nc.mp4"></video>
+        <button type="button" class="pv-play" id="pv-play" hidden>再生</button>
+      </div>
+      <p class="media-fallback" hidden></p>
+    </section>
+
+    <section class="districts reveal" id="districts" hidden aria-label="圏域の抜粋"></section>
+
+    <nav class="ep-nav" id="ep-nav" aria-label="前後の回"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">沖縄県農業委員会女性協議会</div>
+    <div class="footer-copy">
+      <p><a href="../../index.html">トップページへ戻る</a></p>
+    </div>
+  </footer>
+
+  <audio id="bgm" preload="none"
+         data-src="../../assets/audio/theme.mp3"
+         data-file="../../ハイビスカスおじさん_テーマ_軽量版.mp3"></audio>
+
+  <script>__ld("deco")</script>
+  <script>__ld("main")</script>
+  <script src="../../assets/js/oji-lines.js?v=43t1"></script>
+  <script>__ld("talk")</script>
+  <script>__ld("fx42")</script>
+  <script>__ld("motion")</script>
+  <script>__ld("daynight44")</script>
+  <script>__ld("bal45")</script>
+</body>
+</html>

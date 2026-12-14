@@ -1,0 +1,3 @@
+Ojisan Lettering は、Dela Gothic One（Copyright 2020 The Dela Gothic Project Authors、SIL Open Font License 1.1）の字形を加工した派生書体です。
+ライセンス全文は同じフォルダの OFL-DelaGothicOne.txt を参照してください。
+Reserved Font Name「Dela Gothic One」は、この派生書体の名前には使っていません。

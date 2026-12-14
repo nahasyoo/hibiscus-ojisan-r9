@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- 第34版：入口のOKINAWA 2027に咲くハイビスカス（サイトの飾り hib3d と同じ絵柄） -->
+<defs><linearGradient id="p" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7a0826"/><stop offset="0.35" stop-color="#d4112f"/><stop offset="0.8" stop-color="#ff3d55"/><stop offset="1" stop-color="#ff7d8b"/></linearGradient>
+<radialGradient id="t" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#4d0418"/><stop offset="1" stop-color="#a50c2c"/></radialGradient>
+<g id="g"><path d="M50 52C26 44 20 11 50 2C80 11 74 44 50 52Z" fill="url(#p)" stroke="#7a0826" stroke-width="0.9"/><path d="M50 48C47 34 48 20 50 8M50 48C41 38 36 24 38 14M50 48C59 38 64 24 62 14" fill="none" stroke="#ffb0ba" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"/></g></defs>
+<use href="#g"/><use href="#g" transform="rotate(72 50 50)"/><use href="#g" transform="rotate(144 50 50)"/><use href="#g" transform="rotate(216 50 50)"/><use href="#g" transform="rotate(288 50 50)"/>
+<circle cx="50" cy="50" r="13" fill="url(#t)"/><path d="M50 50L68 20" stroke="#ffe27a" stroke-width="3.6" stroke-linecap="round"/><circle cx="68" cy="20" r="4.6" fill="#ffd23c"/><circle cx="62" cy="14" r="3.2" fill="#fff2a8"/><circle cx="74" cy="26" r="3.2" fill="#fff2a8"/><circle cx="50" cy="50" r="4" fill="#ffd23c"/></svg>
