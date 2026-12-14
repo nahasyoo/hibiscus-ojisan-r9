@@ -187,9 +187,9 @@
   function pickPhoto() {
     var c = []; for (var i = 0; i < PHOTOS.length; i++) if (i !== lastPhoto) c.push(i);
     lastPhoto = c[Math.floor(Math.random() * c.length)];
-    return IMG + PHOTOS[lastPhoto] + "?v=43t10";
+    return IMG + PHOTOS[lastPhoto] + "?v=43t11";
   }
-  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t10"; } catch (e) {} });
+  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t11"; } catch (e) {} });
   /* 11 自撮り。カシャ→白く光る→実写の笑顔を一瞬 */
   G[11] = function () {
     var o = oji(); if (!o) return false;
@@ -254,7 +254,7 @@
     try { be.addEventListener("animationstart", fit); } catch (e) {}
   })();
   var IDS = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12];
-  var CALM = [1, 4, 6, 7, 9, 11]; /* ふらつきを抑える設定でも出すもの（ゆっくり・小さく） */
+  var CALM = [1, 4, 6, 9, 11]; /* ふらつきを抑える設定でも出すもの（ゆっくり・小さく）。43t11：動きのある7は外す */
   var busyUntil = 0, last = -1, log = [];
   function blocked() {
     return D.hidden || H.classList.contains("menu43-on") || H.classList.contains("pop-open") || D.body.classList.contains("pop-open") || D.querySelector("#menu43.is-on") || H.classList.contains("gate-on") || D.querySelector(".lane-runner") && false;
@@ -266,8 +266,8 @@
     if (did) { last = n; busyUntil = Date.now() + 4200; log.push([n, Date.now(), n === 11 ? lastPhoto : -1]); }
     return did;
   }
-  function pick() {
-    var pool = (reduce ? CALM : IDS).filter(function (n) { return n !== last; });
+  function pick(noSelfie) {
+    var pool = (reduce ? CALM : IDS).filter(function (n) { return n !== last && !(noSelfie && n === 11); });
     for (var t = 0; t < 6; t++) { var n = pool[Math.floor(Math.random() * pool.length)]; if (run(n)) return n; pool = pool.filter(function (x) { return x !== n; }); if (!pool.length) break; }
     return -1;
   }
@@ -279,12 +279,14 @@
     return;
   }
   /* 43t9：開いてから数秒で、最初の仕掛けは必ず自撮り（11）。そのあと、ランダムで選ぶたびに約3回に1回は自撮り（ただし2回続けては出さない） */
+  /* 43t11：2回続けない決まりのもとで全体の約1/3になるよう、前が自撮りでないときは1/2で自撮り。それ以外は自撮りを除いて選ぶ */
   function pickW() {
-    if (last !== 11 && Math.random() < 1 / 3) { if (run(11)) return 11; }
-    return pick();
+    if (last !== 11 && Math.random() < 1 / 2) { if (run(11)) return 11; }
+    return pick(true);
   }
   (function loop(first) {
-    var wait = first ? 3500 + Math.random() * 2500 : (reduce ? 30000 : 15000) + Math.random() * (reduce ? 20000 : 25000);
+    /* 43t11：1回目は、ページを開いてから3.6〜5.4秒（performance.now はページを開いた時から数える） */
+    var wait = first ? Math.max(200, 3600 + Math.random() * 1800 - performance.now()) : (reduce ? 30000 : 15000) + Math.random() * (reduce ? 20000 : 25000);
     if (first && blocked()) { setTimeout(function () { loop(true); }, 1500); return; } /* 入口やメニューが開いている間は、閉じるまで待つ */
     setTimeout(function () { if (!blocked()) { if (first && last !== 11) { if (!run(11)) pickW(); } else pickW(); } loop(false); }, wait);
   })(true);

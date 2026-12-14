@@ -230,6 +230,10 @@
     var pop = el("span", "fx-budpop", b), im = el("img", "", pop); im.src = IMG.jump; im.alt = "";
     var budLine = pick(["ばあ！ 見つかった！", "えっ！ ここにいたの？", "みっけ！", "わあ！ びっくりした？", "はいさい！ つぼみの中から"]);
     var t = say(pop, budLine, "r");
+    /* 43t11：飛び出したおじさんと吹き出しが画面の端で切れないよう、最初に動きを止めた形で幅を測り、いちばん大きくなるとき（1.15倍）でも入るだけ内側へずらす */
+    try { (function () { pop.style.animation = "none"; var pr = pop.getBoundingClientRect(), l = pr.left - pr.width / 2, rr = pr.right - pr.width / 2, tp = pr.top, ox = pr.left; [].forEach.call(pop.querySelectorAll(".fx-say"), function (e) { var q = e.getBoundingClientRect(); if (q.width < 2) return; l = Math.min(l, q.left - pr.width / 2); rr = Math.max(rr, q.right - pr.width / 2); tp = Math.min(tp, q.top); }); pop.style.animation = ""; var cx = ox, sc = 1.15; l = cx + (l - cx) * sc; rr = cx + (rr - cx) * sc; var dx = 0, dy = 0; if (l < 4) dx = 4 - l; else if (rr > innerWidth - 4) dx = innerWidth - 4 - rr; if (tp < 4) dy = 4 - tp; if (dx || dy) pop.style.translate = Math.round(dx) + "px " + Math.round(dy) + "px";
+      /* 動きの途中で大きくなって端にかかったら、かかった分だけさらに内側へ（戻さない＝行ったり来たりしない） */
+      var keep = setInterval(function () { if (!pop.isConnected) { clearInterval(keep); return; } var L = 1e9, Rr = -1e9, T = 1e9; [pop].concat([].slice.call(pop.querySelectorAll(".fx-say"))).forEach(function (e) { var q = e.getBoundingClientRect(); if (q.width < 2) return; L = Math.min(L, q.left); Rr = Math.max(Rr, q.right); T = Math.min(T, q.top); }); if (L > 1e8) return; var ch = false; if (L < 3) { dx += 3 - L; ch = true; } else if (Rr > innerWidth - 3 && dx <= 0) { dx -= Rr - (innerWidth - 3); ch = true; } if (T < 3) { dy += 3 - T; ch = true; } if (ch) pop.style.translate = Math.round(dx) + "px " + Math.round(dy) + "px"; }, 30); })(); } catch (eK) {}
     /* 第43版f22：飛び出しの予定（引っこむ時刻）を、走るおじさんの側から読めるようにする。おじさんは止めず、速さを変えるか、飛び出しを待たせる・早めに引っこめる */
     var P = b._pop = { t0: performance.now(), closeAt: performance.now() + readMs(budLine), closed: false, waiting: false };
     var endT = 0;

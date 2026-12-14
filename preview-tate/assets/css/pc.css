@@ -5773,7 +5773,7 @@ html[data-tod="night"] body #hero .m43-sky .m43-rw { opacity: 0; }
 #tr43 .tr43-ring { border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0) 52%, rgba(255,246,210,.85) 60%, rgba(255,190,215,.5) 64%, rgba(255,255,255,0) 72%); }
 #tr43 .tr43-spark { border-radius: 50%; background: radial-gradient(circle, #fff 0%, rgba(255,250,215,.95) 22%, rgba(255,214,120,.55) 45%, rgba(255,200,120,0) 70%); }
 #tr43 .tr43-petal { }
-#tr43 .tr43-far { filter: blur(1.5px); }
+#tr43 .tr43-far { } /* 43t11：重い画面で0.5秒を超えないよう、ぼかしはやめて小ささだけで奥行きを出す */
 #tr43 .tr43-near { }
 #tr43 .tr43-hero { filter: drop-shadow(0 10px 22px rgba(150,0,60,.35)); }
 #tr43 .tr43-oji { width: auto; filter: drop-shadow(0 8px 14px rgba(60,0,30,.35)); }

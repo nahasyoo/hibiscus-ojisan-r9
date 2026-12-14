@@ -1,0 +1,42 @@
+画面の切り替えの効果音（assets/sfx/tr10_*.m4a）の出典とライセンス
+確認日：2026-12-15（各ページの表示で確認）
+どれも元の音を0.5秒に切り出し、音量をそろえて AAC（m4a）にしたもの。音ボタンがオンのときだけ鳴る。
+
+■ tr10_tan.m4a（メニューを開く・閉じる）
+  元1：効果音ラボ「和太鼓でカカッ」（drum-japanese-kaka1.mp3）
+       https://soundeffect-lab.info/sound/anime/
+       ライセンス：効果音ラボ 利用規約（商用無料・クレジット任意・改変可・再配布禁止。操作音としての組み込みは再配布に当たらない）
+       https://soundeffect-lab.info/agreement/
+  元2：Freesound #823180「glissando_Glockenspiel」by HappyPizzaBread
+       https://freesound.org/people/HappyPizzaBread/sounds/823180/
+       ライセンス：CC0 1.0（https://creativecommons.org/publicdomain/zero/1.0/）
+  作り方：元1の頭から切り出し、0.03秒遅らせた元2を約1/3の音量で重ねた。
+
+■ tr10_pon.m4a（今月のお届け）
+  元：効果音ラボ「紙を広げる1」（paper-take1.mp3）
+      https://soundeffect-lab.info/sound/various/various2.html
+      ライセンス：効果音ラボ 利用規約（上と同じ）
+  作り方：音の出だしから0.5秒を切り出した。
+
+■ tr10_sanshin.m4a（日時と会場）
+  元：Freesound #721267「shamisen」by claywh
+      https://freesound.org/people/claywh/sounds/721267/
+      ライセンス：CC0 1.0
+      ※ #721267 は編集版。元の音は Freesound #390284「052216 thing (sendai).mp3」by pflanigan
+        https://freesound.org/people/pflanigan/sounds/390284/
+        元の音のライセンスも CC0 1.0（2026-12-15 にページで確認）
+  作り方：8.587秒付近の1音を切り出し、0.22秒でフェードアウト。
+
+■ tr10_furin.m4a（毎月咲く花）
+  元：効果音ラボ「風鈴1」（furin1.mp3）
+      https://soundeffect-lab.info/sound/various/various3.html
+      ライセンス：効果音ラボ 利用規約（上と同じ）
+  作り方：音の出だしから切り出し、0.25秒でフェードアウト。
+
+■ tr10_yubi.m4a（おじさんと遊ぶ）
+  元：Freesound #42197「wolf_whistle.wav」by fauxpress
+      https://freesound.org/people/fauxpress/sounds/42197/
+      ライセンス：CC0 1.0
+  作り方：音の出だしから切り出し、0.15秒でフェードアウト。
+
+注意：効果音ラボの音は再配布禁止。このフォルダの音を素材として配ったり、音だけを流すものに使ったりしない。

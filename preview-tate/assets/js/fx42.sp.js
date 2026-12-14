@@ -609,7 +609,8 @@
         var L = r.left - sx, R = r.right - sx, T = r.top - sy, B = r.bottom - sy;
         var nsx = 0, nsy = 0;
         var nav = document.getElementById("pop-nav");
-        if (nav && !nav.hidden) {
+        /* 43t11：文字が大きい設定（html.tz）では画面ごと縦にスクロールできるので、吹き出しを本文の上へ持ち上げない */
+        if (nav && !nav.hidden && !document.documentElement.classList.contains("tz")) {
           var lim = nav.getBoundingClientRect().top;
           [].forEach.call(nav.querySelectorAll("a, button, .pn-dots"), function (q) { var qr = q.getBoundingClientRect(); if (qr.width > 2 && qr.height > 2 && qr.right > L && qr.left < R) lim = Math.min(lim, qr.top); });
           if (B > lim - 6) nsy = Math.max((lim - 6) - B, 64 - T);

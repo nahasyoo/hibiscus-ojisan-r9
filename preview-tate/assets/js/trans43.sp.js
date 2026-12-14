@@ -1,4 +1,4 @@
-/* 43t10：画面の切り替えの演出と効果音を作り直し（見えるのは0.5秒以内）。
+/* 43t10：画面の切り替えの演出と効果音を作り直し（43t11：全体0.28秒、0.3秒で必ず終わる）。
    ・平らな図形はやめ、既存のハイビスカスの絵・おじさんの絵・景色の絵に、光のフラッシュ・光の粒・花びら・奥行き（大きさとぼかしの層）を重ねる。
    ・メニュー：ハイビスカスが光の中で回って咲く（締太鼓＋鉄琴のきらめき）
    ・今月のお届け：ハイビスカス柄の封筒が開き、封のハイビスカスが弾けて光があふれる（紙の音）
@@ -11,10 +11,10 @@
 (function () {
   "use strict";
   var D = document, H = D.documentElement, W = window;
-  var B = (W.__B != null ? W.__B : (/\/episodes\//.test(location.pathname) ? "../../" : "")), IMG = B + "assets/img/", V = "?v=43t10";
+  var B = (W.__B != null ? W.__B : (/\/episodes\//.test(location.pathname) ? "../../" : "")), IMG = B + "assets/img/", V = "?v=43t11";
   var reduce = false; try { reduce = W.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var layer = null, token = 0, log = [], lastPane = "", anims = [], REV = false;
-  var BASE = 440, DUR = 440, K = 1, lastMenuClose = -1e9;
+  var BASE = 280, DUR = 280, K = 1, lastMenuClose = -1e9, CAP = 300;
   var EO = "cubic-bezier(.22,1,.36,1)", EI = "cubic-bezier(.55,0,.75,.2)", ES = "cubic-bezier(.45,0,.2,1)";
   var SRC = { hib: IMG + "emoji/emo_hibiscus.webp" + V, tex: IMG + "flower-mark.webp" + V, run: IMG + "oji_illust_run.webp" + V, sea: IMG + "v10/s1_sea.webp" + V };
   function L() { if (!layer || !layer.isConnected) { layer = D.createElement("div"); layer.id = "tr43"; layer.setAttribute("aria-hidden", "true"); D.body.appendChild(layer); } return layer; }
@@ -60,7 +60,7 @@
     veil("tr43-pink"); rays(cx, cy, s * 2.6); glow(cx, cy, s * 2.1);
     var h = box(mk("img", "tr43-hero"), cx, cy, s, s); h.src = SRC.hib;
     A(h, [{ transform: "scale(.25) rotate(-140deg)", opacity: 0 }, { transform: "scale(1.06) rotate(8deg)", opacity: 1, offset: .42, easing: ES }, { transform: "scale(1) rotate(0deg)", opacity: 1, offset: .6, easing: EI }, { transform: "scale(1.45) rotate(30deg)", opacity: 0 }], { e: EO });
-    ring(cx, cy, s * 1.5, 60); sparks(cx, cy, 12, s * 1.05, 40); burstPetals(cx, cy, 9, s * 1.25, 30);
+    ring(cx, cy, s * 1.5, 60); sparks(cx, cy, 8, s * 1.05, 40); burstPetals(cx, cy, 7, s * 1.25, 30);
   };
   /* 今月のお届け：ハイビスカス柄の封筒が開いて光があふれる */
   FX.sea = function () {
@@ -74,7 +74,7 @@
     A(flap, [{ transform: "rotateX(0deg)" }, { transform: "rotateX(0deg)", offset: .28, easing: ES }, { transform: "rotateX(178deg)", offset: .62 }, { transform: "rotateX(178deg)" }]);
     A(seal, [{ transform: "scale(1) rotate(0deg)", opacity: 1 }, { transform: "scale(1.25) rotate(-10deg)", opacity: 1, offset: .26, easing: EO }, { transform: "scale(2.4) rotate(40deg)", opacity: 0, offset: .5 }, { transform: "scale(2.4)", opacity: 0 }]);
     A(card, [{ transform: "translateY(0)" }, { transform: "translateY(0)", offset: .4, easing: EO }, { transform: "translateY(-46%)", offset: .8 }, { transform: "translateY(-50%)" }]);
-    glow(cx, cy - h * .2, w * 1.5, { warm: 1, at: .55, dl: 90 }); sparks(cx, cy - h * .25, 12, w * .75, 140); burstPetals(cx, cy - h * .2, 6, w * .7, 160);
+    glow(cx, cy - h * .2, w * 1.5, { warm: 1, at: .55, dl: 90 }); sparks(cx, cy - h * .25, 8, w * .75, 140); burstPetals(cx, cy - h * .2, 6, w * .7, 160);
   };
   /* 日時と会場：沖縄の景色の頁がめくれて、ハイビスカスのピンが落ちる */
   FX.info = function () {
@@ -87,19 +87,19 @@
     A(sw, [{ transform: "translateX(-120%) skewX(-18deg)", opacity: 0 }, { transform: "translateX(-120%) skewX(-18deg)", opacity: 1, offset: .38 }, { transform: "translateX(240%) skewX(-18deg)", opacity: 1, offset: .78 }, { transform: "translateX(240%) skewX(-18deg)", opacity: 0 }]);
     var px = cx + w * .08, py = cy - h * .05, ps = Math.min(64, w * .14), pin = box(mk("img", "tr43-pin"), px, py - ps * .45, ps, ps); pin.src = SRC.hib;
     A(pin, [{ transform: "translateY(-" + (h * .9) + "px) scale(.7)", opacity: 0 }, { transform: "translateY(-" + (h * .9) + "px) scale(.7)", opacity: 0, offset: .3, easing: EI }, { transform: "translateY(0) scale(1.1,.9)", opacity: 1, offset: .5, easing: EO }, { transform: "translateY(-8px) scale(1)", opacity: 1, offset: .6, easing: ES }, { transform: "translateY(0) scale(1)", opacity: 1, offset: .74 }, { transform: "translateY(0) scale(1.2)", opacity: 0 }]);
-    ring(px, py, ps * 3.2, 210); sparks(px, py, 8, ps * 1.8, 220);
+    ring(px, py, ps * 3.2, 210); sparks(px, py, 6, ps * 1.8, 220);
     burstPetals(px, py, 6, ps * 2.6, 240);
   };
   /* 毎月咲く花：花びらが奥行きのある渦をまく */
   FX.garden = function () {
-    var cx = vw() / 2, cy = vh() / 2, R = Math.hypot(cx, cy) * .82, n = vw() >= 900 ? 24 : 18;
+    var cx = vw() / 2, cy = vh() / 2, R = Math.hypot(cx, cy) * .82, n = vw() >= 900 ? 14 : 12;
     veil("tr43-pink"); glow(cx, cy, Math.min(vw(), vh()) * 1.1);
     for (var i = 0; i < n; i++) {
       var dep = i % 3 === 0 ? "far" : (i % 3 === 1 ? "mid" : "near"), k = dep === "far" ? .55 : (dep === "mid" ? 1 : 1.6), s = rnd(26, 38) * k, p = petal(dep, s); box(p, cx, cy, s, s);
       var a0 = i / n * Math.PI * 2, a1 = a0 + Math.PI * (dep === "near" ? 1.1 : 1.6), r0 = R * (dep === "far" ? .3 : .45), r1 = R * (dep === "near" ? 1.25 : 1), d0 = rnd(0, 50);
       A(p, [{ transform: "translate(0,0) rotate(0deg) scale(.3)", opacity: 0 }, { transform: "translate(" + Math.cos(a0 + .9) * r0 + "px," + Math.sin(a0 + .9) * r0 + "px) rotate(160deg) scale(1)", opacity: 1, offset: .4 }, { transform: "translate(" + Math.cos(a1) * r1 + "px," + Math.sin(a1) * r1 + "px) rotate(400deg) scale(.9)", opacity: 0 }], { e: ES, dl: d0, d: DUR - d0 });
     }
-    sparks(cx, cy, 14, R * .7, 30);
+    sparks(cx, cy, 10, R * .7, 30);
   };
   /* おじさんと遊ぶ：おじさんが残像と花びらを連れて駆け抜ける */
   FX.quiz = function () {
@@ -116,7 +116,7 @@
       var d0 = 40 + i * 14;
       A(p, [{ transform: "translate(" + (-40) + "px,0) rotate(0deg)", opacity: 0 }, { transform: "translate(" + (vw() * rnd(.25, .5)) + "px," + rnd(-20, 20) + "px) rotate(" + rnd(120, 260) + "deg)", opacity: 1, offset: .45 }, { transform: "translate(" + (vw() * rnd(.75, 1.05)) + "px," + rnd(10, 50) + "px) rotate(" + rnd(300, 480) + "deg)", opacity: 0 }], { e: ES, dl: d0, d: DUR - d0 });
     }
-    sparks(vw() / 2, vh() * .5, 10, Math.min(vw(), vh()) * .45, 120);
+    sparks(vw() / 2, vh() * .5, 7, Math.min(vw(), vh()) * .45, 120);
   };
   function fade() { var f = mk("div", "tr43-fade"); A(f, [{ opacity: 0 }, { opacity: .55, offset: .3 }, { opacity: 0 }], { d: 200, e: "ease-out" }); }
 
@@ -134,15 +134,24 @@
     try {
       var my = ++token; clear(); L(); REV = !!rev;
       /* メニューを閉じた直後に画面が開くときは、押してから全部で0.5秒に収まるよう、残りの時間に縮める */
-      var nowT = performance.now(), since = nowT - lastMenuClose;
-      K = (why && why.indexOf("open-") === 0 && since < 300) ? Math.max(.6, (450 - since) / BASE) : 1;
-      if (why === "menu-close") lastMenuClose = nowT;
-      if (reduce) K = 1;
-      if (reduce) fade(); else (FX[kind] || FX.menu)();
+      /* 43t11：全体を約0.28秒に縮め、0.3秒で必ず最後の形まで進めて終わらせる（重い画面でも0.5秒を超えない）。
+         メニューの項目を押して閉じたときは、閉じる演出と音tanは出さず、項目の演出と音だけにする。 */
+      K = 1;
+      if (why === "menu-close" && W.__m43 && W.__m43.itemAt && performance.now() - W.__m43.itemAt < 400) { clear(); return; }
       sound(kind);
-      var t0 = performance.now(); var rec = [why || kind, reduce ? "fade" : kind + (rev ? "-rev" : ""), Math.round(t0)]; log.push(rec);
-      var mine = anims.slice();
-      Promise.all(mine.map(function (a) { return a.finished; })).then(function () { if (my === token) { rec.push(Math.round(performance.now() - t0)); clear(); } }, function () {});
+      /* 43t11：画面を開いた直後の重い1コマ（新しい画面を描くコマ）が終わってから動きを始める。音はすぐ鳴らす */
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (my !== token) return; try { build(); } catch (e) {} }); });
+      function build() {
+        if (reduce) fade(); else (FX[kind] || FX.menu)();
+        var t0 = performance.now(); var rec = [why || kind, reduce ? "fade" : kind + (rev ? "-rev" : ""), Math.round(t0)]; log.push(rec);
+        var mine = anims.slice();
+        Promise.all(mine.map(function (a) { return a.finished; })).then(function () { if (my === token) { rec.push(Math.round(performance.now() - t0)); clear(); } }, function () {});
+        var endAll = function () { if (my === token) mine.forEach(function (a) { try { if (a.playState !== "finished") a.finish(); } catch (e) {} }); };
+        setTimeout(endAll, reduce ? 220 : CAP);
+        /* 43t11：画面が重くて1コマが長いときは、次のコマを待つと0.5秒を超えそうな時点で、そのコマのうちに最後の形にして終わらせる */
+        var lastF = t0, gapF = 0;
+        (function watch() { requestAnimationFrame(function () { if (my !== token) return; var n = performance.now(); gapF = Math.max(gapF, n - lastF); lastF = n; if (n - t0 + gapF > 470 || n - t0 > (reduce ? 220 : CAP)) { endAll(); return; } watch(); }); })();
+      }
     } catch (e) {}
   }
   /* 点検用：動きを指定の時刻で止める（見本の画像を撮るため） */

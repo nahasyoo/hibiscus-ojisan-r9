@@ -159,13 +159,13 @@
         /* 375×553：吹き出しの上が、すぐ上のメニューに触れないよう、触れる分だけ下へ下げる */
         var mnb = document.querySelector(".menu43-open"), dy0 = s.__dy || 0;
         if (mnb && mnb.getClientRects().length) { var mq0 = mnb.getBoundingClientRect(), nat = sb.top - dy0; if (nat < mq0.bottom + 4 && sb.bottom - dy0 > mq0.top) { var dy1 = Math.ceil(mq0.bottom + 4 - nat); if (dy1 !== dy0 && dy1 <= 9) { s.__dy = dy1; s.style.translate = "0 " + dy1 + "px"; sb = s.getBoundingClientRect(); } } }
-        var ext = stt === 0 ? lspd * 1050 : 0;
+        var ext = stt === 0 ? lspd * 700 : 0; /* 43t11：先を見る長さを1.05秒→0.7秒にして、一度も出ずに終わる回を減らす（出たら最低0.7秒は出ている） */
         var hitR = function (q) { return q.width > 2 && sb.right + 14 + ext > q.left && sb.left < q.right + 3 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; };
         var sbHit = ["sound-toggle", "ojisan", "bubble"].some(function (id) { var e = document.getElementById(id); if (!e || e.offsetParent === null && id !== "sound-toggle") return false; if (id === "bubble" && (e.classList.contains("peek-hide43") || e.classList.contains("bud-hide43"))) return false; return hitR(e.getBoundingClientRect()); }); /* 右向きのしっぽの分（約14px）も入れる */
         if (!sbHit && mnb && mnb.getClientRects().length) sbHit = hitR(mnb.getBoundingClientRect()); /* 43t9：メニューのボタンにも触れない */
         if (!sbHit) sbHit = [].some.call(document.querySelectorAll(".fx-budpop img, .face-peek img"), function (e) { var q = e.getBoundingClientRect(); if (stt === 0) return q.width > 2 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; return hitR(q); });
         if (!sbHit && mainB && mainB.offsetParent !== null) { var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect(); sbHit = ib.right + ext > mb.left && ib.left < mb.right && ib.bottom > mb.top && ib.top < mb.bottom; }
-        if (!sbHit) sbHit = sb.left < 10 || sb.right > innerWidth - 10 - lead - (stt === 0 ? lspd * 1050 : 0) || sb.width < 4;
+        if (!sbHit) sbHit = sb.left < 10 || sb.right > innerWidth - 10 - lead - (stt === 0 ? lspd * 700 : 0) || sb.width < 4;
         if (stt === 0 && !sbHit) { s.__st = 1; s.style.transition = "opacity .3s ease"; s.style.opacity = ""; }
         else if (stt === 1 && sbHit) { s.__st = 2; s.style.transition = "opacity .3s ease"; s.style.opacity = "0"; }
         else if (stt === 0) { s.style.transition = "none"; s.style.opacity = "0"; }

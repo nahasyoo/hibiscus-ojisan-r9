@@ -299,7 +299,7 @@
     [["card-sea", "今月のお届け", "海の入り口・これまでのお届け", "🎬"], ["card-info", "日時と会場", "いつ・どこ・ホテル", "📅"], ["card-garden", "毎月咲く花", "古宇利の花畑", "🌺"], ["card-quiz", "おじさんと遊ぶ", "4択・5問のクイズ", "🎵"]].forEach(function (it) {
       var x = el("button", "m4-item " + it[0], list); x.type = "button";
       x.innerHTML = '<span class="m4-ico" aria-hidden="true">' + it[3] + '</span><span class="m4-tx"><span class="m4-t">' + it[1] + '</span><span class="m4-s">' + it[2] + '</span></span><span class="m4-ar" aria-hidden="true">▶</span>';
-      x.addEventListener("click", function () { close(); var c = document.querySelector("#cards-strip ." + it[0]); setTimeout(function () { if (c) c.click(); }, 60); });
+      x.addEventListener("click", function () { window.__m43 = window.__m43 || {}; window.__m43.itemAt = performance.now(); close(); var c = document.querySelector("#cards-strip ." + it[0]); setTimeout(function () { if (c) c.click(); }, 0); });
     });
     var bk = el("button", "m4-back", ov); bk.type = "button"; bk.innerHTML = '<span aria-hidden="true">◀</span> もどる';
     function open() { ov.hidden = false; requestAnimationFrame(function () { ov.classList.add("is-on"); }); H.classList.add("menu43-on"); }

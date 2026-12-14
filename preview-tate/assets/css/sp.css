@@ -5618,7 +5618,7 @@ html[data-tod="night"] body #hero .m43-sky .m43-rw { opacity: 0; }
 #tr43 .tr43-ring { border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0) 52%, rgba(255,246,210,.85) 60%, rgba(255,190,215,.5) 64%, rgba(255,255,255,0) 72%); }
 #tr43 .tr43-spark { border-radius: 50%; background: radial-gradient(circle, #fff 0%, rgba(255,250,215,.95) 22%, rgba(255,214,120,.55) 45%, rgba(255,200,120,0) 70%); }
 #tr43 .tr43-petal { }
-#tr43 .tr43-far { filter: blur(1.5px); }
+#tr43 .tr43-far { } /* 43t11：重い画面で0.5秒を超えないよう、ぼかしはやめて小ささだけで奥行きを出す */
 #tr43 .tr43-near { }
 #tr43 .tr43-hero { filter: drop-shadow(0 10px 22px rgba(150,0,60,.35)); }
 #tr43 .tr43-oji { width: auto; filter: drop-shadow(0 8px 14px rgba(60,0,30,.35)); }
@@ -5638,3 +5638,62 @@ html[data-tod="night"] body #hero .m43-sky .m43-rw { opacity: 0; }
 #tr43 .tr43-pin { filter: drop-shadow(0 6px 6px rgba(80,0,20,.4)); }
 #tr43 .tr43-fade { inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.95) 0%, rgba(255,240,245,.8) 100%); }
 @media (prefers-reduced-motion: reduce) { #tr43 .tr43-veil, #tr43 .tr43-glow { display: none; } }
+/* 43t11：文字を大きくする設定・狭い幅（html.tz は tz43.sp.js が付ける。ふだんの設定では付かない） */
+html.tz .tz-nw { white-space: nowrap; display: inline-block; }
+/* 見出し・日時・会場：はみ出さず折り返す。箱は文字に合わせて伸びる */
+html.tz body #hero .en-l1, html.tz body #hero .en-l2, html.tz body #hero .meta-date, html.tz body #hero .meta-venue { white-space: normal !important; height: auto !important; max-height: none !important; overflow: visible !important; overflow-wrap: anywhere; }
+html.tz body #hero .event-name-vis { height: auto !important; max-height: none !important; }
+html.tz body #hero .meta-venue { flex-wrap: wrap !important; row-gap: 4px; }
+html.tz body #hero .meta-venue .mv-small { flex: 0 0 auto; }
+html.tz body #hero .meta-venue .mv-big, html.tz body #hero .meta-venue .mv-link { white-space: normal !important; min-width: 0; max-width: 100%; }
+html.tz body #hero .brand { white-space: normal !important; overflow: visible !important; height: auto !important; min-height: 44px; max-width: calc(100% - 60px); }
+/* いつもの1画面の高さに縛らず、中身の高さまで伸ばして、入りきらない分だけ縦にスクロールする */
+html.tz body #hero.hero, html.tz body #hero .hero-grid { height: auto !important; max-height: none !important; overflow: visible !important; }
+html.tz body #hero.hero { min-height: var(--app-vh, 100dvh) !important; }
+/* カウントダウン：数字が入らないときは2段（日・時間／分・秒） */
+html.tz body #hero .count-grid.tz-cd2, html.tz2 body #hero .count-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; row-gap: 6px !important; height: auto !important; }
+html.tz body #hero .countdown, html.tz body #hero .count-cell, html.tz body #hero .sea-zone { height: auto !important; max-height: none !important; }
+/* メニューを見るボタン：文字に合わせて伸びる */
+html.tz body #hero .menu43-open { height: auto !important; min-height: 64px !important; max-height: none !important; }
+html.tz body #hero .menu43-open .mo-t, html.tz body #hero .menu43-open .mo-s { white-space: normal !important; overflow: visible !important; line-height: 1.25 !important; }
+/* 全画面メニュー：項目の高さを文字に合わせ、最後の「もどる」と重ねない */
+html.tz #menu43 .m4-list { height: auto !important; max-height: none !important; overflow: visible !important; flex: 0 0 auto !important; }
+html.tz body #menu43 .m4-item { flex: 0 0 auto !important; height: auto !important; min-height: 64px !important; max-height: none !important; padding-top: 10px !important; padding-bottom: 10px !important; margin-bottom: 10px !important; align-items: center !important; }
+html.tz #menu43 .m4-tx { min-width: 0 !important; flex: 1 1 auto !important; height: auto !important; overflow: visible !important; }
+html.tz #menu43 .m4-t, html.tz #menu43 .m4-s { white-space: normal !important; line-height: 1.25 !important; overflow: visible !important; }
+html.tz #menu43 .m4-ico { flex: 0 0 auto !important; }
+html.tz #menu43 .m4-back { flex: 0 0 auto !important; height: auto !important; min-height: 52px !important; margin-top: 4px !important; }
+html.tz #menu43 .m4-head { height: auto !important; }
+html.tz body #menu43 { overflow-y: auto !important; }
+html.tz2 body #menu43 .m4-item { grid-template-columns: auto minmax(0, 1fr) auto !important; column-gap: 6px !important; padding-left: 8px !important; padding-right: 8px !important; }
+html.tz2 body #menu43 .m4-ico { font-size: 26px !important; }
+/* 画面（ポップアップ）の見出しと本文も、はみ出さず折り返す */
+html.tz .pop-pane h2, html.tz .pop-pane h3, html.tz .pop-pane p { white-space: normal !important; overflow-wrap: anywhere; max-height: none !important; }
+html.tz .pop-pane .gs-date, html.tz .pop-pane .gs-venue { height: auto !important; white-space: normal !important; }
+html.tz.dev-sp body #hero#hero#hero .dv41, html.tz.dev-sp body #hero#hero#hero .dv41 .dv-v { white-space: normal !important; height: auto !important; }
+html.tz.dev-sp body #hero#hero#hero .dv41 .dv-v > * { max-width: 100%; white-space: normal !important; }
+html.tz.dev-sp body #hero#hero#hero #event-venue .mv-btn { margin-left: 0 !important; margin-top: 4px !important; }
+/* ホームのおじさんと吹き出し：高さを決め打ちにせず、吹き出しの文字に合わせて伸ばす。おじさんは少し小さく */
+html.tz.dev-sp.m43-menu body #hero#hero .stage#stage { height: auto !important; min-height: 110px !important; max-height: none !important; }
+html.tz.dev-sp body #hero#hero .stage#stage .oji-pic { max-height: 150px !important; }
+html.tz body .brand { max-width: calc(100vw - 128px) !important; }
+html.tz body .brand .brand-name { white-space: normal !important; line-height: 1.2 !important; }
+/* ごあんないの画面：いちばん下までスクロールしたとき、おじさんと吹き出しが「前へ・次へ」の上に来るよう下に余白 */
+html.tz body #pop-info .pi-body { padding-bottom: 96px !important; }
+html.tz body .pop-pane { scroll-padding-bottom: 96px; }
+html.tz.dev-sp body #hero#hero .stage#stage { --ojh: 118px !important; }
+html.tz.dev-sp body #hero#hero .stage .bubble, html.tz.dev-sp body #hero#hero .stage #bubble { max-width: none !important; }
+/* 43t11：とても大きい文字（tz2）では、左上の会の名前を言葉の途中でも折り返して切らない。画面の端からのぞくおじさんは少し小さく（消さない） */
+html.tz2 #hero .brand .tz-nw, html.tz2 .brand .tz-nw { white-space: normal; display: inline; word-break: break-all; }
+html.tz .m43-guest { scale: .8; }
+html.tz2 .m43-guest { scale: .62; }
+/* 43t11：ごあんない（日時と会場）や入口の日時の表は、文字が大きいと横にはみ出すので、tz のときは「日時：」を1行目にして、中身は言葉ごとに折り返す */
+html.tz body #pop-info .dv41, html.tz body .gate-q .dv41, html.tz body .goal-sign .dv41 { display: block !important; width: auto !important; max-width: 100% !important; }
+html.tz body #pop-info .dv41 .dv-h, html.tz body .gate-q .dv41 .dv-h, html.tz body .goal-sign .dv41 .dv-h { display: block !important; width: auto !important; }
+html.tz body #pop-info .dv41 .dv-g, html.tz body .gate-q .dv41 .dv-g, html.tz body .goal-sign .dv41 .dv-g { display: block !important; white-space: normal !important; }
+html.tz body #pop-info .dv41 .dv-g > span, html.tz body .gate-q .dv41 .dv-g > span, html.tz body .goal-sign .dv41 .dv-g > span { display: inline-block !important; padding-left: 0 !important; margin-right: .25em !important; }
+html.tz body #pop-info .dv41 .dv-y, html.tz body .gate-q .dv41 .dv-y, html.tz body .goal-sign .dv41 .dv-y { display: block !important; }
+html.tz body #pop-info .dv41 .dv-v, html.tz body .gate-q .dv41 .dv-v, html.tz body .goal-sign .dv41 .dv-v { display: flex !important; flex-wrap: wrap !important; }
+html.tz body #pop-info .dv41 .dv-vn, html.tz body .gate-q .dv41 .dv-vn, html.tz body .goal-sign .dv41 .dv-vn { white-space: normal !important; }
+/* 43t11：とても大きい文字（tz2）では、章の上のおじさんの吹き出しを画面の幅いっぱいまで広げて、1文字ずつの折り返しにしない */
+html.tz2 body .chapter .oj-stand.oj-abs .oj-bub { width: calc(100vw - 110px) !important; max-width: none !important; }
