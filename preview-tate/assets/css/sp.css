@@ -5601,3 +5601,22 @@ html body #hero .m43-sky .m43-rw { position: absolute; inset: -60%; border-radiu
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 66%, rgba(0,0,0,.35) 78%, transparent 85%); mask-image: linear-gradient(90deg, #000 0%, #000 66%, rgba(0,0,0,.35) 78%, transparent 85%); }
 html body #hero .m43-sky .m43-rw .m43-rays { inset: 6.36% !important; }
 html[data-tod="night"] body #hero .m43-sky .m43-rw { opacity: 0; }
+
+/* 43t9：画面の切り替えの演出（0.5秒以内）。層はタップを通す */
+#tr43 { position: fixed; inset: 0; z-index: 9900; pointer-events: none; overflow: hidden; }
+#tr43 .tr43-petal { position: absolute; height: auto; will-change: transform; filter: drop-shadow(0 2px 3px rgba(90,0,40,.25)); }
+#tr43 .tr43-oji { position: absolute; width: auto; will-change: transform; filter: drop-shadow(0 4px 8px rgba(60,0,30,.35)); }
+#tr43 .tr43-noren { position: absolute; top: 0; bottom: 0; width: 50.5%; background: linear-gradient(180deg, #c2185b 0%, #e8457f 60%, #ff7aa8 100%); }
+#tr43 .tr43-nl { left: 0; border-right: 4px solid #ffe08a; }
+#tr43 .tr43-nr { right: 0; border-left: 4px solid #ffe08a; }
+#tr43 .tr43-fade { position: absolute; inset: 0; background: #fff; }
+/* 43t9：切り替えの演出の形（封筒・地図） */
+#tr43 .tr43-env { position: absolute; perspective: 800px; }
+#tr43 .tr43-env-body { position: absolute; inset: 0; background: #fff4e3; border: 3px solid #e8b98a; border-radius: 8px; }
+#tr43 .tr43-env-letter { position: absolute; left: 6%; right: 6%; top: 8%; height: 80%; background: #fff; border: 2px solid #f2c7d8; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+#tr43 .tr43-env-front { position: absolute; inset: 0; background: linear-gradient(160deg, #ffd9b0 0%, #f6bf8c 100%); clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); border-radius: 8px; }
+#tr43 .tr43-env-flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; background: linear-gradient(180deg, #f9c99a, #efb27d); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; z-index: 2; }
+#tr43 .tr43-map { position: absolute; transform-origin: 0 50%; background: linear-gradient(135deg, #dff3fb 0%, #bfe6d8 45%, #f6e7b8 100%); box-shadow: 6px 0 18px rgba(0,0,0,.3); }
+#tr43 .tr43-map::before { content: ""; position: absolute; left: 12%; top: 30%; width: 40%; height: 26%; border-radius: 45% 55% 50% 50%; background: #8fce7a; transform: rotate(-12deg); }
+#tr43 .tr43-map::after { content: ""; position: absolute; right: 14%; top: 18%; width: 22%; height: 18%; border-radius: 50%; background: #9fd48a; }
+#tr43 .tr43-map-pin { position: absolute; left: 46%; top: 40%; width: 26px; height: 26px; border-radius: 50% 50% 50% 0; background: #e53935; transform: rotate(-45deg); box-shadow: 0 2px 4px rgba(0,0,0,.3); }

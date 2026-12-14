@@ -22,7 +22,10 @@
   function say(r, text, ms, side) { /* 小さな一言（一時的。メイン項目に数秒かかってよい） */
     var b = mk("g43-say" + (side === "l" ? " g43-say-l" : ""), text);
     var x = side === "l" ? r.left - 6 : r.left + r.width * 0.5, y = r.top + 4;
-    b.style.left = Math.max(6, Math.min(innerWidth - 6, x)) + "px"; b.style.top = Math.max(4, y) + "px";
+    /* 43t9：吹き出しの本当の幅（offsetWidth）を測り、左右とも画面の内側（4px）に収める。真ん中基準（translate -50%）なので、左端・右端では半分が切れていた */
+    var bw = b.offsetWidth || 60, bh = b.offsetHeight || 24, hw = side === "l" ? bw : bw / 2;
+    x = Math.max(4 + hw, Math.min(innerWidth - 4 - (side === "l" ? 0 : bw / 2), x));
+    b.style.left = x + "px"; b.style.top = Math.max(4 + bh, y) + "px";
     gone(b, ms || 1600); return b;
   }
   /* 音：ミュートでないとき、すでに動いている音の仕組みがあれば小さく鳴らす */
@@ -41,7 +44,8 @@
   function oji() { var e = D.getElementById("ojisan"); var r = R(e); return ok(r) ? r : null; }
   function bub() { var e = D.getElementById("bubble"); var r = R(e); return e && e.offsetParent !== null && ok(r) && getComputedStyle(e).opacity > 0.5 ? r : null; }
   function num(u) { var e = $('.count-num[data-unit="' + u + '"]'); return e && ok(R(e)) ? e : null; }
-  function menuBtn() { var e = $(".menu43-open") || $("#cards-strip .card-sea") || $("#cards-strip"); return e && ok(R(e)) ? e : null; }
+  /* 43t9：大きさ0のもの（PCでは「メニューを見る」のボタンが display:none）は飛ばして、見えている最初のものを使う */
+  function menuBtn() { var c = [".menu43-open", "#cards-strip .card-sea", "#cards-strip"]; for (var i = 0; i < c.length; i++) { var e = $(c[i]); if (e && ok(R(e))) return e; } return null; }
   function hideRes(e, ms) { if (!e) return; e.classList.add("g43-hide"); later(function () { e.classList.remove("g43-hide"); }, ms); }
 
   var G = {};
@@ -144,7 +148,7 @@
     var g = mk("g43-buddy", '<img alt="" src="' + IMG + 'oji_wave_anim.webp">', { left: innerWidth + 10, top: o.bottom - h, height: h, width: w2 });
     var tx = o.left - (innerWidth + 10) - w2 * 0.55;
     g.animate([{ transform: "translateX(0)" }, { transform: "translateX(" + tx + "px)", offset: 0.4 }, { transform: "translateX(" + tx + "px)", offset: 1 }], { duration: 1400, easing: "ease-out", fill: "forwards" });
-    later(function () { snd("clap"); var c = mk("g43-clap", "✋ パチン！ ✋", { left: o.left + o.width * 0.1, top: o.top - 4 }); gone(c, 1100); }, 900);
+    later(function () { snd("clap"); var c = mk("g43-clap", "✋ パチン！ ✋", { left: o.left + o.width * 0.1, top: Math.max(o.top - 4, 6) }); var cw = c.offsetWidth || 120; c.style.left = Math.max(4, Math.min(o.left + o.width * 0.1, innerWidth - 4 - cw)) + "px"; /* 43t9：画面の右にはみ出さない */ gone(c, 1100); }, 900);
     later(function () {
       hideRes(me, 3000);
       var me2 = mk("g43-buddy", '<img alt="" src="' + (me.currentSrc || me.src) + '">', { left: o.left, top: o.top, height: o.height, width: o.width });
@@ -178,14 +182,27 @@
     later(function () { me.classList.remove("g43-duck"); }, 3300);
     gone(s, 3100); return true;
   };
+  /* 43t9：実写の笑顔は6種類。前に出した種類とは違うものを、ランダムに選ぶ */
+  var PHOTOS = ["gag/oji_selfie_real.webp", "gag/oji_selfie_v2.webp", "gag/oji_selfie_v3.webp", "gag/oji_selfie_v4.webp", "gag/oji_selfie_v5.webp", "gag/oji_selfie_v6.webp"], lastPhoto = -1;
+  function pickPhoto() {
+    var c = []; for (var i = 0; i < PHOTOS.length; i++) if (i !== lastPhoto) c.push(i);
+    lastPhoto = c[Math.floor(Math.random() * c.length)];
+    return IMG + PHOTOS[lastPhoto] + "?v=43t9";
+  }
+  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t9"; } catch (e) {} });
   /* 11 自撮り。カシャ→白く光る→実写の笑顔を一瞬 */
   G[11] = function () {
-    if (reduce) return false;
     var o = oji(); if (!o) return false;
+    if (reduce) { /* 43t9：動きを減らす設定では、光らせず・動かさず、実写の笑顔を静止画で約1.2秒だけ出す */
+      var ph0 = new Image(); ph0.src = pickPhoto();
+      say({ left: o.left - 10, top: o.top - 26, width: 40, height: 10 }, "カシャ", 700);
+      var p0 = mk("g43-photo", '<img alt="" src="' + ph0.src + '">'); p0.style.animation = "none"; gone(p0, 1200);
+      return true;
+    }
     var st = mk("g43-stick", "🤳", { left: o.left - 34, top: o.top - 10 });
     st.animate([{ transform: "rotate(-30deg) scale(.5)", opacity: 0 }, { transform: "rotate(0) scale(1)", opacity: 1, offset: 0.3 }, { transform: "rotate(0) scale(1)", opacity: 1 }], { duration: 900, fill: "both" });
     later(function () { say(o, "はい、チーズ！", 800); }, 200);
-    var ph = new Image(); ph.src = IMG + "gag/oji_selfie_real.webp";
+    var ph = new Image(); ph.src = pickPhoto();
     later(function () {
       snd("shutter"); say({ left: o.left - 10, top: o.top - 26, width: 40, height: 10 }, "カシャ", 700);
       var fl = mk("g43-flash", ""); gone(fl, 600);
@@ -206,7 +223,7 @@
       snd("pop"); if (ball.parentNode) ball.parentNode.removeChild(ball);
       var bang = mk("g43-bang", "パーン！", { left: cx, top: cy - 18 }); gone(bang, 700);
       for (var i = 0; i < 8; i++) { var q = mk("g43-bit", "", { left: cx, top: cy }); var a = i / 8 * Math.PI * 2; q.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: "translate(" + Math.cos(a) * 70 + "px," + Math.sin(a) * 50 + "px)", opacity: 0 }], { duration: 600, easing: "ease-out", fill: "both" }); gone(q, 650); }
-      var t = mk("g43-shout", "ハイビスカーーース！", { left: Math.max(8, Math.min(cx - 130, innerWidth - 268)), top: cy - 16 });
+      var t = mk("g43-shout", "ハイビスカーーース！", { left: Math.max(14, Math.min(cx - 130, innerWidth - 274)), top: cy - 16 });
       t.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: 0.2 }, { transform: "scale(1)", opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 1700, delay: 150, fill: "both" });
       gone(t, 1900);
     }, 1300);
@@ -222,22 +239,22 @@
         var up = $("#countdown"), dn = $(".menu43-open") || $("#cards-strip");
         var k0 = parseFloat(be.style.scale) || 1;
         var r = be.getBoundingClientRect(); if (!r.height) return;
-        var c = r.top + r.height / 2, half = r.height / 2 / k0; /* 縮める前の大きさに直して測る（style を書き換えずに測る） */
+        var c = r.top + r.height / 2, half = (be.offsetHeight || r.height / k0) / 2 * 1.03; /* 43t9：ポンと出る動きの途中の大きさではなく、動かないときの高さ（offsetHeight）で測る。動きの最後が少し大きくなっても足りるよう3%の余裕 */
         var lo = up ? R(up).bottom + 3 : -1e9, hi = dn && ok(R(dn)) ? R(dn).top - 3 : 1e9, k = 1;
         if (c + half > hi && hi > c) k = Math.min(k, (hi - c) / half);
         if (c - half < lo && lo < c) k = Math.min(k, (c - lo) / half);
-        var v = k < 0.999 ? String(Math.max(0.8, Math.floor(k * 1000) / 1000)) : "";
+        var v = k < 0.999 ? String(Math.max(0.62, Math.floor(k * 1000) / 1000)) : "";
         if (be.style.scale !== v) be.style.scale = v;
       } catch (e) {}
     }
-    setInterval(fit, 40); addEventListener("resize", fit);
+    setInterval(fit, 40); addEventListener("resize", fit); D.addEventListener("oji:say", fit); /* 43t9：台詞が変わった瞬間にも、その場で合わせる */
     /* 台詞が変わって大きさが変わった瞬間（描く前）にも合わせる */
     try { new ResizeObserver(fit).observe(be); } catch (e) {}
     try { new MutationObserver(fit).observe(be, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] }); } catch (e) {}
     try { be.addEventListener("animationstart", fit); } catch (e) {}
   })();
   var IDS = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12];
-  var CALM = [1, 4, 6, 9]; /* ふらつきを抑える設定でも出すもの（ゆっくり・小さく） */
+  var CALM = [1, 4, 6, 7, 9, 11]; /* ふらつきを抑える設定でも出すもの（ゆっくり・小さく） */
   var busyUntil = 0, last = -1, log = [];
   function blocked() {
     return D.hidden || H.classList.contains("menu43-on") || H.classList.contains("pop-open") || D.body.classList.contains("pop-open") || D.querySelector("#menu43.is-on") || H.classList.contains("gate-on") || D.querySelector(".lane-runner") && false;
@@ -246,7 +263,7 @@
     if (Date.now() < busyUntil) return false;
     var f = G[n]; if (!f) return false;
     var did = false; try { did = f(); } catch (e) { did = false; }
-    if (did) { last = n; busyUntil = Date.now() + 4200; log.push([n, Date.now()]); }
+    if (did) { last = n; busyUntil = Date.now() + 4200; log.push([n, Date.now(), n === 11 ? lastPhoto : -1]); }
     return did;
   }
   function pick() {
@@ -261,8 +278,14 @@
     setTimeout(function rep() { busyUntil = 0; if (!blocked()) run(fn); setTimeout(rep, 8000); }, 2500);
     return;
   }
+  /* 43t9：開いてから数秒で、最初の仕掛けは必ず自撮り（11）。そのあと、ランダムで選ぶたびに約3回に1回は自撮り（ただし2回続けては出さない） */
+  function pickW() {
+    if (last !== 11 && Math.random() < 1 / 3) { if (run(11)) return 11; }
+    return pick();
+  }
   (function loop(first) {
-    var wait = first ? 9000 + Math.random() * 8000 : (reduce ? 30000 : 15000) + Math.random() * (reduce ? 20000 : 25000);
-    setTimeout(function () { if (!blocked()) pick(); loop(false); }, wait);
+    var wait = first ? 3500 + Math.random() * 2500 : (reduce ? 30000 : 15000) + Math.random() * (reduce ? 20000 : 25000);
+    if (first && blocked()) { setTimeout(function () { loop(true); }, 1500); return; } /* 入口やメニューが開いている間は、閉じるまで待つ */
+    setTimeout(function () { if (!blocked()) { if (first && last !== 11) { if (!run(11)) pickW(); } else pickW(); } loop(false); }, wait);
   })(true);
 })();

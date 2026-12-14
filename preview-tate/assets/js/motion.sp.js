@@ -177,7 +177,7 @@
     }
     /* 43t7：衣装（帽子などのため上に余白を足した絵）の月は、第1画面のおじさんの動きの上の端を下げる（上へずらさない・大きくしない・傾けない）。
        大きさ・顔・位置は変えず、動きの種類も減らさない（跳ねは下向きに、回転は小さな揺れに置きかえる） */
-    if (el.id === "ojisan" && window.innerWidth < 900 && html.classList.contains("m43-cost")) {
+    if (el.id === "ojisan" && window.innerWidth < 900) { /* 43t9：衣装の月だけでなく、どの月でも同じ（衣装なしの月でもカウントダウンに重なっていた） */
       frames = frames.map(function (f) {
         var g = {}; for (var q in f) g[q] = f[q];
         if (g.translate != null) { var v = pv(g, "translate", 0); g.translate = v[0] + "px " + (v[1] < 0 ? -v[1] : v[1]) + "px"; }

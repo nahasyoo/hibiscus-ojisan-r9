@@ -152,27 +152,23 @@
       var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
       /* 第43版f14：走るおじさんの吹き出しが、音ボタン・第1画面のおじさんに1pxでも重なる間だけ、その吹き出しを薄く消す（通り過ぎるとまた出る。走る動き・おじさんはそのまま） */
       try {
-        var lspd = (cur && cur.fr === r && cur.spd > 0) ? cur.spd * Math.max(1, (cur.a && cur.a.playbackRate) || 1) : (innerWidth + 300) / 5200, lead = lspd * 320 + 6;
-        /* 43t8：いま消えている吹き出しは、この先1秒の通り道（右へ伸ばした範囲）に何も無いときだけ出す（出たらすぐ消える0.1秒の出方をなくす） */
-        var shownNow = s.style.opacity !== "0" && s.__hid0 === false, ext = shownNow ? 0 : lspd * 1000;
+        var lspd = (cur && cur.fr === r && cur.spd > 0) ? cur.spd * Math.max(1, (cur.a && cur.a.playbackRate) || 1) : (innerWidth + 300) / 5200;
+        /* 43t9：吹き出しは「待つ(0)→出ている(1)→おしまい(2)」の3つだけ。出す前に、この先1.05秒の通り道が空いているのを確かめ、
+           いったん出したら、端に近づくまで（または急に何かが重なるまで）出し続ける。消したあとは、その走りでは二度と出さない（出たり消えたりしない） */
+        var stt = s.__st || 0, lead = lspd * 520 + 6; /* 端では、消え終わりに 0.3秒＋重い画面での遅れ 0.2秒 を見込む */
+        /* 375×553：吹き出しの上が、すぐ上のメニューに触れないよう、触れる分だけ下へ下げる */
+        var mnb = document.querySelector(".menu43-open"), dy0 = s.__dy || 0;
+        if (mnb && mnb.getClientRects().length) { var mq0 = mnb.getBoundingClientRect(), nat = sb.top - dy0; if (nat < mq0.bottom + 4 && sb.bottom - dy0 > mq0.top) { var dy1 = Math.ceil(mq0.bottom + 4 - nat); if (dy1 !== dy0 && dy1 <= 9) { s.__dy = dy1; s.style.translate = "0 " + dy1 + "px"; sb = s.getBoundingClientRect(); } } }
+        var ext = stt === 0 ? lspd * 1050 : 0;
         var hitR = function (q) { return q.width > 2 && sb.right + 14 + ext > q.left && sb.left < q.right + 3 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; };
         var sbHit = ["sound-toggle", "ojisan", "bubble"].some(function (id) { var e = document.getElementById(id); if (!e || e.offsetParent === null && id !== "sound-toggle") return false; if (id === "bubble" && (e.classList.contains("peek-hide43") || e.classList.contains("bud-hide43"))) return false; return hitR(e.getBoundingClientRect()); }); /* 右向きのしっぽの分（約14px）も入れる */
-        if (!sbHit) sbHit = [].some.call(document.querySelectorAll(".fx-budpop img, .face-peek img"), function (e) { var q = e.getBoundingClientRect(); if (!shownNow) return q.width > 2 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; return hitR(q); }); /* 43t8：消えている間は、同じ高さに顔出し中（画面外から入ってくる途中も）なら出さない */
-        /* 第43版f15：メインの吹き出しは、走るおじさんのために消さない。走る側の吹き出しの方を消す（走るおじさんの絵が、余白なしでメインの吹き出しに触れるときも） */
+        if (!sbHit && mnb && mnb.getClientRects().length) sbHit = hitR(mnb.getBoundingClientRect()); /* 43t9：メニューのボタンにも触れない */
+        if (!sbHit) sbHit = [].some.call(document.querySelectorAll(".fx-budpop img, .face-peek img"), function (e) { var q = e.getBoundingClientRect(); if (stt === 0) return q.width > 2 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; return hitR(q); });
         if (!sbHit && mainB && mainB.offsetParent !== null) { var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect(); sbHit = ib.right + ext > mb.left && ib.left < mb.right && ib.bottom > mb.top && ib.top < mb.bottom; }
-        /* 43t6：吹き出しが画面の左右の端で切れる間は、吹き出しだけを消す */
-        if (!sbHit) sbHit = sb.left < 10 || sb.right > innerWidth - 10;
-        /* 43t8：右端では、0.3秒で消え終わる距離の手前で消し始める。消えている間は、右端の手前まで0.9秒以上見える見込みのときだけ出す */
-        if (!sbHit && (sb.right - sb.left) > 4 && sb.right > innerWidth - 10 - lead) sbHit = true;
-        if (s.__hid0 == null) s.__hid0 = true;
-        if (!sbHit && !shownNow) {
-          var tEdge = (innerWidth - 10 - lead - sb.right) / lspd / 1000;
-          if (tEdge < 0.9) sbHit = true;
-        }
-        var want = sbHit ? "0" : "";
-        if (sbHit && s.__hid0) { s.style.transition = "none"; s.style.opacity = "0"; }
-        else if (s.style.opacity !== want) { s.style.transition = "opacity .3s ease"; s.style.opacity = want; }
-        if (!sbHit) s.__hid0 = false;
+        if (!sbHit) sbHit = sb.left < 10 || sb.right > innerWidth - 10 - lead - (stt === 0 ? lspd * 1050 : 0) || sb.width < 4;
+        if (stt === 0 && !sbHit) { s.__st = 1; s.style.transition = "opacity .3s ease"; s.style.opacity = ""; }
+        else if (stt === 1 && sbHit) { s.__st = 2; s.style.transition = "opacity .3s ease"; s.style.opacity = "0"; }
+        else if (stt === 0) { s.style.transition = "none"; s.style.opacity = "0"; }
         s.style.visibility = "";
       } catch (eH) {}
       /* 第43版f15：メインの吹き出しは、走るおじさんのために消さない。走る側（吹き出し）の方を、上の判定で消す。
@@ -190,7 +186,7 @@
     if (sbw0 > laneW - 150) { var fs0 = parseFloat(s.style.fontSize) || 15, fs1 = Math.max(10, Math.floor(fs0 * (laneW - 150) / sbw0)); if (fs1 < fs0) { s.style.fontSize = fs1 + "px"; sbw0 = s.getBoundingClientRect().width || sbw0; } }
     var laneDur = Math.max(5200, readMs(laneText));
     var w = Math.max(h * 313 / 440 + 150, r.offsetWidth || 0);
-    var spdMax = Math.max(0.03, (laneW - 30 - sbw0) / 1500); /* px/ms。不透明な時間 ≒ (幅-30-吹き出し)/速さ - 300ms ≥ 1200ms */
+    var spdMax = Math.max(0.03, (laneW - 30 - sbw0) / 1750); /* px/ms。不透明な時間 ≒ (幅-30-吹き出し)/速さ - 300ms ≥ 1200ms */
     if ((laneW + 44 + w) / laneDur > spdMax) laneDur = Math.min(16000, (laneW + 44 + w) / spdMax); /* 第43版f21：走る枠（吹き出し＋絵）の実際の幅。台詞が長いと150pxでは足りず、出だしで絵が画面に出ていた（左の飛び出しと重なっても戻る先がなかった） */
     var a = r.animate([
       { transform: "translateX(" + (-w - 34) + "px)" }, /* 第43版f20：出だしの絵の左が画面に34px出ていた（左端のつぼみのポップと重なる）ので、34px手前から走り出す */
