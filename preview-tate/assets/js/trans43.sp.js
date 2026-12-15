@@ -160,6 +160,18 @@
 
   function preload() { try { for (var k in SRC) { var i = new Image(); i.src = SRC[k]; } if (!muted()) for (var s in SND) aud(s).load(); } catch (e) {} }
 
+  /* 43t16（スマホ）：庭・クイズを初めて開くときに起きる読み込み（文字2種・庭の絵・動画）を、開く前の空き時間に済ませておく。見た目・数・動きは変えない */
+  function warm() {
+    try {
+      var run = W.requestIdleCallback ? function (f) { W.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 200); };
+      run(function () {
+        try { if (D.fonts && D.fonts.load) { D.fonts.load('400 16px "Yusei Magic"', "あ漢"); D.fonts.load('400 16px "Hachi Maru Pop"', "あ漢"); } } catch (e) {}
+        try { var i = new Image(); i.decoding = "async"; i.src = B + "assets/img/v10/s3_bridge_m.webp"; if (i.decode) i.decode().catch(function () {}); } catch (e) {}
+        run(function () { try { fetch(B + "episodes/001/media/district_nanbu_nl.mp4", { cache: "force-cache" }).then(function (r) { return r.blob(); }).catch(function () {}); } catch (e) {} });
+      });
+    } catch (e) {}
+  }
+
   function menuOn() { var m = D.getElementById("menu43"); return !!(m && !m.hidden) || H.classList.contains("menu43-on"); }
   function popOn() { return H.classList.contains("pop-open") || D.body.classList.contains("pop-open"); }
   function pane() { return D.body.getAttribute("data-pop") || ""; }
@@ -180,6 +192,7 @@
     try { new MutationObserver(check).observe(H, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
     try { new MutationObserver(check).observe(D.body, { attributes: true, attributeFilter: ["class", "data-pop"], childList: true }); } catch (e) {}
     setTimeout(preload, 1200);
+    setTimeout(warm, 1600);
   }
   start();
 })();

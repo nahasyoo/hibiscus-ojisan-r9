@@ -11,7 +11,7 @@
   try { if (sessionStorage.getItem("hp-calm") === "1") reduce = true; } catch (e) {}
   var html = document.documentElement;
   var K = {
-    jump:   { d: 760, f: [{ translate: "0 0", scale: "1 1" }, { translate: "0 4px", scale: "1.06 .92", offset: .14 }, { translate: "0 -78px", scale: ".94 1.08", rotate: "-6deg", offset: .5 }, { translate: "0 0", scale: "1.05 .94", offset: .86 }, { translate: "0 0", scale: "1 1" }] },
+    jump:   { d: 760, f: [{ translate: "0 0", scale: "1 1" }, { translate: "0 0", scale: "1.06 .92", offset: .14 }, { translate: "0 -78px", scale: ".94 1.08", rotate: "-6deg", offset: .5 }, { translate: "0 0", scale: "1.05 .94", offset: .86 }, { translate: "0 0", scale: "1 1" }] },
     wave:   { d: 1000, f: [{ rotate: "0deg" }, { rotate: "-14deg", offset: .2 }, { rotate: "12deg", offset: .45 }, { rotate: "-10deg", offset: .68 }, { rotate: "6deg", offset: .86 }, { rotate: "0deg" }] },
     sway:   { d: 1300, f: [{ translate: "0 0", rotate: "0deg" }, { translate: "-26px 0", rotate: "-7deg", offset: .3 }, { translate: "26px 0", rotate: "7deg", offset: .7 }, { translate: "0 0", rotate: "0deg" }] },
     peek:   { d: 1100, f: [{ translate: "0 0", scale: "1 1", rotate: "0deg" }, { translate: "6px -8px", scale: "1.1 1.1", rotate: "5deg", offset: .35 }, { translate: "6px -8px", scale: "1.1 1.1", rotate: "5deg", offset: .65 }, { translate: "0 0", scale: "1 1", rotate: "0deg" }] },
@@ -19,7 +19,7 @@
     bounce: { d: 820, f: [{ translate: "0 0", scale: "1 1" }, { translate: "0 -36px", scale: ".9 1.14", offset: .25 }, { translate: "0 0", scale: "1.12 .88", offset: .5 }, { translate: "0 -6px", scale: ".97 1.04", offset: .75 }, { translate: "0 0", scale: "1 1" }] },
     tilt:   { d: 1200, f: [{ rotate: "0deg", translate: "0 0" }, { rotate: "-11deg", translate: "-4px 0", offset: .3 }, { rotate: "-11deg", translate: "-4px 0", offset: .7 }, { rotate: "0deg", translate: "0 0" }] },
     /* 第37版：大きく派手な動き（くるっと回って跳ぶ・ぐーんと大きく・横へ飛び出して戻る） */
-    twirl:  { d: 1300, f: [{ translate: "0 0", rotate: "0deg", scale: "1 1" }, { translate: "0 10px", scale: "1.08 .9", offset: .12 }, { translate: "0 -90px", rotate: "360deg", scale: "1.05 1.05", offset: .55 }, { translate: "0 0", rotate: "720deg", scale: "1.06 .94", offset: .9 }, { translate: "0 0", rotate: "720deg", scale: "1 1" }] },
+    twirl:  { d: 1300, f: [{ translate: "0 0", rotate: "0deg", scale: "1 1" }, { translate: "0 0", scale: "1.08 .9", offset: .12 }, { translate: "0 -90px", rotate: "360deg", scale: "1.05 1.05", offset: .55 }, { translate: "0 0", rotate: "720deg", scale: "1.06 .94", offset: .9 }, { translate: "0 0", rotate: "720deg", scale: "1 1" }] },
     zoom:   { d: 1000, f: [{ scale: "1 1", rotate: "0deg" }, { scale: "1.32 1.32", rotate: "-8deg", offset: .35 }, { scale: "1.32 1.32", rotate: "8deg", offset: .6 }, { scale: "1 1", rotate: "0deg" }] },
     dash:   { d: 1200, f: [{ translate: "0 0", rotate: "0deg" }, { translate: "-60px -20px", rotate: "-15deg", offset: .25 }, { translate: "60px -40px", rotate: "15deg", offset: .6 }, { translate: "0 0", rotate: "0deg" }] },
     nod:    { d: 420, f: [{ translate: "0 0", scale: "1 1" }, { translate: "0 -2px", scale: "1.004 1.004", offset: .5 }, { translate: "0 0", scale: "1 1" }] }

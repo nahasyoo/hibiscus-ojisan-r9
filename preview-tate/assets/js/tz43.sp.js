@@ -287,7 +287,10 @@
         var a = B[k], b = B[k + 1]; if (!a.bx || !b.bx || !a.ink || !b.ink) { want.mb.push(null); continue; }
         var dB = a.bx.b - a.ink.b, dT = b.ink.t - b.bx.t;
         /* もとの margin（base）から、ずれの分だけ足し引きする（今の値に重ねない） */
-        want.mb.push(Math.round((a.base - (dB + dT)) * 2) / 2);
+        var wmb = Math.round((a.base - (dB + dT)) * 2) / 2;
+        /* 43t16（係長13）：会場の押せる範囲（a.dv-vn の44px）が、文字の端でそろえた間隔だけだと海に0pxで接する（375×553）。押せる範囲の下端から海まで、最低4pxは空ける（高さ600px以下の短い画面だけ。ふつうの高さは、文字の端でそろえた等しい間隔のまま） */
+        if (k === 0 && innerHeight <= 600) { var hit = box(q("#event-venue a.dv-vn")); if (hit) { var mn = Math.round((hit.b - a.bx.b + 4) * 2) / 2; if (mn > wmb) wmb = mn; } }
+        want.mb.push(wmb);
       }
       /* 動きの途中で測った値は使わない：値ごとに、2回続けて（1px以内で）同じときだけ入れる */
       var pv = last || { pt: null, mb: [] }; last = want;
