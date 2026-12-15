@@ -541,7 +541,7 @@
       tryPlay();
     }
     if (vid.id === "slot-hero") {
-      if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster_v42i.webp?v=43t22");
+      if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster_v42i.webp?v=43t23");
       vid.setAttribute("preload", "auto");
       prepHero();
       window.__hpStartHeroFromTop = startHeroFromTop;

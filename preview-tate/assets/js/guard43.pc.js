@@ -1,4 +1,4 @@
-/* 43t22：吹き出しの見張り（安全装置）。場面ごとの穴ふさぎではなく、全部の吹き出しを毎フレーム同じ決まりで見張る。
+/* 43t23：吹き出しの見張り（安全装置）。場面ごとの穴ふさぎではなく、全部の吹き出しを毎フレーム同じ決まりで見張る。
    対象：常駐 #bubble／走る .lane-say／ギャグ .g43-say／のぞき .peek-say／つぼみ・flyer の .fx-say。
    毎フレーム（requestAnimationFrame）、次の3つを確かめ、1つでも満たさなければ、その吹き出しを同じフレームで visibility:hidden（!important の class。WAAPI の visibility より強い）にする。条件が戻れば class を外すだけ（ほかの JS の inline style には触らない）。
      ① 持ち主のおじさんの絵が complete で naturalWidth>0
@@ -44,9 +44,9 @@
   function shown(b) {
     var had = b.classList.contains("gd43-off"); if (had) b.classList.remove("gd43-off");
     var s = getComputedStyle(b), r = b.getBoundingClientRect(), v = s.display !== "none" && s.visibility === "visible" && r.width > 2 && r.height > 2;
-    if (had) b.classList.add("gd43-off"); return v;
+    if (had) b.classList.add("gd43-off"); if (MO) MO.takeRecords(); return v;
   }
-  var wasOff = new WeakMap();
+  var wasOff = new WeakMap(), MO = null;
   function check() {
     G.checks = (G.checks || 0) + 1;
     var op1 = opened(), bs = D.querySelectorAll(SEL);
@@ -69,7 +69,7 @@
   }
   function tick() { G.frames++; check(); W.requestAnimationFrame(tick); W.setTimeout(check, 0); }
   /* 絵の差し替え・class・style が変わった「その場」（その作業の直後・描く前）でも同じ見張りをもう一度かける。次の rAF まで待つと、同じコマの中で絵が変わった分が漏れる */
-  try { new MutationObserver(function () { G.mut = (G.mut || 0) + 1; check(); }).observe(D.documentElement, { subtree: true, attributes: true, attributeFilter: ["class", "src", "srcset", "style", "hidden"], childList: true }); } catch (eM) {}
+  try { MO = new MutationObserver(function () { G.mut = (G.mut || 0) + 1; check(); }); MO.observe(D.documentElement, { subtree: true, attributes: true, attributeFilter: ["class", "src", "srcset", "style", "hidden"], childList: true }); } catch (eM) {}
   D.addEventListener("load", check, true); D.addEventListener("error", check, true);
   W.requestAnimationFrame(tick);
 })();
