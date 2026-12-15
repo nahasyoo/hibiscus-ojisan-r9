@@ -135,7 +135,7 @@
         { transform: "translate(" + (W * 0.3) + "px," + (H * 0.18) + "px) rotate(8deg)", offset: 0.4 },
         { transform: "translate(" + (W * 0.62) + "px," + (H * 0.22) + "px) rotate(-6deg)", offset: 0.7 },
         { transform: "translate(" + (W + 40) + "px," + y1 + "px) rotate(25deg)" }
-      ], { duration: Math.max(SP ? 3600 : 4200, readMs(line)), easing: "ease-in-out" });
+      ], { duration: Math.max(SP ? 3600 : 4200, readMs(line)), easing: "ease-in-out", fill: "both" });
       a.id = "fx-across";
       var tr = setInterval(function () { var r = f.getBoundingClientRect(); burst(r.left + r.width / 2, r.bottom - 10, 3, { far: 90, spread: 0 }); }, 180);
       a.onfinish = function () { clearInterval(tr); f.remove(); done(); };
@@ -158,7 +158,7 @@
         { transform: "translate(" + (W - w * 0.82) + "px," + (y - 10) + "px) rotate(-10deg)", offset: 0.5 },
         { transform: "translate(" + (W - w * 0.78) + "px," + y + "px) rotate(-14deg)", offset: 0.82 },
         { transform: "translate(" + (W + 10) + "px," + y + "px) rotate(-18deg)" }
-      ], { duration: Math.max(3600, readMs(peekLine)), easing: "cubic-bezier(.3,1.4,.5,1)" });
+      ], { duration: Math.max(3600, readMs(peekLine)), easing: "cubic-bezier(.3,1.4,.5,1)", fill: "both" });
       if (SP) { b.style.bottom = "auto"; b.style.top = "44%"; b.style.whiteSpace = "nowrap"; }
       try { b.animate([{ visibility: "hidden" }, { visibility: "hidden", offset: .18 }, { visibility: "visible", offset: .19 }, { visibility: "visible", offset: .81 }, { visibility: "hidden", offset: .82 }, { visibility: "hidden" }], { duration: a.effect.getTiming().duration, easing: a.effect.getTiming().easing, fill: "both" }); } catch (eV) {} /* 43t16：のぞきの吹き出しは、おじさんが止まってのぞいている間（動きの18%〜82%）だけ。おじさんと同じ時間・同じ速さの変化で決めるので、コマ落ちしても引っこむおじさんに残らない */
       a.id = "fx-peek"; a.onfinish = function () { f.remove(); done(); }; log("peek");
@@ -174,7 +174,7 @@
         { transform: "translate(" + x + "px," + y + "px) rotate(720deg) scale(1.08)", offset: 0.6 },
         { transform: "translate(" + x + "px," + y + "px) rotate(720deg) scale(1)", offset: 0.8 },
         { transform: "translate(" + x + "px," + (-w * 2) + "px) rotate(1080deg) scale(.5)" }
-      ], { duration: Math.max(4200, readMs(spinLine)), easing: "ease-in-out" });
+      ], { duration: Math.max(4200, readMs(spinLine)), easing: "ease-in-out", fill: "both" });
       a.id = "fx-spin";
       setTimeout(function () { var r = f.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.3, SP ? 26 : 40, { up: true, far: 260 }); }, 1300);
       setTimeout(function () { var r = f.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.3, SP ? 18 : 30, { far: 300 }); }, 2400);

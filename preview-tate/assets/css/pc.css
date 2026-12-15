@@ -5807,3 +5807,6 @@ html body .alb-link42 .dl-shine::after { left: -60px; animation-name: dl42shine1
 /* 第43版t17：PCのChromiumで、ページをめくる3D回転の最中に、頁の幅が変わって見えて CLS（画面のずれの指標）が 0.19〜0.39 出た。
    めくる紙（.av-leaf）の中の配置を外に響かせない（contain: layout style）。3Dの回転・裏面・影・光は同じ（前後の画像を重ねて確かめた） */
 html body .alb-view .av-leaf { contain: layout style; }
+
+/* 第43版t18：おじさんが透明・引っこみ（g43-hide / g43-duck）のあいだ、常駐の吹き出しを同じ瞬間に消す（遷移なし。戻すときは、おじさんが見え始めてから） */
+html body #bubble.g43-hideb { visibility: hidden !important; transition: none !important; }

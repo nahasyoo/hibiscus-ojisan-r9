@@ -5830,7 +5830,7 @@ html body .fx-budpop .fx-say { animation: fx-budsay43 2.6s linear both; }
    ・「ホテルを見る」を会場の名前の右に（名前の文字は小さくしない。ボタンの左右の余白だけ詰める）
    ・縦に収まるよう、通り道の高さと下の余白を詰める */
 @media (max-width: 359px) {
-  html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open { grid-template-columns: 34px minmax(0, 1fr) 22px !important; padding-left: 6px !important; padding-right: 6px !important; column-gap: 4px !important; }
+  html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open { grid-template-columns: 34px minmax(0, 1fr) 22px !important; padding-left: 6px !important; padding-right: 6px !important; column-gap: 8px !important; }
   html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open .mo-t { white-space: nowrap !important; letter-spacing: 0 !important; }
   html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open .mo-fin { font-size: 26px !important; }
   html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open .mo-ar { font-size: 22px !important; }
@@ -5868,10 +5868,29 @@ html body .fx-budpop .fx-say { animation: fx-budsay43 2.6s linear both; }
 }
 /* 文字を大きくした狭い幅（tz2）：「メニューを見る」を1行に。ボタンの左右の余白を詰め、文字の字間を0にする（文字の大きさは変えない）。
    ボタンの幅いっぱいに文字を置き、それでも入らない幅（2倍など）だけ文字を縮める */
-html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open { margin-left: -8px !important; margin-right: -8px !important; padding-left: 3px !important; padding-right: 3px !important; }
+html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open { margin-left: 0 !important; margin-right: 0 !important; padding-left: 3px !important; padding-right: 3px !important; } /* 第43版t18：左右の余白を14／14にそろえる（t16(7)で margin -8px を入れ、幅100%のまま左へずらして 6／22 になっていた） */
 html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t { white-space: nowrap !important; letter-spacing: 0 !important; width: 100% !important; }
 html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t .tz-nw { letter-spacing: 0 !important; }
 
 /* ===== 第43版t17：絵日記のリンクの光の筋を left から transform に（毎コマの再配置＝レイアウトのずれ CLS をなくす。見た目・速さ・周期は同じ） ===== */
 html body .alb-link42 .dl-shine::after { left: -60px; animation-name: dl42shine17; }
 @keyframes dl42shine17 { 0% { transform: translateX(0) skewX(-20deg); } 55%, 100% { transform: translateX(var(--dl-sweep, 470px)) skewX(-20deg); } }
+
+/* 第43版t18：おじさんが透明・引っこみ（g43-hide / g43-duck）のあいだ、常駐の吹き出しを同じ瞬間に消す（遷移なし。戻すときは、おじさんが見え始めてから） */
+html body #bubble.g43-hideb { visibility: hidden !important; transition: none !important; }
+
+/* 第43版t18：幅320・文字を大きくした画面（tz／tz2）の絵日記で、「次へ ▶」・「◀ めくる ▶」・頁の点が画面の外へ出ていた。前へ・次へ・点を詰め、tz2では点を2段目に回す（点・案内・頁の数は減らさない） */
+html.tz body .alb-view .av-prev, html.tz body .alb-view .av-next { min-width: 72px; padding-left: 8px; padding-right: 8px; font-size: 14px; }
+html.tz body .alb-view .av-dots { gap: 3px; }
+html.tz body .alb-view .av-dots i { width: 6px; height: 6px; }
+html.tz body .alb-view .av-hint { max-width: calc(100% - 24px); }
+html.tz body .alb-view .av-h-l, html.tz body .alb-view .av-h-r { min-width: 32px; }
+html.tz body .alb-view .av-h-t { font-size: 13px; }
+html.tz2 body .alb-view .av-nav { flex-wrap: wrap !important; row-gap: 4px; justify-content: space-between !important; }
+html.tz2 body .alb-view .av-dots { order: 3; flex: 0 0 100%; justify-content: center; position: static !important; transform: none !important; }
+html.tz2 body .alb-view .av-hint { white-space: nowrap !important; justify-content: center; width: calc(100% - 24px); bottom: 82px !important; gap: 0; }
+html.tz2 body .alb-view .av-h-t { text-align: center; }
+html.tz2 body .alb-view .av-prev, html.tz2 body .alb-view .av-next { min-width: 60px; padding-left: 4px; padding-right: 4px; }
+html.tz2 body .alb-view .av-h-l, html.tz2 body .alb-view .av-h-r { min-width: 22px; font-size: 13px; padding: 0; }
+html.tz2 body .alb-view .av-h-t { font-size: 11px; }
+@media (max-width: 199px) { html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t { font-size: 16px !important; } } /* 第43版t18：幅160〜199（文字2倍）では「メニューを見る」が21pxだと147pxで入らない（入る幅118〜138）ので16pxにして1行に収める */
