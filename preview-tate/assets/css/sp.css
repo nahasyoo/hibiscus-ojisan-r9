@@ -5824,3 +5824,50 @@ html body .lane-runner.lane-nobub > .lane-say { opacity: 0 !important; }
 @keyframes fx-budsay43 { 0% { visibility: hidden; } 19% { visibility: hidden; } 20% { visibility: visible; } 84% { visibility: visible; } 85% { visibility: hidden; } 100% { visibility: hidden; } }
 html body .fx-budpop .fx-say { animation: fx-budsay43 2.6s linear both; }
 @media (prefers-reduced-motion: reduce) { html body .fx-budpop .fx-say { animation: none; } }
+
+/* ===== 第43版t16(7)：幅320（と文字を大きくした狭い幅）のホーム =====
+   ・「メニューを見る」を1行に（左右の指・▶の列を細くし、左右の余白を詰める。文字の大きさは変えない）
+   ・「ホテルを見る」を会場の名前の右に（名前の文字は小さくしない。ボタンの左右の余白だけ詰める）
+   ・縦に収まるよう、通り道の高さと下の余白を詰める */
+@media (max-width: 359px) {
+  html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open { grid-template-columns: 34px minmax(0, 1fr) 22px !important; padding-left: 6px !important; padding-right: 6px !important; column-gap: 4px !important; }
+  html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open .mo-t { white-space: nowrap !important; letter-spacing: 0 !important; }
+  html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open .mo-fin { font-size: 26px !important; }
+  html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open .mo-ar { font-size: 22px !important; }
+  html.tz.dev-sp body #hero#hero#hero #event-venue .mv-btn { margin-top: 0 !important; margin-left: 2px !important; }
+  html.tz.dev-sp body #hero#hero #event-venue .mv-btn .mv-btn-in { padding-left: 5px !important; padding-right: 5px !important; }
+  html.tz.dev-sp body #hero#hero #event-venue .dv41.dv-venue { display: block !important; }
+  html.tz.dev-sp body #hero#hero #event-venue .dv41 .dv-v { display: inline !important; }
+  html.tz.dev-sp body #hero#hero #event-venue .dv41.dv-venue { width: 100% !important; }
+  html.tz.dev-sp body #hero#hero #event-venue .dv-h { flex: 0 0 auto !important; }
+  html.tz.dev-sp body #hero#hero #event-venue .mv-btn { flex: 0 0 auto !important; margin-top: 2px !important; }
+  html.tz.dev-sp body #hero#hero#hero #event-venue .mv-btn { display: flex !important; width: max-content !important; margin-left: auto !important; margin-right: 0 !important; margin-top: -6px !important; }
+}
+/* 320の幅：縦に収める（文字の大きさは変えない）。通り道は飾りなので低く、下の余白と会場ボタンの上下を詰める */
+@media (max-width: 359px) {
+  html.tz.dev-sp.dev-sp.dev-sp.dev-sp:not(.tz2) body #hero#hero .hero-grid > .run-lane { height: 16px !important; min-height: 16px !important; flex: 0 0 16px !important; }
+  html.tz.dev-sp.dev-sp.dev-sp.dev-sp:not(.tz2) body #hero#hero .run-lane .fx-bud { width: 26px !important; height: 26px !important; }
+  html.tz.dev-sp.dev-sp.dev-sp.dev-sp:not(.tz2) body #hero#hero .hero-grid { --hg: 6px; }
+  html.tz.dev-sp:not(.tz2) body #hero#hero .stage#stage { min-height: 96px !important; }
+  html.tz.dev-sp.dev-sp.dev-sp.dev-sp:not(.tz2) body #hero#hero .hero-toc { margin-bottom: 0 !important; }
+  html.tz.dev-sp:not(.tz2) body #hero#hero .stage#stage .oji-pic { max-height: 124px !important; }
+  html.tz.dev-sp:not(.tz2) body #hero#hero .menu43-open .mo-s { white-space: nowrap !important; font-size: 14px !important; }
+}
+/* 320×640など高さ600〜699の320幅：カウントダウンの数字が34pxだと枠に入らず2段（tz-cd2）になるので、高さ568と同じ26pxにして1段に収める */
+@media (max-width: 359px) {
+  html.tz.dev-sp:not(.tz2) body #hero#hero .countdown .count-grid .count-cell .count-num { font-size: 26px !important; }
+  html.tz.dev-sp:not(.tz2) body #hero#hero .countdown .count-grid.tz-cd2 { grid-template-columns: minmax(0, 1.9fr) repeat(3, minmax(0, 1fr)) !important; row-gap: 0 !important; }
+}
+/* 320×568：通り道の飾り（つぼみ26px）と下の並びの間を詰め、LINEまで画面内に入れる */
+@media (max-width: 359px) and (max-height: 599px) {
+  html.tz.dev-sp:not(.tz2) body #hero#hero .stage#stage .oji-pic { max-height: 96px !important; }
+  html.tz.dev-sp.dev-sp.dev-sp.dev-sp:not(.tz2) body #hero#hero .hero-toc { margin-top: 0 !important; }
+}
+@media (max-width: 359px) and (max-height: 599px) {
+  html.tz.dev-sp.dev-sp.dev-sp.dev-sp:not(.tz2) body #hero#hero .hero-grid > .run-lane { height: 12px !important; min-height: 12px !important; flex: 0 0 12px !important; }
+}
+/* 文字を大きくした狭い幅（tz2）：「メニューを見る」を1行に。ボタンの左右の余白を詰め、文字の字間を0にする（文字の大きさは変えない）。
+   ボタンの幅いっぱいに文字を置き、それでも入らない幅（2倍など）だけ文字を縮める */
+html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open { margin-left: -8px !important; margin-right: -8px !important; padding-left: 3px !important; padding-right: 3px !important; }
+html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t { white-space: nowrap !important; letter-spacing: 0 !important; width: 100% !important; }
+html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t .tz-nw { letter-spacing: 0 !important; }
