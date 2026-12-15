@@ -543,7 +543,7 @@
         { transform: "rotate(" + tilt + "deg)" }
       ], { duration: peekDur, easing: "ease-in-out", fill: "both" });
       say.animate([
-        { opacity: 0.02 }, { opacity: 0.02, offset: 0.14 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0.02, offset: 0.86 }, { opacity: 0.02 }
+        { opacity: 0.02 }, { opacity: 0.02, offset: 0.14 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.50 }, { opacity: 0.02, offset: 0.58 }, { opacity: 0.02 }
       ], { duration: peekDur, easing: "ease-in-out", fill: "both" });
     } catch (eA) {}
     st.removeProperty("opacity");

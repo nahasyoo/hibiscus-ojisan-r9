@@ -10,7 +10,7 @@
   "use strict";
   var D = document, H = D.documentElement, W = window;
   var SEL = "#bubble, .lane-say, .g43-say, .peek-say, .fx-say";
-  var MINF = 0.6, MINO = 0.5;
+  var MINF = 0.6, MINO = 0.5, EXITP = 0.48;
   var G = W.__gd43 = { frames: 0, shown: {}, hid: {}, tog: {}, why: {}, last: {} };
   function op(e) { var o = 1; for (var p = e; p && p.nodeType === 1; p = p.parentElement) { var s = getComputedStyle(p); if (s.display === "none") return 0; o *= parseFloat(s.opacity); } return o; }
   function frac(im) {
@@ -46,7 +46,7 @@
     var s = getComputedStyle(b), r = b.getBoundingClientRect(), v = s.display !== "none" && s.visibility === "visible" && r.width > 2 && r.height > 2;
     if (had) b.classList.add("gd43-off"); if (MO) MO.takeRecords(); return v;
   }
-  var wasOff = new WeakMap(), MO = null, shift = new WeakMap();
+  var wasOff = new WeakMap(), MO = null, shift = new WeakMap(), lastF = new WeakMap();
   function check() {
     G.checks = (G.checks || 0) + 1;
     var op1 = opened(), bs = D.querySelectorAll(SEL);
@@ -60,7 +60,28 @@
       }
       /* 43t24：吹き出し自体が画面の外に切れていたら、内側へ寄せる。寄せきれない（画面より大きい）ときは出さない */
       var dx = 0;
-      if (!why) {
+      if (!why && k === "peek") {
+        /* 43t24：のぞきの吹き出しは、画面の外に1pxでも切れるなら出さない（内側へ寄せると、顔から離れて見えるため） */
+        var rp = b.getBoundingClientRect(), vwp = H.clientWidth || W.innerWidth, vhp = W.innerHeight, pp = shift.get(b) || 0;
+        /* 画面の端から EDGE より内側に収まるよう、はみ出す分だけ内側へ寄せる（translate）。それでも収まらないときは出さない */
+        var EDGE = 12, l1 = rp.left - pp, r1 = rp.right - pp;
+        if (r1 - l1 > vwp - 2 * EDGE) why = "too-wide";
+        else if (r1 > vwp - EDGE) dx = (vwp - EDGE) - r1;
+        else if (l1 < EDGE) dx = EDGE - l1;
+        dx = Math.round(dx);
+        if (!why && (rp.bottom > vhp - 1 || rp.top < 0)) why = "bubble-cut";
+        /* 43t24：のぞきの吹き出しは、アニメの進み具合が EXITP を過ぎたら（顔が外へ動き出す前に）消す。位置の判定より先に効く */
+        if (!why) {
+          try { var an = b.getAnimations ? b.getAnimations() : []; for (var ai = 0; ai < an.length; ai++) { var tm = an[ai].effect && an[ai].effect.getComputedTiming ? an[ai].effect.getComputedTiming() : null; if (tm && tm.duration > 0 && an[ai].currentTime != null && an[ai].currentTime / tm.duration > EXITP) { why = "leaving"; break; } } } catch (eA) {}
+        }
+        /* 43t24：のぞきの顔が画面の外へ向かって動き始めたら（帰りぎわ）、吹き出しは先に消す。アニメの位置と見張りの判定が1コマずれる分を見込む */
+        if (!why && o[1].length) {
+          var fr2 = frac(o[1][0]), prevF = lastF.get(b);
+          if (prevF != null && fr2 < prevF - 0.004 && fr2 < 0.995) why = "leaving";
+          lastF.set(b, fr2);
+        }
+      }
+      if (!why && k !== "peek") {
         var rb = b.getBoundingClientRect(), vw2 = H.clientWidth || W.innerWidth, M = 4;
         var prev = shift.get(b) || 0;
         var l0 = rb.left - prev, r0 = rb.right - prev;
