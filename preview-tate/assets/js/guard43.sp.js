@@ -47,8 +47,8 @@
     if (had) b.classList.add("gd43-off"); return v;
   }
   var wasOff = new WeakMap();
-  function tick() {
-    G.frames++;
+  function check() {
+    G.checks = (G.checks || 0) + 1;
     var op1 = opened(), bs = D.querySelectorAll(SEL);
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i], o = owners(b), k = o[0], why = "";
@@ -66,7 +66,10 @@
       else if (b.classList.contains("gd43-off")) b.classList.remove("gd43-off");
       if (off !== was) { G.tog[k] = (G.tog[k] || 0) + 1; wasOff.set(b, off); }
     }
-    W.requestAnimationFrame(tick);
   }
+  function tick() { G.frames++; check(); W.requestAnimationFrame(tick); W.setTimeout(check, 0); }
+  /* 絵の差し替え・class・style が変わった「その場」（その作業の直後・描く前）でも同じ見張りをもう一度かける。次の rAF まで待つと、同じコマの中で絵が変わった分が漏れる */
+  try { new MutationObserver(function () { G.mut = (G.mut || 0) + 1; check(); }).observe(D.documentElement, { subtree: true, attributes: true, attributeFilter: ["class", "src", "srcset", "style", "hidden"], childList: true }); } catch (eM) {}
+  D.addEventListener("load", check, true); D.addEventListener("error", check, true);
   W.requestAnimationFrame(tick);
 })();
