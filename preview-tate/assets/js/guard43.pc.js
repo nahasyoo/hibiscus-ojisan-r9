@@ -18,6 +18,7 @@
    43t27（係長の43t26検算：WebKit SP 320 の G8 で .g43-say の右端が 323）：寄せを translate → margin-left に変更。translate は G8 の吹き出しのアニメーションが使うので、見張りの寄せが効かなかった。
    43t29（係長の43t28検算：G8 の表示時間が574→145msに減った／lane-say が動いている間だけ右端で8コマ切れる）：『先に隠す』は最後の手段（端から8px超）にして、
      G8 の動きの終点を gag43 側で画面内に抑える（表示時間を戻す）。寄せた直後の1回だけ、残りの切れを3回まで追い込む（lane-say）。#g43 が空のときは img を探さない。
+     寄せが効いたかの2回目の確認は、動いている吹き出しの1コマの動き（約8px）を許す（再表示直後に小さな寄せが『効いていない』と数えられ、40回より前に隠れていた）。
    43t28（係長の43t27検算）：寄せを『インライン !important の margin（右基準は margin-right）』にし（#bubble・peek-side の CSS margin !important に勝つ）、寄せが効かない吹き出し（超えた量が2回続けて半分以下に減らない）は隠す。
      40回の上限は書く前に隠す（41回目を書かない）。動いている最中の g43-say（G8）は、次のコマで端を超えそうなら先に隠す。
    吹き出しの形・しっぽ・点線・「タップで次へ ▶」・文字は触らない。window.__gd43 に数（見た・隠した・切り替わり・理由）を残す。 */
@@ -113,7 +114,7 @@
           if (pendV.get(b) && G.frames > (wrote.get(b) || 0)) {
             pendV.delete(b);
             var ovNow = Math.max(rb.right - (vw - M), M - rb.left, 0), ovW = ovWrote.get(b) || 0;
-            if (ovNow > 1 && ovNow > ovW * 0.5 + 1) noeff.set(b, (noeff.get(b) || 0) + 1); else noeff.delete(b);
+            if (ovNow > 1 && ovNow > ovW * 0.5 + 8) noeff.set(b, (noeff.get(b) || 0) + 1); else noeff.delete(b);
           }
           if ((noeff.get(b) || 0) >= 2) { why = "edge-noeffect"; dx = prev; }
           /* 動いている最中の「いってきまーす」（g43-say）：43t29 からは最後の手段。寄せ・動きの終点の抑え（gag43 G[8]）で収めるので、次のコマで画面の外（端から8px以上）へ出るほど暴れたときだけ隠す */
