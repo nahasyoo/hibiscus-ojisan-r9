@@ -216,7 +216,8 @@
         if (im.isConnected && im.complete && im.naturalWidth > 0) {
           var r = im.getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight;
           var w = Math.min(r.right, vw) - Math.max(r.left, 0), h = Math.min(r.bottom, vh) - Math.max(r.top, 0);
-          ok = r.width > 2 && r.height > 2 && w > 0 && h > 0 && (w * h) >= r.width * r.height * minFrac;
+          var fr0 = (r.width > 2 && r.height > 2 && w > 0 && h > 0) ? (w * h) / (r.width * r.height) : 0, frN = fr0 + (fr0 - (b._gfr != null ? b._gfr : fr0)); b._gfr = fr0; /* 43t16：次のコマの見込み（いまの減り方を1コマ先へ延ばす）も条件にする。コマ落ちの多い端末で、関門が1コマ遅れて半分以上かくれたおじさんに吹き出しが残るのを防ぐ */
+          ok = fr0 >= minFrac && frN >= minFrac;
           if (ok) { var eo = 1; for (var pp = im; pp && pp.nodeType === 1; pp = pp.parentElement) { eo *= parseFloat(getComputedStyle(pp).opacity); if (eo < .7) break; } if (!(eo >= .7)) ok = false; } /* 43t16：おじさんの不透明度が0.7未満のとき（ふわっと出る・消える途中）も、吹き出しは出さない（0.5で切ると、1コマ前後でずれて半透明の吹き出しだけが見えることがあるため余裕を持たせる） */
         }
       } catch (e) {}
