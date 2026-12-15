@@ -166,7 +166,7 @@
           var want = dx - prev, e0 = rb ? (want < 0 ? rb.right : rb.left) : null, e1 = rb ? (want < 0 ? rb.left : rb.right) : null, okm = "";
           /* 寄せ方の候補。#bubble（常駐の吹き出し）は grid の子で、margin だと幅が伸び縮みして動かないので translate を先に試す
              （#bubble の translate は他に誰も書かない）。それ以外は margin（左基準 L・右基準 R）。translate は fx40・fx41 が自分で使うので触らない */
-          var order = (k === "stage") ? ["T", "L", "R"] : ["L", "R"];
+          var order = (k === "stage" || k === "lane") ? ["T", "L", "R"] : ["L", "R"];
           var m0 = meth.get(b); if (m0 && order.indexOf(m0) > 0) order = [m0].concat(order.filter(function (x) { return x !== m0; }));
           var clr = function () {
             b.style.removeProperty("margin-left"); b.style.removeProperty("margin-right");
