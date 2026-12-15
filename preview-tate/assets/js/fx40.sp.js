@@ -687,7 +687,8 @@
     var meta = b.querySelector(".bub-meta"); if (meta) meta.style.removeProperty("display");
     while (over() && fs > 12 && n < 12) { fs -= 0.75; b.style.setProperty("font-size", fs + "px", "important"); tx.style.setProperty("font-size", fs + "px", "important"); n++; }
     /* それでも場所に入らないときだけ「タップで次へ」を省く（低い画面の元の決まりと同じ。タップで次へ進む動きは同じ） */
-    if (over() && meta) meta.style.setProperty("display", "none", "important");
+    /* 第43版t16(8)：幅320（359px以下）では「タップで次へ」と点線を省かない（やすさんの決まり：吹き出しには必ずタップで次へ進むことを示す） */
+    if (over() && meta && innerWidth > 359) meta.style.setProperty("display", "none", "important");
   }
   function aimAll() {
     fitBubble();
