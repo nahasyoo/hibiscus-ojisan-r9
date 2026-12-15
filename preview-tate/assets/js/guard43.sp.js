@@ -1,10 +1,10 @@
-/* 43t23：吹き出しの見張り（安全装置）。場面ごとの穴ふさぎではなく、全部の吹き出しを毎フレーム同じ決まりで見張る。
+/* 43t24：吹き出しの見張り（安全装置）。場面ごとの穴ふさぎではなく、全部の吹き出しを毎フレーム同じ決まりで見張る。
    対象：常駐 #bubble／走る .lane-say／ギャグ .g43-say／のぞき .peek-say／つぼみ・flyer の .fx-say。
    毎フレーム（requestAnimationFrame）、次の3つを確かめ、1つでも満たさなければ、その吹き出しを同じフレームで visibility:hidden（!important の class。WAAPI の visibility より強い）にする。条件が戻れば class を外すだけ（ほかの JS の inline style には触らない）。
      ① 持ち主のおじさんの絵が complete で naturalWidth>0
      ② 持ち主の絵の visibility が visible・（親を含む）opacity が0.5以上・画面に入っている面積が60%以上
      ③ 項目・絵日記・メニューが開いていない（pop-open／menu43-on／alb-view-on／#menu43.is-on）、持ち主が透明・しゃがみ（g43-hide／g43-duck）でない
-   例外：のぞき(.peek-say)の顔は、項目を開いたときのあいさつ用なので ③ の「開いている」は見ない（①②は見る）。
+   43t24：のぞき(.peek-say)にも①②（絵が complete・表示・画面に入る面積）は必ずかける。③の『項目が開いている』だけは、のぞきのあいさつが項目を開いたときに出る演出なので、かけない（かけるとあいさつが一度も出ない）。さらに、吹き出し自体が画面の外に切れるときは内側へ寄せる（CSS の translate。transform のアニメーションとは別）。
    吹き出しの形・しっぽ・点線・「タップで次へ ▶」・文字は触らない。window.__gd43 に数（見た・隠した・切り替わり・理由）を残す。 */
 (function () {
   "use strict";
@@ -46,7 +46,7 @@
     var s = getComputedStyle(b), r = b.getBoundingClientRect(), v = s.display !== "none" && s.visibility === "visible" && r.width > 2 && r.height > 2;
     if (had) b.classList.add("gd43-off"); if (MO) MO.takeRecords(); return v;
   }
-  var wasOff = new WeakMap(), MO = null;
+  var wasOff = new WeakMap(), MO = null, shift = new WeakMap();
   function check() {
     G.checks = (G.checks || 0) + 1;
     var op1 = opened(), bs = D.querySelectorAll(SEL);
@@ -58,6 +58,19 @@
         var ims = o[1]; if (!ims.length) why = "no-owner";
         else { var best = "x"; for (var j = 0; j < ims.length; j++) { var w = imgOk(ims[j]); if (!w) { best = ""; break; } if (best === "x") best = w; } why = best; }
       }
+      /* 43t24：吹き出し自体が画面の外に切れていたら、内側へ寄せる。寄せきれない（画面より大きい）ときは出さない */
+      var dx = 0;
+      if (!why) {
+        var rb = b.getBoundingClientRect(), vw2 = H.clientWidth || W.innerWidth, M = 4;
+        var prev = shift.get(b) || 0;
+        var l0 = rb.left - prev, r0 = rb.right - prev;
+        if (r0 - l0 > vw2 - 2 * M) why = "too-wide";
+        else if (r0 > vw2 - M) dx = (vw2 - M) - r0;
+        else if (l0 < M) dx = M - l0;
+        dx = Math.round(dx);
+      }
+      if (dx) { if (shift.get(b) !== dx) { b.style.setProperty("translate", dx + "px 0px"); shift.set(b, dx); } }
+      else if (shift.get(b)) { b.style.removeProperty("translate"); shift.delete(b); }
       var off = !!why, was = wasOff.get(b) || false;
       /* 見えているか（class を外した状態で）は、ふだんの表示を壊していないかの数え用 */
       var disp = false; if (G.count) { try { disp = shown(b); } catch (e) {} }

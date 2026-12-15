@@ -4358,7 +4358,7 @@ html.line-inapp, html.line-inapp body { -webkit-text-size-adjust: 100% !importan
 
 /* 第42版：走るおじさん(.lane-runner)は body 直下の fixed。ポップアップ・絵日記が開いたら隠す */
 html body.pop-open .lane-runner, html.alb-view-on .lane-runner { visibility: hidden !important; }
-/* 43t23：項目を開く（pop-open）・絵日記を見る（alb-view-on）あいだ、走るおじさんの吹き出し（.lane-say）が単独で残らない。
+/* 43t24：項目を開く（pop-open）・絵日記を見る（alb-view-on）あいだ、走るおじさんの吹き出し（.lane-say）が単独で残らない。
    原因＝吹き出しの visibility を WAAPI（visible のキーフレーム）が持っていて、親(.lane-runner)の hidden を継承せず上書きしていた。!important は WAAPI より強いので子まで明示的に hidden にする */
 html body.pop-open .lane-runner *, html.alb-view-on .lane-runner *, html body.pop-open .lane-clip10, html.alb-view-on .lane-clip10, html body.pop-open .fx-budpop, html body.pop-open .fx-budpop * { visibility: hidden !important; }
 
@@ -5814,5 +5814,5 @@ html body .alb-view .av-leaf { contain: layout style; }
 /* 第43版t18：おじさんが透明・引っこみ（g43-hide / g43-duck）のあいだ、常駐の吹き出しを同じ瞬間に消す（遷移なし。戻すときは、おじさんが見え始めてから） */
 html body #bubble.g43-hideb { visibility: hidden !important; transition: none !important; }
 
-/* 43t23：吹き出しの見張り（guard43.*.js）が付ける class。吹き出しの持ち主の絵が見えない・開いている間は、WAAPI の visibility より強く隠す */
+/* 43t24：吹き出しの見張り（guard43.*.js）が付ける class。吹き出しの持ち主の絵が見えない・開いている間は、WAAPI の visibility より強く隠す */
 html body .gd43-off, html body #bubble.gd43-off, html body .lane-say.gd43-off, html body .g43-say.gd43-off, html body .peek-say.gd43-off, html body .fx-say.gd43-off { visibility: hidden !important; }
