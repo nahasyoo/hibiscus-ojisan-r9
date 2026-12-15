@@ -49,6 +49,8 @@
 
   function layoutDiaryCover() {
     if (!win) return;
+    /* 第43版t17：光の筋は left ではなく transform で動かす（毎コマの再配置＝レイアウトのずれをなくす）。動く長さは窓の幅＋90px（元の left:-60px→100%+30px と同じ） */
+    var ww = win.offsetWidth; if (ww > 0 && win._sw !== ww) { win._sw = ww; win.style.setProperty("--dl-sweep", (ww + 90) + "px"); }
     var book = win.querySelector(".dl-book");
     var cov = book && book.querySelector(".dl-cov");
     var pg = book && book.querySelector(".dl-pg");
@@ -262,6 +264,7 @@
     else if (!row && days && days.parentNode && days.previousSibling !== win) days.parentNode.insertBefore(win, days);
     document.documentElement.classList.add("alb41");
     layoutDiaryCover();
+    if (!warmed) setTimeout(prewarm, 1200);
   }
   setInterval(build, 1500);
   window.addEventListener("oji:popopen", function () { setTimeout(build, 60); });
@@ -512,6 +515,30 @@
     if (Math.abs(i - at) === 1 && !reduce) { var fw = i > at, lf = leafAt(fw ? at : at - 1); flip(lf, fw ? 0 : -180, fw ? -180 : 0, liteFlip ? 280 : 560, function () { at = i; render(); }); return; }
     at = i; render();
   }
+  /* 第43版t17：絵日記の窓が開いているあいだ、窓の下のホーム・花のページで回り続ける動き（約96個）を一時停止する。
+     窓の下は見えないのに、光の筋・金の縁・つぼみ・雪などが毎コマ描き直され、花の形に開く700msのコマが落ちて画面が乱れた（CPU 1/4 で 33ms超が4〜6コマ・最大66ms）。
+     止めるのは「終わりなく繰り返すCSSの動き」だけ（消さない。閉じたら続きから動く）。窓の中の動きと、一度で終わる動きは止めない */
+  var frozen = [];
+  function freezeUnder() {
+    if (frozen.length || !document.getAnimations) return;
+    try {
+      document.getAnimations().forEach(function (a) {
+        if (a.playState !== "running" || !a.animationName) return;
+        var t = a.effect && a.effect.target; if (!t || (view && view.contains(t))) return;
+        var it = a.effect.getComputedTiming().iterations; if (it !== Infinity) return;
+        a.pause(); frozen.push(a);
+      });
+    } catch (e) {}
+  }
+  function thawUnder() { var l = frozen; frozen = []; l.forEach(function (a) { try { if (a.playState === "paused") a.play(); } catch (e) {} }); }
+  /* 第43版t17：初めて開くときに窓と頁の絵を作って読み込むと、花が開き始める最初のコマが遅れる。花のページが開いたあとの空き時間に、窓を作り絵を先に読み込んでおく（見た目は変えない） */
+  var warmed = false;
+  function prewarm() {
+    if (warmed || !items().length) return; warmed = true;
+    try { if (!view) make(); } catch (e) {}
+    try { items().forEach(function (x) { if (x.t === "video" || !x.src) return; var im = new Image(); im.decoding = "async"; im.src = x.src; if (im.decode) im.decode().catch(function () {}); }); } catch (e) {}
+    try { if (document.fonts && document.fonts.load) { document.fonts.load('16px "Yusei Magic"'); document.fonts.load('16px "Hachi Maru Pop"'); } } catch (e) {}
+  }
   function open(i, from) {
     if (!items().length) return;
     if (!view) make();
@@ -555,6 +582,7 @@
         }
       }, liteFlip ? 160 : 400);
     }
+    requestAnimationFrame(function () { requestAnimationFrame(freezeUnder); });
     setTimeout(function () { try { view.querySelector(".av-close").focus({ preventScroll: true }); } catch (e) {} }, 40);
   }
   /* 開いたまま月をまたいだら、その月のページを本の後ろに足す（今のページはそのまま） */
@@ -570,6 +598,7 @@
     if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
     [].slice.call(view.querySelectorAll("video")).forEach(function (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} });
     view.hidden = true; document.documentElement.classList.remove("alb-view-on");
+    thawUnder();
     if (opener && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
   }
   /* ポップアップを閉じたら、開いていたアルバムも閉じる */

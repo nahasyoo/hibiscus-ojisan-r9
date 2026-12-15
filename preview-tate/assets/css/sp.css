@@ -5871,3 +5871,7 @@ html body .fx-budpop .fx-say { animation: fx-budsay43 2.6s linear both; }
 html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open { margin-left: -8px !important; margin-right: -8px !important; padding-left: 3px !important; padding-right: 3px !important; }
 html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t { white-space: nowrap !important; letter-spacing: 0 !important; width: 100% !important; }
 html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t .tz-nw { letter-spacing: 0 !important; }
+
+/* ===== 第43版t17：絵日記のリンクの光の筋を left から transform に（毎コマの再配置＝レイアウトのずれ CLS をなくす。見た目・速さ・周期は同じ） ===== */
+html body .alb-link42 .dl-shine::after { left: -60px; animation-name: dl42shine17; }
+@keyframes dl42shine17 { 0% { transform: translateX(0) skewX(-20deg); } 55%, 100% { transform: translateX(var(--dl-sweep, 470px)) skewX(-20deg); } }

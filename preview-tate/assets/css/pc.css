@@ -5799,3 +5799,7 @@ html[data-tod="night"] body #hero .m43-sky .m43-rw { opacity: 0; }
 @keyframes fx-budsay43 { 0% { visibility: hidden; } 19% { visibility: hidden; } 20% { visibility: visible; } 84% { visibility: visible; } 85% { visibility: hidden; } 100% { visibility: hidden; } }
 html body .fx-budpop .fx-say { animation: fx-budsay43 2.6s linear both; }
 @media (prefers-reduced-motion: reduce) { html body .fx-budpop .fx-say { animation: none; } }
+
+/* ===== 第43版t17：絵日記のリンクの光の筋を left から transform に（毎コマの再配置＝レイアウトのずれ CLS をなくす。見た目・速さ・周期は同じ） ===== */
+html body .alb-link42 .dl-shine::after { left: -60px; animation-name: dl42shine17; }
+@keyframes dl42shine17 { 0% { transform: translateX(0) skewX(-20deg); } 55%, 100% { transform: translateX(var(--dl-sweep, 470px)) skewX(-20deg); } }
