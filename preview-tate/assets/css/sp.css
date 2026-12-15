@@ -4721,6 +4721,9 @@ html.line-inapp, html.line-inapp body { -webkit-text-size-adjust: 100% !importan
 
 /* 第42版：走るおじさん(.lane-runner)は body 直下の fixed。ポップアップ・絵日記が開いたら隠す */
 html body.pop-open .lane-runner, html.alb-view-on .lane-runner { visibility: hidden !important; }
+/* 43t19：項目を開く（pop-open）・絵日記を見る（alb-view-on）あいだ、走るおじさんの吹き出し（.lane-say）が単独で残らない。
+   原因＝吹き出しの visibility を WAAPI（visible のキーフレーム）が持っていて、親(.lane-runner)の hidden を継承せず上書きしていた。!important は WAAPI より強いので子まで明示的に hidden にする */
+html body.pop-open .lane-runner *, html.alb-view-on .lane-runner *, html body.pop-open .lane-clip10, html.alb-view-on .lane-clip10, html body.pop-open .fx-budpop, html body.pop-open .fx-budpop * { visibility: hidden !important; }
 
 /* ===== 第42版 preview（やすさん 12/5 21:13）：スマホ版の第3章「毎月咲く花」だけ。絵日記カードと「12輪のうち…」の間に立っていたおじさん1体を外し（やすさんの指示による意図的な削除）、文と12輪の列を上に詰めて、12輪が前へ・次へのボタンやドットに重ならず一画面に収まるようにする。PC版・他の頁は触らない ===== */
 html body #garden .g-oji41 { display: none !important; }
