@@ -15,6 +15,7 @@
    43t26（吹き出しだけが数コマ残る）の直し：43t25で第2の check（setTimeout 0）を外したため、衣装の絵の差し替え（img.src）の直後、ブラウザが complete=false にするのが通知の検査より後になり、次の rAF まで吹き出しだけが見えた。
      直し：持ち主の絵の src／srcset が書き換わったら、すぐ後（microtask）と次のタスクでもう1度 check する（見張りは src を書かないので再発火の輪にならない）。
    43t26（係長の注意）：寄せ回数の上限40回は『1回の表示・1回の場面ごと』に数え直す（表示されていなかった吹き出しがまた表示される・台詞が替わる・項目／絵日記／メニューの開閉やおじさんの出入りがあるたびに 0 へ戻す）。長く使っても上限に届かない。
+   43t27（係長の43t26検算：WebKit SP 320 の G8 で .g43-say の右端が 323）：寄せを translate → margin-left に変更。translate は G8 の吹き出しのアニメーションが使うので、見張りの寄せが効かなかった。
    吹き出しの形・しっぽ・点線・「タップで次へ ▶」・文字は触らない。window.__gd43 に数（見た・隠した・切り替わり・理由）を残す。 */
 (function () {
   "use strict";
@@ -126,7 +127,9 @@
         if ((wcount.get(b) || 0) > 40) { if (dx && !why) why = "edge"; dx = prev; }
         else if (wrote.get(b) === G.frames) { dx = prev; }
         else {
-          if (dx) b.style.setProperty("translate", dx + "px 0px"); else b.style.removeProperty("translate");
+          /* 43t27：寄せは translate ではなく margin-left で行う。gag43 G[8]「いってきまーす」の吹き出しは WAAPI で translate を動かしており（43t16）、
+             translate を書くと、アニメーションの translate に上書きされて効かない（WebKit SP 320 で右端が 3px はみ出した）。margin-left はアニメーションと重ならない */
+          if (dx) b.style.setProperty("margin-left", dx + "px"); else b.style.removeProperty("margin-left");
           if (dx) shift.set(b, dx); else shift.delete(b);
           wrote.set(b, G.frames); wcount.set(b, (wcount.get(b) || 0) + 1);
         }
@@ -177,7 +180,7 @@
   try {
     MO = new MutationObserver(function (recs) {
       G.mut = (G.mut || 0) + 1;
-      /* 43t26：持ち主の絵の src が書き換わった直後は、ブラウザが「読み込み中（complete=false）」に変えるのが、この通知より後になる。
+      /* 43t27：持ち主の絵の src が書き換わった直後は、ブラウザが「読み込み中（complete=false）」に変えるのが、この通知より後になる。
          通知の中の検査では「完了」に見えて素通りし、吹き出しだけが数コマ残るので、絵の差し替えのあとに、すぐ後（microtask）と次のタスクでもう1度見る。
          見張り自身は src を書かないので、これで再発火の輪にはならない（check は再入しない・終わりに takeRecords で捨てる） */
       if (!pendSrc && srcChanged(recs)) {
