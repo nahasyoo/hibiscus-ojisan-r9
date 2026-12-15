@@ -97,6 +97,12 @@
       }
       /* 吹き出し自体が画面の外に切れていたら、内側へ寄せる（大きさ0・表示なしのものは測れないので寄せない） */
       var dx = 0, prev = shift.get(b) || 0;
+      /* 43t29b：自分が書いた寄せ（translate／margin）がまだ付いているかを、書いた値そのもので確かめる。ページが style を書き替えて消えていたら『消えた』と見て、寄せ前から数え直す（隠さない） */
+      var mm = meth.get(b);
+      if (prev) {
+        var inl = mm === "T" ? b.style.getPropertyValue("translate") : b.style.getPropertyValue(mm === "R" ? "margin-right" : "margin-left");
+        if (!inl) { shift.delete(b); prev = 0; ownT.delete(b); pendV.delete(b); noeff.delete(b); }
+      }
       var shownNow = false;
       if (!why) {
         var rb = b.getBoundingClientRect(), rendered = rb.width > 2 && rb.height > 2;
@@ -113,8 +119,9 @@
              （CSS の !important・アニメーションなどに負けて動かない吹き出しを、はみ出したまま見せない） */
           if (pendV.get(b) && G.frames > (wrote.get(b) || 0)) {
             pendV.delete(b);
-            var ovNow = Math.max(rb.right - (vw - M), M - rb.left, 0), ovW = ovWrote.get(b) || 0;
-            if (ovNow > 1 && ovNow > ovW * 0.5 + 8) noeff.set(b, (noeff.get(b) || 0) + 1); else noeff.delete(b);
+            /* 43t29b：効いているかは『書いた値が計算値にそのまま出ているか』で見る。幅・位置がページの動きで毎コマ変わっても、効いていないとは見ない */
+            var cs = W.getComputedStyle(b), cv = mm === "T" ? (parseFloat(cs.translate) || 0) : mm === "R" ? -(parseFloat(cs.marginRight) || 0) : (parseFloat(cs.marginLeft) || 0);
+            if (prev && Math.abs(cv - prev) > 1) noeff.set(b, (noeff.get(b) || 0) + 1); else noeff.delete(b);
           }
           if ((noeff.get(b) || 0) >= 2) { why = "edge-noeffect"; dx = prev; }
           /* 動いている最中の「いってきまーす」（g43-say）：43t29 からは最後の手段。寄せ・動きの終点の抑え（gag43 G[8]）で収めるので、次のコマで画面の外（端から8px以上）へ出るほど暴れたときだけ隠す */
