@@ -16,6 +16,8 @@
      直し：持ち主の絵の src／srcset が書き換わったら、すぐ後（microtask）と次のタスクでもう1度 check する（見張りは src を書かないので再発火の輪にならない）。
    43t26（係長の注意）：寄せ回数の上限40回は『1回の表示・1回の場面ごと』に数え直す（表示されていなかった吹き出しがまた表示される・台詞が替わる・項目／絵日記／メニューの開閉やおじさんの出入りがあるたびに 0 へ戻す）。長く使っても上限に届かない。
    43t27（係長の43t26検算：WebKit SP 320 の G8 で .g43-say の右端が 323）：寄せを translate → margin-left に変更。translate は G8 の吹き出しのアニメーションが使うので、見張りの寄せが効かなかった。
+   43t29（係長の43t28検算：G8 の表示時間が574→145msに減った／lane-say が動いている間だけ右端で8コマ切れる）：『先に隠す』は最後の手段（端から8px超）にして、
+     G8 の動きの終点を gag43 側で画面内に抑える（表示時間を戻す）。寄せた直後の1回だけ、残りの切れを3回まで追い込む（lane-say）。#g43 が空のときは img を探さない。
    43t28（係長の43t27検算）：寄せを『インライン !important の margin（右基準は margin-right）』にし（#bubble・peek-side の CSS margin !important に勝つ）、寄せが効かない吹き出し（超えた量が2回続けて半分以下に減らない）は隠す。
      40回の上限は書く前に隠す（41回目を書かない）。動いている最中の g43-say（G8）は、次のコマで端を超えそうなら先に隠す。
    吹き出しの形・しっぽ・点線・「タップで次へ ▶」・文字は触らない。window.__gd43 に数（見た・隠した・切り替わり・理由）を残す。 */
@@ -80,7 +82,7 @@
   function run() {
     G.checks = (G.checks || 0) + 1;
     memoOp = new Map(); memoImg = new Map();
-    var op1 = opened(), mh = mainHidden(), mo = mainOji(), g43imgs = [].slice.call(D.querySelectorAll("#g43 img"));
+    var op1 = opened(), mh = mainHidden(), mo = mainOji(), g43l = D.getElementById("g43"), g43imgs = (g43l && g43l.firstChild) ? [].slice.call(g43l.querySelectorAll("img")) : []; /* 43t29：#g43 が空のときは img を探さない */
     var bs = D.querySelectorAll(SEL), vw = H.clientWidth || W.innerWidth, vh = W.innerHeight;
     /* 場面が替わったら（項目・絵日記・メニューの開閉、おじさんの出入り）、寄せ回数の数え直しの合図 */
     if (op1 !== lastOp1 || mh !== lastMh) { scene++; lastOp1 = op1; lastMh = mh; }
@@ -114,12 +116,12 @@
             if (ovNow > 1 && ovNow > ovW * 0.5 + 1) noeff.set(b, (noeff.get(b) || 0) + 1); else noeff.delete(b);
           }
           if ((noeff.get(b) || 0) >= 2) { why = "edge-noeffect"; dx = prev; }
-          /* 動いている最中の「いってきまーす」（g43-say）は、次のコマで端を超えそうなら、寄せずに先に隠す（動きに寄せが間に合わない） */
+          /* 動いている最中の「いってきまーす」（g43-say）：43t29 からは最後の手段。寄せ・動きの終点の抑え（gag43 G[8]）で収めるので、次のコマで画面の外（端から8px以上）へ出るほど暴れたときだけ隠す */
           var fnow = G.frames, lf = lastFr.get(b);
           if (k === "g43" && !why) {
             if (lf != null && fnow > lf) {
               var dfr = fnow - lf, vr = (r0 - lastRN.get(b)) / dfr, vl = (l0 - lastLN.get(b)) / dfr;
-              if ((vr > 0.5 && r0 + 2.5 * vr > vw - M) || (vl < -0.5 && l0 + 2.5 * vl < M)) { why = "moving-edge"; dx = prev; }
+              if ((vr > 0.5 && r0 + 1.5 * vr > vw + 8) || (vl < -0.5 && l0 + 1.5 * vl < -8)) { why = "moving-edge"; dx = prev; }
             }
           }
           if (lf == null || fnow > lf) { lastRN.set(b, r0); lastLN.set(b, l0); lastFr.set(b, fnow); }
@@ -174,7 +176,18 @@
               var q = b.getBoundingClientRect(), mv = (want < 0 ? q.right : q.left) - e0, mv2 = (want < 0 ? q.left : q.right) - e1;
               if (Math.abs(mv - want) <= Math.max(1, Math.abs(want) * 0.5) || (order[mi] !== "T" && Math.abs(mv2 - want) <= Math.max(1, Math.abs(want) * 0.5))) okm = order[mi];
             }
-            if (okm) meth.set(b, okm);
+            if (okm) {
+              meth.set(b, okm);
+              /* 43t29：寄せた直後の1回だけ、まだ切れている分を同じ手段で追い込む（動いている lane-say は、端で幅が変わり、1回の寄せでは足りない）。測るのは寄せたときだけ */
+              for (var it = 0; it < 3; it++) {
+                var q2 = b.getBoundingClientRect(), rem = want < 0 ? q2.right - (vw - M) : M - q2.left;
+                if (!(rem > 0.5) || q2.width < 2) break;
+                var nd = Math.round(dx + (want < 0 ? -rem : rem)); if (Math.abs(nd) > vw) break; dx = nd;
+                if (okm === "L") b.style.setProperty("margin-left", dx + "px", "important");
+                else if (okm === "R") b.style.setProperty("margin-right", (-dx) + "px", "important");
+                else b.style.setProperty("translate", dx + "px 0px", "important");
+              }
+            }
             else { clr(); if (!why) why = "edge-noeffect"; dx = 0; }
           }
           if (dx) shift.set(b, dx); else shift.delete(b);

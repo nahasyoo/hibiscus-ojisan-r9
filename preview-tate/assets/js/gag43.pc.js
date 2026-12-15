@@ -161,7 +161,15 @@
       var me2 = mk("g43-buddy", '<img alt="" src="' + (me.currentSrc || me.src) + '">', { left: o.left, top: o.top, height: o.height, width: o.width });
       var dist = innerWidth - o.left + 40;
       [me2, g].forEach(function (e) { var cur = e === g ? tx : 0; e.animate([{ transform: "translateX(" + cur + "px)" }, { transform: "translateX(" + (cur + dist + w2) + "px)" }], { duration: 1400, easing: "ease-in", fill: "forwards" }); });
-      later(function () { var sb = say({ left: o.left + o.width * 0.1, top: o.top - 10, width: 40, height: 10 }, "いってきまーす", 600); try { sb.animate([{ translate: "0px 0px" }, { translate: dist + "px 0px" }], { duration: 1400, easing: "ease-in", delay: -300, fill: "both" }); } catch (eS) {} /* 43t16：吹き出しは、出ていく2人と同じ動き（同じ長さ・同じ緩急）で右へ動かし、2人が画面にいる600msだけ出す */ }, 300);
+      later(function () { var sb = say({ left: o.left + o.width * 0.1, top: o.top - 10, width: 40, height: 10 }, "いってきまーす", 600);
+        try {
+          /* 43t29：吹き出しの動き（translate）の終点を、画面の内側（右端から6px）に収まるように抑える。見張りが『先に隠す』ことで表示時間を減らさず、動きの中で収める。
+             動きは ease-in で、吹き出しの寿命（600ms＋遅れの余裕）のあいだに進む割合 eAt（進み具合 0.75 のとき）を求め、その時点で右端が収まるように終点を縮める */
+          var eAt = (function (x) { var lo = 0, hi = 1, t = 0.5, i, X = function (u) { return 3 * (1 - u) * (1 - u) * u * 0.42 + 3 * (1 - u) * u * u * 1 + u * u * u; }, Y = function (u) { return 3 * (1 - u) * u * u * 1 + u * u * u; }; for (i = 0; i < 30; i++) { t = (lo + hi) / 2; if (X(t) < x) lo = t; else hi = t; } return Y(t); })(0.75);
+          var bw8 = sb.offsetWidth || 60, x8 = parseFloat(sb.style.left) || 0, maxT = innerWidth - 6 - (x8 + bw8 / 2), end8 = dist;
+          if (dist * eAt > maxT) end8 = Math.max(0, maxT) / eAt;
+          sb.animate([{ translate: "0px 0px" }, { translate: end8 + "px 0px" }], { duration: 1400, easing: "ease-in", delay: -300, fill: "both" });
+        } catch (eS) {} /* 43t16：吹き出しは、出ていく2人と同じ動き（同じ長さ・同じ緩急）で右へ動かし、2人が画面にいる600msだけ出す */ }, 300);
       gone(me2, 1600);
     }, 1800);
     gone(g, 3400); return true;
@@ -194,9 +202,9 @@
   function pickPhoto() {
     var c = []; for (var i = 0; i < PHOTOS.length; i++) if (i !== lastPhoto) c.push(i);
     lastPhoto = c[Math.floor(Math.random() * c.length)];
-    return IMG + PHOTOS[lastPhoto] + "?v=43t28";
+    return IMG + PHOTOS[lastPhoto] + "?v=43t29";
   }
-  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t28"; } catch (e) {} });
+  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t29"; } catch (e) {} });
   /* 11 自撮り。カシャ→白く光る→実写の笑顔を一瞬 */
   G[11] = function () {
     var o = oji(); if (!o) return false;
