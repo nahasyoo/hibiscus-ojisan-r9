@@ -154,7 +154,7 @@
       var me2 = mk("g43-buddy", '<img alt="" src="' + (me.currentSrc || me.src) + '">', { left: o.left, top: o.top, height: o.height, width: o.width });
       var dist = innerWidth - o.left + 40;
       [me2, g].forEach(function (e) { var cur = e === g ? tx : 0; e.animate([{ transform: "translateX(" + cur + "px)" }, { transform: "translateX(" + (cur + dist + w2) + "px)" }], { duration: 1400, easing: "ease-in", fill: "forwards" }); });
-      later(function () { say({ left: innerWidth - 70, top: o.top - 10, width: 40, height: 10 }, "いってきまーす", 900); }, 300);
+      later(function () { say({ left: o.left + o.width * 0.1, top: o.top - 10, width: 40, height: 10 }, "いってきまーす", 700) /* 43t16：吹き出しを画面の右はし（おじさんが出ていったあと）ではなく、出ていく2人の上に、2人がまだ画面にいるあいだだけ出す */; }, 300);
       gone(me2, 1600);
     }, 1800);
     gone(g, 3400); return true;
@@ -187,9 +187,9 @@
   function pickPhoto() {
     var c = []; for (var i = 0; i < PHOTOS.length; i++) if (i !== lastPhoto) c.push(i);
     lastPhoto = c[Math.floor(Math.random() * c.length)];
-    return IMG + PHOTOS[lastPhoto] + "?v=43t15";
+    return IMG + PHOTOS[lastPhoto] + "?v=43t16";
   }
-  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t15"; } catch (e) {} });
+  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t16"; } catch (e) {} });
   /* 11 自撮り。カシャ→白く光る→実写の笑顔を一瞬 */
   G[11] = function () {
     var o = oji(); if (!o) return false;

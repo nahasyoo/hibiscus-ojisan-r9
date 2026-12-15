@@ -84,8 +84,26 @@
   window.__fx37.burst = burst;
 
   /* ---------- しゃべる小さな吹き出し（演出用） ---------- */
+  /* 43t16：吹き出しは、おじさんの絵が「読み込めていて」「画面に minFrac 以上入っている」あいだだけ見せる（毎コマ確かめる）。絵が画面の端の外・未読み込み・大きさ0なら、吹き出しだけが動かないよう visibility:hidden にする */
+  function guardBub(b, im, minFrac) {
+    if (!b || !im) return;
+    (function tick() {
+      if (!b.isConnected) return;
+      var ok = false;
+      try {
+        if (im.isConnected && im.complete && im.naturalWidth > 0) {
+          var r = im.getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight;
+          var w = Math.min(r.right, vw) - Math.max(r.left, 0), h = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+          ok = r.width > 2 && r.height > 2 && w > 0 && h > 0 && (w * h) >= r.width * r.height * minFrac;
+        }
+      } catch (e) {}
+      if (ok) b.style.removeProperty("visibility"); else b.style.setProperty("visibility", "hidden", "important");
+      requestAnimationFrame(tick);
+    })();
+  }
   function say(host, text, side) {
     var b = el("span", "fx-say" + (side ? " fx-say-" + side : ""), host);
+    try { guardBub(b, host.querySelector && host.querySelector("img"), 0.62); } catch (eG) {}
     var m = String(text).match(/^[^、。！？\s]{1,9}[！？]+/);
     if (m) { var l = el("b", "fx-say-lead", b); l.textContent = m[0]; el("span", "", b).textContent = text.slice(m[0].length).replace(/^\s+/, ""); }
     else b.textContent = text;

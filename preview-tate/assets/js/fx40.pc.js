@@ -206,6 +206,23 @@
     while (ojiEnv.length && now - ojiEnv[0].t > 10000) ojiEnv.shift();
   }
   setInterval(function () { if (!document.hidden) sampleOji(); }, 100);
+  /* 43t16：吹き出しは、おじさんの絵が「読み込めていて」「画面に minFrac 以上入っている」あいだだけ見せる（毎コマ確かめる）。絵が画面の端の外・未読み込み・大きさ0なら、吹き出しだけが動かないよう visibility:hidden にする */
+  function guardBub(b, im, minFrac) {
+    if (!b || !im) return;
+    (function tick() {
+      if (!b.isConnected) return;
+      var ok = false;
+      try {
+        if (im.isConnected && im.complete && im.naturalWidth > 0) {
+          var r = im.getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight;
+          var w = Math.min(r.right, vw) - Math.max(r.left, 0), h = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+          ok = r.width > 2 && r.height > 2 && w > 0 && h > 0 && (w * h) >= r.width * r.height * minFrac;
+        }
+      } catch (e) {}
+      if (ok) b.style.removeProperty("visibility"); else b.style.setProperty("visibility", "hidden", "important");
+      requestAnimationFrame(tick);
+    })();
+  }
   function peekFace(opt) {
     opt = opt || {};
     if (document.body.getAttribute("data-pop") === "quiz") return null; /* 第41版：クイズ中は顔を出さない */
@@ -460,6 +477,7 @@
       ], { duration: peekDur, easing: "ease-in-out", fill: "both" });
     } catch (eA) {}
     st.removeProperty("opacity");
+    guardBub(say, im, 0.5);
     peeking = { box: box, anim: a, w: bsz.w, h: bsz.h };
     var stageB = ignoreStage ? stageBub : null;
     if (stageB) stageB.classList.add("lane-hide42");
