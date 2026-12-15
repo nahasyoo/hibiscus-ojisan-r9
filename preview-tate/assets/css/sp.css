@@ -4721,7 +4721,7 @@ html.line-inapp, html.line-inapp body { -webkit-text-size-adjust: 100% !importan
 
 /* 第42版：走るおじさん(.lane-runner)は body 直下の fixed。ポップアップ・絵日記が開いたら隠す */
 html body.pop-open .lane-runner, html.alb-view-on .lane-runner { visibility: hidden !important; }
-/* 43t19：項目を開く（pop-open）・絵日記を見る（alb-view-on）あいだ、走るおじさんの吹き出し（.lane-say）が単独で残らない。
+/* 43t20：項目を開く（pop-open）・絵日記を見る（alb-view-on）あいだ、走るおじさんの吹き出し（.lane-say）が単独で残らない。
    原因＝吹き出しの visibility を WAAPI（visible のキーフレーム）が持っていて、親(.lane-runner)の hidden を継承せず上書きしていた。!important は WAAPI より強いので子まで明示的に hidden にする */
 html body.pop-open .lane-runner *, html.alb-view-on .lane-runner *, html body.pop-open .lane-clip10, html.alb-view-on .lane-clip10, html body.pop-open .fx-budpop, html body.pop-open .fx-budpop * { visibility: hidden !important; }
 

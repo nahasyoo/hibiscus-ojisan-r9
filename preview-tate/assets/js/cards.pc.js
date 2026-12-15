@@ -260,8 +260,20 @@
     var img = document.getElementById("ojisan"); if (!img) return;
     var pic = img.closest("picture"), n = Math.floor(Math.random() * v.length), cnt = 0;
     H.classList.add("m43-cost");
-    function set() { var u = B + IMG + "m43/oji_" + v[n % v.length] + ".webp"; if (pic) [].forEach.call(pic.querySelectorAll("source"), function (x) { x.srcset = u; }); img.src = u; }
-    set();
+    /* 43t20：衣装の絵は、先に読み込んで解読（decode）が終わってから差し替える。今までは img.src をすぐ書き換えていたため、新しい絵が届くまでの数コマ、おじさんだけが消えて吹き出し（台詞が変わった直後）だけが残った（t19の測定で、項目を開いた直後に「常駐の吹き出しだけ」が出た原因＝img.complete が false・幅0）。 */
+    var ready = {};
+    function swapTo(u) { if (pic) [].forEach.call(pic.querySelectorAll("source"), function (x) { x.srcset = u; }); img.src = u; }
+    function urlOf(k) { return B + IMG + "m43/oji_" + v[k % v.length] + ".webp"; }
+    function warm(u, then) {
+      if (ready[u]) { if (then) then(); return; }
+      var pre = new Image(); pre.decoding = "async"; pre.src = u;
+      var done = function () { ready[u] = 1; if (then) then(); };
+      if (pre.decode) pre.decode().then(done, done); else pre.onload = done;
+    }
+    var want = 0;
+    function set(first) { var u = urlOf(n); if (first) { swapTo(u); ready[u] = 1; return; } var mine = ++want; warm(u, function () { if (mine === want) swapTo(u); }); }
+    setTimeout(function () { for (var k = 0; k < v.length; k++) warm(urlOf(k)); }, 1500);
+    set(true);
     var t = document.getElementById("bubble-text");
     if (t) try { new MutationObserver(function () { cnt++; if (cnt % 4 === 0) { n++; set(); } }).observe(t, { childList: true }); } catch (e) {}
     window.__m43 = window.__m43 || {}; window.__m43.costume = function () { return img.getAttribute("src"); };
