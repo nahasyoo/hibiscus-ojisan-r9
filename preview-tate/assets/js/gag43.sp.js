@@ -275,7 +275,7 @@
   try { var mo43 = new MutationObserver(watchBlocked); mo43.observe(H, { attributes: true, attributeFilter: ["class"] }); if (D.body) mo43.observe(D.body, { attributes: true, attributeFilter: ["class"] }); } catch (eW) {}
   var busyUntil = 0, last = -1, log = [];
   function blocked() {
-    return D.hidden || H.classList.contains("menu43-on") || H.classList.contains("pop-open") || D.body.classList.contains("pop-open") || D.querySelector("#menu43.is-on") || H.classList.contains("gate-on") || D.querySelector(".lane-runner") && false;
+    return D.hidden || H.classList.contains("menu43-on") || H.classList.contains("pop-open") || H.classList.contains("alb-view-on") || D.body.classList.contains("pop-open") || D.querySelector("#menu43.is-on") || H.classList.contains("gate-on") || D.querySelector(".lane-runner") && false;
   }
   function run(n) {
     if (Date.now() < busyUntil) return false;
