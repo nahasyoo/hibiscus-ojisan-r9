@@ -260,7 +260,7 @@
     var img = document.getElementById("ojisan"); if (!img) return;
     var pic = img.closest("picture"), n = Math.floor(Math.random() * v.length), cnt = 0;
     H.classList.add("m43-cost");
-    /* 43t21：衣装の絵は、先に読み込んで解読（decode）が終わってから差し替える。今までは img.src をすぐ書き換えていたため、新しい絵が届くまでの数コマ、おじさんだけが消えて吹き出し（台詞が変わった直後）だけが残った（t19の測定で、項目を開いた直後に「常駐の吹き出しだけ」が出た原因＝img.complete が false・幅0）。 */
+    /* 43t22：衣装の絵は、先に読み込んで解読（decode）が終わってから差し替える。今までは img.src をすぐ書き換えていたため、新しい絵が届くまでの数コマ、おじさんだけが消えて吹き出し（台詞が変わった直後）だけが残った（t19の測定で、項目を開いた直後に「常駐の吹き出しだけ」が出た原因＝img.complete が false・幅0）。 */
     var ready = {};
     function swapTo(u) { if (pic) [].forEach.call(pic.querySelectorAll("source"), function (x) { x.srcset = u; }); img.src = u; }
     function urlOf(k) { return B + IMG + "m43/oji_" + v[k % v.length] + ".webp"; }
