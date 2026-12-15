@@ -296,8 +296,10 @@
     return false;
   })();
   if (liteFlip) document.documentElement.classList.add("alb-lite");
+  var peekAnim = null;
   function cancelPeek() {
     peeking = false; peekGen++; clearTimeout(openT); openT = 0;
+    if (peekAnim) { try { peekAnim.cancel(); } catch (e) {} peekAnim = null; }
     if (view && at === 0) { var lf = leafAt(0); if (lf) setA(lf, 0); }
   }
   function make() {
@@ -539,18 +541,14 @@
           var lf = leafAt(0); if (!lf) return;
           var my = ++peekGen; peeking = true;
           function soft(from, to, ms, done) {
-            var t0 = performance.now();
-            function step(t) {
-              if (!peeking || my !== peekGen) return;
-              var k = Math.min(1, (t - t0) / ms);
-              setA(lf, from + (to - from) * k);
-              if (k < 1) requestAnimationFrame(step); else done && done();
-            }
-            requestAnimationFrame(step);
+            if (!lf.animate) { var t0 = performance.now(); (function step(t) { if (!peeking || my !== peekGen) return; var k = Math.min(1, (t - t0) / ms); setA(lf, from + (to - from) * k); if (k < 1) requestAnimationFrame(step); else done && done(); })(t0); return; }
+            if (peekAnim) { try { peekAnim.cancel(); } catch (e) {} }
+            var an = peekAnim = lf.animate([{ transform: "rotateY(" + from + "deg)" }, { transform: "rotateY(" + to + "deg)" }], { duration: ms, easing: "linear", fill: "forwards" });
+            an.onfinish = function () { if (!peeking || my !== peekGen) return; done && done(); };
           }
           soft(0, liteFlip ? -20 : -32, liteFlip ? 280 : 520, function () {
             if (!peeking || my !== peekGen) return;
-            soft(liteFlip ? -20 : -32, 0, liteFlip ? 240 : 480, function () { if (peeking && my === peekGen) { peeking = false; render(); } });
+            soft(liteFlip ? -20 : -32, 0, liteFlip ? 240 : 480, function () { if (peeking && my === peekGen) { peeking = false; if (peekAnim) { try { peekAnim.cancel(); } catch (e) {} peekAnim = null; } render(); } });
           });
         }
       }, liteFlip ? 160 : 400);
