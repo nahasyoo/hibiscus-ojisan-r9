@@ -12,6 +12,9 @@
           ③見張りが自分で書いた class・style は MutationObserver に拾わせない（check の最後に takeRecords で捨てる、check の中では再入しない）
           ④MutationObserver は『吹き出し・持ち主の絵・開閉の印』の変化だけに反応し、1フレームに1回まで（ほかは次の rAF で見る）。setTimeout の2回目の check はやめた
           ⑤1回の check の中で、不透明度・絵の判定を使い回す（同じ要素を何度も測らない）
+   43t26（吹き出しだけが数コマ残る）の直し：43t25で第2の check（setTimeout 0）を外したため、衣装の絵の差し替え（img.src）の直後、ブラウザが complete=false にするのが通知の検査より後になり、次の rAF まで吹き出しだけが見えた。
+     直し：持ち主の絵の src／srcset が書き換わったら、すぐ後（microtask）と次のタスクでもう1度 check する（見張りは src を書かないので再発火の輪にならない）。
+   43t26（係長の注意）：寄せ回数の上限40回は『1回の表示・1回の場面ごと』に数え直す（表示されていなかった吹き出しがまた表示される・台詞が替わる・項目／絵日記／メニューの開閉やおじさんの出入りがあるたびに 0 へ戻す）。長く使っても上限に届かない。
    吹き出しの形・しっぽ・点線・「タップで次へ ▶」・文字は触らない。window.__gd43 に数（見た・隠した・切り替わり・理由）を残す。 */
 (function () {
   "use strict";
@@ -65,13 +68,16 @@
     var s = getComputedStyle(b), r = b.getBoundingClientRect(), v = s.display !== "none" && s.visibility === "visible" && r.width > 2 && r.height > 2;
     if (had) b.classList.add("gd43-off"); return v;
   }
-  var wasOff = new WeakMap(), MO = null, shift = new WeakMap(), lastF = new WeakMap(), wrote = new WeakMap(), wcount = new WeakMap();
+  var wasOff = new WeakMap(), MO = null, shift = new WeakMap(), lastF = new WeakMap(), wrote = new WeakMap(), wcount = new WeakMap(), wasShown = new WeakMap(), lastTxt = new WeakMap(), wcEp = new WeakMap();
+  var scene = 0, lastOp1 = null, lastMh = null;
   var inChk = false, mutBudget = 1;
   function run() {
     G.checks = (G.checks || 0) + 1;
     memoOp = new Map(); memoImg = new Map();
     var op1 = opened(), mh = mainHidden(), mo = mainOji(), g43imgs = [].slice.call(D.querySelectorAll("#g43 img"));
     var bs = D.querySelectorAll(SEL), vw = H.clientWidth || W.innerWidth, vh = W.innerHeight;
+    /* 場面が替わったら（項目・絵日記・メニューの開閉、おじさんの出入り）、寄せ回数の数え直しの合図 */
+    if (op1 !== lastOp1 || mh !== lastMh) { scene++; lastOp1 = op1; lastMh = mh; }
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i], o = owners(b, mh, mo, g43imgs), k = o[0], why = "";
       if (o[2] && op1) why = "opened";
@@ -82,8 +88,10 @@
       }
       /* 吹き出し自体が画面の外に切れていたら、内側へ寄せる（大きさ0・表示なしのものは測れないので寄せない） */
       var dx = 0, prev = shift.get(b) || 0;
+      var shownNow = false;
       if (!why) {
         var rb = b.getBoundingClientRect(), rendered = rb.width > 2 && rb.height > 2;
+        shownNow = rendered;
         if (rendered) {
           var l0 = rb.left - prev, r0 = rb.right - prev, wd = r0 - l0;
           var M = (k === "peek") ? 12 : 4;
@@ -106,6 +114,12 @@
             }
           }
         }
+      }
+      /* 寄せ回数の上限（40回）は『1回の表示・1回の場面ごと』：表示されていなかった吹き出しがまた表示される、台詞が替わる、場面が替わるたびに 0 へ戻す */
+      var txt = b.textContent;
+      if (shownNow !== (wasShown.get(b) || false) || lastTxt.get(b) !== txt || wcEp.get(b) !== scene) {
+        if (shownNow && !(wasShown.get(b) || false) || lastTxt.get(b) !== txt || wcEp.get(b) !== scene) wcount.set(b, 0);
+        wasShown.set(b, shownNow); lastTxt.set(b, txt); wcEp.set(b, scene);
       }
       /* 寄せる量は、値が変わるときだけ・1フレームに1回まで・1つの吹き出しで40回まで。超えたら寄せず、切れているなら隠す */
       if (dx !== prev) {
@@ -152,9 +166,25 @@
     }
     return false;
   }
+  var pendSrc = false;
+  function srcChanged(recs) {
+    for (var i = 0; i < recs.length; i++) {
+      var r = recs[i], t = r.target, a = r.attributeName;
+      if (r.type === "attributes" && (a === "src" || a === "srcset") && t && t.nodeType === 1 && (t.tagName === "IMG" || t.tagName === "SOURCE") && t.closest && t.closest(OWN)) return true;
+    }
+    return false;
+  }
   try {
     MO = new MutationObserver(function (recs) {
       G.mut = (G.mut || 0) + 1;
+      /* 43t26：持ち主の絵の src が書き換わった直後は、ブラウザが「読み込み中（complete=false）」に変えるのが、この通知より後になる。
+         通知の中の検査では「完了」に見えて素通りし、吹き出しだけが数コマ残るので、絵の差し替えのあとに、すぐ後（microtask）と次のタスクでもう1度見る。
+         見張り自身は src を書かないので、これで再発火の輪にはならない（check は再入しない・終わりに takeRecords で捨てる） */
+      if (!pendSrc && srcChanged(recs)) {
+        pendSrc = true;
+        try { Promise.resolve().then(function () { check(); }); } catch (e3) {}
+        W.setTimeout(function () { pendSrc = false; check(); }, 0);
+      }
       if (inChk || mutBudget <= 0) return;
       if (!relevant(recs)) return;
       mutBudget--; check();

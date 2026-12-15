@@ -17,14 +17,14 @@
   function R(e) { return e ? e.getBoundingClientRect() : null; }
   function ok(r) { return r && r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight; }
   function mk(cls, html, css) { var e = D.createElement("div"); e.className = "g43 " + cls; if (html != null) e.innerHTML = html; if (css) for (var k in css) e.style[k] = typeof css[k] === "number" ? css[k] + "px" : css[k]; if (!STALE) L().appendChild(e); return e; }
-  /* 43t25：cancelAll（項目を開いた・メニューを開いた）より前に予約された時間差の続きは、実行しても新しい吹き出し・出ていく2人・透明/しゃがみを作らない（STALE）。片付けだけは通す */
+  /* 43t26：cancelAll（項目を開いた・メニューを開いた）より前に予約された時間差の続きは、実行しても新しい吹き出し・出ていく2人・透明/しゃがみを作らない（STALE）。片付けだけは通す */
   var STALE = false, cancelAt = 0;
   function later(fn, ms) { var t0 = Date.now(); return setTimeout(function () { STALE = t0 <= cancelAt; try { fn(); } catch (e) {} STALE = false; }, ms); }
   function gone(e, ms) { later(function () { if (e && e.parentNode) e.parentNode.removeChild(e); }, ms); }
-  /* 43t25：常駐のおじさんが透明・しゃがみ（g43-hide / g43-duck）のあいだは、ほかの一言（あわわ！など）を出さない。出ていく2人（.g43-buddy）がいるときだけ例外 */
+  /* 43t26：常駐のおじさんが透明・しゃがみ（g43-hide / g43-duck）のあいだは、ほかの一言（あわわ！など）を出さない。出ていく2人（.g43-buddy）がいるときだけ例外 */
   function uncleHidden() { var m = D.getElementById("ojisan"); return !!(m && (m.classList.contains("g43-hide") || m.classList.contains("g43-duck")) && !D.querySelector("#g43 .g43-buddy")); }
   function say(r, text, ms, side) { /* 小さな一言（一時的。メイン項目に数秒かかってよい） */
-    if (STALE || uncleHidden() || blocked()) return D.createElement("span"); /* 43t25：項目を開いている・メニューが開いているあいだは新しい一言を出さない */
+    if (STALE || uncleHidden() || blocked()) return D.createElement("span"); /* 43t26：項目を開いている・メニューが開いているあいだは新しい一言を出さない */
     var b = mk("g43-say" + (side === "l" ? " g43-say-l" : ""), text);
     var x = side === "l" ? r.left - 6 : r.left + r.width * 0.5, y = r.top + 4;
     /* 43t9：吹き出しの本当の幅（offsetWidth）を測り、左右とも画面の内側（4px）に収める。真ん中基準（translate -50%）なので、左端・右端では半分が切れていた */
@@ -51,7 +51,7 @@
   function num(u) { var e = $('.count-num[data-unit="' + u + '"]'); return e && ok(R(e)) ? e : null; }
   /* 43t9：大きさ0のもの（PCでは「メニューを見る」のボタンが display:none）は飛ばして、見えている最初のものを使う */
   function menuBtn() { var c = [".menu43-open", "#cards-strip .card-sea", "#cards-strip"]; for (var i = 0; i < c.length; i++) { var e = $(c[i]); if (e && ok(R(e))) return e; } return null; }
-  /* 43t25：おじさんが透明になる・引っこむあいだ、常駐の吹き出し（#bubble）を同じ瞬間（先に）消し、おじさんが戻って見え始めてから出す（吹き出しだけが残るコマを0に） */
+  /* 43t26：おじさんが透明になる・引っこむあいだ、常駐の吹き出し（#bubble）を同じ瞬間（先に）消し、おじさんが戻って見え始めてから出す（吹き出しだけが残るコマを0に） */
   function hideBub(ms) { if (STALE) return; var b = D.getElementById("bubble"); if (!b) return; b.classList.add("g43-hideb"); later(function () { b.classList.remove("g43-hideb"); }, ms + 180); }
   function hideRes(e, ms) { if (!e || STALE) return; if (e.id === "ojisan") hideBub(ms); e.classList.add("g43-hide"); later(function () { e.classList.remove("g43-hide"); }, ms); }
 
@@ -194,9 +194,9 @@
   function pickPhoto() {
     var c = []; for (var i = 0; i < PHOTOS.length; i++) if (i !== lastPhoto) c.push(i);
     lastPhoto = c[Math.floor(Math.random() * c.length)];
-    return IMG + PHOTOS[lastPhoto] + "?v=43t25";
+    return IMG + PHOTOS[lastPhoto] + "?v=43t26";
   }
-  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t25"; } catch (e) {} });
+  PHOTOS.forEach(function (p) { try { var im = new Image(); im.src = IMG + p + "?v=43t26"; } catch (e) {} });
   /* 11 自撮り。カシャ→白く光る→実写の笑顔を一瞬 */
   G[11] = function () {
     var o = oji(); if (!o) return false;
@@ -262,7 +262,7 @@
   })();
   var IDS = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12];
   var CALM = [1, 4, 6, 9, 11]; /* ふらつきを抑える設定でも出すもの（ゆっくり・小さく）。43t11：動きのある7は外す */
-  /* 43t25：項目を開く／メニューを開いたとき、動いている途中のギャグは「おじさん側（2人で去る・透明・しゃがみ）と吹き出し」を同じ瞬間に片づける。
+  /* 43t26：項目を開く／メニューを開いたとき、動いている途中のギャグは「おじさん側（2人で去る・透明・しゃがみ）と吹き出し」を同じ瞬間に片づける。
      吹き出し(#g43 の .g43-say)・出ていく2人・常駐の吹き出しの隠し(g43-hideb)・おじさんの透明/しゃがみ(g43-hide/duck)を一緒に戻し、片方だけが残らないようにする */
   function cancelAll() {
     cancelAt = Date.now();
@@ -280,9 +280,9 @@
   function run(n) {
     if (Date.now() < busyUntil) return false;
     var f = G[n]; if (!f) return false;
-    if (uncleHidden()) return false; /* 43t25：おじさんが戻るまで、次の仕掛けは始めない */
+    if (uncleHidden()) return false; /* 43t26：おじさんが戻るまで、次の仕掛けは始めない */
     var did = false; try { did = f(); } catch (e) { did = false; }
-    if (did) { last = n; busyUntil = Date.now() + (n === 8 ? 5200 : 4200); /* 43t25：8（2人で去る）は、おじさんが透明な約3秒が終わるまで次を始めない */ log.push([n, Date.now(), n === 11 ? lastPhoto : -1]); }
+    if (did) { last = n; busyUntil = Date.now() + (n === 8 ? 5200 : 4200); /* 43t26：8（2人で去る）は、おじさんが透明な約3秒が終わるまで次を始めない */ log.push([n, Date.now(), n === 11 ? lastPhoto : -1]); }
     return did;
   }
   function pick(noSelfie) {
