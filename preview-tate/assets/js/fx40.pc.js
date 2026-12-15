@@ -11,6 +11,7 @@
   var lane = null;
   if (grid) { lane = document.createElement("div"); lane.className = "run-lane"; lane.setAttribute("aria-hidden", "true"); grid.appendChild(lane); }
   var RUN = "assets/img/oji_illust_run.webp";
+  try { var __pre = new Image(); __pre.decoding = "async"; __pre.src = RUN; if (__pre.decode) __pre.decode().catch(function () {}); } catch (e) {} /* 43t15：走るおじさんの絵を先に読み込み・展開しておく */
   var jump = document.querySelector('link[rel=preload][href*="oji_jump"]');
   var LINES = ["いってきまーす！", "走るよー！", "沖縄まで、ひとっ走り！", "待っててねー！", "はいさーい！"];
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -27,6 +28,7 @@
     var h = lr.height - 6, W = lr.width;
     var r = document.createElement("span"); r.className = "lane-runner";
     var im = document.createElement("img"); im.src = (window.__fx37 && window.__fx37.runSrc) || RUN; im.alt = ""; im.style.height = h + "px";
+    var __ra = null; im.addEventListener("error", function () { try { if (__ra) __ra.cancel(); } catch (e) {} try { r.remove(); } catch (e) {} running = false; done(); }); /* 43t15：絵が読めなかったときは、吹き出しだけが走らないよう、走りごと取りやめる */
     var s = document.createElement("span"); s.className = "lane-say";
     var laneText = pick(LINES);
     var tx = document.createElement("span"); tx.className = "bs-txt"; tx.textContent = laneText; s.appendChild(tx);
@@ -42,18 +44,20 @@
     /* 第42版（やすさん14:13）：走るおじさんと吹き出しは音ボタン・LINEボタンより最前面。手前で切って隠さない（通過中の重なりは許す）。
        body 直下に position:fixed で置き、通り道（.run-lane）の位置に合わせる */
     var lr2 = lane.getBoundingClientRect();
-    r.style.cssText = "position:fixed;left:0;bottom:" + Math.round(innerHeight - lr2.bottom + 3) + "px;z-index:9100;pointer-events:none";
+    r.style.cssText = "position:fixed;left:0;bottom:" + Math.round(innerHeight - lr2.bottom + 3) + "px;z-index:2147483100;pointer-events:none";
     document.body.appendChild(r);
     /* 第43版f10c：走るおじさんと吹き出しを、画面全体の大きさの切り取り枠（position:fixed・overflow:hidden・pointer-events:none）に入れる。
        画面の外にはみ出した部分は描かれない（CSSで毎コマ効く）。JSの判定が1コマ遅れても、吹き出しが画面の外に見えることはない。
        おじさんの出入りは、もともと画面の端から出入りする演出なので見た目は変わらない */
     var clip10 = document.createElement("div"); clip10.className = "lane-clip10"; clip10.setAttribute("aria-hidden", "true");
-    clip10.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:9100;transform:translateZ(0);clip-path:inset(0)";
+    clip10.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:2147483100;transform:translateZ(0);clip-path:inset(0)";
     clip10.appendChild(r); document.body.appendChild(clip10);
     var mainB = document.getElementById("bubble");
     function tick() {
       if (!r.isConnected) { if (clip10.parentNode) clip10.parentNode.removeChild(clip10); if (mainB) mainB.classList.remove("lane-hide42"); return; }
       var sb = s.getBoundingClientRect();
+      /* 43t15：おじさんの絵が、読み込めていない・画面に（全部）入っていない・大きさ0のあいだは、吹き出しだけを出さない（CSS の !important はアニメーションより強い） */
+      try { var ib1 = im.getBoundingClientRect(), VW1 = document.documentElement.clientWidth || innerWidth; r.classList.toggle("lane-nobub", !(im.complete && im.naturalWidth > 0) || ib1.width < 2 || ib1.height < 2 || ib1.left < -1 || ib1.right > VW1 + 1 || ib1.bottom <= 0 || ib1.top >= innerHeight); } catch (e1) {}
       /* 第43版f11：吹き出しの位置と表示は、JSで毎コマ追いかけて直さない。走りと同じ時間軸のアニメーション（translate・visibility）で、
          最初に計算した通りに動かす（描く前から位置が決まっている）。ここでは触らない */
       var lq = lane.getBoundingClientRect(); var nb = Math.round(innerHeight - lq.bottom + 3) + "px"; if (r.style.bottom !== nb) r.style.bottom = nb;
@@ -118,7 +122,7 @@
     /* 第43版f10：最初の1回は、走る動き（左の外から入る）を付けたあとに呼ぶ（付ける前に呼ぶと、動きが始まる前の位置で寄せ量を決めてしまい、はみ出した吹き出しが見える） */
     tick();
     im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
-    a.id = "fx-lane-run";
+    a.id = "fx-lane-run"; __ra = a;
     a.onfinish = function () {
       r.remove(); if (clip10.parentNode) clip10.parentNode.removeChild(clip10); running = false;
       if (mainB) mainB.classList.remove("lane-hide42");
@@ -439,7 +443,7 @@
       { transform: "translateX(" + inn + "px)", offset: 0.14 },
       { transform: "translateX(" + inn + "px)", offset: 0.86 },
       { transform: "translateX(" + out + "px)" }
-    ], { duration: peekDur, easing: "ease-in-out" });
+    ], { duration: peekDur, easing: "ease-in-out", fill: "both" });
     a.id = "fx-face-peek";
     /* 顔の傾きは画像だけ（中心まわり）。吹き出しは不透明度だけで現れ・消える */
     var tilt = (side === "l" ? 1 : -1) * PK_TILT;
@@ -450,10 +454,10 @@
         { transform: "rotate(" + (tilt * 0.3) + "deg)", offset: 0.5 },
         { transform: "rotate(" + (tilt * 0.6) + "deg)", offset: 0.86 },
         { transform: "rotate(" + tilt + "deg)" }
-      ], { duration: peekDur, easing: "ease-in-out" });
+      ], { duration: peekDur, easing: "ease-in-out", fill: "both" });
       say.animate([
         { opacity: 0.02 }, { opacity: 0.02, offset: 0.14 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0.02, offset: 0.86 }, { opacity: 0.02 }
-      ], { duration: peekDur, easing: "ease-in-out" });
+      ], { duration: peekDur, easing: "ease-in-out", fill: "both" });
     } catch (eA) {}
     st.removeProperty("opacity");
     peeking = { box: box, anim: a, w: bsz.w, h: bsz.h };

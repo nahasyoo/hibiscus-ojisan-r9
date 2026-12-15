@@ -11,6 +11,7 @@
   var lane = null;
   if (grid) { lane = document.createElement("div"); lane.className = "run-lane"; lane.setAttribute("aria-hidden", "true"); grid.appendChild(lane); }
   var RUN = "assets/img/oji_illust_run.webp";
+  try { var __pre = new Image(); __pre.decoding = "async"; __pre.src = RUN; if (__pre.decode) __pre.decode().catch(function () {}); } catch (e) {} /* 43t15：走るおじさんの絵を先に読み込み・展開しておく */
   var jump = document.querySelector('link[rel=preload][href*="oji_jump"]');
   var LINES = ["いってきまーす！", "走るよー！", "沖縄まで、ひとっ走り！", "待っててねー！", "はいさーい！"];
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -128,6 +129,7 @@
     var h = lr.height - 6, W = lr.width;
     var r = document.createElement("span"); r.className = "lane-runner";
     var im = document.createElement("img"); im.src = (window.__fx37 && window.__fx37.runSrc) || RUN; im.alt = ""; im.style.height = h + "px";
+    var __ra = null; im.addEventListener("error", function () { try { if (__ra) __ra.cancel(); } catch (e) {} try { r.remove(); } catch (e) {} running = false; cur = null; done(); }); /* 43t15：絵が読めなかったときは、吹き出しだけが走らないよう、走りごと取りやめる */
     var s = document.createElement("span"); s.className = "lane-say";
     var laneText = pick(LINES);
     var tx = document.createElement("span"); tx.className = "bs-txt"; tx.textContent = laneText; s.appendChild(tx);
@@ -143,7 +145,7 @@
     /* 第42版（やすさん14:13）：走るおじさんと吹き出しは音ボタン・LINEボタンより最前面。手前で切って隠さない（通過中の重なりは許す）。
        body 直下に position:fixed で置き、通り道（.run-lane）の位置に合わせる */
     var lr2 = lane.getBoundingClientRect();
-    r.style.cssText = "position:fixed;left:0;bottom:" + Math.round(innerHeight - lr2.bottom + 3) + "px;z-index:9100;pointer-events:none";
+    r.style.cssText = "position:fixed;left:0;bottom:" + Math.round(innerHeight - lr2.bottom + 3) + "px;z-index:2147483100;pointer-events:none";
     document.body.appendChild(r);
     var mainB = document.getElementById("bubble");
     (function tick() {
@@ -166,6 +168,8 @@
         if (!sbHit) sbHit = [].some.call(document.querySelectorAll(".fx-budpop img, .face-peek img"), function (e) { var q = e.getBoundingClientRect(); if (stt === 0) return q.width > 2 && sb.bottom > q.top - 3 && sb.top < q.bottom + 3; return hitR(q); });
         if (!sbHit && mainB && mainB.offsetParent !== null) { var mb = mainB.getBoundingClientRect(), ib = im.getBoundingClientRect(); sbHit = ib.right + ext > mb.left && ib.left < mb.right && ib.bottom > mb.top && ib.top < mb.bottom; }
         if (!sbHit) sbHit = sb.left < 10 || sb.right > innerWidth - 10 - lead - (stt === 0 ? lspd * 700 : 0) || sb.width < 4;
+        /* 43t15：おじさんの絵が、読み込めていない・画面に（全部）入っていない・大きさ0のときは、吹き出しだけを出さない（吹き出しは、おじさんが見えている間だけ） */
+        if (!sbHit) { var ib0 = im.getBoundingClientRect(); if (!(im.complete && im.naturalWidth > 0) || ib0.width < 2 || ib0.height < 2 || ib0.left < -1 || ib0.right > innerWidth + 1 || ib0.bottom <= 0 || ib0.top >= innerHeight) sbHit = true; }
         if (stt === 0 && !sbHit) { s.__st = 1; s.style.transition = "opacity .3s ease"; s.style.opacity = ""; }
         else if (stt === 1 && sbHit) { s.__st = 2; s.style.transition = "opacity .3s ease"; s.style.opacity = "0"; }
         else if (stt === 0) { s.style.transition = "none"; s.style.opacity = "0"; }
@@ -194,6 +198,7 @@
     ], { duration: laneDur, easing: "linear" });
     var bob = im.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: Infinity });
     a.id = "fx-lane-run";
+    __ra = a;
     cur = { a: a, im: im, fr: r, bob: bob, t0: performance.now(), spd: (innerWidth + 44 + w) / laneDur };
     try { guardRunner(true); } catch (eS) {} /* 第43版f22：走り出す時点で、開いている飛び出しがあれば速さを先に決める */
     a.onfinish = function () {
@@ -506,7 +511,7 @@
       { transform: "translateX(" + inn + "px)", offset: 0.14 },
       { transform: "translateX(" + inn + "px)", offset: 0.86 },
       { transform: "translateX(" + out + "px)" }
-    ], { duration: peekDur, easing: "ease-in-out" });
+    ], { duration: peekDur, easing: "ease-in-out", fill: "both" });
     a.id = "fx-face-peek";
     /* 顔の傾きは画像だけ（中心まわり）。吹き出しは不透明度だけで現れ・消える */
     var tilt = (side === "l" ? 1 : -1) * PK_TILT;
@@ -517,10 +522,10 @@
         { transform: "rotate(" + (tilt * 0.3) + "deg)", offset: 0.5 },
         { transform: "rotate(" + (tilt * 0.6) + "deg)", offset: 0.86 },
         { transform: "rotate(" + tilt + "deg)" }
-      ], { duration: peekDur, easing: "ease-in-out" });
+      ], { duration: peekDur, easing: "ease-in-out", fill: "both" });
       say.animate([
         { opacity: 0.02 }, { opacity: 0.02, offset: 0.14 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0.02, offset: 0.86 }, { opacity: 0.02 }
-      ], { duration: peekDur, easing: "ease-in-out" });
+      ], { duration: peekDur, easing: "ease-in-out", fill: "both" });
     } catch (eA) {}
     st.removeProperty("opacity");
     peeking = { box: box, anim: a, w: bsz.w, h: bsz.h };

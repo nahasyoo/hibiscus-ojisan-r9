@@ -5812,3 +5812,9 @@ html.dev-sp body span.bk.tz-brk { white-space: normal !important; }
 html.tz body .phr > .ph, html.tz body .phrase-keep { white-space: nowrap !important; }
 html.tz body .phr > .ph.tz-brk { white-space: normal !important; }
 html.tz.dev-sp.dev-sp body#top a.dv-vn, html.tz.dev-sp.dev-sp body #pop-info#pop-info a.dv-vn, html.tz.dev-sp.dev-sp body .goal-sign#goal-x a.dv-vn, html.tz.dev-sp.dev-sp body #gate#gate a.dv-vn, html.tz.dev-sp.dev-sp body #story a.dv-vn, html.tz.dev-sp.dev-sp body #hero#hero a.dv-vn { display: inline-block !important; min-height: 44px !important; padding-top: 9px !important; padding-bottom: 9px !important; box-sizing: border-box !important; }
+
+/* ===== 第43版t15 ===== */
+/* 走るおじさん：おじさんの絵を吹き出しと同じかそれより手前にする。おじさんが見えないあいだ（読み込み前・画面にかかっている間）は吹き出しだけを出さない */
+html body .lane-runner > img { position: relative; z-index: 3; }
+html body .lane-runner > .lane-say { z-index: 2; }
+html body .lane-runner.lane-nobub > .lane-say { opacity: 0 !important; }

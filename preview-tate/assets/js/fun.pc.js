@@ -175,8 +175,10 @@
   (function () {
     var SW = window.HP_SWITCH || {};
     var c = window.HP_COPY || {};
+    /* 43t15：日時・会場は index.html に最終の形（dv41）で直接書いてある。ある場合は作り直さない（旧表記が一瞬出るのを防ぐ） */
+    function fin41(e) { return !!(e && e.getAttribute("data-dv41") && e.querySelector(".dv41")); }
     var d = document.getElementById("event-date");
-    if (d) {
+    if (d && !fin41(d)) {
       d.textContent = "";
       var ds = document.createElement("span"); ds.className = "md-small";
       ds.textContent = (SW.datePrefix || "") + (c.eventYear || "令和9年（2027年）");
@@ -190,7 +192,7 @@
       d.appendChild(ds); d.appendChild(db);
     }
     var v = document.getElementById("event-venue");
-    if (v) {
+    if (v && !fin41(v)) {
       if (SW.venueVisible === false) v.hidden = true;
       else {
         var vn = String(c.venue || "沖縄ハーバービューホテル"), sp = vn.indexOf(" ");
@@ -217,7 +219,7 @@
     var gd = document.getElementById("goal-date"), gv = document.getElementById("goal-venue");
     var gy = document.getElementById("goal-year");
     if (gy) gy.textContent = (SW.datePrefix || "") + (c.eventYear || "令和9年（2027年）");
-    if (gd) {
+    if (gd && !fin41(gd)) {
       /* 日程は「・」の前後で2つに分け、PCでは2行に（首里城の屋根にかからないように）。スマホでは1行 */
       var ed = c.eventDays || "11月17日（水）14:00〜18日（木）〜11:00", cut = ed.indexOf("〜");
       gd.textContent = "";
@@ -236,7 +238,7 @@
         gd.appendChild(ga); gd.appendChild(gdot); gd.appendChild(gb);
       } else gd.textContent = ed + (SW.dateSuffix || "");
     }
-    if (gv) {
+    if (gv && !fin41(gv)) {
       if (SW.venueVisible === false) gv.hidden = true;
       else {
         gv.textContent = "";
@@ -539,7 +541,7 @@
       tryPlay();
     }
     if (vid.id === "slot-hero") {
-      if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster_v42i.webp?v=43t14");
+      if (!vid.getAttribute("poster")) vid.setAttribute("poster", "assets/slots/hero_poster_v42i.webp?v=43t15");
       vid.setAttribute("preload", "auto");
       prepHero();
       window.__hpStartHeroFromTop = startHeroFromTop;
