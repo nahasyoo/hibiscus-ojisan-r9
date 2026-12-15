@@ -5793,3 +5793,9 @@ html[data-tod="night"] body #hero .m43-sky .m43-rw { opacity: 0; }
 #tr43 .tr43-pin { filter: drop-shadow(0 6px 6px rgba(80,0,20,.4)); }
 #tr43 .tr43-fade { inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.95) 0%, rgba(255,240,245,.8) 100%); }
 @media (prefers-reduced-motion: reduce) { #tr43 .tr43-veil, #tr43 .tr43-glow { display: none; } }
+
+/* ===== 第43版t16(6)：つぼみから飛び出すおじさんの吹き出しは、おじさんが出きっている間（2.6秒の19%〜85%、おじさんの不透明度が1の間）だけ見せる。
+   おじさんと同じ時計（CSSアニメ）で決めるので、コマ落ちしても半透明のおじさんに吹き出しだけが残らない */
+@keyframes fx-budsay43 { 0% { visibility: hidden; } 19% { visibility: hidden; } 20% { visibility: visible; } 84% { visibility: visible; } 85% { visibility: hidden; } 100% { visibility: hidden; } }
+html body .fx-budpop .fx-say { animation: fx-budsay43 2.6s linear both; }
+@media (prefers-reduced-motion: reduce) { html body .fx-budpop .fx-say { animation: none; } }

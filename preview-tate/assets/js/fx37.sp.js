@@ -160,6 +160,7 @@
         { transform: "translate(" + (W + 10) + "px," + y + "px) rotate(-18deg)" }
       ], { duration: Math.max(3600, readMs(peekLine)), easing: "cubic-bezier(.3,1.4,.5,1)" });
       if (SP) { b.style.bottom = "auto"; b.style.top = "44%"; b.style.whiteSpace = "nowrap"; }
+      try { b.animate([{ visibility: "hidden" }, { visibility: "hidden", offset: .18 }, { visibility: "visible", offset: .19 }, { visibility: "visible", offset: .81 }, { visibility: "hidden", offset: .82 }, { visibility: "hidden" }], { duration: a.effect.getTiming().duration, easing: a.effect.getTiming().easing, fill: "both" }); } catch (eV) {} /* 43t16：のぞきの吹き出しは、おじさんが止まってのぞいている間（動きの18%〜82%）だけ。おじさんと同じ時間・同じ速さの変化で決めるので、コマ落ちしても引っこむおじさんに残らない */
       a.id = "fx-peek"; a.onfinish = function () { f.remove(); done(); }; log("peek");
     },
     /* くるくる回りながら花をまく（画面の上のほう、文字の少ない所） */

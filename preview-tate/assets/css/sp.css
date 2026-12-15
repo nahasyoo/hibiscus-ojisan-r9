@@ -5818,3 +5818,9 @@ html.tz.dev-sp.dev-sp body#top a.dv-vn, html.tz.dev-sp.dev-sp body #pop-info#pop
 html body .lane-runner > img { position: relative; z-index: 3; }
 html body .lane-runner > .lane-say { z-index: 2; }
 html body .lane-runner.lane-nobub > .lane-say { opacity: 0 !important; }
+
+/* ===== 第43版t16(6)：つぼみから飛び出すおじさんの吹き出しは、おじさんが出きっている間（2.6秒の19%〜85%、おじさんの不透明度が1の間）だけ見せる。
+   おじさんと同じ時計（CSSアニメ）で決めるので、コマ落ちしても半透明のおじさんに吹き出しだけが残らない */
+@keyframes fx-budsay43 { 0% { visibility: hidden; } 19% { visibility: hidden; } 20% { visibility: visible; } 84% { visibility: visible; } 85% { visibility: hidden; } 100% { visibility: hidden; } }
+html body .fx-budpop .fx-say { animation: fx-budsay43 2.6s linear both; }
+@media (prefers-reduced-motion: reduce) { html body .fx-budpop .fx-say { animation: none; } }

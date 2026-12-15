@@ -52,7 +52,7 @@
   function showPop(bd, P) {
     if (!P.show) return; P.show();
     var pp = bd.querySelector(".fx-budpop");
-    if (pp) { pp.style.animation = "none"; void pp.offsetWidth; pp.style.animation = ""; }
+    if (pp) { var ps = [pp].concat([].slice.call(pp.querySelectorAll(".fx-say"))); ps.forEach(function (e) { e.style.animation = "none"; }); void pp.offsetWidth; ps.forEach(function (e) { e.style.animation = ""; }); } /* 43t16：吹き出しの見える時間（fx-budsay43）も一緒に最初から */
   }
   function guardRunner(fresh) {
     var c = cur; if (!c || !c.a || !c.im.isConnected) return false;
