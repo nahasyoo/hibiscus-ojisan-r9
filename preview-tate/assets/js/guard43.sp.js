@@ -16,6 +16,8 @@
      直し：持ち主の絵の src／srcset が書き換わったら、すぐ後（microtask）と次のタスクでもう1度 check する（見張りは src を書かないので再発火の輪にならない）。
    43t26（係長の注意）：寄せ回数の上限40回は『1回の表示・1回の場面ごと』に数え直す（表示されていなかった吹き出しがまた表示される・台詞が替わる・項目／絵日記／メニューの開閉やおじさんの出入りがあるたびに 0 へ戻す）。長く使っても上限に届かない。
    43t27（係長の43t26検算：WebKit SP 320 の G8 で .g43-say の右端が 323）：寄せを translate → margin-left に変更。translate は G8 の吹き出しのアニメーションが使うので、見張りの寄せが効かなかった。
+   43t28（係長の43t27検算）：寄せを『インライン !important の margin（右基準は margin-right）』にし（#bubble・peek-side の CSS margin !important に勝つ）、寄せが効かない吹き出し（超えた量が2回続けて半分以下に減らない）は隠す。
+     40回の上限は書く前に隠す（41回目を書かない）。動いている最中の g43-say（G8）は、次のコマで端を超えそうなら先に隠す。
    吹き出しの形・しっぽ・点線・「タップで次へ ▶」・文字は触らない。window.__gd43 に数（見た・隠した・切り替わり・理由）を残す。 */
 (function () {
   "use strict";
@@ -50,6 +52,8 @@
     if (memoImg && memoImg.has(im)) return memoImg.get(im);
     var v = imgOk0(im); if (memoImg) memoImg.set(im, v); return v;
   }
+  /* translate をアニメーションが動かしている要素には、translate で寄せない（アニメの値に上書きされる） */
+  function animT(el) { try { var an = el.getAnimations ? el.getAnimations() : []; for (var i = 0; i < an.length; i++) { var kf = an[i].effect && an[i].effect.getKeyframes ? an[i].effect.getKeyframes() : []; for (var j = 0; j < kf.length; j++) if (kf[j].translate != null) return true; } } catch (e) {} return false; }
   function mainOji() { var o = D.getElementById("ojisan"); return o ? (o.tagName === "IMG" ? o : (o.querySelector("img") || o)) : null; }
   function mainHidden() { var m = D.getElementById("ojisan"); return !!(m && (m.classList.contains("g43-hide") || m.classList.contains("g43-duck"))); }
   function opened() { return H.classList.contains("pop-open") || (D.body && D.body.classList.contains("pop-open")) || H.classList.contains("menu43-on") || H.classList.contains("alb-view-on") || !!D.querySelector("#menu43.is-on"); }
@@ -71,6 +75,7 @@
   }
   var wasOff = new WeakMap(), MO = null, shift = new WeakMap(), lastF = new WeakMap(), wrote = new WeakMap(), wcount = new WeakMap(), wasShown = new WeakMap(), lastTxt = new WeakMap(), wcEp = new WeakMap();
   var scene = 0, lastOp1 = null, lastMh = null;
+  var lastRN = new WeakMap(), lastLN = new WeakMap(), lastFr = new WeakMap(), ovWrote = new WeakMap(), meth = new WeakMap(), orig = new WeakMap(), ownT = new WeakMap(), noeff = new WeakMap(), pendV = new WeakMap();
   var inChk = false, mutBudget = 1;
   function run() {
     G.checks = (G.checks || 0) + 1;
@@ -101,6 +106,23 @@
           else if (l0 < M) dx = M - l0;
           dx = Math.round(dx);
           if (Math.abs(dx) > vw) dx = 0;
+          /* 43t28：寄せが本当に効いたかを、書いた次のコマで実測する。効いていない（超えている量が半分以下に減らない）のが2回続いたら、寄せずに隠す
+             （CSS の !important・アニメーションなどに負けて動かない吹き出しを、はみ出したまま見せない） */
+          if (pendV.get(b) && G.frames > (wrote.get(b) || 0)) {
+            pendV.delete(b);
+            var ovNow = Math.max(rb.right - (vw - M), M - rb.left, 0), ovW = ovWrote.get(b) || 0;
+            if (ovNow > 1 && ovNow > ovW * 0.5 + 1) noeff.set(b, (noeff.get(b) || 0) + 1); else noeff.delete(b);
+          }
+          if ((noeff.get(b) || 0) >= 2) { why = "edge-noeffect"; dx = prev; }
+          /* 動いている最中の「いってきまーす」（g43-say）は、次のコマで端を超えそうなら、寄せずに先に隠す（動きに寄せが間に合わない） */
+          var fnow = G.frames, lf = lastFr.get(b);
+          if (k === "g43" && !why) {
+            if (lf != null && fnow > lf) {
+              var dfr = fnow - lf, vr = (r0 - lastRN.get(b)) / dfr, vl = (l0 - lastLN.get(b)) / dfr;
+              if ((vr > 0.5 && r0 + 2.5 * vr > vw - M) || (vl < -0.5 && l0 + 2.5 * vl < M)) { why = "moving-edge"; dx = prev; }
+            }
+          }
+          if (lf == null || fnow > lf) { lastRN.set(b, r0); lastLN.set(b, l0); lastFr.set(b, fnow); }
           if (!why && k === "peek") {
             if (rb.bottom > vh - 1 || rb.top < 0) why = "bubble-cut";
             /* のぞきの吹き出しは、アニメの進み具合が EXITP を過ぎたら（顔が外へ動き出す前に）消す */
@@ -119,18 +141,44 @@
       /* 寄せ回数の上限（40回）は『1回の表示・1回の場面ごと』：表示されていなかった吹き出しがまた表示される、台詞が替わる、場面が替わるたびに 0 へ戻す */
       var txt = b.textContent;
       if (shownNow !== (wasShown.get(b) || false) || lastTxt.get(b) !== txt || wcEp.get(b) !== scene) {
-        if (shownNow && !(wasShown.get(b) || false) || lastTxt.get(b) !== txt || wcEp.get(b) !== scene) wcount.set(b, 0);
+        if (shownNow && !(wasShown.get(b) || false) || lastTxt.get(b) !== txt || wcEp.get(b) !== scene) wcount.set(b, 0); noeff.delete(b);
         wasShown.set(b, shownNow); lastTxt.set(b, txt); wcEp.set(b, scene);
       }
-      /* 寄せる量は、値が変わるときだけ・1フレームに1回まで・1つの吹き出しで40回まで。超えたら寄せず、切れているなら隠す */
+      /* 寄せる量は、値が変わるときだけ・1フレームに1回まで・1つの吹き出しで40回まで。
+         40回に届くときは、40回目を超える書き込みはしない（書く前に隠す）。寄せは margin（左基準は margin-left、右基準＝left:auto は margin-right）を
+         インラインの !important で書く（CSS の margin !important・WAAPI の translate と取り合わない） */
       if (dx !== prev) {
-        if ((wcount.get(b) || 0) > 40) { if (dx && !why) why = "edge"; dx = prev; }
+        if ((wcount.get(b) || 0) >= 40) { if (dx && !why) why = "edge"; dx = prev; }
         else if (wrote.get(b) === G.frames) { dx = prev; }
         else {
-          /* 43t27：寄せは translate ではなく margin-left で行う。gag43 G[8]「いってきまーす」の吹き出しは WAAPI で translate を動かしており（43t16）、
-             translate を書くと、アニメーションの translate に上書きされて効かない（WebKit SP 320 で右端が 3px はみ出した）。margin-left はアニメーションと重ならない */
-          if (dx) b.style.setProperty("margin-left", dx + "px"); else b.style.removeProperty("margin-left");
+          /* 43t28：寄せは書いた直後に『本当に動いたか』を測る。左基準は margin-left、右基準（right 指定・left:auto）は margin-right の方が効く。
+             覚えている方で書き、動いた量が頼んだ量の半分に満たなければ、もう一方で書く。どちらも動かなければ寄せずに隠す（はみ出したまま見せない） */
+          var want = dx - prev, e0 = rb ? (want < 0 ? rb.right : rb.left) : null, e1 = rb ? (want < 0 ? rb.left : rb.right) : null, okm = "";
+          /* 寄せ方の候補。#bubble（常駐の吹き出し）は grid の子で、margin だと幅が伸び縮みして動かないので translate を先に試す
+             （#bubble の translate は他に誰も書かない）。それ以外は margin（左基準 L・右基準 R）。translate は fx40・fx41 が自分で使うので触らない */
+          var order = (k === "stage") ? ["T", "L", "R"] : ["L", "R"];
+          var m0 = meth.get(b); if (m0 && order.indexOf(m0) > 0) order = [m0].concat(order.filter(function (x) { return x !== m0; }));
+          var clr = function () {
+            b.style.removeProperty("margin-left"); b.style.removeProperty("margin-right");
+            var og = orig.get(b); if (og) { if (og.ml) b.style.setProperty("margin-left", og.ml, og.mlp); if (og.mr) b.style.setProperty("margin-right", og.mr, og.mrp); }
+            if (ownT.get(b)) { b.style.removeProperty("translate"); ownT.delete(b); }
+          };
+          if (!orig.has(b)) orig.set(b, { ml: b.style.getPropertyValue("margin-left"), mlp: b.style.getPropertyPriority("margin-left"), mr: b.style.getPropertyValue("margin-right"), mrp: b.style.getPropertyPriority("margin-right") });
+          if (dx === 0 || e0 == null) { clr(); }
+          else {
+            for (var mi = 0; mi < order.length && !okm; mi++) {
+              clr();
+              if (order[mi] === "L") b.style.setProperty("margin-left", dx + "px", "important");
+              else if (order[mi] === "R") b.style.setProperty("margin-right", (-dx) + "px", "important");
+              else { if (animT(b) || b.style.getPropertyValue("translate")) continue; b.style.setProperty("translate", dx + "px 0px", "important"); ownT.set(b, 1); }
+              var q = b.getBoundingClientRect(), mv = (want < 0 ? q.right : q.left) - e0, mv2 = (want < 0 ? q.left : q.right) - e1;
+              if (Math.abs(mv - want) <= Math.max(1, Math.abs(want) * 0.5) || (order[mi] !== "T" && Math.abs(mv2 - want) <= Math.max(1, Math.abs(want) * 0.5))) okm = order[mi];
+            }
+            if (okm) meth.set(b, okm);
+            else { clr(); if (!why) why = "edge-noeffect"; dx = 0; }
+          }
           if (dx) shift.set(b, dx); else shift.delete(b);
+          if (dx) { ovWrote.set(b, Math.max(0, Math.abs(dx))); pendV.set(b, 1); } else { pendV.delete(b); noeff.delete(b); }
           wrote.set(b, G.frames); wcount.set(b, (wcount.get(b) || 0) + 1);
         }
       }
@@ -148,7 +196,7 @@
   /* 自分の書き込み（class・style）は、MutationObserver に拾わせない：check の中では再入せず、終わりに溜まった記録を捨てる */
   function check() {
     if (inChk) return; inChk = true;
-    try { run(); } catch (e) { memoOp = null; memoImg = null; }
+    try { run(); } catch (e) { memoOp = null; memoImg = null; G.err = (G.err || 0) + 1; G.errMsg = String(e && e.message || e).slice(0, 120); }
     inChk = false;
     if (MO) { try { MO.takeRecords(); } catch (e2) {} }
   }

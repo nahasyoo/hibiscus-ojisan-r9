@@ -4721,7 +4721,7 @@ html.line-inapp, html.line-inapp body { -webkit-text-size-adjust: 100% !importan
 
 /* 第42版：走るおじさん(.lane-runner)は body 直下の fixed。ポップアップ・絵日記が開いたら隠す */
 html body.pop-open .lane-runner, html.alb-view-on .lane-runner { visibility: hidden !important; }
-/* 43t27：項目を開く（pop-open）・絵日記を見る（alb-view-on）あいだ、走るおじさんの吹き出し（.lane-say）が単独で残らない。
+/* 43t28：項目を開く（pop-open）・絵日記を見る（alb-view-on）あいだ、走るおじさんの吹き出し（.lane-say）が単独で残らない。
    原因＝吹き出しの visibility を WAAPI（visible のキーフレーム）が持っていて、親(.lane-runner)の hidden を継承せず上書きしていた。!important は WAAPI より強いので子まで明示的に hidden にする */
 html body.pop-open .lane-runner *, html.alb-view-on .lane-runner *, html body.pop-open .lane-clip10, html.alb-view-on .lane-clip10, html body.pop-open .fx-budpop, html body.pop-open .fx-budpop * { visibility: hidden !important; }
 
@@ -5898,5 +5898,5 @@ html.tz2 body .alb-view .av-h-l, html.tz2 body .alb-view .av-h-r { min-width: 22
 html.tz2 body .alb-view .av-h-t { font-size: 11px; }
 @media (max-width: 199px) { html.tz2.dev-sp.dev-sp body #hero#hero .menu43-open .mo-t { font-size: 16px !important; } } /* 第43版t18：幅160〜199（文字2倍）では「メニューを見る」が21pxだと147pxで入らない（入る幅118〜138）ので16pxにして1行に収める */
 
-/* 43t27：吹き出しの見張り（guard43.*.js）が付ける class。吹き出しの持ち主の絵が見えない・開いている間は、WAAPI の visibility より強く隠す */
+/* 43t28：吹き出しの見張り（guard43.*.js）が付ける class。吹き出しの持ち主の絵が見えない・開いている間は、WAAPI の visibility より強く隠す */
 html body .gd43-off, html body #bubble.gd43-off, html body .lane-say.gd43-off, html body .g43-say.gd43-off, html body .peek-say.gd43-off, html body .fx-say.gd43-off { visibility: hidden !important; }
